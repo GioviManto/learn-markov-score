@@ -101,7 +101,7 @@
   },
   "provenance_note": "Registered on 7 Nov 2026 after the user approved the design and the qualitative predictions ('Yes go on with the experiments', after the sketch with P1-P4), before any E68 driver code. The thresholds come from the calibration above, which reads only true kernels. markov_score.site_bp (tests/test_site_bp.py: = grid_bp_batch and em.e_step with one kernel, exact on a non-stationary Gaussian chain) and markov_score.nonstationary were written for the calibration, before this registration. Nothing is submitted before the user has seen these predictions.",
   "resources": "Timed (timing_2026-11-07): at the ladder caps about 44 min per persite_mixture fit and 1.8 h per site_energy fit (M-step dominated, so nearly independent of N), 15 min per shared fit at N = 2048, 2 min per network; about 480 CPU-h in all. Five jobs, one per cell (e68-<cell>), 32 CPUs each on defq; plus e68-timing. Submitted only after the user has seen the predictions.",
-  "status": "REGISTERED 2026-11-07 ; deployed 252e4f4, submitted 8 Nov",
+  "status": "FROZEN and READ 2026-11-10 (P1-P5 FALSIFIED as written; P3(b,c) and P4(a) confirmed; P1 and P5 narrow misses)",
   "registered": "2026-11-07",
   "amendments_2026-11-07": {
     "note": "Both made on 7 Nov 2026 before any confirmatory run (only a quick smoke run, the dev-seed timing and a dev-seed pilot of the kernel arms on drift10 at N = 512 had run). No prediction changed.",
@@ -122,5 +122,69 @@
       "mlp": 0.7
     }
   },
-  "deployment_2026-11-08": "252e4f4-20261108T233924Z (hpc/.deploy_252e4f4.env); submitted 2026-11-08 ~23:45 GMT: e68-timing 748220, e68-stationary 748221, e68-drift05 748222, e68-drift10 748223, e68-switch025 748224, e68-switch05 748225 (defq, 16 cpus, 23 h)."
+  "deployment_2026-11-08": "252e4f4-20261108T233924Z (hpc/.deploy_252e4f4.env); submitted 2026-11-08 ~23:45 GMT: e68-timing 748220, e68-stationary 748221, e68-drift05 748222, e68-drift10 748223, e68-switch025 748224, e68-switch05 748225 (defq, 16 cpus, 23 h).",
+  "frozen_outputs": {
+    "outputs/hpc_E68_timing/timing.csv": "61690aa569daedf539990f6d7fa3d3d0ef1a1797808d9316fbc59acc7dfbfb77",
+    "outputs/hpc_E68_timing/params_timing.json": "0ae49236a48adfb4c2fe186e27efbd7e2dbd7f8a8ff883c6dd548ceea2277cc6",
+    "outputs/hpc_E68_stationary/arms.csv": "476baa5d939e297601a5682d22dec32ff47af8853142f72d62e5dcc1c9b31bfe",
+    "outputs/hpc_E68_stationary/bundles.csv": "a41642effdc0fb6393fe6ea1d41cdac2a69c7cc45b4577b1196d3a5468822f53",
+    "outputs/hpc_E68_stationary/params_bundles_arms.json": "b01dca13f0a1e90afccd9c20cbd01cd32b5f65e69119c61f34c610191ce732e9",
+    "outputs/hpc_E68_drift05/arms.csv": "b07a94663d1609a03ba3d428d595ebc5109a5eb74032926b1a3b1db547d9355e",
+    "outputs/hpc_E68_drift05/bundles.csv": "6eeccdfe2aa2d36ff53c0a1069e70474ae5daaab790de1e25c7f4165d066a3c8",
+    "outputs/hpc_E68_drift05/params_bundles_arms.json": "d5f6c91c94416ebea4664a33b5bb903f2fba2a187bcf6e3dccf572972e9475d4",
+    "outputs/hpc_E68_drift10/arms.csv": "3de05b42cb2ef65c6c4c2117f0e65ffc2bd4923130f4c9c394fb61eba10b7507",
+    "outputs/hpc_E68_drift10/bundles.csv": "3a30764af3983b1cd0fb10fadaf16eaf0d99ebc425a6c6acd057980338c8678a",
+    "outputs/hpc_E68_drift10/params_bundles_arms.json": "1685f18a3b5ae22c797899ac1b134a2b2b7dbb2dda85a53a746349cb747c40ba",
+    "outputs/hpc_E68_switch025/arms.csv": "59be484d23997e446a5649f8015c211a5516ad3bdd461e1f28fe428487578049",
+    "outputs/hpc_E68_switch025/bundles.csv": "a7f8c642f73d52941391a2d40296d792df64aa33ba9c06424953e439df062175",
+    "outputs/hpc_E68_switch025/params_bundles_arms.json": "7bf0a658807fece9ba005f1ac1003508710752eeb2bc7819546513e335ce1337",
+    "outputs/hpc_E68_switch05/arms.csv": "c72555b367ae61e09876c81a7917aefdb769797c696ed2228203e4513ff56a9c",
+    "outputs/hpc_E68_switch05/bundles.csv": "d68cae0998edcc4d9189168e6c31f0b63a2f848168c824eb4cadcdf25ad8706e",
+    "outputs/hpc_E68_switch05/params_bundles_arms.json": "a6fe8ff90a7bac5f03c09d1e4e467edec06813f61ccd3f9e06c19764974ca95e"
+  },
+  "frozen_at": {
+    "hpc_E68_timing": "2026-11-10T18:31:38Z",
+    "hpc_E68_stationary": "2026-11-10T18:31:39Z",
+    "hpc_E68_drift05": "2026-11-10T18:31:39Z",
+    "hpc_E68_drift10": "2026-11-10T18:31:39Z",
+    "hpc_E68_switch025": "2026-11-10T18:31:39Z",
+    "hpc_E68_switch05": "2026-11-10T18:31:39Z"
+  },
+  "frozen_commit": {
+    "hpc_E68_timing": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_stationary": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_drift05": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_drift10": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_switch025": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_switch05": "2bd9d9945c118a03c592d1c8fb9933def1012241"
+  },
+  "frozen_run_commits": {
+    "hpc_E68_timing": [
+      "252e4f4"
+    ],
+    "hpc_E68_stationary": [
+      "252e4f4"
+    ],
+    "hpc_E68_drift05": [
+      "252e4f4"
+    ],
+    "hpc_E68_drift10": [
+      "252e4f4"
+    ],
+    "hpc_E68_switch025": [
+      "252e4f4"
+    ],
+    "hpc_E68_switch05": [
+      "252e4f4"
+    ]
+  },
+  "outcome": {
+    "read": "2026-11-10, tools/core/read_e68.py on the frozen hpc_E68_{stationary,drift05,drift10,switch025,switch05,timing} (jobs 748220-748225, COMPLETED exit 0, empty .err); 1280 rows, 0 failed fits; reference check passed (<= 1e-4).",
+    "P1": "FALSIFIED by one clause: drift10 shared_mixture fell 10.7% from N = 512 to 2048 (0.0816 -> 0.0729; limit 10%). Every other clause holds: both shared arms >= 0.8 x the floor everywhere (drift10 0.071-0.073 vs floor 0.063; switch025 0.098 vs 0.094; switch05 0.180-0.185 vs 0.174), flat from 512 elsewhere.",
+    "P2": "FALSIFIED: the N = 32 half holds; at N = 2048 per-link mixtures beat the shared mixture in switch05 (8/8) but not in switch025 (5/8; 0.096 vs 0.098) nor drift10 (0/8; 0.098 vs 0.073). Each link sees only 2048 transitions: crossover ~1944 (switch025), ~317 (switch05), beyond 2048 for the drift cells (D3).",
+    "P3": "FALSIFIED in clause (a) only: site_energy below shared_energy fails at moderate N on the smooth cells (drift05 N=128 2/8, 512 5/8; drift10 N=128 3/8); it holds at 2048 everywhere (drift10 8/8, 0.033 vs 0.071; switch05 0.071 vs 0.180). Clauses (b) (below per-link mixtures, 8/8 at every N in both drift cells) and (c) (below the best network in every cell at every N) CONFIRMED.",
+    "P4": "FALSIFIED by clause (b) for drift10: the window CNN does not degrade with smooth drift (0.1135 vs stationary 0.1159); it does with the switch (0.2067). Clause (a) CONFIRMED: window_pos below window at N = 2048 in 8/8 in every non-stationary cell.",
+    "P5": "FALSIFIED narrowly: on the stationary chain site_energy is 18.6% above shared_energy at N = 2048 (0.0321 vs 0.0271; limit 15%); per-link mixtures above the shared mixture at every N (CONFIRMED).",
+    "summary": "Assuming stationarity costs a floor (shared arms stuck near the calibrated floor); per-link kernels are too data-hungry at N <= 2048 except for the large switch; one site-conditioned neural kernel is the best kernel at N = 2048 in every non-stationary cell (0.033-0.071), beats every network everywhere, and pays a small price when the chain is stationary (+19%) or nearly so at small N."
+  }
 }
