@@ -23,5 +23,6 @@
   "provenance_note": "Registered on 10 Nov 2026 after the user approved the design ('Yes go with it'), before any E75 code and before any E75 number was computed. No calibration: the oracle error IS part of what is predicted. Notebook 2's laptop numbers (Laplace refinement 8e-3 / 3e-4 / 1e-5 / 3e-7 at 101 / 201 / 401 / 801, t = 0.05, half-width 8, against 1601) and E47's oracle numbers on the field were known when P1-P3 were written.",
   "resources": "Estimate: oracle and halfwidth ~30 CPU-min (the 2401-point reference dominates; G1's 4801-point check ~10 min); learned ~6 CPU-h (up to 12 min per fit at 401 points, 96 fits); timing ~5 min. The laptop runs oracle, halfwidth and learned; the citable timing needs one exclusive node.",
   "status": "REGISTERED 2026-11-10 (not run)",
-  "registered": "2026-11-10"
+  "registered": "2026-11-10",
+  "amendment_2026-11-10": "Before any reading: on the first laptop run the oracle cells uniform_s0 and uniform_s1 raised FloatingPointError ('belief lost mass') inside grid BP: with two jumps, a coarse grid can see none of a kernel column's support where an observation lands. Such a (grid, level) is now a FAILED row (risk NaN, failed = 1) instead of a crashed cell, and counts AGAINST every prediction it enters, as the analysis already states. No prediction changed; the completed cells were kept (bundles, gauss, bimodal, student, laplace_s0) and the run resumed."
 }

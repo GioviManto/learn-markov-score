@@ -123,12 +123,19 @@ def load_bundle(out, name, seed):
 
 
 def _errors(log_k, grid, w, log_mu, bundle, chunk):
+    """Score error per level. BP that loses all posterior mass (a kernel with jumps on a grid too coarse to see its
+    support) is a FAILED row (risk NaN, failed = 1), which the reader counts against every prediction (amendment 1)."""
     rows = []
     for t, (X, m_ref) in bundle.items():
         s_ref = score(m_ref, X, t)
-        s = score(bp_means(log_k, grid, w, X, t, log_mu, chunk), X, t)
-        e, r = float(((s - s_ref) ** 2).sum()), float((s_ref**2).sum())
-        rows.append({"t": t, "sq_err": e, "sq_ref": r, "risk_level": float(np.sqrt(e / r))})
+        r = float((s_ref**2).sum())
+        try:
+            s = score(bp_means(log_k, grid, w, X, t, log_mu, chunk), X, t)
+        except FloatingPointError as exc:
+            rows.append({"t": t, "sq_err": np.nan, "sq_ref": r, "risk_level": np.nan, "failed": 1, "error": str(exc)})
+            continue
+        e = float(((s - s_ref) ** 2).sum())
+        rows.append({"t": t, "sq_err": e, "sq_ref": r, "risk_level": float(np.sqrt(e / r)), "failed": 0, "error": ""})
     return rows
 
 
