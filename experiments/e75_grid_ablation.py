@@ -194,7 +194,8 @@ def _learned_cell(args):
         lk = k.log_transition_matrix(grid)
         mu, fb = _initial_law(k, grid, w)
         fallbacks += fb
-        curve[it] = _pooled(_errors(lk, grid, w, mu, val, cfg["chunk"]))
+        v = _pooled(_errors(lk, grid, w, mu, val, cfg["chunk"]))
+        curve[it] = v if np.isfinite(v) else np.inf          # a checkpoint whose BP failed cannot be selected
     best = min(curve, key=curve.get)
     k = saved[best]
     mu, fb = _initial_law(k, grid, w)
