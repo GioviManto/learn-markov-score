@@ -326,6 +326,9 @@ cmd_for() {
     e73-regime)  echo "e73_real_and_hidden.py --only regime --output-dir {OUT}/E73_regime";;
     e73-real)    echo "e73_real_and_hidden.py --only describe,real --output-dir {OUT}/E73_real";;
     e74)         echo "e74_generation_hard.py --only gen --output-dir {OUT}/E74";;
+    # E75 (10 Nov 2026, registry E75.json): the grid ablation's citable timing. Submit with MSD_HPC_EXCLUSIVE=1
+    # MSD_HPC_THREADS=1 (single-thread BP time per sequence; the other parts run on the laptop).
+    e75-timing)  echo "e75_grid_ablation.py --only timing --output-dir {OUT}/E75_timing";;
     # E65 (3 Nov 2026, registry E65.json): kernel refits by seed half (the 30-job cap), the networks in one job (N-27).
     e65-k-h0|e65-k-h8)
       local s0=${1#e65-k-h}

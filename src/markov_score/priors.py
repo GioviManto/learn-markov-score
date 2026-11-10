@@ -279,6 +279,50 @@ class GaussianMixtureAR1:
         return log_norm + np.logaddexp(lp, lm)
 
 
+@dataclass(frozen=True)
+class CombAR1:
+    """a_i = rho a_{i-1} + eps, eps an equal-weight comb of `n_spikes` Gaussian spikes (E75's spiky kernel).
+
+    The spikes sit at d * (-(n-1)/2 .. (n-1)/2) with standard deviation `width`; d is set so that Var(eps) = 1 - rho^2
+    (the other chains' variance). With width 0.04 a spike is one grid spacing wide at 401 points on [-8, 8]: resolved
+    at 801 points, invisible at 101. The kernel is smooth but rough on the grid's scale, which is what E75 probes.
+    """
+
+    rho: float
+    n_spikes: int = 5
+    width: float = 0.04
+
+    @property
+    def name(self) -> str:
+        return f"comb{self.n_spikes}_w{self.width:g}"
+
+    @property
+    def q(self) -> float:
+        return 1.0 - self.rho**2
+
+    @property
+    def offsets(self) -> np.ndarray:
+        k = np.arange(self.n_spikes) - (self.n_spikes - 1) / 2.0
+        spread = self.q - self.width**2
+        if spread <= 0:
+            raise ValueError("spike width too large for the innovation variance")
+        return k * np.sqrt(spread / float(np.mean(k**2)))
+
+    def sample(self, rng: np.random.Generator, n: int) -> np.ndarray:
+        a = np.empty(n)
+        a[0] = rng.standard_normal()
+        eps = rng.choice(self.offsets, size=n - 1) + self.width * rng.standard_normal(n - 1)
+        for i in range(1, n):
+            a[i] = self.rho * a[i - 1] + eps[i - 1]
+        return a
+
+    def log_transition_matrix(self, grid: np.ndarray) -> np.ndarray:
+        e = _outer_residual(grid, self.rho)
+        comps = [-0.5 * (e - m) ** 2 / self.width**2 for m in self.offsets]
+        return (np.logaddexp.reduce(np.stack(comps), axis=0)
+                - np.log(self.n_spikes) - 0.5 * np.log(2.0 * np.pi * self.width**2))
+
+
 # ----------------------------------------------------------------------------
 # Chains outside the shift class (E57): matched to the Laplace chain in variance (1) and lag-one correlation (0.85)
 # by tools/core/calibrate_e57.py, from the true kernels only.
