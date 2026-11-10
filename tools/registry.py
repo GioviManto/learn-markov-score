@@ -145,6 +145,13 @@ OUTPUT_DIRS["E67"] = "hpc_E67_k_h0"
 MAIN_CSV.update(_E67_DIRS)
 SCRIPTS.update({d: "e67_vector_state.py" for d in _E67_DIRS})
 
+# E75 (10 Nov 2026): the grid ablation, one directory (laptop parts) plus the exclusive-node timing.
+OUTPUT_DIRS["E75"] = "E75"
+MAIN_CSV["E75"] = "oracle.csv"
+SCRIPTS["E75"] = "e75_grid_ablation.py"
+MAIN_CSV["hpc_E75_timing"] = "timing.csv"
+SCRIPTS["hpc_E75_timing"] = "e75_grid_ablation.py"
+
 def inspect(out_id: str) -> dict:
     """Provenance of one output directory; `dirty` lists only uncommitted files ON THE CODE PATH
     (the static import closure of the experiment script, tools/provenance_gate.import_closure)."""
