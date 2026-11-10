@@ -1,0 +1,84 @@
+{
+  "n_sites": 32,
+  "quick": false,
+  "parts": [
+    "gate",
+    "cells"
+  ],
+  "overrides": [],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "sizes": [
+    128,
+    2048
+  ],
+  "levels": [
+    0.005,
+    0.0075,
+    0.01,
+    0.015,
+    0.02,
+    0.03,
+    0.05
+  ],
+  "grid_size": 1201,
+  "grid_check": 2401,
+  "paper_grid": 401,
+  "half_width": 8.0,
+  "n_val": 1024,
+  "n_test": 2048,
+  "n_gate": 2048,
+  "kernel_arms": [
+    "em_bp",
+    "spline",
+    "energy",
+    "clean_energy"
+  ],
+  "net_arms": [
+    "mlp",
+    "window"
+  ],
+  "kernels_csv": "experiments/data/e64_kernels.csv",
+  "shift_W": 4.0,
+  "t_min": 0.005,
+  "t_max": 3.0,
+  "net_steps": 32000,
+  "net_checkpoints": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "gate_seed": 10000,
+  "grid_size_e03": 401,
+  "timestamp": "2026-11-10 14:44:16",
+  "git_commit": "25c05f946e12e8a44ac96a14a414fa33673bd3e5",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "2dde17661f4fe56d3335ec9fdef6487afeea7ea8850ac02b54a8d13e0c68ad51",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode05",
+  "slurm_job_id": "749718",
+  "slurm_array_task_id": "",
+  "cpu_count": "40",
+  "blas_threads": "1",
+  "resolved_config_hash": "e243056d9d08"
+}

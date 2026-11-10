@@ -22,8 +22,32 @@
   "seeds": "0-7",
   "budget_rule": "Network budget as E64 (32,000 steps, E03's checkpoints); no change after any result is seen.",
   "resources": "One job, 16 cells (8 seeds x 2 N), one cell per worker, 16 CPUs on defq: per cell about 8 BP arms x 7 levels on 2048 chains at 1201 points plus two network trainings (MLP ~1 ms/step, window ~2.5 ms/step), about 15-30 min per cell.",
-  "status": "REGISTERED 2026-11-09 ; deployed 25c05f9, submitted 9 Nov",
+  "status": "FROZEN and READ 2026-11-10 (P2, P4 CONFIRMED; P1, P3, P5 FALSIFIED)",
   "registered": "2026-11-09",
   "implementation_notes_2026-11-09": "Driver, reader (tools/core/read_e69.py) and tests written after registration. Pre-run check at full settings on test seed 0, N = 2048, kernels only (no networks): G1 rel diff 2.9e-6 (pass), G2 exact for all four kernels. That check printed seed 0's kernel and reference errors at every level BEFORE the jobs ran, so P2 (kernel part), P3 and P4 were partly seen for one seed of sixteen cells: true_401 at t = 0.005 was 7e-4 (P3 asks > 1e-3), lmmse 0.55 at 0.005 vs 0.28 at 0.05, em_bp 0.145 vs 0.024, clean_energy 0.027 vs 0.009. No prediction was changed after seeing them; P1 and P5 involve the networks, which were not run.",
-  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749718 (e69); Slurm start estimates 11 Nov."
+  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749718 (e69); Slurm start estimates 11 Nov.",
+  "frozen_outputs": {
+    "outputs/hpc_E69/small_t.csv": "ff01c46afbb5308133ee7ae1379c5133bf745fae49e8624abc69ac0fe982b88b",
+    "outputs/hpc_E69/params_gate_cells.json": "730c4dabd257d921f9193904b792e8364d40ac313881e3cbc3d61a112dbd79b6"
+  },
+  "frozen_at": {
+    "hpc_E69": "2026-11-10T18:32:41Z"
+  },
+  "frozen_commit": {
+    "hpc_E69": "b18d3d17a67bb5bd2f7e0f3f4deae67d9c3137e3"
+  },
+  "frozen_run_commits": {
+    "hpc_E69": [
+      "25c05f9"
+    ]
+  },
+  "outcome": {
+    "read": "2026-11-10, tools/core/read_e69.py on the frozen hpc_E69 (job 749718, COMPLETED exit 0, empty .err); gates G1 (2.9e-6) and G2 (1.4e-8) passed.",
+    "P1": "FALSIFIED in two cells: em_bp below window_small in only 6/8 seeds at (N = 128, t = 0.0075) and (N = 2048, t = 0.005); 7-8/8 elsewhere. clean_energy below both networks in 8/8 everywhere; em_bp below mlp_small 8/8 everywhere.",
+    "P2": "CONFIRMED: every learned arm worse at t = 0.005 than at t = 0.05, both N.",
+    "P3": "FALSIFIED (as anticipated at registration): true_401's error at t = 0.005 is 7e-4, below the predicted 1e-3; it is below 1e-4 at t = 0.05.",
+    "P4": "CONFIRMED: lmmse 0.553 at t = 0.005 (above 0.3 and above 0.279 at t = 0.05).",
+    "P5": "FALSIFIED: the gap NARROWS at small t. N = 2048 window_small / em_bp is 4.87 at t = 0.05 and 1.30 at t = 0.005 (em_bp 0.035 -> 0.196, window 0.151 -> 0.240).",
+    "summary": "At very small t every learned score degrades and the EM kernels lose most of their lead over the window CNN (the clean-ML kernel keeps it: 0.035 vs 0.240 at N = 2048, t = 0.005). The paper's 401-point grid is still accurate to 7e-4 at t = 0.005."
+  }
 }

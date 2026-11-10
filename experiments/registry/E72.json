@@ -19,7 +19,29 @@
   "predeclared_analysis": "tools/core/read_e72.py: gates first, then P1-P4 as written; a failed or missing row counts against.",
   "seeds": "0-7",
   "budget_rule": "E64's network recipe; kernels frozen.",
-  "status": "REGISTERED 2026-11-09 ; deployed 25c05f9, submitted 9 Nov",
+  "status": "FROZEN and READ 2026-11-10 (P1-P4 CONFIRMED)",
   "registered": "2026-11-09",
-  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749719; Slurm start estimates 11 Nov."
+  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749719; Slurm start estimates 11 Nov.",
+  "frozen_outputs": {
+    "outputs/hpc_E72/small_t_field.csv": "ee6cef1ed148a8b727df366db03b5aa7f793b62c9ad3a56fd9ff3c6c9bbc1a27",
+    "outputs/hpc_E72/params_gate_cells.json": "c8463262465227caa2223648b577e923fee5f7dfa3a50143a9952ea55bfab278"
+  },
+  "frozen_at": {
+    "hpc_E72": "2026-11-10T18:32:41Z"
+  },
+  "frozen_commit": {
+    "hpc_E72": "b18d3d17a67bb5bd2f7e0f3f4deae67d9c3137e3"
+  },
+  "frozen_run_commits": {
+    "hpc_E72": [
+      "25c05f9"
+    ]
+  },
+  "outcome": {
+    "read": "2026-11-10, tools/core/read_e72.py on the frozen hpc_E72 (job 749719, COMPLETED exit 0, empty .err); gates G1 (3.9e-14) and G2 (2.0e-7) passed.",
+    "P1": "CONFIRMED: clean-data neural kernel below both retrained networks at every t <= 0.02, both N (N = 2048, t = 0.005: 0.032 vs window 0.194).",
+    "P2": "CONFIRMED: at N = 2048 the EM neural kernel below both networks at every t <= 0.02 (t = 0.005: 0.141 vs 0.194).",
+    "P3": "CONFIRMED: the shift mixture within 5% of the linear floor at every level (0.44 vs 0.45 at t = 0.005).",
+    "P4": "CONFIRMED: every learned arm worse at t = 0.005 than at t = 0.05."
+  }
 }
