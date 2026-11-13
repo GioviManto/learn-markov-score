@@ -29,5 +29,6 @@
   "status": "REGISTERED 2026-11-09 ; deployed 15010cf, submitted 9 Nov",
   "registered": "2026-11-09",
   "amendments_2026-11-09": "Pre-run: the full training sets have 398 (DTB3) and 913 (Milan) complete windows, not 397 and 912 as written; 'all' in the design means the full set, so the sizes are (32, 128, 398) and (32, 128, 512, 913). Descriptive D1 computed during the smoke run (data only, no model): DTB3 lag-1 0.9994, lag-2 partial -0.142; Milan lag-1 0.817, lag-2 partial -0.075.",
-  "deployment_2026-11-09": "15010cf-20261109T173459Z (hpc/.deploy_15010cf.env); submitted 2026-11-09 ~17:40 GMT: e73-regime 749831, e73-real 749832 (defq, 16 cpus, 23 h)."
+  "deployment_2026-11-09": "15010cf-20261109T173459Z (hpc/.deploy_15010cf.env); submitted 2026-11-09 ~17:40 GMT: e73-regime 749831, e73-real 749832 (defq, 16 cpus, 23 h).",
+  "amendment_2026-11-12": "Before any reading. Job e73-real (749832) stopped after 47 of 280 cells: in cell dtb3 seed 1 N = 398 (energy arm), BP lost all posterior mass while scoring one checkpoint on the validation bundle, and the uncaught FloatingPointError ended the job. Two changes, failure handling only: (1) a checkpoint whose validation BP loses all mass cannot be selected; (2) a fit that still raises FloatingPointError is a FAILED row (E33 amendment 3), which the registered reader already counts against every prediction. The 47 completed cells are unaffected (identical code path) and are kept; the job is resubmitted from a new deployment and resumes the rest. No prediction changed."
 }

@@ -73,8 +73,19 @@ def _energy_kernel(cfg, key):
                                    lr=cfg["energy_lr"], n_inner=cfg["energy_inner"], fresh_on_reject=bool(cfg["energy_fresh"]))
 
 
+def _score_or_inf(score, k):
+    """A checkpoint whose BP loses all mass on the validation bundle cannot be selected (amendment, 12 Nov 2026)."""
+    try:
+        v = score(k)
+    except FloatingPointError:
+        return np.inf
+    return v if np.isfinite(v) else np.inf
+
+
 def _select(saved, score):
-    curve = {it: score(k) for it, k in sorted(saved.items())}
+    curve = {it: _score_or_inf(score, k) for it, k in sorted(saved.items())}
+    if not np.isfinite(min(curve.values())):
+        raise FloatingPointError("BP lost all mass at every checkpoint on the validation bundle")
     best = min(curve, key=curve.get)
     return saved[best], {"checkpoint": best, "at_cap": int(best == max(saved)), "val_risk": curve[best],
                          "n_params": int(np.asarray(saved[best].theta).size)}
@@ -93,7 +104,7 @@ def _regime_bundle(tag, seed, n, G, W, log_k, log_mu):
     return out
 
 
-def _regime_cell(args):
+def _regime_cell_unguarded(args):
     cfg, seed, n, arm = args
     import torch
     torch.set_num_threads(int(cfg["torch_threads"]))
@@ -197,7 +208,7 @@ def _real_bundle(C, name, kind, seed):
     return out
 
 
-def _real_cell(args):
+def _real_cell_unguarded(args):
     cfg, name, seed, n, arm = args
     import torch
     torch.set_num_threads(int(cfg["torch_threads"]))
@@ -227,6 +238,30 @@ def _real_cell(args):
     rows = _rows(base, arm, pairs, {**info, "wall": time.perf_counter() - t0})
     print(f"  [E73 {name}] seed={seed} n={n:>4} {arm:7s} pooled={rows[0]['risk_pooled']:.4f}", flush=True)
     return rows
+
+
+def _failed(base, arm, exc):
+    """E33 amendment 3's rule: a fit that raises FloatingPointError is a FAILED row, and counts against."""
+    return [{**base, "arm": arm, "t": t, "failed": 1, "stop_reason": f"FloatingPointError: {exc}", "risk_pooled": np.nan}
+            for t in T_SCHEDULE]
+
+
+def _regime_cell(args):
+    try:
+        return _regime_cell_unguarded(args)
+    except FloatingPointError as exc:
+        _, seed, n, arm = args
+        print(f"  [E73 regime] seed={seed} n={n:>4} {arm:7s} FAILED: {exc}", flush=True)
+        return _failed({"part": "regime", "seed": seed, "n_chains": n}, arm, exc)
+
+
+def _real_cell(args):
+    try:
+        return _real_cell_unguarded(args)
+    except FloatingPointError as exc:
+        _, name, seed, n, arm = args
+        print(f"  [E73 {name}] seed={seed} n={n:>4} {arm:7s} FAILED: {exc}", flush=True)
+        return _failed({"part": "real", "series": name, "seed": seed, "n_chains": n}, arm, exc)
 
 
 # ---------------------------------------------------------------------------------------- parts
