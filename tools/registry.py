@@ -152,6 +152,20 @@ SCRIPTS["E75"] = "e75_grid_ablation.py"
 MAIN_CSV["hpc_E75_timing"] = "timing.csv"
 SCRIPTS["hpc_E75_timing"] = "e75_grid_ablation.py"
 
+# E80-E82 (13 Nov 2026, the review experiments): one directory per concurrent job (N-27).
+_E80_DIRS = {f"hpc_E80_n{n}": "nets.csv" for n in (2048, 8192, 32768, 131072)}
+OUTPUT_DIRS["E80"] = "hpc_E80_n2048"
+MAIN_CSV.update(_E80_DIRS)
+SCRIPTS.update({d: "e80_nets_at_best.py" for d in _E80_DIRS})
+_E81_DIRS = {"hpc_E81_ar2": "arms.csv", "hpc_E81_regime": "regime.csv"}
+OUTPUT_DIRS["E81"] = "hpc_E81_ar2"
+MAIN_CSV.update(_E81_DIRS)
+SCRIPTS.update({d: "e81_bp_residual.py" for d in _E81_DIRS})
+_E82_DIRS = {"hpc_E82_check": "gates.csv", "hpc_E82_s0": "arms.csv", "hpc_E82_s4": "arms.csv"}
+OUTPUT_DIRS["E82"] = "hpc_E82_s0"
+MAIN_CSV.update(_E82_DIRS)
+SCRIPTS.update({d: "e82_tree.py" for d in _E82_DIRS})
+
 def inspect(out_id: str) -> dict:
     """Provenance of one output directory; `dirty` lists only uncommitted files ON THE CODE PATH
     (the static import closure of the experiment script, tools/provenance_gate.import_closure)."""

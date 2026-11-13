@@ -1,0 +1,30 @@
+{
+  "id": "E80",
+  "script": "experiments/e80_nets_at_best.py",
+  "hypothesis": "Registered after a senior-reviewer reading of the paper draft (13 Nov 2026, the user: 'review it as a senior reviewer, solve all the weak points'). Two weak points share one experiment. (1) The Laplace-chain figure compares the kernels with a global MLP and a one-layer window CNN under E03's recipe (constant learning rate, no weight averaging, 32,000 steps). In E58 every MLP fit at N >= 8192 and 69-81% of the window fits ended on their last checkpoint, so the flat network curves at large N may be a training budget, not a limit. Are the kernels still ahead when the networks are trained as well as we can train them, and how much more data does the best network need? (2) The draft says the window CNN's plateau at 0.12 'is the locality limit'. E15 (frozen 18 Sep) computed the exact limit of a radius-4 window on this chain: 0.030. The plateau is four times above it, so it should move with capacity and training.",
+  "design": "Laplace chain (rho 0.85, L = 32), E03's training, validation and test bundles (exp31-train/val/test), so every row pairs by seed with the frozen E02a, E03, E56, E58 and E70 rows. Seeds 0-3. N in {2048, 8192, 32768, 131072} clean sequences. Networks, all by standard denoising score matching on the clean sequences with fresh noise at every step, under E55's recipe (markov_score.unet_ddpm.train_dsm: Adam, linear warm-up 1000 steps, gradient clip 1, EMA of the weights with decay 0.999, batch 128, the twelve frozen levels, noise prediction), 2^17 = 131072 steps, the EMA network saved on the half-octave ladder from 2^9; two learning rates, 1e-3 and 3e-4, both trained for every cell. Arms: mlp_h128 (the paper's global MLP, 26,016 parameters) and mlp_h512; window_r4_w64 (the paper's window CNN, 5,505 parameters), window_r4_w256 and window_r8_w256; tcn_c64 (dilations 1, 2, 4, 8); bigru_h32 (E03's best network) and bigru_h128. Selection, as for every arm of the paper: the (learning rate, checkpoint) with the lowest validation error against the exact score, all sites. Kernel arms at N = 131072 only (E58 stops at 32768): the neural kernel (width 16, fresh_on_reject) and the C = 8 mixture by clean-data maximum likelihood, E58's code unchanged, plus the linear floor. Estimand: E03's pooled relative score error on the test bundle, all sites, and the error at each level. References, frozen and not rerun: E02a em_bp (the mixture by EM, N <= 2048), E56 energy (neural kernel by EM, N <= 2048), E70 energy_h16 and E58 mixture_clean (clean data, N <= 32768), E03's six networks (N <= 2048), E58's MLP and window CNN (N <= 32768), E15's exact window floors (radius 4: 0.0299, radius 8: 0.0066, pooled over the twelve levels).",
+  "gates": {
+    "G1": "Pairing: the test-bundle hash of every E80 row equals the frozen E03 hash of the same seed (the cluster builds the same bundles).",
+    "G2": "Coverage: every (N, seed, arm, learning rate) cell has a row; a missing or failed cell counts against the arm."
+  },
+  "predeclared_predictions": {
+    "P1": "At N = 2048 every network arm (best learning rate) is above E02a's mixture learned by EM from noisy data, in each of the four seeds (paired by seed).",
+    "P2": "The best network (the arm with the lowest seed-mean error at that N) first falls below the mixture-EM error at N = 2048 (seed mean of seeds 0-3) at N = 32768 or 131072, not at 8192: it needs at least 16 times more sequences, and clean ones.",
+    "P3": "At N = 131072 the best network is still above the clean-data neural kernel at N = 2048 (E70 energy_h16, seed mean of seeds 0-3): 64 times more data does not close that gap.",
+    "P4": "The window plateau is not the locality limit: at N = 32768 window_r4_w256 has seed-mean error below 0.08 and above the exact radius-4 floor 0.0299.",
+    "P5": "The plateau is capacity, not training: under the new recipe the paper's window_r4_w64 at N = 32768 stays above 0.095 (within 20% of E58's 0.115).",
+    "P6": "The paper's MLP was still training: mlp_h128 under the new recipe at N = 32768 falls below 0.14 (E58: 0.178 with every fit at its cap)."
+  },
+  "descriptive": {
+    "D1": "Error against N for every arm, with the frozen kernel curves; the ratio best network / kernel at each N.",
+    "D2": "Error at each of the twelve levels for the best network and the kernels at N = 2048 and 32768.",
+    "D3": "Which learning rate and checkpoint were selected; the fraction of fits that end on the last checkpoint.",
+    "D4": "The window arms against E15's exact floors at each level."
+  },
+  "predeclared_analysis": "tools/core/read_e80.py: gates G1-G2 first, then P1-P6 exactly as worded, on seed means unless the prediction says 'each seed'; a failed or missing cell counts against. Nothing is tuned after the read; a falsified prediction is reported as such.",
+  "seeds": "0-3",
+  "budget_rule": "2^17 steps for every network; no arm gets more steps, another learning rate or another width after the read.",
+  "resources": "Bocconi HPC, CPU nodes (defq), one job per N, 16 CPUs each; about 360 CPU-hours estimated from laptop timings (bigru_h128 about 4 h per fit).",
+  "status": "REGISTERED 2026-11-13 (before any E80 code)",
+  "registered": "2026-11-13"
+}

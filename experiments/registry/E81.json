@@ -1,0 +1,28 @@
+{
+  "id": "E81",
+  "script": "experiments/e81_bp_residual.py",
+  "hypothesis": "Registered after a senior-reviewer reading of the paper draft (13 Nov 2026). The draft's main limit: BP with a first-order kernel assumes first-order Markov data, its advantage shrinks with the distance from a first-order chain and 'the networks win once this distance is relevant'; the repair (BP on pairs) needs the order to be known. A reviewer will ask what to do when the structure is only approximately right. Proposal: keep BP with a first-order kernel as the base score and let a network learn only the correction, eps_hat = eps_BP(x, t) + r_phi(x, eps_BP, t), trained by ordinary denoising score matching with the kernel frozen. The network's last layer starts at zero, so training starts exactly at BP. If this works the method is never much worse than BP on Markov data nor than the network on non-Markov data, and it needs no knowledge of the order.",
+  "design": "Two families of data that are not first-order Markov. (A) E62's second-order Laplace chains, phi2 in {0, 0.1, 0.2, 0.3, 0.4, 0.6}, lag-one correlation 0.85, unit variance, L = 32; E62's training streams and E62's validation and test bundles with the exact pair-state reference on 151 points, rebuilt from the same generator keys. (B) E73's hidden-regime chain (the noise scale switches between two persistent regimes; exact reference by BP on the doubled grid), E73's streams and bundles. Seeds 0-3, N in {512, 2048} clean sequences, the twelve frozen levels. Arms. first_clean: the C = 8 mixture as a first-order kernel fitted by clean-data maximum likelihood (E62's fit_first with clean = True), then BP on 401 points; this is the base of both hybrids. bigru: E03's best network (hidden 32, learning rate 1e-3, noise prediction), E03's recipe (Adam, batch 64, gradient clip 1, 32,000 steps, fresh noise). hybrid_bigru: the same BiGRU with a second input channel carrying eps_BP and its output added to eps_BP, last layer zero-initialised, same recipe; BP runs inside the training loop on every fresh batch. hybrid_window: the same construction on E03's window CNN (radius 4, width 64). window: E03's window CNN (frozen in E62 and E73 at these cells; rerun here so that all arms share the seeds). Checkpoints 0 (= BP exactly), 500, 1000, ..., 32000; selection as for every arm of E62: lowest validation error against the exact reference. Estimand: E03's pooled relative score error against the exact reference, all sites. References, frozen: E62's first (EM), pair (the exact-order repair), mlp, lmmse; E73's regime, first, energy, mlp, lmmse.",
+  "gates": {
+    "G1": "Zero start: at checkpoint 0 each hybrid's test error equals first_clean's to 1e-6 relative (the hybrid starts exactly at BP).",
+    "G2": "Pairing: the test-bundle hashes equal E62's (family A) and E73's (family B) frozen hashes for the same cell and seed."
+  },
+  "predeclared_predictions": {
+    "P1": "No harm on Markov data: at phi2 = 0, hybrid_bigru is within 10% of first_clean (seed means), both N.",
+    "P2": "Repair: at phi2 >= 0.3, and on the hidden-regime chain, hybrid_bigru is below first_clean in every seed, both N.",
+    "P3": "Never worse than the network: at every cell and N, hybrid_bigru is at most 1.05 times bigru (seed means).",
+    "P4": "Better than both in between: at phi2 in {0.1, 0.2} and N = 2048, hybrid_bigru is below both first_clean and bigru in at least 3 of 4 seeds.",
+    "P5": "BP's output gives a local network what its window hides: hybrid_window is below window at every cell and N (seed means)."
+  },
+  "descriptive": {
+    "D1": "Error against phi2 for first_clean, bigru, hybrid_bigru, hybrid_window, window, with E62's frozen pair and first (EM).",
+    "D2": "The selected checkpoint of each hybrid (0 means the correction was never used).",
+    "D3": "How much of the gap between first_clean and the exact-order kernel (pair) the hybrid closes."
+  },
+  "predeclared_analysis": "tools/core/read_e81.py: gates G1-G2, then P1-P5 as worded; a failed or missing cell counts against.",
+  "seeds": "0-3",
+  "budget_rule": "E03's recipe for every network arm; no extra steps or widths after the read.",
+  "resources": "Bocconi HPC, CPU nodes; bundles about 10 CPU-hours, arms about 100 CPU-hours.",
+  "status": "REGISTERED 2026-11-13 (before any E81 code)",
+  "registered": "2026-11-13"
+}

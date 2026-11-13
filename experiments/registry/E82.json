@@ -1,0 +1,30 @@
+{
+  "id": "E82",
+  "script": "experiments/e82_tree.py",
+  "hypothesis": "Registered after a senior-reviewer reading of the paper draft (13 Nov 2026). The draft's section title says 'a noisy Markov chain is a tree' and its limits say 'the graph must be a tree', but every experiment is a chain. A reviewer will ask whether anything beyond chains works. Test the simplest tree that is not a chain: a binary tree of depth 5 whose 32 leaves are the data and whose 31 internal nodes are never observed, with the SAME transition kernel as the paper's Laplace chain on every parent-child link. The leaves are not a Markov chain of any order (leaves far apart are tied through the root), so a window is not enough; the posterior given noisy leaves is still a tree, so BP with grid messages (up to the root, then down) is exact, and EM through that BP learns the kernel from noisy leaves alone.",
+  "design": "Tree: root a_0 ~ N(0, 1); child = rho * parent + Laplace noise, rho = 0.85, noise variance 1 - rho^2 (the Laplace chain's kernel); depth 5; the 32 leaves in left-to-right order are the observed sequence. Two leaves whose lowest common ancestor is h levels up have correlation rho^(2h). New module markov_score.tree_bp: upward and downward messages on the 401-point grid, the posterior mean of every leaf, the pair posterior of every parent-child link (the E-step) and the evidence. Reference score: tree BP with the true kernel. N in {128, 512, 2048} trees, seeds 0-7, the twelve frozen levels, 1024 validation and 2048 test trees per seed. Arms. tree_mixture: the C = 8 mixture kernel by EM through tree BP from one noisy view of each tree's leaves (E03's one-view interface), ladder to 600. tree_energy: the neural kernel (width 16, fresh_on_reject) by the same EM, ten Adam steps per M-step, ladder to 1200. chain_mixture: the paper's method used blindly, the C = 8 mixture as a first-order CHAIN kernel on the leaf sequence by EM through chain BP (the wrong graph). Networks, E03's recipe and winners, DSM on the clean leaves: mlp, window, tcn, bigru, transformer, unet. lmmse: the best linear denoiser from the exact leaf covariance. Selection: the checkpoint with the lowest validation error against the exact score, for every arm. Estimand: E03's pooled relative score error, all 32 leaves.",
+  "gates": {
+    "G1": "Gaussian closed form: with a Gaussian kernel on the same tree the leaves are jointly Gaussian with covariance rho^(2h); tree BP on 401 points must match the closed-form posterior mean to 1e-9 relative at every level.",
+    "G2": "Grid convergence on the Laplace tree: the score from 401 points against 801 points differs by less than 1e-3 relative at every level (it is 1e-5 on the chain).",
+    "G3": "EM is monotone: the evidence of the noisy training leaves never decreases along the mixture's EM iterations (tolerance 1e-9 per link)."
+  },
+  "predeclared_predictions": {
+    "P1": "tree_mixture is below the best network (lowest seed-mean among the six) in every seed, at every N.",
+    "P2": "tree_energy is below the best network in every seed at N = 2048.",
+    "P3": "The wrong graph costs more than a network: chain_mixture is above the best network at N = 2048 (seed means), and above tree_mixture in every seed at every N.",
+    "P4": "Among the networks the best at N = 2048 is one with global range (bigru, unet, tcn or transformer), not the window CNN and not the MLP.",
+    "P5": "The advantage is at least as large as on the chain: at N = 2048 the ratio best network / tree_mixture (seed means) is above 2.2, E03 and E02a's ratio on the chain."
+  },
+  "descriptive": {
+    "D1": "Error against N for every arm.",
+    "D2": "Error at each level for tree_mixture, chain_mixture, the best network and lmmse at N = 2048.",
+    "D3": "Seconds per EM iteration through tree BP against chain BP.",
+    "D4": "The fitted rho and the learned noise law against the Laplace law."
+  },
+  "predeclared_analysis": "tools/core/read_e82.py: gates G1-G3, then P1-P5 as worded; a failed or missing cell counts against.",
+  "seeds": "0-7",
+  "budget_rule": "Ladders as stated; E03's recipe for the networks; nothing is extended after the read.",
+  "resources": "Bocconi HPC, CPU nodes; about 90 CPU-hours.",
+  "status": "REGISTERED 2026-11-13 (before any E82 code)",
+  "registered": "2026-11-13"
+}
