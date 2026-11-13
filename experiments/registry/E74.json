@@ -16,8 +16,30 @@
   "predeclared_analysis": "tools/core/read_e74.py, written before any output: P1-P4 as written; a failed or missing row counts against.",
   "seeds": "0-7",
   "budget_rule": "E64's sampler and network recipe, unchanged.",
-  "status": "REGISTERED 2026-11-09 ; deployed 15010cf, submitted 9 Nov",
+  "status": "FROZEN and READ 2026-11-13 (P1, P2, P4 CONFIRMED; P3 FALSIFIED at N = 128)",
   "registered": "2026-11-09",
   "deployment_2026-11-09": "15010cf-20261109T173459Z (hpc/.deploy_15010cf.env); submitted 2026-11-09 ~17:40 GMT: e74 749834 (defq, 16 cpus, 23 h).",
-  "preview_2026-11-09": "Before the jobs ran, a laptop preview (seed 0, N = 2048, kernels only, 256 generated sequences, langevin and the field) was run to build the image figure. It printed seed 0's kernel metrics: switch rate exact 0.071 / oracle 0.071 / energy 0.067 / energy_clean 0.068 / mixture 0.134 on langevin; 0.118 / 0.123 / 0.128 / 0.123 / 0.177 on the field. So P3 and P4 were partly seen for one seed (networks not run). No prediction was changed."
+  "preview_2026-11-09": "Before the jobs ran, a laptop preview (seed 0, N = 2048, kernels only, 256 generated sequences, langevin and the field) was run to build the image figure. It printed seed 0's kernel metrics: switch rate exact 0.071 / oracle 0.071 / energy 0.067 / energy_clean 0.068 / mixture 0.134 on langevin; 0.118 / 0.123 / 0.128 / 0.123 / 0.177 on the field. So P3 and P4 were partly seen for one seed (networks not run). No prediction was changed.",
+  "frozen_outputs": {
+    "outputs/hpc_E74/generation.csv": "231a836319c4eae2dbd586a2f70e65ca991658edd6ba5c023005bfc08231247b",
+    "outputs/hpc_E74/params_gen.json": "6ce4ef52ab7d101a9e7315bfede39ec099de58e41c9dc38968eee8121b8578df"
+  },
+  "frozen_at": {
+    "hpc_E74": "2026-11-13T00:09:09Z"
+  },
+  "frozen_commit": {
+    "hpc_E74": "22491a0967e13ef387c91210332d27e4550176ad"
+  },
+  "frozen_run_commits": {
+    "hpc_E74": [
+      "15010cf"
+    ]
+  },
+  "outcome": {
+    "read": "2026-11-13, tools/core/read_e74.py on the frozen hpc_E74 (job 749834, COMPLETED exit 0).",
+    "P1": "CONFIRMED: the oracle sampler's sw2 is within 1.5 x exact-vs-exact on every cell.",
+    "P2": "CONFIRMED: at N = 128 the clean-data neural kernel has lower sw2 than every network on every cell (e.g. field 0.0841 vs window 0.1582, unet 0.1577).",
+    "P3": "FALSIFIED at N = 128: the clean-data neural kernel's sign-change-rate error is not below the best network's on the field (0.0079 vs mlp 0.0055) nor on langevin (0.0080 vs unet 0.0078); at N = 2048 it is (field 0.0022 vs 0.0038, langevin 0.0039 vs 0.0070).",
+    "P4": "CONFIRMED: on the field the shift mixture's sw2 is above the clean-data neural kernel's at both N (0.1253 vs 0.0841 at N = 128; 0.1053 vs 0.0498 at N = 2048)."
+  }
 }

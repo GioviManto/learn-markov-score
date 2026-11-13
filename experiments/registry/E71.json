@@ -16,7 +16,36 @@
   "predeclared_analysis": "tools/core/read_e71.py: gate P4 first, then P1-P3 on seed means; a failed or missing row counts against.",
   "seeds": "0-7",
   "budget_rule": "E30's and E56's ladders unchanged.",
-  "status": "REGISTERED 2026-11-09 ; deployed 25c05f9, submitted 9 Nov",
+  "status": "FROZEN and READ 2026-11-13 (P4 gate passed; P1, P2, P3 FALSIFIED)",
   "registered": "2026-11-09",
-  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749730 (n512), 749731 (n32,128); Slurm start estimates 11 Nov."
+  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749730 (n512), 749731 (n32,128); Slurm start estimates 11 Nov.",
+  "frozen_outputs": {
+    "outputs/hpc_E71_n128/views.csv": "8c54cdfe19d75f6737e69e262c567c6000e3d1d9970d2eae18fc8b554c556d4f",
+    "outputs/hpc_E71_n128/params_fit.json": "dc3dbdc72102844f91dcf5ecbf1872f7010f6238680afb4f4f741d6c941de9de",
+    "outputs/hpc_E71_n512/views.csv": "91da03bae9ea2307a36bd4a2ecd4c2d200d436c7039eaebf0daa11e41562e9b8",
+    "outputs/hpc_E71_n512/params_fit.json": "08a0ad65c539ac668548b20318cca5457eac33a002fe3c5f03d43ccb85b08102"
+  },
+  "frozen_at": {
+    "hpc_E71_n128": "2026-11-13T00:09:08Z",
+    "hpc_E71_n512": "2026-11-13T00:09:08Z"
+  },
+  "frozen_commit": {
+    "hpc_E71_n128": "22491a0967e13ef387c91210332d27e4550176ad",
+    "hpc_E71_n512": "22491a0967e13ef387c91210332d27e4550176ad"
+  },
+  "frozen_run_commits": {
+    "hpc_E71_n128": [
+      "25c05f9"
+    ],
+    "hpc_E71_n512": [
+      "25c05f9"
+    ]
+  },
+  "outcome": {
+    "read": "2026-11-13, tools/core/read_e71.py on the frozen hpc_E71_n128, hpc_E71_n512 (jobs 749730, 749731, COMPLETED exit 0); gate P4 passed (K = 1 reproduces E30's em_bp exactly).",
+    "P1": "FALSIFIED: the error does not fall monotonically with K: em_bp at N = 32 is 0.1020, 0.0540, 0.0608 for K = 1, 4, 12 (worse at 12 than at 4); every other (arm, N) falls.",
+    "P2": "FALSIFIED: diminishing returns fail for em_bp at N = 512 (gain 1->4 is 0.0075, 4->12 is 0.0094).",
+    "P3": "FALSIFIED: at N = 512 the neural kernel with K = 12 is 0.0235, 1.70 x E58's clean-data neural kernel (0.0138); limit 1.5.",
+    "summary": "Several noisy views help a lot (em_bp N = 512: 0.0361 -> 0.0192; neural kernel 0.0375 -> 0.0235), but not monotonically at the smallest N and not enough to close the gap to clean data."
+  }
 }

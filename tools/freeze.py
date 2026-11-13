@@ -76,6 +76,11 @@ def _registry_file(out_id: str) -> Path:
     # hpc_E25m_s4 -> E25, hpc_E25v3_s12 -> E25.
     # Shards: `_s<N>` (E25, E30 split by seed) or `_<arch>` (E31 split by architecture).
     # Every shard freezes into the one registry entry; frozen_outputs is keyed by directory.
+    # From E70 on, a directory named hpc_E<id>_<anything> belongs to experiment E<id>, even when it re-runs an older driver
+    # (E70 refits E55/E56/E58 with a fix: its outputs must not be filed under those frozen experiments).
+    m = re.match(r"^hpc_(E[7-9]\d)_", out_id)
+    if m and (REG / f"{m.group(1)}.json").exists():
+        return REG / f"{m.group(1)}.json"
     m = re.match(r"^(?:hpc_)?(E\d+)[a-z0-9]*_(?:s\d+|[a-z]+)$", out_id)
     if m and (REG / f"{m.group(1)}.json").exists():
         return REG / f"{m.group(1)}.json"

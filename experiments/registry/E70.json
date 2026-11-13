@@ -17,8 +17,73 @@
   "predeclared_analysis": "tools/core/read_e70.py (written before the read): pairs each refit row with the frozen original by (experiment, cell, seed, N), applies P1-P4 as written; a missing or failed row counts against.",
   "seeds": "as the originals",
   "budget_rule": "identical to the originals",
-  "status": "REGISTERED 2026-11-09 ; deployed 25c05f9, submitted 9 Nov",
+  "status": "FROZEN and READ 2026-11-13 (P1, P2, P4 CONFIRMED; P3 FALSIFIED)",
   "registered": "2026-11-09",
   "amendments_2026-11-09": "Pre-run (no E70 output exists): reading the ORIGINAL fits with the reader showed that the registered stall signature (final_lr < 1e-10 and error > 0.8 x floor) flags only 3 of 304 original neural-kernel fits, while final_lr < 1e-10 alone flags 47 (mostly converged, healthy fits) and the worst Laplace outliers (E58 energy_h16, N = 8192, seeds 1 and 8, 0.12-0.13 against a median of 0.0045) have normal step sizes. P1-P4 are unchanged. Added D3 (descriptive): the number of fits above 3 times their (source, cell, N) seed median, before and after the fix; P2 already tests what the figures need.",
-  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749721/749723 (lap EM), 749724/749725 (clean lap), 749726/749727 (clean field), 749729 (field EM, compute); Slurm start estimates 11 Nov."
+  "deployment_2026-11-09": "25c05f9-20261109T171342Z (hpc/.deploy_25c05f9.env); submitted 2026-11-09 ~17:15 GMT: jobs 749721/749723 (lap EM), 749724/749725 (clean lap), 749726/749727 (clean field), 749729 (field EM, compute); Slurm start estimates 11 Nov.",
+  "frozen_outputs": {
+    "outputs/hpc_E70_lap_em_s0/kernels.csv": "13960d1c0eac50e5dcf358374128310575213c9bc82241b4c18a53a3a9ba2062",
+    "outputs/hpc_E70_lap_em_s0/params_fit.json": "b4e08055e27ebea54d0eb0d459729520e8162299842f8f5b8e74674c92e59032",
+    "outputs/hpc_E70_lap_em_s8/kernels.csv": "6ab1bd630105aa8943dbf928bfab050dccf211d3905ed602e27f47335d1b5537",
+    "outputs/hpc_E70_lap_em_s8/params_fit.json": "c98b3ebb1e3766f96d53ba4356617c179f90b6b40486d45906c29ddd0c06e5ee",
+    "outputs/hpc_E70_clean_lap_s0/kernels.csv": "81959631d085cc363a5bbcbd2be42c43d390f56db51636f5933f2d8077ce6409",
+    "outputs/hpc_E70_clean_lap_s0/params_kernels.json": "1534fc928c236ee48b2b9471848da21a7ba54d48539c67872f0183c4826dff05",
+    "outputs/hpc_E70_clean_lap_s8/kernels.csv": "1c4c9b6f1031d2cdc2166ae69fd892e65fc92b1f8f7ce5359cb92419b2babf5e",
+    "outputs/hpc_E70_clean_lap_s8/params_kernels.json": "28fcc08671e913e4b025451b168d0ae90f3b46fff8016eba9755d454d85d0d11",
+    "outputs/hpc_E70_clean_T0.3_h1_L32/kernels.csv": "2c0f6af8f45f5e17e0e60dd3b571376c9f6e4357c26bb8b40b413c52fa745d7d",
+    "outputs/hpc_E70_clean_T0.3_h1_L32/params_kernels.json": "8e516e4a1a425f594ba8db19297a6e91460240ba3a6eb82c5fe62fcfe13fbd55",
+    "outputs/hpc_E70_clean_T1_iso_L32/kernels.csv": "690b2b41ada406a7949b20831a8bbaec23744e22e8f20da094fd3f520a69b8cf",
+    "outputs/hpc_E70_clean_T1_iso_L32/params_kernels.json": "4c7a8d0d01d466f88be800ddda6e1d56f8d09685e93ae44d508fbdedf882e26d",
+    "outputs/hpc_E70_field_em/kernels.csv": "9b39e3528cd67ccb8b18ab94571af087732ee58b15d6ed12b409d9e18ab9ded6",
+    "outputs/hpc_E70_field_em/params_energy.json": "015f58c088e60df745afcd52473524becf313c1b1f63de5d59955a0aa0465f56"
+  },
+  "frozen_at": {
+    "hpc_E70_lap_em_s0": "2026-11-13T00:09:38Z",
+    "hpc_E70_lap_em_s8": "2026-11-13T00:09:38Z",
+    "hpc_E70_clean_lap_s0": "2026-11-13T00:09:39Z",
+    "hpc_E70_clean_lap_s8": "2026-11-13T00:09:39Z",
+    "hpc_E70_clean_T0.3_h1_L32": "2026-11-13T00:09:40Z",
+    "hpc_E70_clean_T1_iso_L32": "2026-11-13T00:09:41Z",
+    "hpc_E70_field_em": "2026-11-13T00:09:42Z"
+  },
+  "frozen_commit": {
+    "hpc_E70_lap_em_s0": "22491a0967e13ef387c91210332d27e4550176ad",
+    "hpc_E70_lap_em_s8": "22491a0967e13ef387c91210332d27e4550176ad",
+    "hpc_E70_clean_lap_s0": "22491a0967e13ef387c91210332d27e4550176ad",
+    "hpc_E70_clean_lap_s8": "22491a0967e13ef387c91210332d27e4550176ad",
+    "hpc_E70_clean_T0.3_h1_L32": "22491a0967e13ef387c91210332d27e4550176ad",
+    "hpc_E70_clean_T1_iso_L32": "22491a0967e13ef387c91210332d27e4550176ad",
+    "hpc_E70_field_em": "22491a0967e13ef387c91210332d27e4550176ad"
+  },
+  "frozen_run_commits": {
+    "hpc_E70_lap_em_s0": [
+      "25c05f9"
+    ],
+    "hpc_E70_lap_em_s8": [
+      "25c05f9"
+    ],
+    "hpc_E70_clean_lap_s0": [
+      "25c05f9"
+    ],
+    "hpc_E70_clean_lap_s8": [
+      "25c05f9"
+    ],
+    "hpc_E70_clean_T0.3_h1_L32": [
+      "25c05f9"
+    ],
+    "hpc_E70_clean_T1_iso_L32": [
+      "25c05f9"
+    ],
+    "hpc_E70_field_em": [
+      "25c05f9"
+    ]
+  },
+  "outcome": {
+    "read": "2026-11-13, tools/core/read_e70.py on the frozen hpc_E70_* (jobs 749721, 749723-749727, 749729, all COMPLETED exit 0).",
+    "P1": "CONFIRMED: no refitted fit ends stalled (final_lr < 1e-10 with error above 0.8 x the linear floor); the originals had 3.",
+    "P2": "CONFIRMED: seed means within 15% of medians for every (arm, cell, N); the 7 outliers of the original fits are gone (0).",
+    "P3": "FALSIFIED: only 64.8% of (seed, N) pairs where the original did not stall are within 10% of the original (needed 80%): the fix changes more than the stalled fits, because a rejected step now restarts Adam fresh and the optimisation path differs.",
+    "P4": "CONFIRMED: on the Laplace chain the refitted EM neural kernel is within 1.15 x the mixture at N = 2048 and below the MLP and window CNN in 16/16 at every N.",
+    "summary": "Stall-fix refits remove every stalled fit and every mean-vs-median outlier; the headline claims survive with means (see the reader's table for the refit errors)."
+  }
 }
