@@ -329,6 +329,8 @@ cmd_for() {
     # E75 (10 Nov 2026, registry E75.json): the grid ablation's citable timing. Submit with MSD_HPC_EXCLUSIVE=1
     # MSD_HPC_THREADS=1 (single-thread BP time per sequence; the other parts run on the laptop).
     e75-timing)  echo "e75_grid_ablation.py --only timing --output-dir {OUT}/E75_timing";;
+    # the laptop run was abandoned on 12 Nov (the user's laptop is unavailable): bundles, oracle and learned run here, 4 h.
+    e75-main)    echo "e75_grid_ablation.py --only bundles,oracle,learned --output-dir {OUT}/E75";;
     # E65 (3 Nov 2026, registry E65.json): kernel refits by seed half (the 30-job cap), the networks in one job (N-27).
     e65-k-h0|e65-k-h8)
       local s0=${1#e65-k-h}
