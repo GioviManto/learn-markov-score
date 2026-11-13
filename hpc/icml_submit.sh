@@ -353,6 +353,19 @@ cmd_for() {
       local seeds; seeds=$(for ((i = s0; i < s0 + 4; i++)); do printf "%d, " $i; done)
       echo "e67_vector_state.py --only kernels --set 'seeds=($seeds)' --output-dir {OUT}/E67_k_h$s0";;
     e67-nets)    echo "e67_vector_state.py --only nets --output-dir {OUT}/E67_nets";;
+    # E80-E82 (13 Nov 2026, registries E80.json-E82.json): the review experiments. One directory per job (N-27).
+    # E80: the networks at their best on the Laplace chain, one job per training size (16 CPUs each).
+    e80-n2048)   echo "e80_nets_at_best.py --only nets --set 'sizes=(2048,)' --output-dir {OUT}/E80_n2048";;
+    e80-n8192)   echo "e80_nets_at_best.py --only nets --set 'sizes=(8192,)' --output-dir {OUT}/E80_n8192";;
+    e80-n32768)  echo "e80_nets_at_best.py --only nets --set 'sizes=(32768,)' --output-dir {OUT}/E80_n32768";;
+    e80-n131072) echo "e80_nets_at_best.py --only kernels,nets --set 'sizes=(131072,)' --output-dir {OUT}/E80_n131072";;
+    # E81: BP plus a learned correction, on E62's second-order chains and on E73's hidden-regime chain.
+    e81-ar2)     echo "e81_bp_residual.py --only bundles,arms --output-dir {OUT}/E81_ar2";;
+    e81-regime)  echo "e81_bp_residual.py --only regime --output-dir {OUT}/E81_regime";;
+    # E82: the binary tree with hidden internal nodes; the gates in their own directory, the arms by seed half.
+    e82-check)   echo "e82_tree.py --only check --output-dir {OUT}/E82_check";;
+    e82-s0)      echo "e82_tree.py --only bundles,arms --set 'seeds=(0, 1, 2, 3)' --output-dir {OUT}/E82_s0";;
+    e82-s4)      echo "e82_tree.py --only bundles,arms --set 'seeds=(4, 5, 6, 7)' --output-dir {OUT}/E82_s4";;
     e57-kern-*|e57-nets-*)
       local rest=${1#e57-}; local part=${rest%%-*}; local chain=${rest#*-}; local only=nets extra=""
       if [[ $part == kern ]]; then

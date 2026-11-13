@@ -23,6 +23,7 @@
   "seeds": "0-3",
   "budget_rule": "E03's recipe for every network arm; no extra steps or widths after the read.",
   "resources": "Bocconi HPC, CPU nodes; bundles about 10 CPU-hours, arms about 100 CPU-hours.",
-  "status": "REGISTERED 2026-11-13 (before any E81 code)",
-  "registered": "2026-11-13"
+  "status": "REGISTERED 2026-11-13 (before any E81 code); code and tests written 13 Nov",
+  "registered": "2026-11-13",
+  "seen_before_run_2026-11-13": "Laptop, before any registered fit: one PILOT on development seed 10000 (never a confirmatory seed), reduced on every axis (N = 512, 4,000 steps instead of 32,000, 201 grid points, 256 validation and test chains, phi2 in {0, 0.4}). Pooled errors: phi2 = 0: first_clean 0.0078, bigru 0.0910, window 0.1327, hybrid_bigru 0.0078 and hybrid_window 0.0078 (both selected checkpoint 0, i.e. BP untouched); phi2 = 0.4: first_clean 0.2310, bigru 0.1126, window 0.1708, hybrid_bigru 0.0913, hybrid_window 0.0943. The pilot showed that the code runs and that the direction of P2 and P5 is plausible; no prediction, arm, threshold or setting was changed after it."
 }

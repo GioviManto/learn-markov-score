@@ -25,6 +25,7 @@
   "seeds": "0-7",
   "budget_rule": "Ladders as stated; E03's recipe for the networks; nothing is extended after the read.",
   "resources": "Bocconi HPC, CPU nodes; about 90 CPU-hours.",
-  "status": "REGISTERED 2026-11-13 (before any E82 code)",
-  "registered": "2026-11-13"
+  "status": "REGISTERED 2026-11-13 (before any E82 code); code and tests written 13 Nov",
+  "registered": "2026-11-13",
+  "seen_before_run_2026-11-13": "Laptop, before any registered fit: (1) unit tests of markov_score.tree_bp (Gaussian closed form to 1e-9 for means, variances and evidence at depths 1, 3, 5; equality with a brute-force sum over all seven nodes of a depth-2 Laplace tree to 1e-12; EM monotone on a toy set); (2) one --quick smoke run (grid 101 against 201, 32 trees), where G1 read 1e-15 and G2 read 7e-3 at t = 0.05 on those coarse grids; the registered G2 compares 401 with 801 points and was not run; (3) timing at N = 2048 on 401 points: tree E-step 2.9 s, chain E-step 1.7 s, mixture M-step 1.6 s, neural M-step 2.1 s. No error of any arm at registered settings was seen."
 }

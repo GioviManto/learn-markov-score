@@ -25,6 +25,7 @@
   "seeds": "0-3",
   "budget_rule": "2^17 steps for every network; no arm gets more steps, another learning rate or another width after the read.",
   "resources": "Bocconi HPC, CPU nodes (defq), one job per N, 16 CPUs each; about 360 CPU-hours estimated from laptop timings (bigru_h128 about 4 h per fit).",
-  "status": "REGISTERED 2026-11-13 (before any E80 code)",
-  "registered": "2026-11-13"
+  "status": "REGISTERED 2026-11-13 (before any E80 code); code and tests written 13 Nov",
+  "registered": "2026-11-13",
+  "seen_before_run_2026-11-13": "Laptop, before any E80 fit: (1) the frozen anchors used to word the predictions (E03 best network bigru 0.059 at N = 2048; E02a mixture by EM 0.0260 median / 0.0231 mean over 16 seeds and 0.0199 mean over seeds 0-3; E70 clean neural kernel 0.0071 at N = 2048 over seeds 0-3; E58 window CNN 0.115 and MLP 0.178 at N = 32768 with 69% and 100% of fits on the last checkpoint; E15 exact radius-4 floor 0.0299); (2) single-thread step times at batch 128 on a loaded laptop (bigru_h32 35 ms, bigru_h128 112 ms, tcn_c64 71 ms, window_r4_w256 38 ms, window_r8_w256 40 ms, window_r4_w64 10 ms); (3) one --quick smoke run (64 steps, N = 32), which says nothing about the predictions. The 12-million-parameter DDPM U-Net of E55 is NOT an arm: it needs a GPU (0.5-4.7 s per step on a CPU thread) and the GPU queues held 150+ pending jobs on 13 Nov; stated as a limit of E80, not run."
 }
