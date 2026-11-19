@@ -1,0 +1,24 @@
+{
+  "id": "E91",
+  "script": "experiments/e58_clean_kernel.py",
+  "hypothesis": "23 of E58's 576 clean neural-kernel fits stalled near their initialisation (step halving drove the learning rate to 1e-18). They force medians in fig_results and falsified E85 P1 and the seed mean of E86 P2. E70 introduced the fix (restart Adam after a rejected step, fresh_on_reject). Registered rule: a clean fit is STALLED if its final learning rate is below 1e-10 or its test error is within 5% of the best linear denoiser's while the ideal (true-kernel) error is below half of it. Rerun every stalled width-16 fit of the paper's two cells with fresh_on_reject; if still stalled, restart from a new initialisation (restart index 1, then 2) and keep the restart with the lowest validation error. Do the seed means then agree with the medians?",
+  "design": "E58's driver, cells laplace and T0.3_h1_L32, arm energy_h16, only the (seed, n) pairs flagged STALLED by the rule applied to the frozen E58 rows (listed by tools/core/e91_stalled.py before submission); energy_fresh=True; restart index enters the init tag only when > 0 (index 0 reproduces E58's initialisation).",
+  "gates": {
+    "G1": "The stalled list is computed from frozen E58 rows by the registered rule and written before submission."
+  },
+  "predeclared_predictions": {
+    "P1": "Every rerun ends not STALLED.",
+    "P2": "With the reruns in place of the stalled fits, the seed-mean ratio EM neural kernel / clean neural kernel at n = 8192 (E86) is above 2 (P2 of E86 restated).",
+    "P3": "With the reruns in place, E85 P1 holds: the clean neural kernel is below the transformer and the BiGRU at every n on the field, in every seed."
+  },
+  "descriptive": {
+    "D1": "Before/after table of the replaced fits."
+  },
+  "predeclared_analysis": "tools/core/read_e91.py: G1, P1-P3 as worded.",
+  "seeds": "the stalled (seed, n) pairs",
+  "budget_rule": "At most two restarts per stalled fit.",
+  "resources": "Bocconi HPC defq, 16 CPUs.",
+  "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
+  "status": "REGISTERED 2026-11-20 (before any E91 code)",
+  "registered": "2026-11-20"
+}

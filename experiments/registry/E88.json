@@ -1,0 +1,31 @@
+{
+  "id": "E88",
+  "script": "experiments/e88_spikefinder.py",
+  "hypothesis": "Jerome's email of 17 Nov asks for calcium imaging. E84 is synthetic. Here the real thing: fluorescence is a noisy view of the calcium concentration, F = c + sigma z, so a fluorescence trace is the calcium chain already at a finite diffusion time t0 = log(1 + sigma^2)/2 after scaling by (1 + sigma^2)^(-1/2). EM through grid BP can learn the calcium kernel from fluorescence alone, and BP then gives (i) the score of the diffused fluorescence at every level, scored by the held-out DSM loss (no exact score exists on real data, E87 showed the DSM loss ranks models like the score error), (ii) the held-out likelihood, (iii) the posterior of c, hence spike inference against the electrophysiology recorded at the same time.",
+  "design": "Data: the public Spikefinder training set (Berens et al. 2018, PLoS Comput Biol), spikefinder.train.zip from s3.amazonaws.com/neuro.datasets/challenges/spikefinder/ (35,290,716 bytes; SHA-256 recorded at download), ten datasets {k}.train.calcium.csv / {k}.train.spikes.csv at 100 Hz, one column per neuron, NaN-padded. Kept out of git; path in MSD_SPIKEFINDER_DIR. Preprocessing, fixed here: per neuron drop the NaN tail; average blocks of 4 samples (25 Hz; spikes summed); subtract a centred rolling 10th percentile over 30 s (750 samples); divide by the standard deviation of the result; noise sd sigma from the Welch periodogram (nperseg 256), sigma^2 = mean density over [fs/4, fs/2] times fs/2, clipped to [0.05, 0.95]. Windows: non-overlapping, d = 32 sites (1.28 s). Splits (seeds 0, 1): per dataset a permutation of its neurons (tag e88-split) puts ceil(30%) of them in test; validation = 512 windows of training neurons (tag e88-val), disjoint from the training windows; training sets of n in (256, 2048) windows drawn from the rest (tag e88-train; fewer if the dataset has fewer, recorded); test = up to 2048 windows of the test neurons (tag e88-test). Arms. Kernels learned by EM through grid BP on the scaled fluorescence (one noisy view per window at its neuron's t0; half-width 14, 561 points): gauss (Gaussian chain), mixture (C = 8 shift mixture, E02a's, ladder to 1200), energy (width-16 neural kernel, E56's ladder, fresh_on_reject); selection on the validation DSM loss. Networks trained by DSM on the fluorescence windows (the clean data of a diffusion model of fluorescence): window CNN (E03's winner) and BiGRU (hidden 32), E03's recipe and ladder to 32,000 steps, selection on the validation DSM loss. Metrics on test windows: M1 DSM loss, y = alpha_s F + sqrt(Delta_s) xi at E03's twelve levels, one fixed draw (tag e88-test-noise); for a kernel, BP on c with emission variance alpha_s^2 sigma^2 + Delta_s gives the score of y. M2 held-out negative log-likelihood per site of the scaled fluorescence at t0 (kernels). M3 spike inference on whole test traces: r_k = (E[c_k|F] - E[c_(k-1)|F])_+ from BP at t0, Pearson correlation with the spike counts per 40 ms bin, per test neuron; baselines: raw (F_k - F_(k-1))_+ and a nonnegative deconvolution with one exponential decay per neuron (OASIS, Friedrich et al. 2017, our implementation, decay from the lag-1 autocorrelation of F corrected for sigma, no sparsity penalty).",
+  "gates": {
+    "G1": "Data: SHA-256 of the zip recorded; every dataset has at least 3 neurons and 300 windows after preprocessing; spikes and calcium have equal length per neuron.",
+    "G2": "Preprocessing: on E84's synthetic calcium_a chains with known imaging noise sd 0.3 (standardised units), the sigma estimate is within 15% of the truth (median over 64 traces of 3000 sites).",
+    "G3": "EM monotone: no fit's log-likelihood decreases by more than 1e-6 per iteration (mixture, gauss)."
+  },
+  "predeclared_predictions": {
+    "P1": "Data efficiency in the DSM loss: at n = 256 the energy kernel's test DSM loss is below both networks' in at least 7 of 10 datasets (seed means).",
+    "P2": "Non-Gaussian structure is real: at n = 2048 the energy kernel's test DSM loss is below the Gaussian chain's in every dataset (seed means).",
+    "P3": "Likelihood: at n = 2048 both the energy kernel and the mixture have a lower held-out NLL per site than the Gaussian chain in every dataset (seed means).",
+    "P4": "Spikes: pooled over all test neurons of both seeds, the median correlation of the energy kernel (n = 2048) is above the Gaussian chain's and above raw differencing.",
+    "P5": "Spikes against a standard method: the same median is at least the OASIS median minus 0.05."
+  },
+  "descriptive": {
+    "D1": "Test DSM loss against n per dataset and arm.",
+    "D2": "Learned kernels K(c'|c) at n = 2048 for two datasets of different indicators.",
+    "D3": "Spike correlation per dataset (median over test neurons) for every method.",
+    "D4": "sigma and t0 per dataset."
+  },
+  "predeclared_analysis": "tools/core/read_e88.py: G1-G3 and P1-P5 as worded; a failed or missing cell counts against.",
+  "seeds": "0, 1 (neuron splits)",
+  "budget_rule": "The ladders above; nothing is extended after the read.",
+  "resources": "Bocconi HPC defq/compute, one job per group of datasets, 16 CPUs.",
+  "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
+  "status": "REGISTERED 2026-11-20 (before any E88 code)",
+  "registered": "2026-11-20"
+}

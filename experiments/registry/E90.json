@@ -1,0 +1,25 @@
+{
+  "id": "E90",
+  "script": "experiments/e86_em_large_n.py",
+  "hypothesis": "E86 at n = 8192 was budget-limited: the mixture stopped at its 1200-iteration cap in 7 of 8 seeds with the validation error still falling, the neural kernel was censored in 4 of 8. Give EM four times the budget: does the EM error at n = 8192 keep falling below n = 2048's, and does the price of noisy data shrink?",
+  "design": "E86's n = 8192 cell unchanged (same tags, bundles, selection) except the ladders: mixture to 4800 (adds 1600, 2400, 3200, 4800), neural kernel to 7200 (adds 3200, 4800, 7200). Seeds 0-7. Same driver (e86_em_large_n.py) with overrides; output E90_n8192.",
+  "gates": {
+    "G1": "At every checkpoint up to E86's caps the kept error equals E86's row within 1e-9 (same seeds, same path)."
+  },
+  "predeclared_predictions": {
+    "P1": "The mixture at n = 8192 ends below E02a's mixture at n = 2048 in at least 7 of 8 seeds (pooled relative error and excess DSM loss).",
+    "P2": "At most 3 of 8 mixture fits and at most 2 of 8 neural-kernel fits end on the new cap.",
+    "P3": "The neural kernel (EM) at n = 8192 has a lower seed-median error than at n = 2048 (E56)."
+  },
+  "descriptive": {
+    "D1": "Validation curves to the new caps.",
+    "D2": "fig_results (a) EM points at 8192 replaced by E90."
+  },
+  "predeclared_analysis": "tools/core/read_e90.py: G1, P1-P3 as worded.",
+  "seeds": "0-7",
+  "budget_rule": "The ladders above; nothing is extended after the read.",
+  "resources": "Bocconi HPC compute partition (3-day limit), 16 CPUs.",
+  "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
+  "status": "REGISTERED 2026-11-20 (before any E90 code)",
+  "registered": "2026-11-20"
+}

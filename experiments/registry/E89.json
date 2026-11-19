@@ -1,0 +1,30 @@
+{
+  "id": "E89",
+  "script": "tools/core/e89_dsm_rescore.py",
+  "hypothesis": "Jerome's pen notes put L_DSM on every new axis (L_DSM against n with the Bayes loss below; L_DSM against phi2/phi1, 'EM vs nets'); the user's summary of the review: retire the relative score error and report the standard denoising (DSM) loss everywhere. With xi_hat = -sqrt(Delta_t) S_hat and the per-level sums sq_err = sum (S_hat - S)^2 and sq_ref = sum S^2 over M = chains x sites, the expected DSM loss at level t is exactly 1 - Delta_t (sq_ref - sq_err)/M, its Bayes value 1 - Delta_t sq_ref/M and the excess Delta_t sq_err/M (E[(xi - E[xi|y])^2] = 1 - E[E[xi|y]^2]). Every experiment that stores (t, sq_err, sq_ref) is converted with no new training; rows that kept only the pooled error are rescored from their stored theta on their regenerated test bundles. Does every claim of the paper survive the change of metric?",
+  "design": "Converted directly: E58 (clean kernels, MLP, window CNN, best linear; Laplace and Allen-Cahn), E56 (kernel families), E62 (second-order chains: first-order EM-BP, BP on pairs, MLP, window CNN), E81 (BiGRU, BP plus a learned correction), E83 (fGn), E85 (transformer, BiGRU on the field), E86 kernels, E80 (networks at their best). E55 (EM neural kernel on the field) stored per-level relative errors r_t: its excess is Delta_t r_t^2 sq_ref_t/M with sq_ref_t the mean over E58's eight field test bundles (an estimate, not its own bundle; stated). E87 measured the empirical DSM loss of E03's six networks directly (excess = network minus oracle on the same draws). Rescored from theta: E02a (C = 8 mixture by EM, Laplace, n 32-2048), E86 capacity (n = 8192), on E03's bundles regenerated from their tags; E60's field mixture if E33's bundles regenerate with matching hashes, else reported as missing. The paper's figures are redrawn in the DSM loss: raw L_DSM with the Bayes line where values differ visibly, the excess L_DSM - L_Bayes on a log axis otherwise.",
+  "gates": {
+    "G1": "The formula's Bayes loss on E58's Laplace bundle of seed 0 is within 1.5% of E87's empirical oracle DSM loss on the same bundle.",
+    "G2": "Every regenerated test bundle has the hash stored in its row.",
+    "G3": "Every rescored row reproduces its stored pooled relative error within 1e-6 (relative)."
+  },
+  "predeclared_predictions": {
+    "P1": "Laplace chain, n = 2048: the excess DSM loss of the mixture (EM) and of the neural kernel (EM) is below every network's (E58 MLP and window, E87 transformer, BiGRU, TCN, U-Net), seed medians.",
+    "P2": "Allen-Cahn, Theta = 0.3: at every n >= 512 the neural kernel (EM) has a lower excess DSM loss than the window CNN, the MLP, the transformer and the BiGRU (seed medians).",
+    "P3": "The price of noisy data is still there: at n = 2048 the excess of the neural kernel (EM) is above that of the clean-data neural kernel in both panels (seed medians).",
+    "P4": "Second-order chains (E62, n = 2048): the excess DSM loss of first-order EM-BP increases with phi2/phi1 over phi2 in {0, 0.1, 0.2, 0.3, 0.4, 0.6}; BP on pairs stays below the best network at every phi2 (seed medians).",
+    "P5": "Rankings are metric-free: across all converted (experiment, n, arm) medians, the Spearman correlation between excess DSM loss and relative score error is above 0.9."
+  },
+  "descriptive": {
+    "D1": "fig_results, fig_families, fig_nonmarkov in the DSM loss.",
+    "D2": "Summary figure panel: raw L_DSM against n on Allen-Cahn with the Bayes line.",
+    "D3": "L_DSM against phi2/phi1: first-order EM-BP, BP on pairs, BP plus a learned correction, networks."
+  },
+  "predeclared_analysis": "tools/core/read_e89.py: G1-G3, P1-P5 as worded; missing rows count against.",
+  "seeds": "as in each source experiment",
+  "budget_rule": "No training; rescoring only.",
+  "resources": "laptop.",
+  "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
+  "status": "REGISTERED 2026-11-20 (before any E89 code)",
+  "registered": "2026-11-20"
+}
