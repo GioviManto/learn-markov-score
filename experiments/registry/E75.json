@@ -1,28 +1,45 @@
 {
-  "id": "E75",
-  "script": "experiments/e75_grid_ablation.py",
-  "hypothesis": "The user's question (10 Nov 2026): BP on the 401-point grid costs ~7 ms per sequence for all twelve levels and a coarser grid is cheaper; how coarse can the grid be, and how does that depend on how rough the kernel is? A grid ablation across kernels from smooth to spiky: the score error of BP with the TRUE kernel against grid size (and the grid's half-width), at the twelve levels and at small t; the error of a LEARNED kernel (the neural energy kernel by clean ML) fitted and used on coarse grids; and the time per sequence. Existing pieces: E47 (the field, smooth: oracle error super-exponential in N_g, learned part never run), notebook 2 (Laplace refinement, laptop), E24/E40 (cost).",
-  "design": "KERNELS (lag-one correlation 0.85, variance 1, a_1 ~ N(0, 1), L = 32): gauss (GaussianAR1), bimodal (GaussianMixtureAR1, kappa 0.6; smooth, two-moded innovation), student (StudentTAR1, nu 4; heavy tails, smooth), laplace (LaplaceAR1; a kink), uniform (UniformAR1; two jumps), spiky (new priors.CombAR1: innovation an equal-weight comb of 5 Gaussian spikes at d x (-2..2), spike sd 0.04, d set for variance 1 - 0.85^2; 0.04 = one grid spacing at 401 points on [-8, 8]). LEVELS: E03's twelve (0.05 to 3) plus small t 0.005, 0.01, 0.02. REFERENCE: BP with the true kernel on half-width 12, spacing 0.01 (2401 points); gate G1 recomputes it at spacing 0.005 (4801 points) for seed 0 of every kernel. PART oracle (seeds 0-3, 128 test chains per kernel x seed x level): BP with the true kernel on half-width 8 at N_g in (21, 31, 41, 51, 71, 101, 151, 201, 301, 401, 601, 801, 1201); relative score error per level against the reference. PART halfwidth (same chains): fixed spacing 0.04, half-width in (3, 4, 5, 6, 8, 12). PART learned (seeds 0-3, N = 2048 clean training chains, 512 validation chains at the twelve levels, the oracle part's test chains): the neural energy kernel (width 16, fresh_on_reject, lr 1e-2, 10 inner steps) by clean-data maximum likelihood ON each grid N_g in (51, 101, 201, 401) (half-width 8), its own invariant law as the initial law, checkpoint on the ladder (10, 20, 40, 80, 160, 300, 600, 1000) by pooled validation risk against the reference; scored on the test chains against the reference at every level. PART timing: single-thread BP time per sequence for all twelve levels (B = 512, L = 32, best of 3) at every N_g of the oracle ladder; a laptop run is descriptive, the exclusive-node run (submit case e75-timing) is the citable one.",
-  "predeclared_predictions": {
-    "P1": "Smoothness orders the grid: with n*(kernel, t) the smallest N_g of the oracle ladder whose seed-mean relative score error at level t is <= 1e-3 (infinity if none), at t = 0.05: n*(gauss) <= n*(bimodal) <= n*(laplace) <= n*(uniform), and n*(spiky) >= 201.",
-    "P2": "Smooth kernels converge spectrally, rough ones do not: at N_g = 101, gauss and bimodal have seed-mean error <= 1e-6 at every level t >= 0.05; laplace and uniform have seed-mean error >= 1e-4 at t = 0.05.",
-    "P3": "Small noise needs a finer grid: for every kernel, n*(kernel, 0.005) >= 2 n*(kernel, 0.05) (an infinite n* satisfies it; two infinite values do not).",
-    "P4": "For a LEARNED kernel the grid stops mattering early: the neural kernel's pooled test error (seed mean) at N_g = 101 is within 15% of its error at N_g = 401 for gauss, bimodal, student and laplace, and more than 15% above it for spiky.",
-    "P5": "A coarse grid is much cheaper: on the exclusive node, BP time per sequence at N_g = 101 is at least 4 times smaller than at N_g = 401.",
-    "P6": "Heavy tails need a wide grid: at spacing 0.04 and half-width 4, student's pooled oracle error (seed mean, over the twelve levels) is at least 10 times gauss's."
-  },
-  "descriptive": {
-    "D1": "Oracle error against N_g per kernel and level (the ablation figure), with the reference's own gate value.",
-    "D2": "n*(kernel, t) at 1e-3 and 1e-4, and the speed-up time(401) / time(n*) it buys.",
-    "D3": "Oracle error against half-width per kernel.",
-    "D4": "Learned-kernel error against N_g, with its oracle error at the same N_g drawn in (estimation against discretisation)."
-  },
-  "predeclared_analysis": "tools/core/read_e75.py. Gates: G1 the reference (spacing 0.01) against spacing 0.005 on seed 0 of every kernel, pooled over levels, <= 1e-4 for gauss, bimodal, student, laplace and spiky (uniform reported: its jumps converge slowly); G2 one row per (part, kernel, seed, N_g or half-width, level). Seed means over seeds 0-3; a failed or missing row counts AGAINST every prediction it enters.",
-  "seeds": "0-3",
-  "budget_rule": "learned: the ladder to 1000 M-steps; no extension.",
-  "provenance_note": "Registered on 10 Nov 2026 after the user approved the design ('Yes go with it'), before any E75 code and before any E75 number was computed. No calibration: the oracle error IS part of what is predicted. Notebook 2's laptop numbers (Laplace refinement 8e-3 / 3e-4 / 1e-5 / 3e-7 at 101 / 201 / 401 / 801, t = 0.05, half-width 8, against 1601) and E47's oracle numbers on the field were known when P1-P3 were written.",
-  "resources": "Estimate: oracle and halfwidth ~30 CPU-min (the 2401-point reference dominates; G1's 4801-point check ~10 min); learned ~6 CPU-h (up to 12 min per fit at 401 points, 96 fits); timing ~5 min. The laptop runs oracle, halfwidth and learned; the citable timing needs one exclusive node.",
-  "status": "REGISTERED 2026-11-10 (not run)",
-  "registered": "2026-11-10",
-  "amendment_2026-11-10": "Before any reading: on the first laptop run the oracle cells uniform_s0 and uniform_s1 raised FloatingPointError ('belief lost mass') inside grid BP: with two jumps, a coarse grid can see none of a kernel column's support where an observation lands. Such a (grid, level) is now a FAILED row (risk NaN, failed = 1) instead of a crashed cell, and counts AGAINST every prediction it enters, as the analysis already states. No prediction changed; the completed cells were kept (bundles, gauss, bimodal, student, laplace_s0) and the run resumed."
+ "id": "E75",
+ "script": "experiments/e75_grid_ablation.py",
+ "hypothesis": "The user's question (10 Nov 2026): BP on the 401-point grid costs ~7 ms per sequence for all twelve levels and a coarser grid is cheaper; how coarse can the grid be, and how does that depend on how rough the kernel is? A grid ablation across kernels from smooth to spiky: the score error of BP with the TRUE kernel against grid size (and the grid's half-width), at the twelve levels and at small t; the error of a LEARNED kernel (the neural energy kernel by clean ML) fitted and used on coarse grids; and the time per sequence. Existing pieces: E47 (the field, smooth: oracle error super-exponential in N_g, learned part never run), notebook 2 (Laplace refinement, laptop), E24/E40 (cost).",
+ "design": "KERNELS (lag-one correlation 0.85, variance 1, a_1 ~ N(0, 1), L = 32): gauss (GaussianAR1), bimodal (GaussianMixtureAR1, kappa 0.6; smooth, two-moded innovation), student (StudentTAR1, nu 4; heavy tails, smooth), laplace (LaplaceAR1; a kink), uniform (UniformAR1; two jumps), spiky (new priors.CombAR1: innovation an equal-weight comb of 5 Gaussian spikes at d x (-2..2), spike sd 0.04, d set for variance 1 - 0.85^2; 0.04 = one grid spacing at 401 points on [-8, 8]). LEVELS: E03's twelve (0.05 to 3) plus small t 0.005, 0.01, 0.02. REFERENCE: BP with the true kernel on half-width 12, spacing 0.01 (2401 points); gate G1 recomputes it at spacing 0.005 (4801 points) for seed 0 of every kernel. PART oracle (seeds 0-3, 128 test chains per kernel x seed x level): BP with the true kernel on half-width 8 at N_g in (21, 31, 41, 51, 71, 101, 151, 201, 301, 401, 601, 801, 1201); relative score error per level against the reference. PART halfwidth (same chains): fixed spacing 0.04, half-width in (3, 4, 5, 6, 8, 12). PART learned (seeds 0-3, N = 2048 clean training chains, 512 validation chains at the twelve levels, the oracle part's test chains): the neural energy kernel (width 16, fresh_on_reject, lr 1e-2, 10 inner steps) by clean-data maximum likelihood ON each grid N_g in (51, 101, 201, 401) (half-width 8), its own invariant law as the initial law, checkpoint on the ladder (10, 20, 40, 80, 160, 300, 600, 1000) by pooled validation risk against the reference; scored on the test chains against the reference at every level. PART timing: single-thread BP time per sequence for all twelve levels (B = 512, L = 32, best of 3) at every N_g of the oracle ladder; a laptop run is descriptive, the exclusive-node run (submit case e75-timing) is the citable one.",
+ "predeclared_predictions": {
+  "P1": "Smoothness orders the grid: with n*(kernel, t) the smallest N_g of the oracle ladder whose seed-mean relative score error at level t is <= 1e-3 (infinity if none), at t = 0.05: n*(gauss) <= n*(bimodal) <= n*(laplace) <= n*(uniform), and n*(spiky) >= 201.",
+  "P2": "Smooth kernels converge spectrally, rough ones do not: at N_g = 101, gauss and bimodal have seed-mean error <= 1e-6 at every level t >= 0.05; laplace and uniform have seed-mean error >= 1e-4 at t = 0.05.",
+  "P3": "Small noise needs a finer grid: for every kernel, n*(kernel, 0.005) >= 2 n*(kernel, 0.05) (an infinite n* satisfies it; two infinite values do not).",
+  "P4": "For a LEARNED kernel the grid stops mattering early: the neural kernel's pooled test error (seed mean) at N_g = 101 is within 15% of its error at N_g = 401 for gauss, bimodal, student and laplace, and more than 15% above it for spiky.",
+  "P5": "A coarse grid is much cheaper: on the exclusive node, BP time per sequence at N_g = 101 is at least 4 times smaller than at N_g = 401.",
+  "P6": "Heavy tails need a wide grid: at spacing 0.04 and half-width 4, student's pooled oracle error (seed mean, over the twelve levels) is at least 10 times gauss's."
+ },
+ "descriptive": {
+  "D1": "Oracle error against N_g per kernel and level (the ablation figure), with the reference's own gate value.",
+  "D2": "n*(kernel, t) at 1e-3 and 1e-4, and the speed-up time(401) / time(n*) it buys.",
+  "D3": "Oracle error against half-width per kernel.",
+  "D4": "Learned-kernel error against N_g, with its oracle error at the same N_g drawn in (estimation against discretisation)."
+ },
+ "predeclared_analysis": "tools/core/read_e75.py. Gates: G1 the reference (spacing 0.01) against spacing 0.005 on seed 0 of every kernel, pooled over levels, <= 1e-4 for gauss, bimodal, student, laplace and spiky (uniform reported: its jumps converge slowly); G2 one row per (part, kernel, seed, N_g or half-width, level). Seed means over seeds 0-3; a failed or missing row counts AGAINST every prediction it enters.",
+ "seeds": "0-3",
+ "budget_rule": "learned: the ladder to 1000 M-steps; no extension.",
+ "provenance_note": "Registered on 10 Nov 2026 after the user approved the design ('Yes go with it'), before any E75 code and before any E75 number was computed. No calibration: the oracle error IS part of what is predicted. Notebook 2's laptop numbers (Laplace refinement 8e-3 / 3e-4 / 1e-5 / 3e-7 at 101 / 201 / 401 / 801, t = 0.05, half-width 8, against 1601) and E47's oracle numbers on the field were known when P1-P3 were written.",
+ "resources": "Estimate: oracle and halfwidth ~30 CPU-min (the 2401-point reference dominates; G1's 4801-point check ~10 min); learned ~6 CPU-h (up to 12 min per fit at 401 points, 96 fits); timing ~5 min. The laptop runs oracle, halfwidth and learned; the citable timing needs one exclusive node.",
+ "status": "FROZEN E75 2026-11-13T11:18:38Z; REGISTERED 2026-11-10 (not run)",
+ "registered": "2026-11-10",
+ "amendment_2026-11-10": "Before any reading: on the first laptop run the oracle cells uniform_s0 and uniform_s1 raised FloatingPointError ('belief lost mass') inside grid BP: with two jumps, a coarse grid can see none of a kernel column's support where an observation lands. Such a (grid, level) is now a FAILED row (risk NaN, failed = 1) instead of a crashed cell, and counts AGAINST every prediction it enters, as the analysis already states. No prediction changed; the completed cells were kept (bundles, gauss, bimodal, student, laplace_s0) and the run resumed.",
+ "frozen_outputs": {
+  "outputs/E75/bundles.csv": "c854199ac113e5e6035aae837f043774bf98e4426d645ba95bac8c1970afa274",
+  "outputs/E75/learned.csv": "1beee48ed64c95d84070e99082fe3f815f57d88c75ee8e03c5245bf9b09d93a2",
+  "outputs/E75/oracle.csv": "fb2d16677429919e501e72b83bfc1f0d0a1082b4aae33391783513ce171ecae4",
+  "outputs/E75/params_bundles_oracle_learned.json": "cf8a0e43e1d61a0e1cb7ef985b3c2e9c08b51ce742732384b3d3164a8817c956"
+ },
+ "frozen_at": {
+  "E75": "2026-11-13T11:18:38Z"
+ },
+ "frozen_commit": {
+  "E75": "cdae0b0fb6a6a65d6ec406ce8b041523c719b6b1"
+ },
+ "frozen_run_commits": {
+  "E75": [
+   "a3c22b1"
+  ]
+ }
 }

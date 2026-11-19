@@ -33,17 +33,24 @@
  "amendment_2026-11-12": "Before any reading. Job e73-real (749832) stopped after 47 of 280 cells: in cell dtb3 seed 1 N = 398 (energy arm), BP lost all posterior mass while scoring one checkpoint on the validation bundle, and the uncaught FloatingPointError ended the job. Two changes, failure handling only: (1) a checkpoint whose validation BP loses all mass cannot be selected; (2) a fit that still raises FloatingPointError is a FAILED row (E33 amendment 3), which the registered reader already counts against every prediction. The 47 completed cells are unaffected (identical code path) and are kept; the job is resubmitted from a new deployment and resumes the rest. No prediction changed.",
  "frozen_outputs": {
   "outputs/hpc_E73_regime/regime.csv": "a090fb0852ea98642ecef63709414bd21c3dc34f54a38dcebfb921e2b329281f",
-  "outputs/hpc_E73_regime/params_regime.json": "3c51a63df4e4a45e6f742eac047b912faee90f74fa5f46011bd48f521363f2b4"
+  "outputs/hpc_E73_regime/params_regime.json": "3c51a63df4e4a45e6f742eac047b912faee90f74fa5f46011bd48f521363f2b4",
+  "outputs/hpc_E73_real/real.csv": "5e736dd60389bfcb391ff6be46f4b0e3f347139c5822ab3dff6255ecca212f4c",
+  "outputs/hpc_E73_real/params_describe_real.json": "29fb653825860736089e04d72eaa5fa8b49082e9419e33019bec9777988e7c13"
  },
  "frozen_at": {
-  "hpc_E73_regime": "2026-11-13T00:09:08Z"
+  "hpc_E73_regime": "2026-11-13T00:09:08Z",
+  "hpc_E73_real": "2026-11-13T11:18:38Z"
  },
  "frozen_commit": {
-  "hpc_E73_regime": "22491a0967e13ef387c91210332d27e4550176ad"
+  "hpc_E73_regime": "22491a0967e13ef387c91210332d27e4550176ad",
+  "hpc_E73_real": "cdae0b0fb6a6a65d6ec406ce8b041523c719b6b1"
  },
  "frozen_run_commits": {
   "hpc_E73_regime": [
    "15010cf"
+  ],
+  "hpc_E73_real": [
+   "a3c22b1"
   ]
  }
 }
