@@ -166,6 +166,28 @@ OUTPUT_DIRS["E82"] = "hpc_E82_s0"
 MAIN_CSV.update(_E82_DIRS)
 SCRIPTS.update({d: "e82_tree.py" for d in _E82_DIRS})
 
+# E83-E87 (19 Nov 2026, Jerome's review experiments): one directory per concurrent job (N-27).
+_E83_DIRS = {f"hpc_E83_h{i}": "arms.csv" for i in (1, 2, 3)}
+OUTPUT_DIRS["E83"] = "hpc_E83_h1"
+MAIN_CSV.update(_E83_DIRS)
+SCRIPTS.update({d: "e83_fgn.py" for d in _E83_DIRS})
+_E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
+             "hpc_E84_nets": "nets.csv"}
+OUTPUT_DIRS["E84"] = "hpc_E84_kern_a"
+MAIN_CSV.update(_E84_DIRS)
+SCRIPTS.update({d: "e84_calcium.py" for d in _E84_DIRS})
+OUTPUT_DIRS["E85"] = "hpc_E85"
+MAIN_CSV["hpc_E85"] = "nets.csv"
+SCRIPTS["hpc_E85"] = "e85_field_nets.py"
+_E86_DIRS = {"hpc_E86_n8192": "capacity.csv", "hpc_E86_n32768": "capacity.csv"}
+OUTPUT_DIRS["E86"] = "hpc_E86_n8192"
+MAIN_CSV.update(_E86_DIRS)
+SCRIPTS.update({d: "e86_em_large_n.py" for d in _E86_DIRS})
+_E87_DIRS = {"hpc_E87_s0": "curves.csv", "hpc_E87_s4": "curves.csv"}
+OUTPUT_DIRS["E87"] = "hpc_E87_s0"
+MAIN_CSV.update(_E87_DIRS)
+SCRIPTS.update({d: "e87_net_losses.py" for d in _E87_DIRS})
+
 def inspect(out_id: str) -> dict:
     """Provenance of one output directory; `dirty` lists only uncommitted files ON THE CODE PATH
     (the static import closure of the experiment script, tools/provenance_gate.import_closure)."""

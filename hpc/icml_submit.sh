@@ -366,6 +366,20 @@ cmd_for() {
     e82-check)   echo "e82_tree.py --only check --output-dir {OUT}/E82_check";;
     e82-s0)      echo "e82_tree.py --only bundles,arms --set 'seeds=(0, 1, 2, 3)' --output-dir {OUT}/E82_s0";;
     e82-s4)      echo "e82_tree.py --only bundles,arms --set 'seeds=(4, 5, 6, 7)' --output-dir {OUT}/E82_s4";;
+    # E83-E87 (19 Nov 2026, Jerome's review experiments; registry E83-E87.json). defq at 16 CPUs except e86-n32768,
+    # which needs the compute partition (3-day limit): MSD_HPC_PARTITION=compute MSD_HPC_TIME=3-00:00:00.
+    e83-h1)      echo "e83_fgn.py --only arms --set 'hurst=(0.3, 0.5)' --output-dir {OUT}/E83_h1";;
+    e83-h2)      echo "e83_fgn.py --only arms --set 'hurst=(0.6, 0.7)' --output-dir {OUT}/E83_h2";;
+    e83-h3)      echo "e83_fgn.py --only arms --set 'hurst=(0.8, 0.9)' --output-dir {OUT}/E83_h3";;
+    e84-check)   echo "e84_calcium.py --only check --output-dir {OUT}/E84_check";;
+    e84-kern-a)  echo "e84_calcium.py --only kernels --set \"chains=('calcium_a',)\" --output-dir {OUT}/E84_kern_a";;
+    e84-kern-b)  echo "e84_calcium.py --only kernels --set \"chains=('calcium_b',)\" --output-dir {OUT}/E84_kern_b";;
+    e84-nets)    echo "e84_calcium.py --only nets --output-dir {OUT}/E84_nets";;
+    e85)         echo "e85_field_nets.py --only nets --output-dir {OUT}/E85";;
+    e86-n8192)   echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --output-dir {OUT}/E86_n8192";;
+    e86-n32768)  echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(32768,)' --output-dir {OUT}/E86_n32768";;
+    e87-s0)      echo "e87_net_losses.py --only floors,nets --set 'seeds=(0, 1, 2, 3)' --output-dir {OUT}/E87_s0";;
+    e87-s4)      echo "e87_net_losses.py --only floors,nets --set 'seeds=(4, 5, 6, 7)' --output-dir {OUT}/E87_s4";;
     e57-kern-*|e57-nets-*)
       local rest=${1#e57-}; local part=${rest%%-*}; local chain=${rest#*-}; local only=nets extra=""
       if [[ $part == kern ]]; then

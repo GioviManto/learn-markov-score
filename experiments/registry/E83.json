@@ -74,6 +74,7 @@
  "budget_rule": "Ladders as stated; E03's recipe for the networks; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, three jobs of 16 CPUs (two H values each), about 60 CPU-hours.",
  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "REGISTERED 2026-11-19 (before any E83 code)",
- "registered": "2026-11-19"
+ "status": "REGISTERED 2026-11-19 (before any E83 code); code and tests written 19 Nov",
+ "registered": "2026-11-19",
+ "seen_before_run_2026-11-19": "Before submission only the --quick smoke run was seen (n = 32, ladders of 2-4 iterations, 32 test chains, seed 0, H in (0.5, 0.8)): every arm ran; floor1/floor2 matched the closed form within the 32-chain sampling error. No prediction changed."
 }

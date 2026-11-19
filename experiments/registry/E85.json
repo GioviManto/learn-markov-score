@@ -17,6 +17,7 @@
  "budget_rule": "E03's recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, one job of 24 CPUs, about 40 CPU-hours.",
  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "REGISTERED 2026-11-19 (before any E85 code)",
- "registered": "2026-11-19"
+ "status": "REGISTERED 2026-11-19 (before any E85 code); code and tests written 19 Nov",
+ "registered": "2026-11-19",
+ "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, seed 0, 100-step ladder) was seen. No prediction changed."
 }
