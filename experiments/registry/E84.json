@@ -1,0 +1,29 @@
+{
+ "id": "E84",
+ "script": "experiments/e84_calcium.py",
+ "hypothesis": "Jerome (email, 17 Nov): calcium imaging. The calcium concentration is a first-order chain c' = gamma c + s with sparse non-negative jumps s (spikes) and the fluorescence adds Gaussian noise, which composes with the diffusion noise into one Gaussian factor per site: real fluorescence is the latent chain already at a finite diffusion time. This first experiment is synthetic, where the exact score is known: (1) how much does the Gaussian closure (the best linear denoiser, the score of the Gaussian chain with the same covariance) lose against grid BP, and is the loss at small noise, where spikes are sharp; (2) does EM through BP learn the decay and the spike law from noisy traces; (3) do the kernels beat the networks as on the Laplace chain. Real recordings (spikefinder) follow once the data download is approved.",
+ "design": "CHAINS (markov_score.calcium.CalciumChain): raw c' = gamma c + sigma0 z + J B, z ~ N(0,1), B ~ Bernoulli(p), J ~ Exp(mean 1); standardised to zero mean and unit stationary variance; sigma0 set so that the Gaussian part has sd 0.1 in standardised units (it smooths the delta(c' - gamma c) of the noiseless model so that the grid resolves the kernel: 2.5 grid spacings). Two chains: calcium_a (gamma 0.9, p 0.05) and calcium_b (gamma 0.95, p 0.02). The kernel is (1-p) N(u; 0, s0^2) + p EMG(u; s0, rate) with u = a' - gamma a + p/sd, in closed form. a_1 ~ N(0,1), the package's convention, so the reference BP with the default initial law is exact. GRID: half-width 12, 601 points (spacing 0.04; standardised spikes are large). PROTOCOL and ARMS: E61's panel run in process on these chains with E84's tags: kernels mixture (C = 8), free4, energy (width 16, fresh_on_reject) by EM through grid BP from one noisy view per chain, energy_clean by clean-data maximum likelihood, lmmse (the Gaussian closure: the best linear denoiser with the chain's exact covariance); networks mlp and window (E03's winners, DSM on the clean chains). n in (128, 512, 2048), seeds 0-7.",
+ "gates": {
+  "G1": "Reference refinement: on 256 test chains of seed 0, the posterior mean from the 601-point grid against a 1201-point grid on the same half-width differs by at most 1e-3 in pooled relative score error, on both chains."
+ },
+ "predeclared_predictions": {
+  "P1": "The Gaussian closure fails: at n = 2048 the seed-mean pooled error of lmmse is at least 3 times that of the mixture, on both chains.",
+  "P2": "The loss is at small noise: on both chains, the seed-mean ratio lmmse / mixture at t = 0.05 is larger than at t = 0.9821.",
+  "P3": "Kernels beat networks: mixture and energy (EM) are below both networks at every n in at least 7 of 8 seeds, on both chains.",
+  "P4": "EM recovers the decay: the mixture's fitted rho is within 0.02 of gamma at n = 2048 in at least 7 of 8 seeds, on both chains.",
+  "P5": "The price of noisy data: energy_clean is below energy (EM) at every n in at least 7 of 8 seeds, on both chains."
+ },
+ "descriptive": {
+  "D1": "Error against n for every arm on both chains.",
+  "D2": "Error by level for lmmse, mixture and the best network at n = 2048.",
+  "D3": "The learned spike law (mixture and energy) against the true EMG.",
+  "D4": "Example traces: x, the exact posterior mean, lmmse and mixture at t = 0.05 and 0.3."
+ },
+ "predeclared_analysis": "tools/core/read_e84.py: G1, then P1-P5 as worded; a failed or missing cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "E61's ladders and selection; nothing is extended after the read.",
+ "resources": "Bocconi HPC defq, kernels and networks in separate jobs per chain, about 150 CPU-hours (the 601-point grid costs 2.3 times the 401-point one).",
+ "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
+ "status": "REGISTERED 2026-11-19 (before any E84 code)",
+ "registered": "2026-11-19"
+}

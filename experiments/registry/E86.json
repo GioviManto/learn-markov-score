@@ -1,0 +1,23 @@
+{
+ "id": "E86",
+ "script": "experiments/e86_em_large_n.py",
+ "hypothesis": "Jerome's pen note on the Laplace panel (18 Nov): the EM curves stop at n = 2048 while the clean kernel and the networks go to 32,768 (App. 'Training-set sizes': 15-30 h per fit). Run EM from noisy sequences at n = 8192 and 32,768: does the error keep falling, and does the gap to the clean-data kernel (the price of learning from noisy data, his 'diffusion cost' arrows) stay?",
+ "design": "Laplace chain, E03's bundles and corruption (tags exp31-*, one noisy view per chain), so rows pair by seed with E02a, E56 and E58. Seeds 0-7, n in (8192, 32768). Arms: mixture (C = 8, E02a's thesis mixture, E33's ladder to 1200) and energy (E56's neural kernel, width 16, fresh_on_reject as in E61 and E70, E56's ladder), both by EM through grid BP on 401 points, selection on the pooled validation risk as in E56.",
+ "predeclared_predictions": {
+  "P1": "The mixture keeps improving: its error at 8192 is below E02a's at 2048, and at 32768 below its own at 8192, each in at least 7 of 8 seeds.",
+  "P2": "The price of noisy data stays: E58's clean neural kernel is at least 2 times more accurate than the EM neural kernel at n = 8192 and at n = 32768 (seed-mean ratio).",
+  "P3": "Both EM kernels are below E58's window CNN and MLP at n = 8192 and 32768 in every seed."
+ },
+ "descriptive": {
+  "D1": "fig_results (a) with the EM curves extended.",
+  "D2": "Seconds per EM iteration against n.",
+  "D3": "The checkpoint kept and whether it is at the cap."
+ },
+ "predeclared_analysis": "tools/core/read_e86.py: P1-P3 as worded against the frozen E02a, E56 and E58 rows; a failed or missing cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "The ladders to 1200 (mixture) and E56's (energy); nothing is extended after the read.",
+ "resources": "Bocconi HPC: n = 8192 on defq (16 CPUs, about 7 h); n = 32768 on compute (3-day limit, 16 cells of 18-27 h).",
+ "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
+ "status": "REGISTERED 2026-11-19 (before any E86 code)",
+ "registered": "2026-11-19"
+}

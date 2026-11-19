@@ -1,0 +1,22 @@
+{
+ "id": "E85",
+ "script": "experiments/e85_field_nets.py",
+ "hypothesis": "Jerome's pen note on the results figure (18 Nov): '+ transformer'. On the Allen-Cahn field the figure's networks are E58's global MLP and window CNN; a transformer was only trained on noisy data (E43, 'best of four'). Is the neural kernel still ahead of a transformer and a BiGRU trained by standard DSM on the clean sequences, at every n?",
+ "design": "E58's network cell run in process on the field cell T0.3_h1_L32 (E33's bundles, seeds 0-7, n in (32, 128, 512, 2048, 8192, 32768)), with two more of E03's screened winners: transformer (d 32, 4 heads, 2 layers, lr 3e-3) and bigru (hidden 32, lr 1e-3), noise prediction, E03's recipe (32,000 steps, batch 64, selection on the validation error). Rows pair by seed with E58 (energy_h16, mlp, window) and E55 (EM neural kernel).",
+ "predeclared_predictions": {
+  "P1": "E58's clean neural kernel (energy_h16) is below the transformer at every n in at least 7 of 8 seeds.",
+  "P2": "E55's EM neural kernel is below the transformer at n = 2048 in at least 6 of 8 seeds.",
+  "P3": "The transformer is below E58's window CNN at n = 32768 in at least 6 of 8 seeds."
+ },
+ "descriptive": {
+  "D1": "fig_results (b) with the transformer and the BiGRU added.",
+  "D2": "The checkpoint each network keeps, against n."
+ },
+ "predeclared_analysis": "tools/core/read_e85.py: P1-P3 as worded against the frozen E58 and E55 rows; a failed or missing cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "E03's recipe; nothing is extended after the read.",
+ "resources": "Bocconi HPC defq, one job of 24 CPUs, about 40 CPU-hours.",
+ "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
+ "status": "REGISTERED 2026-11-19 (before any E85 code)",
+ "registered": "2026-11-19"
+}

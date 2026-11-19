@@ -1,0 +1,79 @@
+{
+ "id": "E83",
+ "script": "experiments/e83_fgn.py",
+ "hypothesis": "Jerome (email, 17 Nov): fractional Brownian motion as the non-Markov test, increasing H; except at H = 1/2 it is not Markov and the score is available in closed form. We use its stationary increments, fractional Gaussian noise (fGn): Gaussian, unit variance, lag-k correlation r(k) = (|k+1|^2H - 2|k|^2H + |k-1|^2H)/2, first-order Markov only at H = 1/2 (white noise). Because the data are Gaussian, the exact score is linear and known at every H, the best first-order chain is the Chow-Liu chain with the same lag-one correlation, and the distance delta (KL rate to it) is in closed form, so the fGn points can be placed on the paper's delta curve (Fig. non-Markov). Questions: does first-order EM-BP follow its first-order floor, where do the networks overtake it, and how much does the pair state recover?",
+ "design": "CHAINS: fGn with H in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9), d = 32, sampled exactly by the Cholesky factor of the Toeplitz covariance. PROTOCOL: E62's (E03's twelve levels, one noisy view per training chain for the kernels, the clean chains for the networks), n in (512, 2048), seeds 0-7, 1024 validation and 2048 test chains per (H, seed), E83's own tags. REFERENCE: the exact posterior mean e^{-t} Sigma (e^{-2t} Sigma + Delta_t I)^{-1} x. ARMS: first (E62's: the C = 8 mixture by EM through first-order grid BP, 401 points, its own invariant law as initial law, E33's ladder to 1200, selection on the pooled validation risk); pair (E62's two-lag mixture by EM through pair-state BP, 101 points, ladder to 300, same selection); mlp and window (E03's screened winners, DSM on the clean chains); floor1 (the Gaussian denoiser of the Chow-Liu chain: the best possible first-order kernel); floor2 (the Gaussian denoiser of the best second-order chain, Yule-Walker on lags 1 and 2).",
+ "gates": {
+  "G1": "floor1 and floor2 computed on the test bundles agree with their closed-form pooled errors to 2% relative (calibration below) at every H.",
+  "G2": "At H = 0.5 the reference is the identity-covariance score and floor1 = floor2 = 0 to 1e-9."
+ },
+ "predeclared_predictions": {
+  "P1": "Anchor: at H = 0.5 and n = 2048, first-order EM-BP is below both networks in at least 7 of 8 seeds.",
+  "P2": "Structural floor: at n = 2048, for H in (0.3, 0.7, 0.8, 0.9), first-order EM-BP's seed-mean pooled error is between 0.9 and 1.25 times floor1.",
+  "P3": "The advantage shrinks with delta: the ratio (window CNN / first-order EM-BP, seed means, n = 2048) is larger at H = 0.6 (delta 2.6e-3) than at H = 0.9 (delta 4.1e-2), and at H = 0.9 the better of the two networks is below first-order EM-BP in at least 6 of 8 seeds.",
+  "P4": "Pair state: at n = 2048 and every H other than 0.5, pair is below first in at least 7 of 8 seeds, and for H in (0.7, 0.8, 0.9) pair's seed-mean error is within 1.25 times floor2."
+ },
+ "descriptive": {
+  "D1": "Network / first-order ratio against delta, with the frozen exp_21_clean and E62 points.",
+  "D2": "Error against H for every arm at both n, with floor1 and floor2.",
+  "D3": "The fitted alpha of first against r(1), and pair's fitted (phi1, phi2) against Yule-Walker."
+ },
+ "predeclared_analysis": "tools/core/read_e83.py: gates, then P1-P4 as worded; a failed or missing cell counts against.",
+ "calibration_2026_11_19": {
+  "source": "closed form from the true covariance only (no sample, no fit)",
+  "H": [
+   0.3,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9
+  ],
+  "r1": [
+   -0.242,
+   0.0,
+   0.149,
+   0.32,
+   0.516,
+   0.741
+  ],
+  "delta1": [
+   0.0126,
+   0.0,
+   0.00263,
+   0.0103,
+   0.0228,
+   0.0405
+  ],
+  "floor1": [
+   0.1268,
+   0.0,
+   0.0541,
+   0.0989,
+   0.1332,
+   0.1554
+  ],
+  "delta2": [
+   0.00639,
+   0.0,
+   0.00145,
+   0.00587,
+   0.0136,
+   0.0251
+  ],
+  "floor2": [
+   0.0909,
+   0.0,
+   0.0397,
+   0.0736,
+   0.1014,
+   0.1222
+  ]
+ },
+ "seeds": "0-7",
+ "budget_rule": "Ladders as stated; E03's recipe for the networks; nothing is extended after the read.",
+ "resources": "Bocconi HPC defq, three jobs of 16 CPUs (two H values each), about 60 CPU-hours.",
+ "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
+ "status": "REGISTERED 2026-11-19 (before any E83 code)",
+ "registered": "2026-11-19"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "E87",
+ "script": "experiments/e87_net_losses.py",
+ "hypothesis": "Jerome's pen notes (18 Nov): 'memorization: train/test loss, stop loss', 'L_DSM' against n with BP below, and '+ transformer' on the step-efficiency figure. E03 kept only the validation score error at seven checkpoints. Retrain E03's six screened networks and log, at a fine ladder of steps, the training DSM loss, the test DSM loss and the test score error; the BP oracle (true kernel) gives the floor of the DSM loss and the clean-data neural kernel the BP line.",
+ "design": "Laplace chain, E03's training, validation and test data (tags exp31-*), seeds 0-7, n in (32, 128, 512, 2048). Networks: E03's six winners (mlp, window, tcn, bigru, transformer, unet; noise prediction, E03's lr), batch 64, 32,000 steps, checkpoints (250, 500, 1000, 2000, 3000, 4000, 6000, 8000, 12000, 16000, 24000, 32000). At each checkpoint: train DSM loss on the n training chains with one fixed noise draw per chain and level; test DSM loss on E03's 2048 test chains (the noise recovered from the clean chains); test relative score error (E03's estimand); validation error (selection, as E03). DSM loss = mean over chains, sites and the twelve levels of (xi - eps_hat)^2. Floors: the oracle's DSM loss on the same train and test draws (BP with the true kernel). BP line: energy_clean (E58's clean ML, width 16, E56's ladder, selected on validation), its test DSM loss and score error.",
+ "gates": {
+  "G1": "The oracle's test DSM loss is below every network checkpoint's test DSM loss in every cell (Bayes optimality; a violation means a bug)."
+ },
+ "predeclared_predictions": {
+  "P1": "Memorization at small n: at n = 32, for at least 5 of the 6 networks, the seed-median test DSM excess (test loss minus the oracle's) at 32,000 steps is at least 2 times its minimum over the checkpoints.",
+  "P2": "Train/test gap: at n = 32 every network's seed-median train DSM loss at 32,000 steps is below its test DSM loss; at n = 2048 the gap (test minus train) at 32,000 steps is below a quarter of the n = 32 gap, for every network.",
+  "P3": "The DSM loss ranks like the score error: over the checkpoints of each (network, n, seed), the Spearman correlation between test DSM excess and the squared test score error has a median of at least 0.9.",
+  "P4": "BP line: at every n the energy_clean kernel's test DSM excess is below every network's best (over checkpoints) in at least 7 of 8 seeds."
+ },
+ "descriptive": {
+  "D1": "Train and test DSM loss against steps per network at each n (memorization figure).",
+  "D2": "Test DSM loss against n: oracle floor, energy_clean, every network at its selected checkpoint.",
+  "D3": "Step-efficiency curves at n = 2048 for all six networks (adds the transformer)."
+ },
+ "predeclared_analysis": "tools/core/read_e87.py: G1, then P1-P4 as worded; a failed or missing cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "32,000 steps, E03's recipe; nothing is extended after the read.",
+ "resources": "Bocconi HPC defq, two jobs of 24 CPUs (seed halves), about 40 CPU-hours.",
+ "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
+ "status": "REGISTERED 2026-11-19 (before any E87 code)",
+ "registered": "2026-11-19"
+}
