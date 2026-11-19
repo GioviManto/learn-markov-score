@@ -374,6 +374,13 @@ cmd_for() {
     e84-check)   echo "e84_calcium.py --only check --output-dir {OUT}/E84_check";;
     e84-kern-a)  echo "e84_calcium.py --only kernels --set \"chains=('calcium_a',)\" --output-dir {OUT}/E84_kern_a";;
     e84-kern-b)  echo "e84_calcium.py --only kernels --set \"chains=('calcium_b',)\" --output-dir {OUT}/E84_kern_b";;
+    # 19 Nov afternoon: the kernel jobs above finish only 27 and 16 of their 40 n = 2048 cells in 13 h, so the n = 512 and
+    # 128 cells run in parallel in their own folders, and the n = 2048 leftovers resume in the same folder after the
+    # first job ends (MSD_HPC_DEP=afterany: a TIMEOUT never satisfies afterok). Same cells, same seeds, same code.
+    e84-kern-a-small)  echo "e84_calcium.py --only kernels --set \"chains=('calcium_a',)\" --set 'sizes=(512, 128)' --output-dir {OUT}/E84_kern_a_small";;
+    e84-kern-b-small)  echo "e84_calcium.py --only kernels --set \"chains=('calcium_b',)\" --set 'sizes=(512, 128)' --output-dir {OUT}/E84_kern_b_small";;
+    e84-kern-a-resume) echo "e84_calcium.py --only kernels --set \"chains=('calcium_a',)\" --set 'sizes=(2048,)' --output-dir {OUT}/E84_kern_a";;
+    e84-kern-b-resume) echo "e84_calcium.py --only kernels --set \"chains=('calcium_b',)\" --set 'sizes=(2048,)' --output-dir {OUT}/E84_kern_b";;
     e84-nets)    echo "e84_calcium.py --only nets --output-dir {OUT}/E84_nets";;
     e85)         echo "e85_field_nets.py --only nets --output-dir {OUT}/E85";;
     e86-n8192)   echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --output-dir {OUT}/E86_n8192";;
@@ -392,7 +399,7 @@ cmd_for() {
 submit_one() {
   local name=$1 dep=${2:-}
   local cmd; cmd=$(cmd_for "$name"); cmd=${cmd//\{OUT\}/\$HOME/$MSD_OUT}
-  local depflag=""; [[ -n "$dep" ]] && depflag="--dependency=afterok:$dep"     # dep may be "id1:id2"
+  local depflag=""; [[ -n "$dep" ]] && depflag="--dependency=${MSD_HPC_DEP:-afterok}:$dep"     # dep may be "id1:id2"
   # --workers only for drivers whose source declares it: the serial oracle ladders (e01, e07)
   # do not, and passing it to them failed E07b at launch on 18 Sep (argparse: unrecognized
   # arguments). Decided here, at submission, from the driver's own source.

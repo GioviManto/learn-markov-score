@@ -22,7 +22,31 @@
  "budget_rule": "32,000 steps, E03's recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, two jobs of 24 CPUs (seed halves), about 40 CPU-hours.",
  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "REGISTERED 2026-11-19 (before any E87 code); code and tests written 19 Nov",
+ "status": "FROZEN hpc_E87_s0 2026-11-19T14:46:36Z; REGISTERED 2026-11-19 (before any E87 code); code and tests written 19 Nov",
  "registered": "2026-11-19",
- "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, seed 0, mlp and window, 40 steps) was seen. No prediction changed."
+ "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, seed 0, mlp and window, 40 steps) was seen. No prediction changed.",
+ "frozen_outputs": {
+  "outputs/hpc_E87_s0/curves.csv": "3c40fa5074e4aca8eb65d1b0fe61dbc54194b6632f16be4f0555b5f38fa5acae",
+  "outputs/hpc_E87_s0/floors.csv": "3639cde57157ca64171703a1670157eda91e0a85f82e42f80e26a8d836fc7de1",
+  "outputs/hpc_E87_s0/params_floors_nets.json": "30064b4785a4ece711e4405f108801be35c09ebab7ed9cac9e8756239aa1664a",
+  "outputs/hpc_E87_s4/curves.csv": "6f63f41414e3ed653f5d2c6c53222a238b225d26f83c2865a1cde85edaa7fd1a",
+  "outputs/hpc_E87_s4/floors.csv": "b6f24848ed40cd98579dc22d2996b9461050361ef39ae4a13c23ab0cbff338b7",
+  "outputs/hpc_E87_s4/params_floors_nets.json": "d9c0b63a521715a4e44cf0be0a35dd033c6ca149e613c5f3ccd47ef0fa1950db"
+ },
+ "frozen_at": {
+  "hpc_E87_s0": "2026-11-19T14:46:36Z",
+  "hpc_E87_s4": "2026-11-19T14:46:37Z"
+ },
+ "frozen_commit": {
+  "hpc_E87_s0": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
+  "hpc_E87_s4": "80bb2e61d674be86d33271165ba22ae3cc1a1113"
+ },
+ "frozen_run_commits": {
+  "hpc_E87_s0": [
+   "80bb2e6"
+  ],
+  "hpc_E87_s4": [
+   "80bb2e6"
+  ]
+ }
 }

@@ -24,8 +24,30 @@
  "budget_rule": "E61's ladders and selection; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, kernels and networks in separate jobs per chain, about 150 CPU-hours (the 701-point grid costs 3 times the 401-point one).",
  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "REGISTERED 2026-11-19 (before any E84 code); code and tests written 19 Nov",
+ "status": "FROZEN hpc_E84_check 2026-11-19T14:46:35Z; REGISTERED 2026-11-19 (before any E84 code); code and tests written 19 Nov",
  "registered": "2026-11-19",
  "amendment_2026-11-19": "Before any E84 code ran on data: a tail check of the true chains (exact sampling only, 400 x 400 stationary sites, no fit) gave P(a > 12) of 1.3-1.9e-5 per site, about one site per 2048-chain test bundle outside a half-width-12 grid, so the grid moved from half-width 12 / 601 points to half-width 14 / 701 points (same spacing 0.04) and G1 compares 701 with 1401 points. No prediction changed.",
- "seen_before_run_2026-11-19": "Before submission: the --quick smoke run (141-point grid, ladders of 2-4, n = 32) and gate G1 at full resolution (701 vs 1401 points, 256 chains of seed 0): pooled 1.2e-8 (calcium_a) and 3.0e-9 (calcium_b), far inside 1e-3. No prediction changed."
+ "seen_before_run_2026-11-19": "Before submission: the --quick smoke run (141-point grid, ladders of 2-4, n = 32) and gate G1 at full resolution (701 vs 1401 points, 256 chains of seed 0): pooled 1.2e-8 (calcium_a) and 3.0e-9 (calcium_b), far inside 1e-3. No prediction changed.",
+ "frozen_outputs": {
+  "outputs/hpc_E84_check/check.csv": "c26960c321beb884caf54816f991b9aca999f16433755f67f2f1815f3217874d",
+  "outputs/hpc_E84_check/params_check.json": "0983e42c60ab25cf10013fca7e5497f915a4c1dba80751e72e233644f6ed55ce",
+  "outputs/hpc_E84_nets/nets.csv": "4ac9d0dc21b04842a52761a2a58b7428289b035d63504fb67cefc5edee56bf6c",
+  "outputs/hpc_E84_nets/params_nets.json": "cbb729082aba39bd4c6a1c5f01c0d11a0603c2f1e9b9a8f40eb5d1a715d9971f"
+ },
+ "frozen_at": {
+  "hpc_E84_check": "2026-11-19T14:46:35Z",
+  "hpc_E84_nets": "2026-11-19T14:46:35Z"
+ },
+ "frozen_commit": {
+  "hpc_E84_check": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
+  "hpc_E84_nets": "80bb2e61d674be86d33271165ba22ae3cc1a1113"
+ },
+ "frozen_run_commits": {
+  "hpc_E84_check": [
+   "80bb2e6"
+  ],
+  "hpc_E84_nets": [
+   "80bb2e6"
+  ]
+ }
 }

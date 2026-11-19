@@ -172,7 +172,8 @@ OUTPUT_DIRS["E83"] = "hpc_E83_h1"
 MAIN_CSV.update(_E83_DIRS)
 SCRIPTS.update({d: "e83_fgn.py" for d in _E83_DIRS})
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
-             "hpc_E84_nets": "nets.csv"}
+             "hpc_E84_nets": "nets.csv",
+             "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}
 OUTPUT_DIRS["E84"] = "hpc_E84_kern_a"
 MAIN_CSV.update(_E84_DIRS)
 SCRIPTS.update({d: "e84_calcium.py" for d in _E84_DIRS})

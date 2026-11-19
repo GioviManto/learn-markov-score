@@ -1,0 +1,146 @@
+{
+  "n_sites": 32,
+  "t_schedule": [
+    0.05,
+    0.0725,
+    0.1053,
+    0.1527,
+    0.2216,
+    0.3215,
+    0.4665,
+    0.6769,
+    0.9821,
+    1.425,
+    2.0676,
+    3.0
+  ],
+  "quick": false,
+  "parts": [
+    "floors",
+    "nets"
+  ],
+  "overrides": [
+    "seeds=(0, 1, 2, 3)"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "dev_seeds": [
+    10000,
+    10001
+  ],
+  "sizes": [
+    32,
+    128,
+    512,
+    2048
+  ],
+  "n_val": 1024,
+  "n_test": 2048,
+  "grid_size": 401,
+  "half_width": 8.0,
+  "arms": [
+    "spline",
+    "rbf",
+    "fourier",
+    "legendre",
+    "loglinear2d",
+    "energy"
+  ],
+  "em_init_rho": 0.3,
+  "em_init_var": 0.8,
+  "shift_W": 4.0,
+  "shift_lr": 0.01,
+  "shift_inner": 10,
+  "loglinear_basis": 10,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "energy_widths": [
+    16,
+    32,
+    64
+  ],
+  "energy_fresh": true,
+  "energy_hidden": 16,
+  "winners": "",
+  "screen_sizes": [
+    32,
+    2048
+  ],
+  "ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200,
+    1600,
+    2400
+  ],
+  "timing_n": 2048,
+  "timing_iters": 3,
+  "density_sizes": [
+    128,
+    512,
+    2048
+  ],
+  "eps_half": 3.0,
+  "eps_points": 161,
+  "slice_a": [
+    -1.0,
+    0.0,
+    1.0
+  ],
+  "device": "cpu",
+  "torch_threads": 1,
+  "archs": [
+    "transformer",
+    "bigru",
+    "tcn",
+    "unet",
+    "mlp",
+    "window"
+  ],
+  "ladder_nets": [
+    250,
+    500,
+    1000,
+    2000,
+    3000,
+    4000,
+    6000,
+    8000,
+    12000,
+    16000,
+    24000,
+    32000
+  ],
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "timestamp": "2026-11-19 02:03:40",
+  "git_commit": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "d7d0704bca73f17129132ccfd6b4b04dfe591bcb20a8607af4be7d71206ba133",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode05",
+  "slurm_job_id": "773977",
+  "slurm_array_task_id": "",
+  "cpu_count": "40",
+  "blas_threads": "1",
+  "resolved_config_hash": "2a99da442080"
+}

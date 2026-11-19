@@ -277,7 +277,7 @@ def fig_results(ctx) -> None:
             ax.loglog(s.index, s.values, marker=m, ls=ls, color=col, lw=1.0, ms=4.5,
                       mfc=col if filled else "white", mec=col, mew=1.0)
         _log2_n(ctx, ax, ns)
-        ax.set_xlabel(r"training sequences $N$")
+        ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
         ax.set_title(title, loc="left")
     axes[0].set_ylim(1.8e-3, 0.9)
     ctx.plain_log_y(axes[0], [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5])
@@ -387,7 +387,7 @@ def fig_networks(ctx) -> None:
     _log2_n(ctx, ax, ns)
     ax.set_ylim(0.015, 0.8)
     ctx.plain_log_y(ax, [0.02, 0.05, 0.1, 0.2, 0.5])
-    ax.set_xlabel(r"training sequences $N$")
+    ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
     ax.set_ylabel("relative score error")
     fig.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False, fontsize=7.5, columnspacing=0.8,
                handlelength=1.8)
@@ -564,8 +564,8 @@ def fig_families_error(ctx) -> None:
     ax.set_yticks([], minor=True)
     ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.set_xlabel("relative score error")
-    handles = [Line2D([], [], color=C["ink"], marker="o", mfc="white", ls="none", label=r"$N=128$"),
-               Line2D([], [], color=C["ink"], marker="o", ls="none", label=r"$N=2048$"),
+    handles = [Line2D([], [], color=C["ink"], marker="o", mfc="white", ls="none", label=rf"${ctx.NSYM}=128$"),
+               Line2D([], [], color=C["ink"], marker="o", ls="none", label=rf"${ctx.NSYM}=2048$"),
                Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear")]
     fig.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8, columnspacing=1.2)
     ctx.save(fig, "fig_families_error")

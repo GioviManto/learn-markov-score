@@ -18,7 +18,23 @@
  "budget_rule": "The ladders to 1200 (mixture) and E56's (energy); nothing is extended after the read.",
  "resources": "Bocconi HPC: n = 8192 on defq (16 CPUs, about 7 h); n = 32768 on compute (3-day limit, 16 cells of 18-27 h).",
  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "REGISTERED 2026-11-19 (before any E86 code); code and tests written 19 Nov",
+ "status": "FROZEN hpc_E86_n8192 2026-11-19T14:46:36Z; REGISTERED 2026-11-19 (before any E86 code); code and tests written 19 Nov",
  "registered": "2026-11-19",
- "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, ladders of 2-4) was seen. No prediction changed."
+ "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, ladders of 2-4) was seen. No prediction changed.",
+ "frozen_outputs": {
+  "outputs/hpc_E86_n8192/capacity.csv": "edf24037cfd7d05ec1df953c88214602ebed4aae6c5f55acb35b551abebff531",
+  "outputs/hpc_E86_n8192/kernels.csv": "e7724821d6d07ee74eb757496944f6f47e8d55425c1a49df1303762c9bc35df6",
+  "outputs/hpc_E86_n8192/params_mixture_energy.json": "5da4a160713d63dfeaeb7fd18d35b64e981860902ae2b548d11100616cd68fed"
+ },
+ "frozen_at": {
+  "hpc_E86_n8192": "2026-11-19T14:46:36Z"
+ },
+ "frozen_commit": {
+  "hpc_E86_n8192": "80bb2e61d674be86d33271165ba22ae3cc1a1113"
+ },
+ "frozen_run_commits": {
+  "hpc_E86_n8192": [
+   "80bb2e6"
+  ]
+ }
 }

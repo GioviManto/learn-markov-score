@@ -60,6 +60,7 @@ LAYOUTS = {"onecol": {"full": 5.5, "one": 3.25},       # NeurIPS-style 5.5 in te
 W = dict(LAYOUTS["onecol"])
 OUT = REPO / "reports" / "paper-figures" / "onecol"
 FONT = "times"
+NSYM = os.environ.get("MSD_NSYM", "N")      # "n" for draft3 (Jerome: n samples, d sites)
 
 
 def apply_style(font: str) -> None:
@@ -372,7 +373,7 @@ def fig_families() -> None:
         ax.set_ylabel(r"$\rho(\varepsilon)$")
     last = axes.flat[-1]
     last.set_axis_off()
-    handles = [Line2D([], [], color=c, label=rf"$N={n}$") for n, c in zip(sizes, cols)]
+    handles = [Line2D([], [], color=c, label=rf"${NSYM}={n}$") for n, c in zip(sizes, cols)]
     handles.append(Line2D([], [], color=INK, ls="--", label="Laplace"))
     last.legend(handles=handles, loc="center", frameon=False)
     save(fig, "fig_families")
@@ -635,6 +636,30 @@ ALL = {f.__name__: f for f in (fig_locality, fig_locality_curve, fig_laplace, fi
                                fig_value_of_structure, fig_families, fig_em_dynamics,
                                fig_nonmarkov, tab_field, tab_chains)}
 ALL.update({n: _v2(n) for n in figs_v2.NAMES})
+
+import figs_v3  # noqa: E402  draft3 additions after Jerome's 18 Nov review (tools/paper_figs/figs_v3.py)
+
+
+def _v3(name: str):
+    def run() -> None:
+        getattr(figs_v3, name)(sys.modules[__name__])
+    run.__name__ = name
+    return run
+
+
+ALL.update({n: _v3(n) for n in figs_v3.NAMES})
+
+import figs_v4  # noqa: E402  draft4 (19 Nov 2026): the runs Jerome asked for (E83, E85, E86, E87)
+
+
+def _v4(name: str):
+    def run() -> None:
+        getattr(figs_v4, name)(sys.modules[__name__])
+    run.__name__ = name
+    return run
+
+
+ALL.update({n: _v4(n) for n in figs_v4.NAMES})
 
 
 def main() -> int:
