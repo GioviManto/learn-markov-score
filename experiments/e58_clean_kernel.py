@@ -62,6 +62,9 @@ SETTINGS = dict(
     kernel_arms=KERNEL_ARMS, ladder=e56.LADDER, ideal_ladder=(1, 2, 5, 10),
     energy_lr=1e-2, energy_inner=10, components=8,
     energy_fresh=False,       # E70: restart Adam after a rejected step (NeuralEnergyKernel.fresh_on_reject); off = E58
+    init_restart=0,           # E91: restart index; > 0 enters the energy init tag (0 reproduces E58's initialisation)
+    only_pairs_csv="",        # E91: repo-relative CSV with columns cell, seed, n_chains (adds to only_pairs)
+    only_pairs=(),            # E91: "cell:seed:n" strings; when set, only these kernel cells run and lmmse is skipped
     em_init_rho=PROTOCOL.em_init_rho, em_init_var=PROTOCOL.em_init_var,
     net_archs=NET_ARCHS,
     # E03's screened winners (outputs/E03/winners.json), written out so a cluster job does not need E03's outputs
@@ -138,7 +141,9 @@ def kernel_hellinger(log_k_hat, ctx) -> float:
 def init_kernel(cfg, cell, arm, seed, n, grid):
     rho, var = cfg["em_init_rho"], cfg["em_init_var"]
     if arm.startswith("energy_h"):
-        s = int(rng_for("e58-energy-init", cell, seed, n, arm).integers(0, 2**31 - 1))
+        r = int(cfg.get("init_restart", 0))
+        tag = ("e58-energy-init", cell, seed, n, arm) + (("restart", r) if r > 0 else ())
+        s = int(rng_for(*tag).integers(0, 2**31 - 1))
         return NeuralEnergyKernel.init(hidden=int(arm[len("energy_h"):]), seed=s, half_width=cfg["half_width"],
                                        lr=cfg["energy_lr"], n_inner=cfg["energy_inner"],
                                        fresh_on_reject=bool(cfg.get("energy_fresh", False)))
@@ -231,8 +236,17 @@ def _key(cell):
 
 
 def part_kernels(cfg, out, workers):
-    cells = [(cfg, c, s, n, a) for c in cfg["cells"] for s in _seeds(cfg, c) for n in cfg["sizes"]
-             for a in ("lmmse",) + tuple(cfg["kernel_arms"])]
+    pairs = set(cfg.get("only_pairs") or ())
+    if cfg.get("only_pairs_csv"):                   # E91: the list written before submission (outputs/E91_list/stalled.csv)
+        import csv
+        with open(Path(__file__).resolve().parents[1] / cfg["only_pairs_csv"]) as fh:
+            pairs |= {f"{r['cell']}:{r['seed']}:{r['n_chains']}" for r in csv.DictReader(fh)}
+    if pairs:
+        cells = [(cfg, c, s, n, a) for c in cfg["cells"] for s in _seeds(cfg, c) for n in cfg["sizes"]
+                 for a in cfg["kernel_arms"] if f"{c}:{s}:{n}" in pairs]
+    else:
+        cells = [(cfg, c, s, n, a) for c in cfg["cells"] for s in _seeds(cfg, c) for n in cfg["sizes"]
+                 for a in ("lmmse",) + tuple(cfg["kernel_arms"])]
     write_csv(Path(out) / "kernels.csv", run_cells(cells, _kernel_cell, workers, out, "kernels.csv", key=_key))
 
 

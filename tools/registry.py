@@ -188,6 +188,18 @@ _E87_DIRS = {"hpc_E87_s0": "curves.csv", "hpc_E87_s4": "curves.csv"}
 OUTPUT_DIRS["E87"] = "hpc_E87_s0"
 MAIN_CSV.update(_E87_DIRS)
 SCRIPTS.update({d: "e87_net_losses.py" for d in _E87_DIRS})
+# E88-E91 (20 Nov 2026): real calcium imaging, EM budget at n = 8192, stalled clean fits (E89 is a rescoring, no run dir).
+_E88_DIRS = {"hpc_E88_check": "check.csv", "hpc_E88_base": "baselines.csv", "hpc_E88_kern_a": "kernels.csv",
+             "hpc_E88_kern_b": "kernels.csv", "hpc_E88_nets": "nets.csv"}
+OUTPUT_DIRS["E88"] = "hpc_E88_kern_a"
+MAIN_CSV.update(_E88_DIRS)
+SCRIPTS.update({d: "e88_spikefinder.py" for d in _E88_DIRS})
+OUTPUT_DIRS["E90"] = "hpc_E90_n8192"
+MAIN_CSV["hpc_E90_n8192"] = "capacity.csv"
+SCRIPTS["hpc_E90_n8192"] = "e86_em_large_n.py"
+OUTPUT_DIRS["E91"] = "hpc_E91_r0"
+MAIN_CSV["hpc_E91_r0"] = "kernels.csv"
+SCRIPTS["hpc_E91_r0"] = "e58_clean_kernel.py"
 
 def inspect(out_id: str) -> dict:
     """Provenance of one output directory; `dirty` lists only uncommitted files ON THE CODE PATH

@@ -26,6 +26,7 @@
   "budget_rule": "The ladders above; nothing is extended after the read.",
   "resources": "Bocconi HPC defq/compute, one job per group of datasets, 16 CPUs.",
   "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
-  "status": "REGISTERED 2026-11-20 (before any E88 code)",
-  "registered": "2026-11-20"
+  "status": "AMENDED 2026-11-20 (noise estimator, before any real-data run); REGISTERED 2026-11-20 (before any E88 code)",
+  "registered": "2026-11-20",
+  "amendment_2026-11-20": "Before any real-data run of the kernels, nets or baselines parts: the --quick check (datasets 4, 5; 4 synthetic traces) FAILED G2 with the registered periodogram estimator (median 0.374 against the true 0.3 on E84's calcium_a chains): the chain's own white innovations (spikes and the Gaussian part) put power at high frequencies, so the band [fs/4, fs/2] is not noise alone. Amended estimator: sigma^2 = C0 - C1^2/C2 from the autocovariances at lags 0-2 (exact for any chain with geometric autocovariance, which the calcium chain has), clipped as registered; if C2 <= 0, sigma takes the upper clip. G2 is rerun with the amended estimator and both values are reported. Seen before the amendment: the quick check's G1 rows (datasets 4, 5: 6 and 9 neurons, 1296 and 1188 windows, periodogram sigma medians 0.05 and 0.09); the quick baselines part ran on datasets 4, 5 and its file was not opened. No prediction changed."
 }

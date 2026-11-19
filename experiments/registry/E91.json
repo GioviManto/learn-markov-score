@@ -19,6 +19,7 @@
   "budget_rule": "At most two restarts per stalled fit.",
   "resources": "Bocconi HPC defq, 16 CPUs.",
   "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
-  "status": "REGISTERED 2026-11-20 (before any E91 code)",
-  "registered": "2026-11-20"
+  "status": "AMENDED 2026-11-20 (lr threshold 1e-6, before submission); REGISTERED 2026-11-20 (before any E91 code)",
+  "registered": "2026-11-20",
+  "amendment_2026-11-20": "Before submission, on applying the rule to the frozen E58 rows (tools/core/e91_stalled.py): the registered threshold final lr < 1e-10 misses the fits that motivated E91 (laplace seeds 1 and 8 at n = 8192, errors 0.123 and 0.131 against 0.003-0.006 for the other seeds, final lr 4.8e-9 after step halving from 1e-2). Threshold amended to 1e-6. The list written before submission is outputs/E91_list/stalled.csv; it is G1's record. The floor rule is unchanged (a coding slip in the first draft of the script, error <= 1.05 times linear instead of >= 0.95 times linear, was fixed before any list was used)."
 }
