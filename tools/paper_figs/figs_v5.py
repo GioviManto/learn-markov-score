@@ -28,6 +28,15 @@ import figs_v3 as v3
 GREYS = ("#3b3b3b", "#8f8f8f")
 FIELD = "T0.3_h1_L32"
 NS = [32, 128, 512, 2048, 8192, 32768]
+
+
+def pow10_y(ax, lo: int, hi: int) -> None:
+    """Log y axis labelled 10^k for k = lo..hi, no minor labels."""
+    from matplotlib.ticker import NullFormatter
+    ticks = [10.0 ** k for k in range(lo, hi + 1)]
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([rf"$10^{{{k}}}$" for k in range(lo, hi + 1)])
+    ax.yaxis.set_minor_formatter(NullFormatter())
 EM55_SEED = 0
 
 
@@ -212,7 +221,7 @@ def fig_results_dsm(ctx) -> None:
         ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
         ax.set_title(title, loc="left")
     axes[0].set_ylim(8e-7, 0.25)
-    ctx.plain_log_y(axes[0], [1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1])
+    pow10_y(axes[0], -6, -1)
     axes[0].set_ylabel("DSM loss $-$ Bayes loss")
     handles = [Line2D([], [], color=(C["nk"] if k.startswith("nk") else C[k]), marker=m, ls=ls, lw=1.0, ms=4.5,
                       mfc=((C["nk"] if k.startswith("nk") else C[k]) if f else "white"), label=lab)
@@ -274,14 +283,14 @@ def fig_nonmarkov_dsm(ctx) -> None:
         b.semilogy(_ratio(y.index), y["excess"].values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8,
                    mfc=col if f else "white", mec=col)
     b.semilogy(_ratio(s["mlp"].index), s["mlp"]["excess"].values, marker="o", color=C["mlp"], lw=1.0, ms=3.8)
-    a.text(_ratio(0.6) * 0.97, float(bay.iloc[-1]) - 0.002, "Bayes", ha="right", va="top", fontsize=7.5)
     for ax in axes:
         ax.set_xlabel(r"$\phi_2/\phi_1$")
         ax.axvline(0.0, color=C["grey"], lw=0.6, ls=":")
     a.set_ylabel("DSM loss")
     b.set_ylabel("DSM loss $-$ Bayes loss")
     a.set_title("(a)", loc="left"); b.set_title("(b)", loc="left")
-    ctx.plain_log_y(b, [1e-4, 1e-3, 1e-2])
+    b.set_ylim(6e-6, 0.08)
+    pow10_y(b, -5, -2)
     handles = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, label=lab) for _, lab, m, ls, col, _ in arms]
     handles.append(Line2D([], [], color=C["ink"], lw=1.0, label="Bayes loss"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.2, handlelength=2.0,
@@ -319,8 +328,14 @@ def fig_params_dsm(ctx, n: int = 2048) -> None:
                       ("transformer", GREYS[0]), ("unet", GREYS[1])):
         v = _med(d, "E87", "laplace", arch).get(n)
         ax.loglog(int(npar_net[arch]), float(v), marker="o", ls="none", color=col, ms=5)
-        ax.annotate(arch if arch != "mlp" else "MLP", (int(npar_net[arch]), float(v)), xytext=(4, 0),
-                    textcoords="offset points", fontsize=7, va="center")
+        if arch in ("mlp", "window"):
+            ax.annotate({"mlp": "MLP", "window": "window CNN"}[arch], (int(npar_net[arch]), float(v)), xytext=(-5, 0),
+                        textcoords="offset points", fontsize=7, va="center", ha="right")
+    ax.annotate("sequence models", (1.5e4, 1.2e-3), xytext=(1.4e4, 2.6e-4), fontsize=7, ha="center",
+                arrowprops=dict(arrowstyle="-", lw=0.6, color=C["grey"]))
+    ax.set_xlim(12, 6e4)
+    pow10_y(ax, -5, -1)
+    ax.set_ylim(8e-6, 0.06)
     ax.set_xlabel("number of parameters")
     ax.set_ylabel("DSM loss $-$ Bayes loss")
     ctx.save(fig, "fig_params")
@@ -332,7 +347,7 @@ def fig_networks_dsm(ctx) -> None:
     C = v2._c(ctx)
     d = _dsm(ctx)
     lap, _ = results_series(ctx, d)
-    fig, ax = ctx.figure(height=2.5)
+    fig, ax = ctx.figure(height=2.9)
     ns = [32, 128, 512, 2048]
     for arch, lab, col, m in (("mlp", "global MLP", C["mlp"], "o"), ("window", "window CNN", C["cnn"], "^"),
                               ("tcn", "TCN", "#b07a2a", "v"), ("unet", "U-Net", "#6b8e23", ">"),
@@ -346,7 +361,8 @@ def fig_networks_dsm(ctx) -> None:
     v2._log2_n(ctx, ax, ns)
     ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
     ax.set_ylabel("DSM loss $-$ Bayes loss")
-    ax.legend(loc="upper right", frameon=False, fontsize=7.5, ncol=2, columnspacing=1.0)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False, fontsize=7, ncol=3, columnspacing=0.9,
+              handlelength=1.6)
     ctx.save(fig, "fig_networks")
 
 
@@ -437,12 +453,16 @@ def fig_families_error_dsm(ctx) -> None:
         ax.plot(b, y, "o", color=col, ms=5)
     ax.axvline(float(lap["lin"].median()), color=C["ink"], lw=0.9, ls=":")
     ax.set_xscale("log")
+    from matplotlib.ticker import NullFormatter
+    ax.set_xticks([1e-4, 1e-3, 1e-2]); ax.set_xticklabels([r"$10^{-4}$", r"$10^{-3}$", r"$10^{-2}$"])
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlim(8e-5, 1.3e-2)
     ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows][::-1]); ax.set_yticks([], minor=True)
     ax.set_xlabel("DSM loss $-$ Bayes loss")
     h = [Line2D([], [], ls="none", marker="o", mfc="white", mec=C["ink"], label=rf"${ctx.NSYM}=128$"),
          Line2D([], [], ls="none", marker="o", color=C["ink"], label=rf"${ctx.NSYM}=2048$"),
          Line2D([], [], color=C["ink"], ls=":", label="best linear")]
-    ax.legend(handles=h, loc="lower right", frameon=False, fontsize=7.5)
+    ax.legend(handles=h, loc="upper right", frameon=False, fontsize=7.5, bbox_to_anchor=(1.0, 1.02))
     ctx.save(fig, "fig_families_error")
 
 

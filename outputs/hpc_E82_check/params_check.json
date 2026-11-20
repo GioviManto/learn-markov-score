@@ -1,0 +1,191 @@
+{
+  "n_leaves": 32,
+  "depth": 5,
+  "rho": 0.85,
+  "t_schedule": [
+    0.05,
+    0.0725,
+    0.1053,
+    0.1527,
+    0.2216,
+    0.3215,
+    0.4665,
+    0.6769,
+    0.9821,
+    1.425,
+    2.0676,
+    3.0
+  ],
+  "quick": false,
+  "parts": [
+    "check"
+  ],
+  "overrides": [],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "sizes": [
+    128,
+    512,
+    2048
+  ],
+  "arms": [
+    "tree_energy",
+    "chain_mixture",
+    "tree_mixture",
+    "bigru",
+    "transformer",
+    "tcn",
+    "unet",
+    "window",
+    "mlp",
+    "lmmse"
+  ],
+  "n_val": 1024,
+  "n_test": 2048,
+  "grid_size": 401,
+  "half_width": 8.0,
+  "components": 8,
+  "em_init_rho": 0.3,
+  "em_init_var": 0.8,
+  "tree_mixture_ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600
+  ],
+  "tree_energy_ladder": [
+    10,
+    20,
+    40,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200
+  ],
+  "chain_ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200
+  ],
+  "energy_hidden": 16,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "nets": {
+    "mlp": {
+      "hp": {
+        "hidden": [
+          128,
+          128
+        ]
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "window": {
+      "hp": {
+        "radius": 4,
+        "width": 64
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "tcn": {
+      "hp": {
+        "channels": 32,
+        "dilations": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "bigru": {
+      "hp": {
+        "hidden": 32
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "transformer": {
+      "hp": {
+        "d": 32,
+        "heads": 4,
+        "layers": 2
+      },
+      "lr": 0.003,
+      "mode": "eps"
+    },
+    "unet": {
+      "hp": {
+        "channels": 16
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    }
+  },
+  "net_steps": 32000,
+  "net_checkpoints": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "chunk": 128,
+  "check_trees": 256,
+  "check_grid": 801,
+  "timestamp": "2026-11-13 09:35:35",
+  "git_commit": "cdae0b0fb6a6a65d6ec406ce8b041523c719b6b1",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "20e8127a6d00b3192ec52c4ec83fde4ea051796fc9bd9900d27c001c2c8b6904",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode06",
+  "slurm_job_id": "760229",
+  "slurm_array_task_id": "",
+  "cpu_count": "40",
+  "blas_threads": "1",
+  "resolved_config_hash": "7033148d3fc6"
+}

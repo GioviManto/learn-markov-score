@@ -1,0 +1,23 @@
+{
+  "script": "tools/core/e89_dsm_rescore.py",
+  "invocations": [
+    "(default: rescore from theta) 2026-11-20, code of 201c391..67296db (rescoring functions unchanged)",
+    "--reuse-rescored 2026-11-20 at 67296db (adds E81 regime and E82)"
+  ],
+  "timestamp": "2026-11-20 10:17:01",
+  "git_commit": "67296dbfaa93cf277a4e64dd22920904b2242542",
+  "git_branch": "claude/review-2026-11-13",
+  "git_dirty": "?? outputs/E89/\n?? outputs/hpc_E80_n131072/\n?? outputs/hpc_E80_n2048/\n?? outputs/hpc_E80_n32768/\n?? outputs/hpc_E80_n8192/\n?? outputs/hpc_E81_ar2/\n?? outputs/hpc_E81_regime/\n?? outputs/hpc_E82_check/\n?? outputs/hpc_E82_s0/\n?? outputs/hpc_E82_s4/\n?? reports/paper-figures/data/closure_dsm_2000.csv",
+  "source_archive_sha256": "",
+  "source_is_clean": false,
+  "revision_source": "git",
+  "python": "3.14.4",
+  "numpy": "2.5.3",
+  "platform": "macOS-14.1.1-arm64-arm-64bit-Mach-O",
+  "hostname": "MacBook-Air-160.local",
+  "slurm_job_id": "",
+  "slurm_array_task_id": "",
+  "cpu_count": "8",
+  "blas_threads": "",
+  "resolved_config_hash": "3a641d73cd1f"
+}

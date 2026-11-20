@@ -194,6 +194,9 @@ _E88_DIRS = {"hpc_E88_check2": "check.csv", "hpc_E88_base2": "baselines.csv", "h
 OUTPUT_DIRS["E88"] = "hpc_E88_kern_a2"
 MAIN_CSV.update(_E88_DIRS)
 SCRIPTS.update({d: "e88_spikefinder.py" for d in _E88_DIRS})
+OUTPUT_DIRS["E89"] = "E89"
+MAIN_CSV["E89"] = "dsm.csv"
+SCRIPTS["E89"] = "../tools/core/e89_dsm_rescore.py"
 OUTPUT_DIRS["E90"] = "hpc_E90_n8192"
 MAIN_CSV["hpc_E90_n8192"] = "capacity.csv"
 SCRIPTS["hpc_E90_n8192"] = "e86_em_large_n.py"

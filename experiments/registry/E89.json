@@ -1,30 +1,48 @@
 {
-  "id": "E89",
-  "script": "tools/core/e89_dsm_rescore.py",
-  "hypothesis": "Jerome's pen notes put L_DSM on every new axis (L_DSM against n with the Bayes loss below; L_DSM against phi2/phi1, 'EM vs nets'); the user's summary of the review: retire the relative score error and report the standard denoising (DSM) loss everywhere. With xi_hat = -sqrt(Delta_t) S_hat and the per-level sums sq_err = sum (S_hat - S)^2 and sq_ref = sum S^2 over M = chains x sites, the expected DSM loss at level t is exactly 1 - Delta_t (sq_ref - sq_err)/M, its Bayes value 1 - Delta_t sq_ref/M and the excess Delta_t sq_err/M (E[(xi - E[xi|y])^2] = 1 - E[E[xi|y]^2]). Every experiment that stores (t, sq_err, sq_ref) is converted with no new training; rows that kept only the pooled error are rescored from their stored theta on their regenerated test bundles. Does every claim of the paper survive the change of metric?",
-  "design": "Converted directly: E58 (clean kernels, MLP, window CNN, best linear; Laplace and Allen-Cahn), E56 (kernel families), E62 (second-order chains: first-order EM-BP, BP on pairs, MLP, window CNN), E81 (BiGRU, BP plus a learned correction), E83 (fGn), E85 (transformer, BiGRU on the field), E86 kernels, E80 (networks at their best). E55 (EM neural kernel on the field) stored per-level relative errors r_t: its excess is Delta_t r_t^2 sq_ref_t/M with sq_ref_t the mean over E58's eight field test bundles (an estimate, not its own bundle; stated). E87 measured the empirical DSM loss of E03's six networks directly (excess = network minus oracle on the same draws). Rescored from theta: E02a (C = 8 mixture by EM, Laplace, n 32-2048), E86 capacity (n = 8192), on E03's bundles regenerated from their tags; E60's field mixture if E33's bundles regenerate with matching hashes, else reported as missing. The paper's figures are redrawn in the DSM loss: raw L_DSM with the Bayes line where values differ visibly, the excess L_DSM - L_Bayes on a log axis otherwise.",
-  "gates": {
-    "G1": "The formula's Bayes loss on E58's Laplace bundle of seed 0 is within 1.5% of E87's empirical oracle DSM loss on the same bundle.",
-    "G2": "Every regenerated test bundle has the hash stored in its row.",
-    "G3": "Every rescored row reproduces its stored pooled relative error within 1e-6 (relative)."
-  },
-  "predeclared_predictions": {
-    "P1": "Laplace chain, n = 2048: the excess DSM loss of the mixture (EM) and of the neural kernel (EM) is below every network's (E58 MLP and window, E87 transformer, BiGRU, TCN, U-Net), seed medians.",
-    "P2": "Allen-Cahn, Theta = 0.3: at every n >= 512 the neural kernel (EM) has a lower excess DSM loss than the window CNN, the MLP, the transformer and the BiGRU (seed medians).",
-    "P3": "The price of noisy data is still there: at n = 2048 the excess of the neural kernel (EM) is above that of the clean-data neural kernel in both panels (seed medians).",
-    "P4": "Second-order chains (E62, n = 2048): the excess DSM loss of first-order EM-BP increases with phi2/phi1 over phi2 in {0, 0.1, 0.2, 0.3, 0.4, 0.6}; BP on pairs stays below the best network at every phi2 (seed medians).",
-    "P5": "Rankings are metric-free: across all converted (experiment, n, arm) medians, the Spearman correlation between excess DSM loss and relative score error is above 0.9."
-  },
-  "descriptive": {
-    "D1": "fig_results, fig_families, fig_nonmarkov in the DSM loss.",
-    "D2": "Summary figure panel: raw L_DSM against n on Allen-Cahn with the Bayes line.",
-    "D3": "L_DSM against phi2/phi1: first-order EM-BP, BP on pairs, BP plus a learned correction, networks."
-  },
-  "predeclared_analysis": "tools/core/read_e89.py: G1-G3, P1-P5 as worded; missing rows count against.",
-  "seeds": "as in each source experiment",
-  "budget_rule": "No training; rescoring only.",
-  "resources": "laptop.",
-  "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
-  "status": "REGISTERED 2026-11-20 (before any E89 code)",
-  "registered": "2026-11-20"
+ "id": "E89",
+ "script": "tools/core/e89_dsm_rescore.py",
+ "hypothesis": "Jerome's pen notes put L_DSM on every new axis (L_DSM against n with the Bayes loss below; L_DSM against phi2/phi1, 'EM vs nets'); the user's summary of the review: retire the relative score error and report the standard denoising (DSM) loss everywhere. With xi_hat = -sqrt(Delta_t) S_hat and the per-level sums sq_err = sum (S_hat - S)^2 and sq_ref = sum S^2 over M = chains x sites, the expected DSM loss at level t is exactly 1 - Delta_t (sq_ref - sq_err)/M, its Bayes value 1 - Delta_t sq_ref/M and the excess Delta_t sq_err/M (E[(xi - E[xi|y])^2] = 1 - E[E[xi|y]^2]). Every experiment that stores (t, sq_err, sq_ref) is converted with no new training; rows that kept only the pooled error are rescored from their stored theta on their regenerated test bundles. Does every claim of the paper survive the change of metric?",
+ "design": "Converted directly: E58 (clean kernels, MLP, window CNN, best linear; Laplace and Allen-Cahn), E56 (kernel families), E62 (second-order chains: first-order EM-BP, BP on pairs, MLP, window CNN), E81 (BiGRU, BP plus a learned correction), E83 (fGn), E85 (transformer, BiGRU on the field), E86 kernels, E80 (networks at their best). E55 (EM neural kernel on the field) stored per-level relative errors r_t: its excess is Delta_t r_t^2 sq_ref_t/M with sq_ref_t the mean over E58's eight field test bundles (an estimate, not its own bundle; stated). E87 measured the empirical DSM loss of E03's six networks directly (excess = network minus oracle on the same draws). Rescored from theta: E02a (C = 8 mixture by EM, Laplace, n 32-2048), E86 capacity (n = 8192), on E03's bundles regenerated from their tags; E60's field mixture if E33's bundles regenerate with matching hashes, else reported as missing. The paper's figures are redrawn in the DSM loss: raw L_DSM with the Bayes line where values differ visibly, the excess L_DSM - L_Bayes on a log axis otherwise.",
+ "gates": {
+  "G1": "The formula's Bayes loss on E58's Laplace bundle of seed 0 is within 1.5% of E87's empirical oracle DSM loss on the same bundle.",
+  "G2": "Every regenerated test bundle has the hash stored in its row.",
+  "G3": "Every rescored row reproduces its stored pooled relative error within 1e-6 (relative)."
+ },
+ "predeclared_predictions": {
+  "P1": "Laplace chain, n = 2048: the excess DSM loss of the mixture (EM) and of the neural kernel (EM) is below every network's (E58 MLP and window, E87 transformer, BiGRU, TCN, U-Net), seed medians.",
+  "P2": "Allen-Cahn, Theta = 0.3: at every n >= 512 the neural kernel (EM) has a lower excess DSM loss than the window CNN, the MLP, the transformer and the BiGRU (seed medians).",
+  "P3": "The price of noisy data is still there: at n = 2048 the excess of the neural kernel (EM) is above that of the clean-data neural kernel in both panels (seed medians).",
+  "P4": "Second-order chains (E62, n = 2048): the excess DSM loss of first-order EM-BP increases with phi2/phi1 over phi2 in {0, 0.1, 0.2, 0.3, 0.4, 0.6}; BP on pairs stays below the best network at every phi2 (seed medians).",
+  "P5": "Rankings are metric-free: across all converted (experiment, n, arm) medians, the Spearman correlation between excess DSM loss and relative score error is above 0.9."
+ },
+ "descriptive": {
+  "D1": "fig_results, fig_families, fig_nonmarkov in the DSM loss.",
+  "D2": "Summary figure panel: raw L_DSM against n on Allen-Cahn with the Bayes line.",
+  "D3": "L_DSM against phi2/phi1: first-order EM-BP, BP on pairs, BP plus a learned correction, networks."
+ },
+ "predeclared_analysis": "tools/core/read_e89.py: G1-G3, P1-P5 as worded; missing rows count against.",
+ "seeds": "as in each source experiment",
+ "budget_rule": "No training; rescoring only.",
+ "resources": "laptop.",
+ "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
+ "status": "FROZEN E89 2026-11-20T10:17:01Z; READ 2026-11-20 (G2 failed as worded, see read); REGISTERED 2026-11-20",
+ "registered": "2026-11-20",
+ "read_2026-11-20": "tools/core/read_e89.py: G1 pass (0.2743 vs 0.2724, 0.69%); G2 FAILED as worded: 0/104 regenerated test bundles carry the stored hash (E58's context hashes its bundle differently from E02a/E33/E86's rows); G3 pass (worst relative difference of the rescored pooled error 1.8e-9 over 104 rows: the regenerated bundles are the scored ones, to rounding). P1-P5 CONFIRMED: Laplace n=2048 mixture 1.57e-4, neural kernel 1.46e-4 vs best network 1.35e-3; field neural kernel below every network at n>=512; EM/clean 8.3 (Laplace), 15.5 (field); first-order excess monotone in phi2, pairs below the best network at every phi2; Spearman 0.977 over 243 medians.",
+ "frozen_outputs": {
+  "outputs/E89/dsm.csv": "39e6d44cfd55d67494b9af7999594526510a69cb2290fff723f802f5c8963545",
+  "outputs/E89/levels.csv": "da4e74ebfd4f2d4549fb6d36d69cb823554f2709995c5adcdb9c660873e39813",
+  "outputs/E89/rescored_checks.csv": "f660ca32f2a8eda1f785fd367c22085b1c1da661a1616dae352fc5351cd76e58",
+  "outputs/E89/params_dsm.json": "a29c9e0e64a86b9695726f5266fb5568f91dbe9246c13ca6400a9e0cce7c3cfd"
+ },
+ "frozen_at": {
+  "E89": "2026-11-20T10:17:01Z"
+ },
+ "frozen_commit": {
+  "E89": "67296dbfaa93cf277a4e64dd22920904b2242542"
+ },
+ "frozen_run_commits": {
+  "E89": [
+   "67296db"
+  ]
+ }
 }
