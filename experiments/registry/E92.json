@@ -26,5 +26,6 @@
   "provenance_note": "Registered on 20 Nov 2026 after the user's message 'I think we should focus more on ensuring there is no memorization'. Registered before any code of this experiment and before any number of it was computed.",
   "status": "REGISTERED 2026-11-20 (before any E92 code); code and tests written 20 Nov",
   "registered": "2026-11-20",
-  "seen_before_run_2026-11-20": "Only the --quick smoke run (64 samples, 10 sampler steps, networks trained 20 steps, grid 101) was seen. No prediction changed."
+  "seen_before_run_2026-11-20": "Only the --quick smoke run (64 samples, 10 sampler steps, networks trained 20 steps, grid 101) was seen. No prediction changed.",
+  "post_submission_note": "20 Nov 2026, 23:03 GMT: resources only. Both jobs (778938 laplace, 778951 field; deploy af29265-20261120T103555Z, same script, same output directories) were moved from defq to the gpunew partition with scontrol update, CPU only (no GPU requested, CPU venv), because defq's start estimate was 24 Nov. Nothing in the design, code, settings or analysis changed; no output had been written."
 }
