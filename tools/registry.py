@@ -197,6 +197,10 @@ SCRIPTS.update({d: "e88_spikefinder.py" for d in _E88_DIRS})
 OUTPUT_DIRS["E89"] = "E89"
 MAIN_CSV["E89"] = "dsm.csv"
 SCRIPTS["E89"] = "../tools/core/e89_dsm_rescore.py"
+_E92_DIRS = {"hpc_E92_laplace": "memorization.csv", "hpc_E92_field": "memorization.csv"}
+OUTPUT_DIRS["E92"] = "hpc_E92_laplace"
+MAIN_CSV.update(_E92_DIRS)
+SCRIPTS.update({d: "e92_memorization.py" for d in _E92_DIRS})
 OUTPUT_DIRS["E90"] = "hpc_E90_n8192"
 MAIN_CSV["hpc_E90_n8192"] = "capacity.csv"
 SCRIPTS["hpc_E90_n8192"] = "e86_em_large_n.py"

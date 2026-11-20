@@ -24,6 +24,7 @@
   "budget_rule": "As above; nothing is extended after the read.",
   "resources": "Bocconi HPC defq, 16 CPUs.",
   "provenance_note": "Registered on 20 Nov 2026 after the user's message 'I think we should focus more on ensuring there is no memorization'. Registered before any code of this experiment and before any number of it was computed.",
-  "status": "REGISTERED 2026-11-20 (before any E92 code)",
-  "registered": "2026-11-20"
+  "status": "REGISTERED 2026-11-20 (before any E92 code); code and tests written 20 Nov",
+  "registered": "2026-11-20",
+  "seen_before_run_2026-11-20": "Only the --quick smoke run (64 samples, 10 sampler steps, networks trained 20 steps, grid 101) was seen. No prediction changed."
 }

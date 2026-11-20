@@ -397,6 +397,9 @@ cmd_for() {
     e88-nets)    echo "e88_spikefinder.py --only nets --output-dir {OUT}/E88_nets2";;
     e90)         echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --set 'em_checkpoints=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800)' --set 'ladder=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800, 7200)' --output-dir {OUT}/E90_n8192";;
     e91-r0)      echo "e58_clean_kernel.py --only kernels --set \"cells=('laplace', 'T0.3_h1_L32')\" --set \"kernel_arms=('energy_h16',)\" --set energy_fresh=True --set \"only_pairs_csv='outputs/E91_list/stalled.csv'\" --output-dir {OUT}/E91_r0";;
+    # E92 (20 Nov 2026): memorization in generation, one job per data set.
+    e92-laplace) echo "e92_memorization.py --only gen --set \"data=('laplace',)\" --output-dir {OUT}/E92_laplace";;
+    e92-field)   echo "e92_memorization.py --only gen --set \"data=('T0.3_h1_L32',)\" --output-dir {OUT}/E92_field";;
     e57-kern-*|e57-nets-*)
       local rest=${1#e57-}; local part=${rest%%-*}; local chain=${rest#*-}; local only=nets extra=""
       if [[ $part == kern ]]; then
