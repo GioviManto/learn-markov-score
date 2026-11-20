@@ -1,0 +1,29 @@
+{
+  "id": "E92",
+  "script": "experiments/e92_memorization.py",
+  "hypothesis": "The user (20 Nov 2026): 'I think we should focus more on ensuring there is no memorization.' Jerome's pen note on the results figure reads 'memorization, train/test loss, stop loss'. E87 showed that networks memorize small training sets as denoisers (training DSM loss far below the Bayes loss). What the paper does not show is the generative side, the meaning of memorization in the diffusion literature (Gu et al. 2023; Biroli et al. 2024): do the models' SAMPLES copy their training sequences? A kernel learned by EM or maximum likelihood has 25-337 parameters and generates new chains by construction; a network trained to the end on 32 sequences may regenerate them. Test both, with a positive control that is a perfect memorizer (the posterior mean under the empirical distribution of the training set, the exact optimum of the DSM loss on n sequences), and report the networks both at the checkpoint the paper uses (validation selection) and at the end of training.",
+  "design": "Two data sets with frozen training sets and fitted kernels: the Laplace chain (E03's bundles via E58's context; kernels: the C = 8 mixture by EM, E02a; the neural kernel by EM, E56; the neural kernel by clean ML, E58 energy_h16) and the Allen-Cahn field at Theta = 0.3 (E33's bundles via E58's context; kernels: the neural kernel by EM, E55 selection=risk; by clean ML, E58 energy_h16). Seeds 0-3; n in (32, 128, 512, 2048) training sequences. Arms: exact (2048 fresh draws of the true chain: no memorization by construction); empirical (positive control: E[a|x] = sum_j w_j a_j over the n training sequences, w_j proportional to exp(-|x - alpha a_j|^2 / 2 Delta)); oracle_sampler (true kernel through BP); each kernel rebuilt from its frozen theta and used through BP; five networks (mlp, window, bigru, transformer, unet; E63's NETS) retrained on the n clean sequences with E64's recipe (levels log-uniform in [0.005, 3], 32,000 steps, E03's checkpoints), read out at the validation-selected checkpoint (_sel) and at 32,000 steps (_final). Every model generates 2048 sequences with E64's ancestral sampler (400 geometric bridge steps from t = 3 to 0.005, posterior-mean readout, the same sampler noise for every arm of a cell). Metrics, per arm: for each sample its Euclidean distances d1 <= d2 to the two nearest training sequences; frac_mem = fraction with d1/d2 < 1/3 (Yoon et al. 2023, Gu et al. 2023); the same fraction against a held-out set of n fresh draws of the chain (frac_mem_held, the chance level); med_ratio = median d1 to the training set / median d1 to the held-out set; sliced W2 to the exact draws; and, for kernels and networks, the DSM loss on the training sequences and on 2048 test sequences (twelve levels, fresh noise, one fixed draw per sequence and level).",
+  "gates": {
+    "G1": "Every rebuilt kernel reproduces its frozen pooled score error on its test bundle within 1e-6 (relative).",
+    "G2": "The exact arm's frac_mem and frac_mem_held agree within 0.01 at every (data, n), seed means."
+  },
+  "predeclared_predictions": {
+    "P1": "Control: the empirical arm has frac_mem >= 0.9 at n = 32 and n = 128 on both data sets (seed means): the metric detects copying.",
+    "P2": "No kernel memorizes: for every kernel arm, data set and n, frac_mem <= frac_mem(exact) + 0.01 and med_ratio >= 0.95 (seed means).",
+    "P3": "Networks trained to the end on few data copy: on the Laplace chain at n = 32, at least 3 of the 5 networks have frac_mem >= 0.1 at _final (seed means).",
+    "P4": "Validation selection keeps the reported networks from copying: at n >= 512, every network's _sel readout has frac_mem <= 0.02 on both data sets (seed means).",
+    "P5": "Denoiser side: every kernel's |test - train| DSM loss is <= 2e-3 at every n and data set, while at n = 32 every network's _final readout has a gap >= 0.05 (seed means)."
+  },
+  "descriptive": {
+    "D1": "frac_mem and med_ratio against n for every arm (figure for the paper).",
+    "D2": "Nearest-neighbour examples: a generated sequence and its nearest training sequence, for the empirical arm, the best network at _final and the neural kernel, n = 32.",
+    "D3": "Sliced W2 against n: copying and sample quality."
+  },
+  "predeclared_analysis": "tools/core/read_e92.py: G1, G2, P1-P5 as worded; a failed or missing cell counts against.",
+  "seeds": "0-3",
+  "budget_rule": "As above; nothing is extended after the read.",
+  "resources": "Bocconi HPC defq, 16 CPUs.",
+  "provenance_note": "Registered on 20 Nov 2026 after the user's message 'I think we should focus more on ensuring there is no memorization'. Registered before any code of this experiment and before any number of it was computed.",
+  "status": "REGISTERED 2026-11-20 (before any E92 code)",
+  "registered": "2026-11-20"
+}
