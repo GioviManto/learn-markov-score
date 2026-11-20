@@ -11,6 +11,7 @@ Jerome's sketch on the title page of the 18 Nov copy.
                         correction (E81); (c) fGn against H (E83)
     fig_params_dsm      excess DSM loss against the number of parameters, Laplace chain, n = 2048
     fig_networks_dsm    the six networks (E87) against the two EM kernels, Laplace chain
+    fig_memorization_gen  E92: fraction of samples copied from the training set and median-distance ratio against n
 
 Saved under the names draft-updated.tex includes (fig_summary, fig_results, fig_nonmarkov, fig_params, fig_networks).
 Same contract as figs_v2-v4: `ctx` is make_paper_figures, only frozen outputs and outputs/E89 (computed from them) are
@@ -601,5 +602,96 @@ def fig_grid_gaussian_dsm(ctx) -> None:
         print(f"    N_g={N}: within 100 ulp of the exact score from t = {ok.min() if len(ok) else 'never'}")
 
 
+# ========================================================================================== memorization ==
+MEM_NS = [32, 128, 512, 2048]
+MEM_SEEDS = {0, 1, 2, 3}
+MEM_COLS = ["frac_mem", "frac_mem_held", "med_ratio", "sw2", "dsm_train", "dsm_test"]
+# (arm, label, marker, line style, filled, colour key in v2._c)
+MEM_KERNELS = (("mixture_em", "mixture (EM)", "s", "-", True, "mix"),
+               ("energy_em", "neural kernel (EM)", "p", "-", True, "nk"),
+               ("energy_clean", "neural kernel (clean)", "p", "--", False, "nk"))
+# (net, label, marker, colour: a key of v2._c or a literal), the colours of fig_networks_dsm
+MEM_NETS = (("mlp", "global MLP", "o", "mlp"), ("window", "window CNN", "^", "cnn"), ("unet", "U-Net", ">", "#6b8e23"),
+            ("transformer", "transformer", "<", GREYS[0]), ("bigru", "BiGRU", "D", GREYS[1]))
+
+
+def e92_table(ctx):
+    """Seed means of E92's metrics by (data, arm, n), as read_e92 computes them; NaN where a seed is missing."""
+    d = v2._cat(ctx, "outputs/hpc_E92_*/memorization.csv")
+    d = d.drop_duplicates(["data", "seed", "n_chains", "arm"], keep="last")
+    g = d.groupby(["data", "arm", "n_chains"])
+    m = g[MEM_COLS].mean()
+    full = g["seed"].agg(lambda s: set(s) >= MEM_SEEDS)
+    m.loc[~full] = np.nan
+    if (~full).any():
+        print(f"    E92: {int((~full).sum())} (data, arm, n) cells miss a seed -> NaN")
+    return m
+
+
+def fig_memorization_gen(ctx) -> None:
+    """Appendix: E92, do the samples copy the training sequences? Fraction of copies and median-distance ratio against n,
+    Laplace chain and Allen-Cahn field; networks at the last (solid) and the validation-selected (dashed) checkpoint."""
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    col = lambda k: C.get(k, k)  # noqa: E731
+    m = e92_table(ctx)
+    fig, axes = plt.subplots(2, 2, figsize=(ctx.W["full"], 4.1), constrained_layout=True, sharex=True, sharey="row")
+    titles = ("(a) Laplace chain", r"(b) Allen–Cahn, $\Theta=0.3$")
+    for j, (data, title) in enumerate(zip(("laplace", FIELD), titles)):
+        for i, metric in enumerate(("frac_mem", "med_ratio")):
+            ax = axes[i, j]
+
+            def series(arm):
+                try:
+                    return m.loc[(data, arm), metric].reindex(MEM_NS)
+                except KeyError:
+                    return None
+
+            s = series("exact")
+            if s is not None:
+                ax.plot(s.index, s.values, color=C["grey"], lw=2.6, alpha=0.35, solid_capstyle="butt")
+            s = series("empirical")
+            if s is not None:
+                ax.plot(s.index, s.values, color=C["ink"], ls=":", marker="x", lw=1.0, ms=4.0)
+            for net, _, mk, ck in MEM_NETS:
+                for suf, ls, mfc in (("_final", "-", None), ("_sel", "--", "white")):
+                    s = series(net + suf)
+                    if s is not None:
+                        ax.plot(s.index, s.values, color=col(ck), ls=ls, marker=mk, lw=0.8, ms=3.2,
+                                mfc=mfc or col(ck), mec=col(ck), mew=0.8)
+            for arm, _, mk, ls, filled, ck in MEM_KERNELS:
+                s = series(arm)
+                if s is not None:
+                    ax.plot(s.index, s.values, color=col(ck), ls=ls, marker=mk, lw=1.1, ms=4.6,
+                            mfc=col(ck) if filled else "white", mec=col(ck), mew=1.0)
+            ax.set_xscale("log")
+            v2._log2_n(ctx, ax, MEM_NS)
+            if i == 0:
+                ax.set_title(title, loc="left")
+            else:
+                ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
+    axes[0, 0].set_ylim(-0.03, 1.03)
+    axes[0, 0].set_ylabel("fraction of samples\ncopied from training")
+    axes[1, 0].set_ylabel("distance to training set\n/ distance to new draws")
+    axes[1, 0].axhline(1.0, color=C["grey"], lw=0.6, ls="-", zorder=0)
+    axes[1, 1].axhline(1.0, color=C["grey"], lw=0.6, ls="-", zorder=0)
+    handles = [Line2D([], [], color=col(ck), marker=mk, ls=ls, lw=1.1, ms=4.6, mfc=col(ck) if f else "white",
+                      mec=col(ck), label=lab) for _, lab, mk, ls, f, ck in MEM_KERNELS]
+    handles += [Line2D([], [], color=col(ck), marker=mk, lw=0.8, ms=3.2, label=lab) for _, lab, mk, ck in MEM_NETS]
+    handles += [Line2D([], [], color=C["ink"], ls=":", marker="x", lw=1.0, ms=4.0, label="empirical optimum"),
+                Line2D([], [], color=C["grey"], lw=2.6, alpha=0.35, label="new draws of the chain"),
+                Line2D([], [], color=C["ink"], ls="-", lw=0.8, label="networks: last checkpoint"),
+                Line2D([], [], color=C["ink"], ls="--", lw=0.8, label="networks: selected checkpoint")]
+    fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8, handlelength=2.4,
+               columnspacing=1.2)
+    ctx.save(fig, "fig_memorization_gen")
+    for data in ("laplace", FIELD):
+        for metric in ("frac_mem", "med_ratio", "sw2"):
+            sub = m.xs(data, level="data")[metric].unstack("n_chains").reindex(columns=MEM_NS)
+            print(f"    {data} {metric}:\n" + sub.round(3).to_string())
+
+
 NAMES = ("fig_summary_v5", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
-         "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm")
+         "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
+         "fig_memorization_gen")
