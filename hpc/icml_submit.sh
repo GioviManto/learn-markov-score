@@ -390,11 +390,11 @@ cmd_for() {
     # E88-E91 (20 Nov 2026; registry E88-E91.json). E88 reads the Spikefinder training set from
     # ~/msd-icml/data/spikefinder/train/spikefinder.train (copied there by hand, not in git). E90 and E91 need the compute
     # partition: MSD_HPC_PARTITION=compute MSD_HPC_TIME=3-00:00:00.
-    e88-check)   echo "e88_spikefinder.py --only check --output-dir {OUT}/E88_check";;
-    e88-base)    echo "e88_spikefinder.py --only baselines --output-dir {OUT}/E88_base";;
-    e88-kern-a)  echo "e88_spikefinder.py --only kernels --set 'datasets=(1, 2, 3, 4, 5)' --output-dir {OUT}/E88_kern_a";;
-    e88-kern-b)  echo "e88_spikefinder.py --only kernels --set 'datasets=(6, 7, 8, 9, 10)' --output-dir {OUT}/E88_kern_b";;
-    e88-nets)    echo "e88_spikefinder.py --only nets --output-dir {OUT}/E88_nets";;
+    e88-check)   echo "e88_spikefinder.py --only check --output-dir {OUT}/E88_check2";;
+    e88-base)    echo "e88_spikefinder.py --only baselines --output-dir {OUT}/E88_base2";;
+    e88-kern-a)  echo "e88_spikefinder.py --only kernels --set 'datasets=(1, 2, 3, 4, 5)' --output-dir {OUT}/E88_kern_a2";;
+    e88-kern-b)  echo "e88_spikefinder.py --only kernels --set 'datasets=(6, 7, 8, 9, 10)' --output-dir {OUT}/E88_kern_b2";;
+    e88-nets)    echo "e88_spikefinder.py --only nets --output-dir {OUT}/E88_nets2";;
     e90)         echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --set 'em_checkpoints=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800)' --set 'ladder=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800, 7200)' --output-dir {OUT}/E90_n8192";;
     e91-r0)      echo "e58_clean_kernel.py --only kernels --set \"cells=('laplace', 'T0.3_h1_L32')\" --set \"kernel_arms=('energy_h16',)\" --set energy_fresh=True --set \"only_pairs_csv='outputs/E91_list/stalled.csv'\" --output-dir {OUT}/E91_r0";;
     e57-kern-*|e57-nets-*)

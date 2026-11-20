@@ -131,6 +131,12 @@ def windows(F: np.ndarray, d: int = D_SITES) -> np.ndarray:
     return F[: m * d].reshape(m, d)
 
 
+def clip_level(cfg) -> float:
+    """Amendment 2 (20 Nov): every window and trace is clipped to the grid minus half a unit, for kernels and networks
+    alike, so that no observation falls outside the grid BP integrates over."""
+    return float(cfg["half_width"]) - 0.5
+
+
 def split(cfg, k: int, seed: int, neurons: list[dict]) -> dict:
     """Test neurons, validation / training / test windows (each window carries its neuron's sigma)."""
     n_neu = len(neurons)
@@ -138,8 +144,10 @@ def split(cfg, k: int, seed: int, neurons: list[dict]) -> dict:
     n_test = max(1, int(np.ceil(cfg["test_frac"] * n_neu)))
     test_ids, train_ids = sorted(perm[:n_test].tolist()), sorted(perm[n_test:].tolist())
 
+    c = clip_level(cfg)
+
     def pool(ids):
-        W = [windows(neurons[i]["F"]) for i in ids]
+        W = [np.clip(windows(neurons[i]["F"]), -c, c) for i in ids]
         sig = [np.full(len(w), neurons[i]["sigma"]) for i, w in zip(ids, W)]
         return np.concatenate(W), np.concatenate(sig)
 
@@ -267,14 +275,25 @@ def _ladder(cfg, arm):
 
 
 def _kernel_cell(args):
+    """Amendment 2: a cell whose BP loses all mass is a FAILED row (counted against every prediction); a checkpoint whose
+    validation BP loses mass cannot be selected."""
+    cfg, k, seed, n, arm = args
+    try:
+        return _kernel_cell_body(args)
+    except FloatingPointError as e:
+        return [dict(dataset=k, seed=seed, n_req=n, arm=arm, metric="failed", level=-1, neuron=-1, value=np.nan,
+                     failed=1, error=str(e))]
+
+
+def _kernel_cell_body(args):
     cfg, k, seed, n, arm = args
     t0 = time.time()
     neurons = load_dataset(cfg, k)
     sp = split(cfg, k, seed, neurons)
     W, S = train_set(cfg, k, seed, n, sp)
     grid, w = make_grid(cfg["half_width"], int(cfg["grid_size"]))
-    clip = float(grid[-1]) - 0.5
-    Wc = np.clip(W, -clip, clip)
+    clip = clip_level(cfg)
+    Wc = W
     ck = _ladder(cfg, arm)
     _, trace, saved = fit_em(_kernel0(cfg, arm, k, seed, n), grid, w, em_groups(Wc, S), n_iters=max(ck),
                              tol=1e-12, checkpoints=set(ck))
@@ -282,10 +301,15 @@ def _kernel_cell(args):
     xi_v = noises("e88-val-noise", k, seed, Wv.shape)
     curve, best, best_v = {}, None, np.inf
     for it in sorted(saved):
-        v = float(np.mean(list(kernel_dsm(saved[it].log_transition_matrix(grid), grid, w, Wv, Sv, xi_v).values())))
+        try:
+            v = float(np.mean(list(kernel_dsm(saved[it].log_transition_matrix(grid), grid, w, Wv, Sv, xi_v).values())))
+        except FloatingPointError:
+            v = np.inf
         curve[it] = v
         if v < best_v:
             best, best_v = it, v
+    if best is None:
+        raise FloatingPointError("every checkpoint lost mass on the validation windows")
     kb = saved[best]
     log_k = kb.log_transition_matrix(grid)
     Wt, St = sp["test"]
@@ -294,7 +318,7 @@ def _kernel_cell(args):
     nll = kernel_nll(log_k, grid, w, Wt, St)
     base = dict(dataset=k, seed=seed, n_req=n, n_train=len(W), arm=arm, checkpoint=best, at_cap=int(best == max(saved)),
                 n_params=int(len(np.asarray(kb.theta))), wall=time.time() - t0, sigma_med=float(np.median(S)),
-                clipped=float(np.mean(np.abs(W) > clip)), val_curve=";".join(f"{a}:{b:.6f}" for a, b in sorted(curve.items())),
+                clipped=float(np.mean(np.abs(W) >= clip)), failed=0, val_curve=";".join(f"{a}:{b:.6f}" for a, b in sorted(curve.items())),
                 theta=";".join(f"{x:.10g}" for x in np.asarray(kb.theta, float).ravel()),
                 ll_monotone_drop=float(max(0.0, -np.min(np.diff(trace.log_evidence))) if len(trace.log_evidence) > 1 else 0.0))
     rows = [{**base, "metric": "dsm", "level": t, "neuron": -1, "value": v} for t, v in per.items()]
@@ -302,7 +326,11 @@ def _kernel_cell(args):
     rows.append({**base, "metric": "nll", "level": -1, "neuron": -1, "value": nll})
     for i in sp["test_ids"]:
         nu = neurons[i]
-        m = posterior_c(log_k, grid, w, np.clip(nu["F"], -clip, clip), nu["sigma"])
+        try:
+            m = posterior_c(log_k, grid, w, np.clip(nu["F"], -clip, clip), nu["sigma"])
+        except FloatingPointError:
+            rows.append({**base, "metric": "spike_corr", "level": -1, "neuron": i, "value": np.nan, "failed": 1})
+            continue
         r = np.maximum(np.diff(m, prepend=m[0]), 0.0)
         rows.append({**base, "metric": "spike_corr", "level": -1, "neuron": i, "value": spike_corr(r, nu["S"])})
     return rows
@@ -359,9 +387,10 @@ def _baseline_cell(args):
     rows = []
     for i in sp["test_ids"]:
         nu = neurons[i]
-        raw = np.maximum(np.diff(nu["F"], prepend=nu["F"][0]), 0.0)
-        g = oasis_decay(nu["F"], nu["sigma"])
-        s_oasis = oasis_ar1(nu["F"], g)
+        F = np.clip(nu["F"], -clip_level(cfg), clip_level(cfg))
+        raw = np.maximum(np.diff(F, prepend=F[0]), 0.0)
+        g = oasis_decay(F, nu["sigma"])
+        s_oasis = oasis_ar1(F, g)
         base = dict(dataset=k, seed=seed, neuron=i, sigma=nu["sigma"], length=len(nu["F"]), oasis_decay=g)
         rows.append({**base, "arm": "raw", "value": spike_corr(raw, nu["S"])})
         rows.append({**base, "arm": "oasis", "value": spike_corr(s_oasis, nu["S"])})

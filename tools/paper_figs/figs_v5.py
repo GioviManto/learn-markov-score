@@ -1,0 +1,497 @@
+"""Figures for draft-updated (20 Nov 2026): every metric is the standard DSM loss (E89), the summary figure follows
+Jerome's sketch on the title page of the 18 Nov copy.
+
+    fig_summary_v5      (a) one Allen-Cahn chain at t = 0, 0.3, 3; (b) the posterior's factor graph with the kernel
+                        learned by EM from noisy chains (E55, n = 2048) as a heat map; (c) one chain at t = 0.3 denoised
+                        by BP with that kernel and by the best linear denoiser; (d) the DSM loss against n on the field,
+                        with the Bayes loss below (E89)
+    fig_results_dsm     excess DSM loss (DSM loss minus the Bayes loss) against n: Laplace chain, Allen-Cahn field
+    fig_nonmarkov_dsm   second-order chains against phi2/phi1 (Jerome's pen sketch 'L_DSM vs phi2/phi1, EM vs nets'):
+                        (a) the DSM loss with the Bayes loss, (b) the excess on a log axis, with BP plus a learned
+                        correction (E81); (c) fGn against H (E83)
+    fig_params_dsm      excess DSM loss against the number of parameters, Laplace chain, n = 2048
+    fig_networks_dsm    the six networks (E87) against the two EM kernels, Laplace chain
+
+Saved under the names draft-updated.tex includes (fig_summary, fig_results, fig_nonmarkov, fig_params, fig_networks).
+Same contract as figs_v2-v4: `ctx` is make_paper_figures, only frozen outputs and outputs/E89 (computed from them) are
+read.
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+import figs_v2 as v2
+import figs_v3 as v3
+
+GREYS = ("#3b3b3b", "#8f8f8f")
+FIELD = "T0.3_h1_L32"
+NS = [32, 128, 512, 2048, 8192, 32768]
+EM55_SEED = 0
+
+
+def _dsm(ctx):
+    pd = v2._pd()
+    d = pd.read_csv(ctx.REPO / "outputs" / "E89" / "dsm.csv")
+    d["family"] = d["family"].astype(str)
+    return d
+
+
+def _med(d, source, cell, arm, col="excess", family=None):
+    x = d[(d.source.isin(source if isinstance(source, (list, tuple)) else [source])) & (d.cell == cell) & (d.arm == arm)]
+    if family is not None:
+        x = x[x.family == str(family)]
+    x = x.drop_duplicates(["source", "seed", "n_chains", "family"], keep="last")
+    return x.groupby("n_chains")[col].median().sort_index()
+
+
+def results_series(ctx, d=None):
+    """Seed medians of the excess DSM loss by panel and arm (the data of fig_results_dsm and of panel (d))."""
+    pd = v2._pd()
+    d = _dsm(ctx) if d is None else d
+    lap = {"mix": _med(d, ["E02a", "E86"], "laplace", "mixture_em"),
+           "nk": pd.concat([_med(d, "E56", "laplace", "energy"), _med(d, "E86", "laplace", "energy")]).sort_index(),
+           "nk_clean": _med(d, "E58", "laplace", "energy_h16"), "mlp": _med(d, "E58", "laplace", "mlp"),
+           "cnn": _med(d, "E58", "laplace", "window"), "lin": _med(d, "E58", "laplace", "lmmse"),
+           "transformer": _med(d, "E87", "laplace", "transformer"), "bigru": _med(d, "E87", "laplace", "bigru"),
+           "bayes": _med(d, "E58", "laplace", "lmmse", col="bayes")}
+    fld = {"mix": _med(d, "E33", FIELD, "mixture_em"), "nk": _med(d, "E55", FIELD, "energy_em"),
+           "nk_clean": _med(d, "E58", FIELD, "energy_h16"), "mlp": _med(d, "E58", FIELD, "mlp"),
+           "cnn": _med(d, "E58", FIELD, "window"), "lin": _med(d, "E58", FIELD, "lmmse"),
+           "transformer": _med(d, "E85", FIELD, "transformer"), "bigru": _med(d, "E85", FIELD, "bigru"),
+           "bayes": _med(d, "E58", FIELD, "lmmse", col="bayes")}
+    return lap, fld
+
+
+EXTRA = (("transformer", "transformer", "<", GREYS[0]), ("bigru", "BiGRU", "D", GREYS[1]))
+
+
+# ================================================================================================ summary ==
+def _learned_field_kernel(ctx):
+    """E55's neural kernel learned by EM from 2048 noisy field chains (seed 0), its grid, and E58's field context."""
+    sys.path.insert(0, str(ctx.REPO / "experiments"))
+    import e58_clean_kernel as e58
+    from markov_score.energy_kernel import NeuralEnergyKernel
+    pd = v2._pd()
+    k = pd.read_csv(ctx.REPO / "outputs" / "hpc_E55_kern_T0.3_h1_L32" / "kernels.csv")
+    r = k[(k.selection == "risk") & (k.seed == EM55_SEED) & (k.n_chains == 2048)].iloc[-1]
+    cfg = dict(e58.SETTINGS)
+    c = e58.context(cfg, FIELD, EM55_SEED, 32)
+    import json
+    kern = NeuralEnergyKernel.from_theta([float(x) for x in str(r.theta).split(";")], int(json.loads(r.hp)["hidden"]),
+                                         float(np.max(np.abs(c["grid"]))))
+    return kern, c, e58
+
+
+def fig_summary_v5(ctx) -> None:
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    blue, orange = C["nk"], C["mlp"]
+    kern, c, e58 = _learned_field_kernel(ctx)
+    grid = c["grid"]
+    a = v3._ac_sequence(ctx)
+    d_sites = len(a)
+    xi = np.random.default_rng(v3.NOISE_SEED).standard_normal(d_sites)
+    k = np.arange(1, d_sites + 1)
+
+    fig = ctx.plt.figure(figsize=(ctx.W["full"], 2.6))
+    outer = fig.add_gridspec(1, 4, width_ratios=[1.0, 1.0, 1.15, 1.25], wspace=0.44,
+                             left=0.03, right=0.995, bottom=0.15, top=0.9)
+
+    # (a) data and noise: the same chain at t = 0, 0.3, 3 (one noise draw)
+    ga = outer[0].subgridspec(3, 1, hspace=0.12)
+    for i, t in enumerate((0.0, 0.3, 3.0)):
+        ax = fig.add_subplot(ga[i])
+        x = np.exp(-t) * a + np.sqrt(1.0 - np.exp(-2.0 * t)) * xi
+        ax.plot(k, x, color=C["ink"], lw=0.8, marker="o", ms=1.5)
+        ax.set_xlim(0.3, d_sites + 0.7); ax.set_ylim(-3.0, 3.0)
+        ax.set_yticks([]); ax.set_yticks([], minor=True)
+        ax.set_xticks([1, d_sites] if i == 2 else []); ax.set_xticks([], minor=True)
+        ax.text(0.03, 0.9, rf"$t={t:g}$", transform=ax.transAxes, ha="left", va="top", fontsize=8)
+        if i == 0:
+            ax.set_title("(a) data and noise", loc="left", fontsize=9)
+        if i == 2:
+            ax.set_xticklabels(["1", r"$d$"])
+            ax.set_xlabel(r"site $k$", labelpad=1)
+
+    # (b) the posterior's chain (BP sweeps above it) and the kernel learned by EM from noisy chains
+    gb = outer[1].subgridspec(2, 1, height_ratios=[0.95, 1.3], hspace=0.42)
+    axg = fig.add_subplot(gb[0])
+    v3._factor_graph(axg, C)
+    axg.set_title("(b) kernel and BP", loc="left", fontsize=9)
+    axk = fig.add_subplot(gb[1])
+    lk = kern.log_transition_matrix(grid)                 # [out, in]
+    sel = np.abs(grid) <= 2.6
+    G = grid[sel]
+    img = np.exp(lk[np.ix_(sel, sel)])
+    img = img / img.max(axis=0, keepdims=True)
+    axk.imshow(img, origin="lower", extent=(G[0], G[-1], G[0], G[-1]), cmap="Blues", aspect="auto",
+               interpolation="nearest", vmin=0, vmax=1)
+    axk.set_xticks([-2, 0, 2]); axk.set_yticks([-2, 0, 2])
+    axk.set_xlabel(r"$a_k$", labelpad=0); axk.set_ylabel(r"$a_{k+1}$", labelpad=0)
+    axk.tick_params(labelsize=7)
+    axk.text(0.04, 0.94, r"$K$", transform=axk.transAxes, ha="left", va="top", fontsize=8)
+
+    # (c) one chain at t = 0.3 denoised by BP with the learned kernel and by the best linear denoiser
+    axc = fig.add_subplot(outer[2])
+    t = 0.3
+    al, de = np.exp(-t), 1.0 - np.exp(-2 * t)
+    x = al * a + np.sqrt(de) * xi
+    m_bp = e58.kernel_mean_fn(c, kern)(x[None, :], t)[0]
+    m_lin = e58.lmmse_mean_fn(c["cov"])(x[None, :], t)[0]
+    axc.plot(k, x / al, ls="none", marker="o", ms=2.2, mfc="white", mec=C["grey"], mew=0.6)
+    axc.plot(k, a, color=C["ink"], lw=1.6, alpha=0.35)
+    axc.plot(k, m_lin, color=orange, lw=1.0, ls="--")
+    axc.plot(k, m_bp, color=blue, lw=1.2)
+    axc.set_xlim(0.3, d_sites + 0.7)
+    axc.set_xticks([1, d_sites]); axc.set_xticklabels(["1", r"$d$"]); axc.set_xticks([], minor=True)
+    axc.set_xlabel(r"site $k$", labelpad=1)
+    axc.set_title(r"(c) denoising at $t=0.3$", loc="left", fontsize=9)
+    hc = [Line2D([], [], color=C["ink"], lw=1.6, alpha=0.35, label="clean"),
+          Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"noisy $/e^{-t}$"),
+          Line2D([], [], color=blue, lw=1.2, label="BP, learned $K$"),
+          Line2D([], [], color=orange, lw=1.0, ls="--", label="best linear")]
+    axc.legend(handles=hc, loc="upper left", frameon=False, fontsize=7, handlelength=1.6, borderaxespad=0.2,
+               labelspacing=0.25)
+    axc.set_ylim(-3.2, 3.3)
+
+    # (d) the DSM loss against n on the field, Bayes loss below
+    axd = fig.add_subplot(outer[3])
+    _, fld = results_series(ctx)
+    bayes = float(fld["bayes"].median())
+    axd.axhline(bayes, color=C["ink"], lw=0.9, ls="-")
+    axd.axhline(bayes + float(fld["lin"].median()), color=C["ink"], lw=0.9, ls=":")
+    series = (("cnn", "window CNN", "^", "-", C["cnn"], True), ("transformer", "transformer", "<", "-", GREYS[0], True),
+              ("nk", "neural kernel (EM)", "p", "-", blue, True), ("nk_clean", "neural kernel (clean)", "p", "--", blue, False))
+    for key, lab, m, ls, col, filled in series:
+        s_ = fld[key]
+        axd.semilogx(s_.index, bayes + s_.values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8,
+                     mfc=col if filled else "white", mec=col, mew=0.9, label=lab)
+    v2._log2_n(ctx, axd, [32, 512, 8192])
+    axd.set_xlim(22, 48000)
+    axd.set_ylim(bayes - 0.0025, bayes + 0.0305)
+    ticks = [0.265, 0.275, 0.285, 0.295]
+    axd.set_yticks(ticks); axd.set_yticklabels([f"{v:g}" for v in ticks])
+    axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
+    axd.set_ylabel(r"DSM loss", labelpad=1)
+    axd.text(40000, bayes - 0.0004, "Bayes", fontsize=7, va="top", ha="right")
+    axd.set_title(r"(d) Allen–Cahn, $\Theta=0.3$", loc="left", fontsize=9)
+    hd = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, mfc=col if f else "white", mec=col, label=lab)
+          for key, lab, m, ls, col, f in series[::-1]]
+    hd.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    axd.legend(handles=hd, loc="center right", frameon=False, fontsize=6.5, handlelength=1.8, borderaxespad=0.2,
+               labelspacing=0.2, bbox_to_anchor=(1.0, 0.56))
+
+    ctx.save(fig, "fig_summary")
+    print(f"    summary (d): bayes {bayes:.4f}; " + "  ".join(
+        f"{key} " + " ".join(f"{v:.2e}" for v in fld[key].reindex(NS).to_numpy()) for key, *_ in series))
+
+
+# ================================================================================================ results ==
+def fig_results_dsm(ctx) -> None:
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    lap, fld = results_series(ctx)
+    fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.5, sharey=True)
+    for ax, data, title in zip(axes, (lap, fld), ("(a) Laplace chain", r"(b) Allen–Cahn, $\Theta=0.3$")):
+        ax.axhline(float(data["lin"].median()), color=C["ink"], lw=0.9, ls=":")
+        for arch, _, m, col in EXTRA:
+            s = data[arch]
+            ax.loglog(s.index, s.values, marker=m, ls="-", color=col, lw=0.9, ms=3.8)
+        for key, _, m, ls, filled in v2.SERIES:
+            s = data[key]
+            col = C["nk"] if key.startswith("nk") else C[key]
+            ax.loglog(s.index, s.values, marker=m, ls=ls, color=col, lw=1.0, ms=4.5,
+                      mfc=col if filled else "white", mec=col, mew=1.0)
+        x = 2048 * 1.32
+        lo, hi = float(data["nk_clean"][2048]), float(data["nk"][2048])
+        ax.annotate("", xy=(x, hi), xytext=(x, lo),
+                    arrowprops=dict(arrowstyle="<|-|>", color=C["nk"], lw=0.9, mutation_scale=6, shrinkA=0, shrinkB=0))
+        v2._log2_n(ctx, ax, NS)
+        ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
+        ax.set_title(title, loc="left")
+    axes[0].set_ylim(8e-7, 0.25)
+    ctx.plain_log_y(axes[0], [1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1])
+    axes[0].set_ylabel("DSM loss $-$ Bayes loss")
+    handles = [Line2D([], [], color=(C["nk"] if k.startswith("nk") else C[k]), marker=m, ls=ls, lw=1.0, ms=4.5,
+                      mfc=((C["nk"] if k.startswith("nk") else C[k]) if f else "white"), label=lab)
+               for k, lab, m, ls, f in v2.SERIES]
+    handles += [Line2D([], [], color=col, marker=m, lw=0.9, ms=3.8, label=lab) for _, lab, m, col in EXTRA]
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5,
+               handlelength=2.4, columnspacing=1.4)
+    ctx.save(fig, "fig_results")
+    keys = [k for k, *_ in v2.SERIES] + [a for a, *_ in EXTRA] + ["lin", "bayes"]
+    for name, data in (("Laplace", lap), ("Allen-Cahn", fld)):
+        print(f"    {name}: " + "  ".join(f"{k} " + " ".join(f"{v:.2e}" for v in data[k].reindex(NS).to_numpy()) for k in keys))
+        print(f"      noisy/clean at 2048: {float(data['nk'][2048]) / float(data['nk_clean'][2048]):.1f}")
+
+
+# ============================================================================================= non-Markov ==
+PHI2 = (-0.3, 0.0, 0.1, 0.2, 0.3, 0.4, 0.6)
+
+
+def _ratio(phi2):
+    return np.asarray(phi2, float) / (0.85 * (1.0 - np.asarray(phi2, float)))
+
+
+def nonmarkov_series(ctx, n=2048):
+    d = _dsm(ctx)
+    out = {}
+    for arm, src in (("first", "E62"), ("pair", "E62"), ("window", "E62"), ("mlp", "E62"), ("lmmse", "E62")):
+        x = d[(d.source == src) & (d.arm == arm) & (d.n_chains == n)].drop_duplicates(["seed", "family"], keep="last")
+        out[arm] = x.groupby(x.family.astype(float)).agg(excess=("excess", "median"), dsm=("dsm", "median"),
+                                                         bayes=("bayes", "median"))
+    e81 = d[(d.source == "E81") & (d.n_chains == n) & d.family.str.startswith("ar2:")].copy()
+    e81["phi2"] = e81.family.str.split(":").str[1].astype(float)
+    for arm in ("hybrid_bigru", "bigru"):
+        x = e81[e81.arm == arm].drop_duplicates(["seed", "phi2"], keep="last")
+        out[arm] = x.groupby("phi2").agg(excess=("excess", "median"), dsm=("dsm", "median"), bayes=("bayes", "median"))
+    return out
+
+
+def fig_nonmarkov_dsm(ctx) -> None:
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    s = nonmarkov_series(ctx)
+    arms = (("first", "first-order kernel (EM)", "o", "-", C["nk"], True),
+            ("pair", "BP on pairs (EM)", "s", "-", C["mix"], True),
+            ("hybrid_bigru", "BP + learned correction", "P", "-", "#7a3b8f", True),
+            ("bigru", "BiGRU", "D", "-", GREYS[1], True),
+            ("window", "window CNN", "^", "-", C["cnn"], True),
+            ("mlp", "global MLP", "o", "-", C["mlp"], True))
+    fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.35)
+    a, b = axes
+    bay = s["first"]["bayes"]
+    xr = _ratio(bay.index)
+    a.plot(xr, bay.values, color=C["ink"], lw=1.0, ls="-")
+    for key, lab, m, ls, col, f in arms:
+        if key == "mlp":
+            continue
+        y = s[key]
+        a.plot(_ratio(y.index), y["dsm"].values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8, mfc=col if f else "white", mec=col)
+        b.semilogy(_ratio(y.index), y["excess"].values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8,
+                   mfc=col if f else "white", mec=col)
+    b.semilogy(_ratio(s["mlp"].index), s["mlp"]["excess"].values, marker="o", color=C["mlp"], lw=1.0, ms=3.8)
+    a.text(_ratio(0.6) * 0.97, float(bay.iloc[-1]) - 0.002, "Bayes", ha="right", va="top", fontsize=7.5)
+    for ax in axes:
+        ax.set_xlabel(r"$\phi_2/\phi_1$")
+        ax.axvline(0.0, color=C["grey"], lw=0.6, ls=":")
+    a.set_ylabel("DSM loss")
+    b.set_ylabel("DSM loss $-$ Bayes loss")
+    a.set_title("(a)", loc="left"); b.set_title("(b)", loc="left")
+    ctx.plain_log_y(b, [1e-4, 1e-3, 1e-2])
+    handles = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, label=lab) for _, lab, m, ls, col, _ in arms]
+    handles.append(Line2D([], [], color=C["ink"], lw=1.0, label="Bayes loss"))
+    fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.2, handlelength=2.0,
+               columnspacing=1.2)
+    ctx.save(fig, "fig_nonmarkov")
+    for key in ("first", "pair", "hybrid_bigru", "bigru", "window", "mlp"):
+        print(f"    {key:13s} excess: " + " ".join(f"{p:+.1f}:{v:.2e}" for p, v in s[key]["excess"].items()))
+
+
+# ============================================================================================ parameters ==
+FAM = {"spline": "B-spline", "rbf": "RBF", "fourier": "Fourier", "legendre": "Legendre", "loglinear2d": "log-linear 2-D",
+       "energy": "neural kernel"}
+
+
+def fig_params_dsm(ctx, n: int = 2048) -> None:
+    pd = v2._pd()
+    C = v2._c(ctx)
+    d = _dsm(ctx)
+    lap, _ = results_series(ctx, d)
+    e56 = pd.concat([pd.read_csv(f) for f in sorted((ctx.REPO / "outputs").glob("hpc_E56_s*/kernels.csv"))])
+    npar = e56.drop_duplicates("arm").set_index("arm")["n_params"]
+    e87 = pd.concat([pd.read_csv(f) for f in sorted((ctx.REPO / "outputs").glob("hpc_E87_s*/curves.csv"))])
+    npar_net = e87.drop_duplicates("arch").set_index("arch")["n_params"]
+    fig, ax = ctx.figure(height=2.35)
+    ax.axhline(float(lap["lin"].median()), color=C["ink"], lw=0.9, ls=":")
+    pts = [(25, float(lap["mix"][n]), C["mix"], "s", True)]
+    for arm in FAM:
+        v = _med(d, "E56", "laplace", arm).get(n)
+        pts.append((int(npar[arm]), float(v), C["nk"] if arm in ("energy", "loglinear2d") else C["mix"],
+                    "p" if arm == "energy" else "D", True))
+    pts.append((337, float(lap["nk_clean"][n]), C["nk"], "p", False))
+    for x, y, col, m, f in pts:
+        ax.loglog(x, y, marker=m, ls="none", color=col, ms=5, mfc=col if f else "white", mec=col)
+    for arch, col in (("mlp", C["mlp"]), ("window", C["cnn"]), ("tcn", GREYS[1]), ("bigru", GREYS[1]),
+                      ("transformer", GREYS[0]), ("unet", GREYS[1])):
+        v = _med(d, "E87", "laplace", arch).get(n)
+        ax.loglog(int(npar_net[arch]), float(v), marker="o", ls="none", color=col, ms=5)
+        ax.annotate(arch if arch != "mlp" else "MLP", (int(npar_net[arch]), float(v)), xytext=(4, 0),
+                    textcoords="offset points", fontsize=7, va="center")
+    ax.set_xlabel("number of parameters")
+    ax.set_ylabel("DSM loss $-$ Bayes loss")
+    ctx.save(fig, "fig_params")
+
+
+# ============================================================================================== networks ==
+def fig_networks_dsm(ctx) -> None:
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    d = _dsm(ctx)
+    lap, _ = results_series(ctx, d)
+    fig, ax = ctx.figure(height=2.5)
+    ns = [32, 128, 512, 2048]
+    for arch, lab, col, m in (("mlp", "global MLP", C["mlp"], "o"), ("window", "window CNN", C["cnn"], "^"),
+                              ("tcn", "TCN", "#b07a2a", "v"), ("unet", "U-Net", "#6b8e23", ">"),
+                              ("transformer", "transformer", GREYS[0], "<"), ("bigru", "BiGRU", GREYS[1], "D")):
+        s = _med(d, "E87", "laplace", arch).reindex(ns)
+        ax.loglog(s.index, s.values, marker=m, color=col, lw=0.9, ms=3.8, label=lab)
+    for key, lab, m in (("mix", "mixture (EM)", "s"), ("nk", "neural kernel (EM)", "p")):
+        s = lap[key].reindex(ns)
+        col = C["nk"] if key == "nk" else C["mix"]
+        ax.loglog(s.index, s.values, marker=m, color=col, lw=1.1, ms=4.5, label=lab)
+    v2._log2_n(ctx, ax, ns)
+    ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
+    ax.set_ylabel("DSM loss $-$ Bayes loss")
+    ax.legend(loc="upper right", frameon=False, fontsize=7.5, ncol=2, columnspacing=1.0)
+    ctx.save(fig, "fig_networks")
+
+
+# =============================================================================================== closure ==
+def _closure_dsm(ctx, n_seq: int = 2000, L: int = 32, alpha: float = 0.85, batch: int = 200):
+    """figs_v2._closure_sweep (same sequences, same seeds) in the DSM loss: per sequence and level, the excess
+    Delta_t ||S_hat - S||^2 / L over the Bayes loss, for the Gaussian approximation and grid BP on 401 points, with
+    grid BP on 801 points as S; plus the Bayes loss itself per level. Cached (deterministic)."""
+    pd = v2._pd()
+    path = ctx.REPO / "reports" / "paper-figures" / "data" / f"closure_dsm_{n_seq}.csv"
+    if path.exists():
+        return pd.read_csv(path)
+    b = float(np.sqrt((1.0 - alpha ** 2) / 2.0))
+    dd = np.abs(np.subtract.outer(np.arange(L), np.arange(L)))
+    S0 = alpha ** dd
+    rows = []
+    for t in v2.T12:
+        rng = np.random.default_rng([20261108, round(t * 1e4)])
+        A = np.empty((n_seq, L))
+        A[:, 0] = rng.standard_normal(n_seq)
+        E = rng.laplace(0.0, b, size=(n_seq, L - 1))
+        for i in range(1, L):
+            A[:, i] = alpha * A[:, i - 1] + E[:, i - 1]
+        mu, D = float(np.exp(-t)), float(1.0 - np.exp(-2.0 * t))
+        X = mu * A + np.sqrt(D) * rng.standard_normal((n_seq, L))
+        lin, grid, bayes = [], [], []
+        for s0 in range(0, n_seq, batch):
+            x = X[s0:s0 + batch]
+            m_ref = v2._grid_bp_means(x, t, alpha, b, 801)
+            m_401 = v2._grid_bp_means(x, t, alpha, b, 401)
+            m_lin = mu * (S0 @ np.linalg.solve(mu * mu * S0 + D * np.eye(L), x.T)).T
+            s_ref, s_401, s_lin = ((mu * m - x) / D for m in (m_ref, m_401, m_lin))
+            lin.append(D * ((s_lin - s_ref) ** 2).mean(axis=1))
+            grid.append(D * ((s_401 - s_ref) ** 2).mean(axis=1))
+            bayes.append(1.0 - D * (s_ref ** 2).mean(axis=1))
+        le, ge, be = (np.concatenate(v) for v in (lin, grid, bayes))
+        rows.append({"t": t, "n_seq": n_seq, "lin_med": np.median(le), "lin_q10": np.quantile(le, 0.1),
+                     "lin_q90": np.quantile(le, 0.9), "lin_mean": le.mean(), "grid_med": np.median(ge),
+                     "grid_q90": np.quantile(ge, 0.9), "grid_mean": ge.mean(), "bayes_mean": be.mean()})
+        print(f"    t={t:<7g} Gaussian approx. excess median {rows[-1]['lin_med']:.2e}  grid {rows[-1]['grid_med']:.2e}"
+              f"  Bayes {rows[-1]['bayes_mean']:.3f}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out = pd.DataFrame(rows)
+    out.to_csv(path, index=False)
+    return out
+
+
+def fig_closure_dsm(ctx) -> None:
+    C = v2._c(ctx)
+    d = _closure_dsm(ctx)
+    t = d.t.to_numpy()
+    fig, ax = ctx.figure(height=2.3)
+    ax.fill_between(t, d.lin_q10, d.lin_q90, color=C["grey"], alpha=0.18, lw=0)
+    ax.loglog(t, d.lin_med, "o-", color=C["grey"], lw=1.0, ms=4.0)
+    ax.loglog(t, d.grid_med, "s-", color=C["mix"], lw=1.0, ms=4.0)
+    ax.text(t[0] * 1.08, float(d.lin_q90.max()) * 1.6, "Gaussian approximation", color=C["grey"], va="bottom", ha="left")
+    ax.text(t[0] * 1.08, float(d.grid_med.min()) / 3, "grid BP", color=C["mix"], va="top", ha="left")
+    ax.set_xlim(t[0] / 1.2, t[-1] * 1.2)
+    lo = float(min(d.grid_med.min(), d.lin_q10.min()))
+    ax.set_ylim(lo / 30, float(d.lin_q90.max()) * 30)
+    ax.set_xlabel(r"diffusion time $t$")
+    ax.set_ylabel("DSM loss $-$ Bayes loss")
+    ctx.save(fig, "fig_closure")
+    print(f"    t=0.05: Gaussian approx. excess median {d.lin_med[0]:.2e} (10-90%: {d.lin_q10[0]:.1e}-{d.lin_q90[0]:.1e}),"
+          f" grid {d.grid_med[0]:.1e}, Bayes {d.bayes_mean[0]:.3f}; t=3: {d.lin_med.iloc[-1]:.1e}, grid {d.grid_med.iloc[-1]:.1e}")
+
+
+# ======================================================================================= families, delta ==
+def fig_families_error_dsm(ctx) -> None:
+    """Every kernel family learned by EM (E56; mixture E02a rescored) and the best of E87's six networks, from n = 128
+    (open) and 2048 (filled), excess DSM loss, Laplace chain, seed medians."""
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    d = _dsm(ctx)
+    lap, _ = results_series(ctx, d)
+    rows = [("mixture", lap["mix"].get(128), lap["mix"].get(2048), C["mix"])]
+    for arm in ("fourier", "spline", "rbf", "legendre", "energy", "loglinear2d"):
+        s = _med(d, "E56", "laplace", arm)
+        rows.append((FAM[arm], s.get(128), s.get(2048), C["nk"] if arm in ("energy", "loglinear2d") else C["mix"]))
+    nets = {a: _med(d, "E87", "laplace", a) for a in ("mlp", "window", "tcn", "unet", "transformer", "bigru")}
+    best = {n: min(v.get(n) for v in nets.values()) for n in (128, 2048)}
+    rows.append(("best network", best[128], best[2048], C["grey"]))
+    fig, ax = ctx.figure(height=2.4)
+    for i, (lab, a, b, col) in enumerate(rows):
+        y = len(rows) - 1 - i
+        ax.plot([b, a], [y, y], color=col, lw=1.2)
+        ax.plot(a, y, "o", mfc="white", mec=col, ms=5)
+        ax.plot(b, y, "o", color=col, ms=5)
+    ax.axvline(float(lap["lin"].median()), color=C["ink"], lw=0.9, ls=":")
+    ax.set_xscale("log")
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows][::-1]); ax.set_yticks([], minor=True)
+    ax.set_xlabel("DSM loss $-$ Bayes loss")
+    h = [Line2D([], [], ls="none", marker="o", mfc="white", mec=C["ink"], label=rf"${ctx.NSYM}=128$"),
+         Line2D([], [], ls="none", marker="o", color=C["ink"], label=rf"${ctx.NSYM}=2048$"),
+         Line2D([], [], color=C["ink"], ls=":", label="best linear")]
+    ax.legend(handles=h, loc="lower right", frameon=False, fontsize=7.5)
+    ctx.save(fig, "fig_families_error")
+
+
+def fig_nonmarkov_delta_dsm(ctx) -> None:
+    """Appendix: (a) network excess / first-order EM-BP excess against delta for the second-order chains (E62) and fGn
+    (E83), n = 2048, seed medians; (b) fGn against H with the excess of the best first- and second-order chains (E83's
+    closed-form floor arms, converted like every other arm)."""
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    import figs_v4 as v4
+    _, _, _, _, _, r62, _, cal = v2._nonmarkov_data(ctx)
+    _, _, cal83 = v4._e83(ctx)
+    d = _dsm(ctx)
+    fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.3)
+    a, b = axes
+    def med(src, arm, fam):
+        x = d[(d.source == src) & (d.arm == arm) & (d.n_chains == 2048) & (d.family == str(fam))]
+        return float(x.drop_duplicates(["seed"], keep="last").excess.median())
+    for net, col in (("window", C["cnn"]), ("mlp", C["mlp"])):
+        xs = [cal[p]["delta_exact"] for p in (0.1, 0.2, 0.3, 0.4, 0.6)]
+        ys = [med("E62", net, p) / med("E62", "first", p) for p in (0.1, 0.2, 0.3, 0.4, 0.6)]
+        a.loglog(xs, ys, "o-", color=col, lw=0.8, ms=4)
+        Hs = (0.3, 0.6, 0.7, 0.8, 0.9)
+        xs = [cal83[h]["delta1"] for h in Hs]
+        ys = [med("E83", net, h) / med("E83", "first", h) for h in Hs]
+        a.loglog(xs, ys, "s", color=col, mfc="white", ms=4.5, ls="none")
+    a.axhline(1.0, color=C["ink"], lw=0.8, ls="--")
+    a.set_xlabel(r"distance $\delta$ (nats per site)")
+    a.set_ylabel("network / first-order kernel")
+    a.set_title("(a)", loc="left")
+    Hs = (0.3, 0.5, 0.6, 0.7, 0.8, 0.9)
+    for arm, lab, m, col, ls in (("first", "first-order kernel (EM)", "o", C["nk"], "none"), ("pair", "BP on pairs (EM)", "s", C["mix"], "none"),
+                                 ("window", "window CNN", "^", C["cnn"], "-"), ("mlp", "global MLP", "o", C["mlp"], "-")):
+        b.semilogy(Hs, [med("E83", arm, h) for h in Hs], marker=m, color=col, ls=ls, lw=0.8, ms=4)
+    for arm, ls in (("floor1", "-"), ("floor2", "--")):
+        hh = [h for h in Hs if h != 0.5]
+        b.semilogy(hh, [med("E83", arm, h) for h in hh], color=C["ink"], lw=0.9, ls=ls)
+    b.set_xlabel(r"Hurst index $H$")
+    b.set_ylabel("DSM loss $-$ Bayes loss")
+    b.set_title("(b) fGn", loc="left")
+    h = [Line2D([], [], color=C["cnn"], marker="o", label="window CNN"), Line2D([], [], color=C["mlp"], marker="o", label="global MLP"),
+         Line2D([], [], color=C["grey"], marker="o", ls="none", label="second-order chains"),
+         Line2D([], [], color=C["grey"], marker="s", mfc="white", ls="none", label="fGn"),
+         Line2D([], [], color=C["nk"], marker="o", ls="none", label="first-order kernel"),
+         Line2D([], [], color=C["mix"], marker="s", ls="none", label="BP on pairs"),
+         Line2D([], [], color=C["ink"], label="best first-order chain"), Line2D([], [], color=C["ink"], ls="--", label="best second-order chain")]
+    fig.legend(handles=h, loc="outside upper center", ncol=4, frameon=False, fontsize=7.8)
+    ctx.save(fig, "fig_nonmarkov_delta")
+
+
+NAMES = ("fig_summary_v5", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+         "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm")

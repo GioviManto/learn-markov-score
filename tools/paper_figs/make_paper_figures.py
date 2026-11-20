@@ -662,6 +662,19 @@ def _v4(name: str):
 ALL.update({n: _v4(n) for n in figs_v4.NAMES})
 
 
+import figs_v5  # noqa: E402  draft-updated (20 Nov 2026): every metric in the DSM loss (E89), the new summary figure
+
+
+def _v5(name: str):
+    def run() -> None:
+        getattr(figs_v5, name)(sys.modules[__name__])
+    run.__name__ = name
+    return run
+
+
+ALL.update({n: _v5(n) for n in figs_v5.NAMES})
+
+
 def main() -> int:
     global OUT, FONT
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -686,3 +699,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

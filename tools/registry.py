@@ -189,9 +189,9 @@ OUTPUT_DIRS["E87"] = "hpc_E87_s0"
 MAIN_CSV.update(_E87_DIRS)
 SCRIPTS.update({d: "e87_net_losses.py" for d in _E87_DIRS})
 # E88-E91 (20 Nov 2026): real calcium imaging, EM budget at n = 8192, stalled clean fits (E89 is a rescoring, no run dir).
-_E88_DIRS = {"hpc_E88_check": "check.csv", "hpc_E88_base": "baselines.csv", "hpc_E88_kern_a": "kernels.csv",
-             "hpc_E88_kern_b": "kernels.csv", "hpc_E88_nets": "nets.csv"}
-OUTPUT_DIRS["E88"] = "hpc_E88_kern_a"
+_E88_DIRS = {"hpc_E88_check2": "check.csv", "hpc_E88_base2": "baselines.csv", "hpc_E88_kern_a2": "kernels.csv",
+             "hpc_E88_kern_b2": "kernels.csv", "hpc_E88_nets2": "nets.csv"}      # amendment 2: the *2 directories
+OUTPUT_DIRS["E88"] = "hpc_E88_kern_a2"
 MAIN_CSV.update(_E88_DIRS)
 SCRIPTS.update({d: "e88_spikefinder.py" for d in _E88_DIRS})
 OUTPUT_DIRS["E90"] = "hpc_E90_n8192"
