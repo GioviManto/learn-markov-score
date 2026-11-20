@@ -513,5 +513,93 @@ def fig_nonmarkov_delta_dsm(ctx) -> None:
     ctx.save(fig, "fig_nonmarkov_delta")
 
 
+GRID_TS = (0.005, 0.01, 0.02) + tuple(v2.T12)
+
+
+def _grid_gauss_means(X: np.ndarray, t: float, alpha: float, N: int, A: float = 8.0) -> np.ndarray:
+    """Posterior means of a batch of Gaussian chains (B, L) by grid BP: the recursion of figs_v2._grid_bp_means with
+    the Gaussian kernel N(alpha a, 1 - alpha^2) in place of the Laplace one (same grid, same N(0, 1) first site)."""
+    mu, D = float(np.exp(-t)), float(1.0 - np.exp(-2.0 * t))
+    g = np.linspace(-A, A, N)
+    K = np.exp(-((g[:, None] - alpha * g[None, :]) ** 2) / (2.0 * (1.0 - alpha ** 2)))     # K[out, in]
+    B, L = X.shape
+    ll = -((X[:, :, None] - mu * g[None, None, :]) ** 2) / (2.0 * D)
+    ell = np.exp(ll - ll.max(axis=2, keepdims=True))
+    fwd = np.empty((L, B, N))
+    m = np.exp(-g ** 2 / 2.0)[None, :] * ell[:, 0, :]
+    fwd[0] = m / m.sum(axis=1, keepdims=True)
+    for i in range(1, L):
+        m = (fwd[i - 1] @ K.T) * ell[:, i, :]
+        fwd[i] = m / m.sum(axis=1, keepdims=True)
+    bwd = np.ones((L, B, N))
+    for i in range(L - 2, -1, -1):
+        m = (ell[:, i + 1, :] * bwd[i + 1]) @ K
+        bwd[i] = m / m.max(axis=1, keepdims=True)
+    post = fwd * bwd
+    post /= post.sum(axis=2, keepdims=True)
+    return np.einsum("lbn,n->bl", post, g)
+
+
+def _grid_gauss_dsm(ctx, n_seq: int = 2000, L: int = 32, alpha: float = 0.85, batch: int = 200):
+    """Grid BP on 101, 201 and 401 points against the exact score -(mu^2 Sigma + Delta I)^{-1} x of the Gaussian chain
+    (the chain of Figure 2 with Gaussian steps): per sequence and level, the excess Delta_t ||S_hat - S||^2 / L over
+    the Bayes loss; 'ulp' is the excess one double-precision ulp of relative error on S would give. Cached."""
+    pd = v2._pd()
+    path = ctx.REPO / "reports" / "paper-figures" / "data" / f"grid_gauss_dsm_{n_seq}.csv"
+    if path.exists():
+        return pd.read_csv(path)
+    dd = np.abs(np.subtract.outer(np.arange(L), np.arange(L)))
+    S0 = alpha ** dd
+    rows = []
+    for t in GRID_TS:
+        rng = np.random.default_rng([20261120, round(t * 1e4)])
+        A = np.empty((n_seq, L))
+        A[:, 0] = rng.standard_normal(n_seq)
+        E = rng.normal(0.0, np.sqrt(1.0 - alpha ** 2), size=(n_seq, L - 1))
+        for i in range(1, L):
+            A[:, i] = alpha * A[:, i - 1] + E[:, i - 1]
+        mu, D = float(np.exp(-t)), float(1.0 - np.exp(-2.0 * t))
+        X = mu * A + np.sqrt(D) * rng.standard_normal((n_seq, L))
+        s_ex = -np.linalg.solve(mu * mu * S0 + D * np.eye(L), X.T).T
+        row = {"t": t, "n_seq": n_seq, "ulp": float(D * (2.2e-16 ** 2) * (s_ex ** 2).mean())}
+        for N in (101, 201, 401):
+            m = np.concatenate([_grid_gauss_means(X[s:s + batch], t, alpha, N) for s in range(0, n_seq, batch)])
+            ex = D * (((mu * m - X) / D - s_ex) ** 2).mean(axis=1)
+            row.update({f"g{N}_med": float(np.median(ex)), f"g{N}_q90": float(np.quantile(ex, 0.9)),
+                        f"g{N}_mean": float(ex.mean())})
+        rows.append(row)
+        print(f"    t={t:<7g} excess median  101: {row['g101_med']:.1e}  201: {row['g201_med']:.1e}"
+              f"  401: {row['g401_med']:.1e}  (ulp {row['ulp']:.1e})")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out = pd.DataFrame(rows)
+    out.to_csv(path, index=False)
+    return out
+
+
+def fig_grid_gaussian_dsm(ctx) -> None:
+    """Appendix C: fig_grid_gaussian in the DSM loss (replaces the thesis exp_01 relative-error sweep)."""
+    d = _grid_gauss_dsm(ctx)
+    t = d.t.to_numpy()
+    fs = ctx.fs
+    fig, ax = ctx.figure(height=2.45)
+    for N, c, mk in zip((101, 201, 401), (fs.BLUE_RAMP[0], fs.BLUE_RAMP[2], fs.BLUE_RAMP[4]), "o^s"):
+        ax.loglog(t, np.maximum(d[f"g{N}_med"], 1e-40), marker=mk, color=c, lw=1.0, ms=4.0, label=rf"$N_g={N}$")
+    ax.loglog(t, d.ulp, color=ctx.GREY, lw=0.8, ls=":")
+    ax.text(t[0] * 1.1, float(d.ulp.iloc[0]) / 8, "round-off", color=ctx.GREY, ha="left", va="top", fontsize=9)
+    ax.set_ylim(1e-37, 1e-2)
+    ax.set_yticks([1e-30, 1e-20, 1e-10])
+    ax.set_yticklabels([r"$10^{-30}$", r"$10^{-20}$", r"$10^{-10}$"])
+    from matplotlib.ticker import NullFormatter, NullLocator
+    ax.yaxis.set_minor_locator(NullLocator())
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel(r"diffusion time $t$")
+    ax.set_ylabel("DSM loss $-$ Bayes loss")
+    ax.legend(loc="upper right", frameon=False)
+    ctx.save(fig, "fig_grid_gaussian")
+    for N in (101, 201, 401):
+        ok = t[d[f"g{N}_med"].to_numpy() <= 100 * d.ulp.to_numpy()]
+        print(f"    N_g={N}: within 100 ulp of the exact score from t = {ok.min() if len(ok) else 'never'}")
+
+
 NAMES = ("fig_summary_v5", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
-         "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm")
+         "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm")
