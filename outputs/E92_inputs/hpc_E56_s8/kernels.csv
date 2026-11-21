@@ -1,0 +1,1 @@
+seed,n_chains,val_bundle,test_bundle,role,arm,hp,t,sq_err,sq_ref,risk_level,risk_pooled,checkpoint,at_cap,n_params,val_risk,val_curve,evidence_curve,n_iters,converged,stop_reason,monotone_violation,wall,sec_per_iter,kept_steps,final_lr,kernel_hellinger,alpha,theta,failed

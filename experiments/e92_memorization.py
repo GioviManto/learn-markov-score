@@ -69,11 +69,20 @@ def fresh_draws(data, tag, seed, n, m):
     return chain.sample_batch(rng_for(tag, seed, data, n), m, cell["L"])
 
 
+# Amendment 1 (21 Nov 2026): the deployment archive leaves out outputs/hpc_* (.gitattributes), so the frozen fits are
+# also shipped as verbatim row copies under outputs/E92_inputs (tools/core/e92_inputs.py); the first root with a match wins.
+DEFAULT_ROOTS = (Path(__file__).resolve().parents[1] / "outputs", Path(__file__).resolve().parents[1] / "outputs" / "E92_inputs")
+INPUT_ROOTS = DEFAULT_ROOTS
+
+
 def _rows(pattern):
     import glob
     import pandas as pd
-    root = Path(__file__).resolve().parents[1] / "outputs"
-    return pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(root / pattern)))], ignore_index=True)
+    for root in INPUT_ROOTS:
+        files = sorted(glob.glob(str(root / pattern)))
+        if files:
+            return pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    raise FileNotFoundError(f"E92: no frozen file matches {pattern} under {[str(r) for r in INPUT_ROOTS]}")
 
 
 def frozen_kernels(data, seed, n):
