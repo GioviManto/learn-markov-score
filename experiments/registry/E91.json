@@ -19,7 +19,23 @@
   "budget_rule": "At most two restarts per stalled fit.",
   "resources": "Bocconi HPC defq, 16 CPUs.",
   "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
-  "status": "AMENDED 2026-11-20 (lr threshold 1e-6, before submission); REGISTERED 2026-11-20 (before any E91 code)",
+  "status": "FROZEN hpc_E91_r0 2026-11-21T11:11:11Z; AMENDED 2026-11-20 (lr threshold 1e-6, before submission); REGISTERED 2026-11-20 (before any E91 code)",
   "registered": "2026-11-20",
-  "amendment_2026-11-20": "Before submission, on applying the rule to the frozen E58 rows (tools/core/e91_stalled.py): the registered threshold final lr < 1e-10 misses the fits that motivated E91 (laplace seeds 1 and 8 at n = 8192, errors 0.123 and 0.131 against 0.003-0.006 for the other seeds, final lr 4.8e-9 after step halving from 1e-2). Threshold amended to 1e-6. The list written before submission is outputs/E91_list/stalled.csv; it is G1's record. The floor rule is unchanged (a coding slip in the first draft of the script, error <= 1.05 times linear instead of >= 0.95 times linear, was fixed before any list was used)."
+  "amendment_2026-11-20": "Before submission, on applying the rule to the frozen E58 rows (tools/core/e91_stalled.py): the registered threshold final lr < 1e-10 misses the fits that motivated E91 (laplace seeds 1 and 8 at n = 8192, errors 0.123 and 0.131 against 0.003-0.006 for the other seeds, final lr 4.8e-9 after step halving from 1e-2). Threshold amended to 1e-6. The list written before submission is outputs/E91_list/stalled.csv; it is G1's record. The floor rule is unchanged (a coding slip in the first draft of the script, error <= 1.05 times linear instead of >= 0.95 times linear, was fixed before any list was used).",
+  "frozen_outputs": {
+    "outputs/hpc_E91_r0/kernels.csv": "3d90481fb19e3a80fc764132b8dbc00f0a850c632329cb8b60050dc706488e22",
+    "outputs/hpc_E91_r0/params_kernels.json": "e4db054f83930db717911047038b3fc52f3dd433b5cf4ad274d909abea7402ad"
+  },
+  "frozen_at": {
+    "hpc_E91_r0": "2026-11-21T11:11:11Z"
+  },
+  "frozen_commit": {
+    "hpc_E91_r0": "49edcd8a71851e8b2c1797144f67828311d7dce0"
+  },
+  "frozen_run_commits": {
+    "hpc_E91_r0": [
+      "6a2e28a"
+    ]
+  },
+  "read_2026-11-21": "tools/core/read_e91.py (committed 49edcd8 before the r0 output was fetched) on the frozen hpc_E91_r0: G1 pass (29 pairs; recomputed list = file = deployed 6a2e28a copy); P1 CONFIRMED (29/29 reruns not STALLED, 0 failed; no restart needed); P2 CONFIRMED (n=8192 seed-mean ratio EM/clean 4.43: EM 0.01807, clean 0.00408, pooled error); P3 CONFIRMED (clean neural kernel below the transformer and the BiGRU on the field at every n, 8/8 seeds each). D1: 5 of the 29 were truly stuck near the linear floor (field s2 n8192 0.271 -> 0.0042, s6 n512 0.272 -> 0.0179, s7 n512 0.273 -> 0.0172; laplace s1 n8192 0.123 -> 0.0031, s8 n8192 0.131 -> 0.0036); the other 24 had a tiny final lr but a usable fit and move by at most ~40% either way (e.g. laplace s2 n2048 0.0054 -> 0.0075, worse)."
 }

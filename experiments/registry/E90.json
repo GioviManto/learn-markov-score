@@ -21,5 +21,6 @@
   "resources": "Bocconi HPC compute partition (3-day limit), 16 CPUs.",
   "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
   "status": "REGISTERED 2026-11-20 (before any E90 code)",
-  "registered": "2026-11-20"
+  "registered": "2026-11-20",
+  "seen_before_read_2026-11-21": "While checking job states on 21 Nov ~12:10 a tail of the running job's log (777481) was printed by mistake; it showed four finished fits: '[E56] seed=4 n=8192 energy pooled=0.0160 ck=600 at_cap=0 converged', 'seed=3 pooled=0.0247 ck=3006 at_cap=1 converged', 'seed=0 pooled=0.0148 ck=1600 at_cap=0 converged', 'seed=1 pooled=0.0163 ck=400 at_cap=0 converged'. Nothing else of E90 has been seen; the reader is not yet written and will follow the registered wording unchanged."
 }
