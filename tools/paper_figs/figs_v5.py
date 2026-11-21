@@ -153,7 +153,9 @@ def fig_summary_v5(ctx) -> None:
     k = np.arange(1, d_sites + 1)
 
     fig = ctx.plt.figure(figsize=(ctx.W["full"], 2.6))
-    outer = fig.add_gridspec(1, 4, width_ratios=[0.95, 1.3, 1.15, 1.25], wspace=0.40,
+    # panels (a)-(d) at columns 0, 2, 4, 6; columns 1, 3, 5 are the gaps (the same total as a uniform wspace of 0.40:
+    # a little less between (b) and (c), more between (c) and (d), where the y label of (d) needs room)
+    outer = fig.add_gridspec(1, 7, width_ratios=[0.95, 0.465, 1.3, 0.33, 1.15, 0.60, 1.25], wspace=0.0,
                              left=0.03, right=0.995, bottom=0.15, top=0.9)
 
     # (a) data and noise: the same chain at t = 0, 0.3, 3 (one noise draw)
@@ -173,7 +175,7 @@ def fig_summary_v5(ctx) -> None:
             ax.set_xlabel(r"site $k$", labelpad=1)
 
     # (b) the posterior's chain (BP sweeps above it) and the kernel learned by EM from noisy chains
-    gb = outer[1].subgridspec(2, 1, height_ratios=[1.15, 1.2], hspace=0.30)
+    gb = outer[2].subgridspec(2, 1, height_ratios=[1.15, 1.2], hspace=0.30)
     axg = fig.add_subplot(gb[0])
     _factor_graph_v5(axg, C)
     axg.set_title("(b) kernel and BP", loc="left", fontsize=9)
@@ -191,7 +193,7 @@ def fig_summary_v5(ctx) -> None:
     axk.text(0.04, 0.94, r"$K$", transform=axk.transAxes, ha="left", va="top", fontsize=8)
 
     # (c) one chain at t = 0.3 denoised by BP with the learned kernel and by the best linear denoiser
-    axc = fig.add_subplot(outer[2])
+    axc = fig.add_subplot(outer[4])
     t = 0.3
     al, de = np.exp(-t), 1.0 - np.exp(-2 * t)
     x = al * a + np.sqrt(de) * xi
@@ -214,7 +216,7 @@ def fig_summary_v5(ctx) -> None:
     axc.set_ylim(-3.2, 3.3)
 
     # (d) the DSM loss against n on the field, Bayes loss below
-    axd = fig.add_subplot(outer[3])
+    axd = fig.add_subplot(outer[6])
     _, fld = results_series(ctx)
     bayes = float(fld["bayes"].median())
     lin = float(fld["lin"].median())
