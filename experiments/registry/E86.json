@@ -1,40 +1,49 @@
 {
- "id": "E86",
- "script": "experiments/e86_em_large_n.py",
- "hypothesis": "Jerome's pen note on the Laplace panel (18 Nov): the EM curves stop at n = 2048 while the clean kernel and the networks go to 32,768 (App. 'Training-set sizes': 15-30 h per fit). Run EM from noisy sequences at n = 8192 and 32,768: does the error keep falling, and does the gap to the clean-data kernel (the price of learning from noisy data, his 'diffusion cost' arrows) stay?",
- "design": "Laplace chain, E03's bundles and corruption (tags exp31-*, one noisy view per chain), so rows pair by seed with E02a, E56 and E58. Seeds 0-7, n in (8192, 32768). Arms: mixture (C = 8, E02a's thesis mixture, E33's ladder to 1200) and energy (E56's neural kernel, width 16, fresh_on_reject as in E61 and E70, E56's ladder), both by EM through grid BP on 401 points, selection on the pooled validation risk as in E56.",
- "predeclared_predictions": {
-  "P1": "The mixture keeps improving: its error at 8192 is below E02a's at 2048, and at 32768 below its own at 8192, each in at least 7 of 8 seeds.",
-  "P2": "The price of noisy data stays: E58's clean neural kernel is at least 2 times more accurate than the EM neural kernel at n = 8192 and at n = 32768 (seed-mean ratio).",
-  "P3": "Both EM kernels are below E58's window CNN and MLP at n = 8192 and 32768 in every seed."
- },
- "descriptive": {
-  "D1": "fig_results (a) with the EM curves extended.",
-  "D2": "Seconds per EM iteration against n.",
-  "D3": "The checkpoint kept and whether it is at the cap."
- },
- "predeclared_analysis": "tools/core/read_e86.py: P1-P3 as worded against the frozen E02a, E56 and E58 rows; a failed or missing cell counts against.",
- "seeds": "0-7",
- "budget_rule": "The ladders to 1200 (mixture) and E56's (energy); nothing is extended after the read.",
- "resources": "Bocconi HPC: n = 8192 on defq (16 CPUs, about 7 h); n = 32768 on compute (3-day limit, 16 cells of 18-27 h).",
- "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "FROZEN hpc_E86_n8192 2026-11-19T14:46:36Z; REGISTERED 2026-11-19 (before any E86 code); code and tests written 19 Nov",
- "registered": "2026-11-19",
- "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, ladders of 2-4) was seen. No prediction changed.",
- "frozen_outputs": {
-  "outputs/hpc_E86_n8192/capacity.csv": "edf24037cfd7d05ec1df953c88214602ebed4aae6c5f55acb35b551abebff531",
-  "outputs/hpc_E86_n8192/kernels.csv": "e7724821d6d07ee74eb757496944f6f47e8d55425c1a49df1303762c9bc35df6",
-  "outputs/hpc_E86_n8192/params_mixture_energy.json": "5da4a160713d63dfeaeb7fd18d35b64e981860902ae2b548d11100616cd68fed"
- },
- "frozen_at": {
-  "hpc_E86_n8192": "2026-11-19T14:46:36Z"
- },
- "frozen_commit": {
-  "hpc_E86_n8192": "80bb2e61d674be86d33271165ba22ae3cc1a1113"
- },
- "frozen_run_commits": {
-  "hpc_E86_n8192": [
-   "80bb2e6"
-  ]
- }
+  "id": "E86",
+  "script": "experiments/e86_em_large_n.py",
+  "hypothesis": "Jerome's pen note on the Laplace panel (18 Nov): the EM curves stop at n = 2048 while the clean kernel and the networks go to 32,768 (App. 'Training-set sizes': 15-30 h per fit). Run EM from noisy sequences at n = 8192 and 32,768: does the error keep falling, and does the gap to the clean-data kernel (the price of learning from noisy data, his 'diffusion cost' arrows) stay?",
+  "design": "Laplace chain, E03's bundles and corruption (tags exp31-*, one noisy view per chain), so rows pair by seed with E02a, E56 and E58. Seeds 0-7, n in (8192, 32768). Arms: mixture (C = 8, E02a's thesis mixture, E33's ladder to 1200) and energy (E56's neural kernel, width 16, fresh_on_reject as in E61 and E70, E56's ladder), both by EM through grid BP on 401 points, selection on the pooled validation risk as in E56.",
+  "predeclared_predictions": {
+    "P1": "The mixture keeps improving: its error at 8192 is below E02a's at 2048, and at 32768 below its own at 8192, each in at least 7 of 8 seeds.",
+    "P2": "The price of noisy data stays: E58's clean neural kernel is at least 2 times more accurate than the EM neural kernel at n = 8192 and at n = 32768 (seed-mean ratio).",
+    "P3": "Both EM kernels are below E58's window CNN and MLP at n = 8192 and 32768 in every seed."
+  },
+  "descriptive": {
+    "D1": "fig_results (a) with the EM curves extended.",
+    "D2": "Seconds per EM iteration against n.",
+    "D3": "The checkpoint kept and whether it is at the cap."
+  },
+  "predeclared_analysis": "tools/core/read_e86.py: P1-P3 as worded against the frozen E02a, E56 and E58 rows; a failed or missing cell counts against.",
+  "seeds": "0-7",
+  "budget_rule": "The ladders to 1200 (mixture) and E56's (energy); nothing is extended after the read.",
+  "resources": "Bocconi HPC: n = 8192 on defq (16 CPUs, about 7 h); n = 32768 on compute (3-day limit, 16 cells of 18-27 h).",
+  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
+  "status": "FROZEN hpc_E86_n8192 2026-11-19T14:46:36Z; REGISTERED 2026-11-19 (before any E86 code); code and tests written 19 Nov",
+  "registered": "2026-11-19",
+  "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, ladders of 2-4) was seen. No prediction changed.",
+  "frozen_outputs": {
+    "outputs/hpc_E86_n8192/capacity.csv": "edf24037cfd7d05ec1df953c88214602ebed4aae6c5f55acb35b551abebff531",
+    "outputs/hpc_E86_n8192/kernels.csv": "e7724821d6d07ee74eb757496944f6f47e8d55425c1a49df1303762c9bc35df6",
+    "outputs/hpc_E86_n8192/params_mixture_energy.json": "5da4a160713d63dfeaeb7fd18d35b64e981860902ae2b548d11100616cd68fed",
+    "outputs/hpc_E86_n32768/capacity.csv": "fa614c88f4b224026abcd66dcfea88ea1b81b9710fcf93b340f88f3ff80b3c82",
+    "outputs/hpc_E86_n32768/kernels.csv": "a777c55723254f214c07adb0de0d63a9f59bbc067cddcf4a8f2fd9b032718595",
+    "outputs/hpc_E86_n32768/params_mixture_energy.json": "7f1566b2feaaceced9f67f61d569c671bec8650af25bca469902a206fd71c5e7"
+  },
+  "frozen_at": {
+    "hpc_E86_n8192": "2026-11-19T14:46:36Z",
+    "hpc_E86_n32768": "2026-11-21T11:54:16Z"
+  },
+  "frozen_commit": {
+    "hpc_E86_n8192": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
+    "hpc_E86_n32768": "0060bf328c81480eb5b132d9aef6f96728ceb0a5"
+  },
+  "frozen_run_commits": {
+    "hpc_E86_n8192": [
+      "80bb2e6"
+    ],
+    "hpc_E86_n32768": [
+      "80bb2e6"
+    ]
+  },
+  "read_2026-11-21": "tools/core/read_e86.py on the frozen hpc_E86_n8192 + hpc_E86_n32768 (pooled relative error, original E58 rows as registered): P1 FALSIFIED (8192 < 2048 5/8, 32768 < 8192 7/8; needed 7/8 each), P2 FALSIFIED (seed-mean ratio EM/clean 0.95 at 8192, the stalled E58 seed 1, and 3.62 at 32768; needs >= 2 at both), P3 CONFIRMED (both EM kernels below window and MLP at 8192 and 32768, 8/8). With E91's refits P2 at 8192 is 4.43 (E91 P2 confirmed). n=32768 into the paper via tools/core/e86_dsm.py (outputs/E86_dsm; C2 8.0e-10; C1 bundle ids differ as for every E89 rescored source)."
 }

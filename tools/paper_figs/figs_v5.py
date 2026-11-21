@@ -41,9 +41,23 @@ def pow10_y(ax, lo: int, hi: int) -> None:
 EM55_SEED = 0
 
 
-def _dsm(ctx):
+def _dsm(ctx, reruns: bool = True):
+    """E89's DSM table; with `reruns`, E91's reruns (outputs/E91_dsm, same bundles, same formula) replace the 29
+    stalled E58 clean fits they rerun (E91 read 21 Nov 2026: P1-P3 confirmed)."""
     pd = v2._pd()
     d = pd.read_csv(ctx.REPO / "outputs" / "E89" / "dsm.csv")
+    if reruns:
+        rr = pd.read_csv(ctx.REPO / "outputs" / "E91_dsm" / "dsm.csv")
+        key = ["source", "cell", "arm", "seed", "n_chains"]
+        hit = d.set_index(key).index.isin(rr.set_index(key).index)
+        assert hit.sum() == len(rr) == 29, f"E91 reruns: {hit.sum()} E89 rows matched, {len(rr)} reruns"
+        d = pd.concat([d[~hit], rr], ignore_index=True)
+        # E86 at n = 32,768 (frozen 21 Nov 2026, after E89): tools/core/e86_dsm.py, E89's formula and checks
+        e86 = pd.read_csv(ctx.REPO / "outputs" / "E86_dsm" / "dsm.csv")
+        key = ["source", "cell", "arm", "seed", "n_chains"]
+        assert not d.set_index(key).index.isin(e86.set_index(key).index).any(), "E86_dsm overlaps E89"
+        assert len(e86) == 16 and set(e86.n_chains) == {32768}, "E86_dsm: expected 16 fits at n = 32,768"
+        d = pd.concat([d, e86], ignore_index=True)
     d["family"] = d["family"].astype(str)
     return d
 

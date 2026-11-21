@@ -1,0 +1,139 @@
+{
+  "quick": false,
+  "parts": [
+    "mixture",
+    "energy"
+  ],
+  "overrides": [
+    "sizes=(32768,)"
+  ],
+  "sizes": [
+    32768
+  ],
+  "components": [
+    8
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "n_val": 1024,
+  "n_test": 2048,
+  "grid_size": 401,
+  "half_width": 8.0,
+  "em_checkpoints": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200
+  ],
+  "em_init_rho": 0.3,
+  "em_init_var": 0.8,
+  "betas": [
+    1.0,
+    1.25,
+    1.5,
+    2.0,
+    3.0,
+    6.0
+  ],
+  "family_size": 512,
+  "family_components": [
+    1,
+    8
+  ],
+  "dev_seeds": [
+    10000,
+    10001
+  ],
+  "arms": [
+    "spline",
+    "rbf",
+    "fourier",
+    "legendre",
+    "loglinear2d",
+    "energy"
+  ],
+  "shift_W": 4.0,
+  "shift_lr": 0.01,
+  "shift_inner": 10,
+  "loglinear_basis": 10,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "energy_widths": [
+    16,
+    32,
+    64
+  ],
+  "energy_fresh": true,
+  "energy_hidden": 0,
+  "winners": "",
+  "screen_sizes": [
+    32,
+    2048
+  ],
+  "ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200,
+    1600,
+    2400
+  ],
+  "timing_n": 2048,
+  "timing_iters": 3,
+  "density_sizes": [
+    128,
+    512,
+    2048
+  ],
+  "eps_half": 3.0,
+  "eps_points": 161,
+  "slice_a": [
+    -1.0,
+    0.0,
+    1.0
+  ],
+  "device": "cpu",
+  "torch_threads": 1,
+  "timestamp": "2026-11-19 01:33:44",
+  "git_commit": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "d7d0704bca73f17129132ccfd6b4b04dfe591bcb20a8607af4be7d71206ba133",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode07",
+  "slurm_job_id": "773976",
+  "slurm_array_task_id": "",
+  "cpu_count": "40",
+  "blas_threads": "1",
+  "resolved_config_hash": "3bdbafcb4d39"
+}
