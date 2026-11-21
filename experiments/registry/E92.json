@@ -24,9 +24,36 @@
   "budget_rule": "As above; nothing is extended after the read.",
   "resources": "Bocconi HPC defq, 16 CPUs.",
   "provenance_note": "Registered on 20 Nov 2026 after the user's message 'I think we should focus more on ensuring there is no memorization'. Registered before any code of this experiment and before any number of it was computed.",
-  "status": "REGISTERED 2026-11-20 (before any E92 code); code and tests written 20 Nov",
+  "status": "FROZEN hpc_E92_laplace 2026-11-21T10:12:38Z; REGISTERED 2026-11-20 (before any E92 code); code and tests written 20 Nov",
   "registered": "2026-11-20",
   "seen_before_run_2026-11-20": "Only the --quick smoke run (64 samples, 10 sampler steps, networks trained 20 steps, grid 101) was seen. No prediction changed.",
   "post_submission_note": "20 Nov 2026, 23:03 GMT: resources only. Both jobs (778938 laplace, 778951 field; deploy af29265-20261120T103555Z, same script, same output directories) were moved from defq to the gpunew partition with scontrol update, CPU only (no GPU requested, CPU venv), because defq's start estimate was 24 Nov. Nothing in the design, code, settings or analysis changed; no output had been written.",
-  "amendment_1_2026-11-21": "Implementation only. Jobs 778938/778951 (deploy af29265-20261120T103555Z) failed in their kernel cells after ~40 min: the deployment archive leaves out outputs/hpc_* (.gitattributes export-ignore), so frozen_kernels found no E56/E55/E58 file on the cluster ('No objects to concatenate'). Fix: tools/core/e92_inputs.py ships verbatim row copies (a superset of what frozen_kernels selects, source order kept, sha256 of source and copy in outputs/E92_inputs/MANIFEST.json) under outputs/E92_inputs, and _rows falls back to that folder only when outputs/<pattern> matches nothing; its check rebuilds frozen_kernels for all 32 (data, seed, n) from a cluster-like tree (no outputs/hpc_*) and gets identical arms, kernel parameters and stored errors. All 80 network cells per data set (5 networks x 4 seeds x 4 n) had completed under af29265 and are kept (their code path is unchanged): the new deployment copies the old cells/ into its output directories and run_cells runs only the 16 kernel cells per data set. Seen before the rerun: the tails of the two job logs and the failed cell's traceback, which showed control-arm lines for a few cells (exact: frac_mem 0.000, med_ratio 0.98-1.00; empirical: frac_mem 1.000, med_ratio 0.000; oracle_sampler: frac_mem 0.000, med_ratio 0.98-1.00) and network cell run times; no network or fitted-kernel metric was read. Design, predictions, settings and analysis unchanged."
+  "amendment_1_2026-11-21": "Implementation only. Jobs 778938/778951 (deploy af29265-20261120T103555Z) failed in their kernel cells after ~40 min: the deployment archive leaves out outputs/hpc_* (.gitattributes export-ignore), so frozen_kernels found no E56/E55/E58 file on the cluster ('No objects to concatenate'). Fix: tools/core/e92_inputs.py ships verbatim row copies (a superset of what frozen_kernels selects, source order kept, sha256 of source and copy in outputs/E92_inputs/MANIFEST.json) under outputs/E92_inputs, and _rows falls back to that folder only when outputs/<pattern> matches nothing; its check rebuilds frozen_kernels for all 32 (data, seed, n) from a cluster-like tree (no outputs/hpc_*) and gets identical arms, kernel parameters and stored errors. All 80 network cells per data set (5 networks x 4 seeds x 4 n) had completed under af29265 and are kept (their code path is unchanged): the new deployment copies the old cells/ into its output directories and run_cells runs only the 16 kernel cells per data set. Seen before the rerun: the tails of the two job logs and the failed cell's traceback, which showed control-arm lines for a few cells (exact: frac_mem 0.000, med_ratio 0.98-1.00; empirical: frac_mem 1.000, med_ratio 0.000; oracle_sampler: frac_mem 0.000, med_ratio 0.98-1.00) and network cell run times; no network or fitted-kernel metric was read. Design, predictions, settings and analysis unchanged.",
+  "frozen_outputs": {
+    "outputs/hpc_E92_laplace/memorization.csv": "6ede894062ee2f97469d99e0a3906783518d9e806dc69f6f7bc9a5051ffaeb9f",
+    "outputs/hpc_E92_laplace/params_gen.json": "1ab0f2b62d5f3b8d77a8095f44b37432f21966c3c12c0e5e4d171727b66cd28a",
+    "outputs/hpc_E92_laplace/params_gen_af29265_networks.json": "3a302599cafd7e1c9fb5f5783f80009bac736b192c471761c415b41ae1e8582b",
+    "outputs/hpc_E92_field/memorization.csv": "7323272bb5f7ed703b96e038a476bb58ce44bac7bbcd578eed0260f0dad7e7fb",
+    "outputs/hpc_E92_field/params_gen.json": "d2b85adf10d10d39c2eb62d423af2882d027a7524117e0d88a6686e07bb25e6c",
+    "outputs/hpc_E92_field/params_gen_af29265_networks.json": "d690c7a8946905eae6b4a7627096e0fc59db444f27bc140a1e5cd9690df957ac"
+  },
+  "frozen_at": {
+    "hpc_E92_laplace": "2026-11-21T10:12:38Z",
+    "hpc_E92_field": "2026-11-21T10:12:38Z"
+  },
+  "frozen_commit": {
+    "hpc_E92_laplace": "27ee0bf7da9b3ffb73d6f6ec76a060d7f6bc88a4",
+    "hpc_E92_field": "27ee0bf7da9b3ffb73d6f6ec76a060d7f6bc88a4"
+  },
+  "frozen_run_commits": {
+    "hpc_E92_laplace": [
+      "27ee0bf",
+      "af29265"
+    ],
+    "hpc_E92_field": [
+      "27ee0bf",
+      "af29265"
+    ]
+  },
+  "read_2026-11-21": "tools/core/read_e92.py on the frozen hpc_E92_{laplace,field}: G1 worst 2.0e-7 pass, G2 worst 0.000 pass; P1 CONFIRMED, P2 CONFIRMED, P3 FALSIFIED (on the chain at n=32 only 2 of 5 networks reach frac_mem >= 0.1 at _final: mlp 0.448, bigru 0.103; transformer 0.052, unet 0.009, window 0), P4 CONFIRMED, P5 FALSIFIED (kernel |test-train| DSM gap up to 0.0043 > 2e-3 at n=32/128, the true kernel's own gap reaching 0.0032, i.e. the threshold sat below the sampling noise; and the window CNN's _final gap on the field at n=32 is 0.036 < 0.05). Descriptive: every kernel and every _sel network has frac_mem 0 in every seed and n; sliced W2 of every kernel below every network at every n (seed means); mlp_sel at n=32/128 sliced W2 ~5 (early stop, poor samples). In draft-updated.tex (paper repo 2276997)."
 }

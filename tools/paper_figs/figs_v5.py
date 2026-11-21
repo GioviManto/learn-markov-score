@@ -629,17 +629,18 @@ def e92_table(ctx):
 
 
 def fig_memorization_gen(ctx) -> None:
-    """Appendix: E92, do the samples copy the training sequences? Fraction of copies and median-distance ratio against n,
-    Laplace chain and Allen-Cahn field; networks at the last (solid) and the validation-selected (dashed) checkpoint."""
+    """Appendix: E92, do the samples copy the training sequences? Fraction of copies, median-distance ratio and sliced W2
+    to new draws against n, Laplace chain and Allen-Cahn field; networks at the last (solid) and the validation-selected
+    (dashed) checkpoint."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     C = v2._c(ctx)
     col = lambda k: C.get(k, k)  # noqa: E731
     m = e92_table(ctx)
-    fig, axes = plt.subplots(2, 2, figsize=(ctx.W["full"], 4.1), constrained_layout=True, sharex=True, sharey="row")
+    fig, axes = plt.subplots(3, 2, figsize=(ctx.W["full"], 5.6), constrained_layout=True, sharex=True, sharey="row")
     titles = ("(a) Laplace chain", r"(b) Allen–Cahn, $\Theta=0.3$")
     for j, (data, title) in enumerate(zip(("laplace", FIELD), titles)):
-        for i, metric in enumerate(("frac_mem", "med_ratio")):
+        for i, metric in enumerate(("frac_mem", "med_ratio", "sw2")):
             ax = axes[i, j]
 
             def series(arm):
@@ -667,22 +668,25 @@ def fig_memorization_gen(ctx) -> None:
                             mfc=col(ck) if filled else "white", mec=col(ck), mew=1.0)
             ax.set_xscale("log")
             v2._log2_n(ctx, ax, MEM_NS)
+            if metric == "sw2":
+                ax.set_yscale("log")
             if i == 0:
                 ax.set_title(title, loc="left")
-            else:
+            if i == 2:
                 ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
     axes[0, 0].set_ylim(-0.03, 1.03)
     axes[0, 0].set_ylabel("fraction of samples\ncopied from training")
     axes[1, 0].set_ylabel("distance to training set\n/ distance to new draws")
     axes[1, 0].axhline(1.0, color=C["grey"], lw=0.6, ls="-", zorder=0)
     axes[1, 1].axhline(1.0, color=C["grey"], lw=0.6, ls="-", zorder=0)
+    axes[2, 0].set_ylabel("sliced $W_2$\nto new draws")
     handles = [Line2D([], [], color=col(ck), marker=mk, ls=ls, lw=1.1, ms=4.6, mfc=col(ck) if f else "white",
                       mec=col(ck), label=lab) for _, lab, mk, ls, f, ck in MEM_KERNELS]
     handles += [Line2D([], [], color=col(ck), marker=mk, lw=0.8, ms=3.2, label=lab) for _, lab, mk, ck in MEM_NETS]
     handles += [Line2D([], [], color=C["ink"], ls=":", marker="x", lw=1.0, ms=4.0, label="empirical optimum"),
                 Line2D([], [], color=C["grey"], lw=2.6, alpha=0.35, label="new draws of the chain"),
-                Line2D([], [], color=C["ink"], ls="-", lw=0.8, label="networks: last checkpoint"),
-                Line2D([], [], color=C["ink"], ls="--", lw=0.8, label="networks: selected checkpoint")]
+                Line2D([], [], color=C["ink"], ls="-", lw=0.8, label="last checkpoint"),
+                Line2D([], [], color=C["ink"], ls="--", lw=0.8, label="selected checkpoint")]
     fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8, handlelength=2.4,
                columnspacing=1.2)
     ctx.save(fig, "fig_memorization_gen")
