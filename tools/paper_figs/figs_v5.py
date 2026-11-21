@@ -108,6 +108,39 @@ def _learned_field_kernel(ctx):
     return kern, c, e58
 
 
+def _factor_graph_v5(ax, C) -> None:
+    """The posterior's factor graph of the summary figure. Clean values a_k (white circles), noisy values x_k (grey),
+    black squares for the transition kernel K(a_{k+1} | a_k) between neighbours and for the noise factor l_t(x_k | a_k)
+    under each site; the forward and backward messages of BP run above the chain, which continues between a_2 and a_d."""
+    from matplotlib.patches import Circle, FancyArrowPatch, Rectangle
+    ax.set_xlim(0, 10); ax.set_ylim(0, 9.2); ax.set_aspect("equal"); ax.axis("off")
+    xs = (1.2, 4.3, 8.8)
+    lab_a = (r"$a_1$", r"$a_2$", r"$a_d$")
+    lab_x = (r"$x_1$", r"$x_2$", r"$x_d$")
+    r, sq, yh, yo = 1.0, 0.5, 4.8, 1.2
+    ink = C["ink"]
+    for i, x in enumerate(xs):
+        ax.plot([x, x], [yo + r, yh - r], color=ink, lw=0.8, zorder=1)
+        ax.add_patch(Rectangle((x - sq / 2, (yo + yh) / 2 - sq / 2), sq, sq, fc=ink, zorder=2))
+        ax.add_patch(Circle((x, yh), r, fc="white", ec=ink, lw=0.9, zorder=3))
+        ax.add_patch(Circle((x, yo), r, fc="#d9d9d9", ec=ink, lw=0.9, zorder=3))
+        ax.text(x, yh, lab_a[i], ha="center", va="center", fontsize=8, zorder=4)
+        ax.text(x, yo, lab_x[i], ha="center", va="center", fontsize=8, zorder=4)
+    # kernel factors between neighbours; the chain continues (dots) between a_2 and a_d
+    xm = (xs[0] + xs[1]) / 2
+    ax.plot([xs[0] + r, xs[1] - r], [yh, yh], color=ink, lw=0.8, zorder=1)
+    ax.add_patch(Rectangle((xm - sq / 2, yh - sq / 2), sq, sq, fc=ink, zorder=2))
+    ax.plot([xs[1] + r, xs[1] + r + 0.5], [yh, yh], color=ink, lw=0.8, zorder=1)
+    ax.plot([xs[2] - r - 0.5, xs[2] - r], [yh, yh], color=ink, lw=0.8, zorder=1)
+    ax.text((xs[1] + xs[2]) / 2, yh - 0.05, r"$\cdots$", ha="center", va="center", fontsize=9)
+    ax.text(xm, yh + 0.75, r"$K$", ha="center", va="bottom", fontsize=8)
+    ax.text(xs[0] + 0.45, (yo + yh) / 2, r"$\ell_t$", ha="left", va="center", fontsize=8)
+    for y, (a_, b_), lab in ((7.25, (xs[0], xs[2]), r"$f_k$"), (8.55, (xs[2], xs[0]), r"$b_k$")):
+        ax.add_patch(FancyArrowPatch((a_, y), (b_, y), arrowstyle="-|>", mutation_scale=6, lw=0.8, color=ink))
+        ax.text(xs[2] + 0.55 if a_ < b_ else xs[0] - 0.55, y, lab, ha="left" if a_ < b_ else "right", va="center",
+                fontsize=8, color=ink)
+
+
 def fig_summary_v5(ctx) -> None:
     from matplotlib.lines import Line2D
     C = v2._c(ctx)
@@ -120,7 +153,7 @@ def fig_summary_v5(ctx) -> None:
     k = np.arange(1, d_sites + 1)
 
     fig = ctx.plt.figure(figsize=(ctx.W["full"], 2.6))
-    outer = fig.add_gridspec(1, 4, width_ratios=[1.0, 1.0, 1.15, 1.25], wspace=0.44,
+    outer = fig.add_gridspec(1, 4, width_ratios=[0.95, 1.3, 1.15, 1.25], wspace=0.40,
                              left=0.03, right=0.995, bottom=0.15, top=0.9)
 
     # (a) data and noise: the same chain at t = 0, 0.3, 3 (one noise draw)
@@ -140,9 +173,9 @@ def fig_summary_v5(ctx) -> None:
             ax.set_xlabel(r"site $k$", labelpad=1)
 
     # (b) the posterior's chain (BP sweeps above it) and the kernel learned by EM from noisy chains
-    gb = outer[1].subgridspec(2, 1, height_ratios=[0.95, 1.3], hspace=0.42)
+    gb = outer[1].subgridspec(2, 1, height_ratios=[1.15, 1.2], hspace=0.30)
     axg = fig.add_subplot(gb[0])
-    v3._factor_graph(axg, C)
+    _factor_graph_v5(axg, C)
     axg.set_title("(b) kernel and BP", loc="left", fontsize=9)
     axk = fig.add_subplot(gb[1])
     lk = kern.log_transition_matrix(grid)                 # [out, in]
@@ -166,17 +199,17 @@ def fig_summary_v5(ctx) -> None:
     m_lin = e58.lmmse_mean_fn(c["cov"])(x[None, :], t)[0]
     axc.plot(k, x / al, ls="none", marker="o", ms=2.2, mfc="white", mec=C["grey"], mew=0.6)
     axc.plot(k, a, color=C["ink"], lw=1.6, alpha=0.35)
-    axc.plot(k, m_lin, color=orange, lw=1.0, ls="--")
+    axc.plot(k, m_lin, color=C["ink"], lw=1.0, ls="--")
     axc.plot(k, m_bp, color=blue, lw=1.2)
     axc.set_xlim(0.3, d_sites + 0.7)
     axc.set_xticks([1, d_sites]); axc.set_xticklabels(["1", r"$d$"]); axc.set_xticks([], minor=True)
     axc.set_xlabel(r"site $k$", labelpad=1)
     axc.set_title(r"(c) denoising at $t=0.3$", loc="left", fontsize=9)
-    hc = [Line2D([], [], color=C["ink"], lw=1.6, alpha=0.35, label="clean"),
-          Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"noisy $/e^{-t}$"),
-          Line2D([], [], color=blue, lw=1.2, label="BP, learned $K$"),
-          Line2D([], [], color=orange, lw=1.0, ls="--", label="best linear")]
-    axc.legend(handles=hc, loc="upper left", frameon=False, fontsize=7, handlelength=1.6, borderaxespad=0.2,
+    hc = [Line2D([], [], color=C["ink"], lw=1.6, alpha=0.35, label=r"clean $\mathbf{a}$"),
+          Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"noisy $e^{t}\mathbf{x}$"),
+          Line2D([], [], color=blue, lw=1.2, label=r"BP $\mathbb{E}[\mathbf{a}|\mathbf{x}]$"),
+          Line2D([], [], color=C["ink"], lw=1.0, ls="--", label=r"best linear $\mathbf{A}_t\mathbf{x}$")]
+    axc.legend(handles=hc, loc="upper left", frameon=False, fontsize=6.5, handlelength=1.6, borderaxespad=0.2,
                labelspacing=0.25)
     axc.set_ylim(-3.2, 3.3)
 
@@ -184,31 +217,29 @@ def fig_summary_v5(ctx) -> None:
     axd = fig.add_subplot(outer[3])
     _, fld = results_series(ctx)
     bayes = float(fld["bayes"].median())
-    axd.axhline(bayes, color=C["ink"], lw=0.9, ls="-")
-    axd.axhline(bayes + float(fld["lin"].median()), color=C["ink"], lw=0.9, ls=":")
-    series = (("cnn", "window CNN", "^", "-", C["cnn"], True), ("transformer", "transformer", "<", "-", GREYS[0], True),
-              ("nk", "neural kernel (EM)", "p", "-", blue, True), ("nk_clean", "neural kernel (clean)", "p", "--", blue, False))
-    for key, lab, m, ls, col, filled in series:
+    lin = float(fld["lin"].median())
+    series = (("mlp", "global MLP", "o", "-", C["mlp"]), ("transformer", "transformer", "<", "-", GREYS[0]),
+              ("cnn", "window CNN", "^", "-", C["cnn"]), ("nk", "neural kernel (EM)", "p", "-", blue))
+    axd.axhline(lin, color=C["ink"], lw=0.9, ls="--")
+    for key, lab, m, ls, col in series:
         s_ = fld[key]
-        axd.semilogx(s_.index, bayes + s_.values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8,
-                     mfc=col if filled else "white", mec=col, mew=0.9, label=lab)
+        axd.loglog(s_.index, s_.values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8, mfc=col, mec=col, mew=0.9,
+                   label=lab)
     v2._log2_n(ctx, axd, [32, 512, 8192])
     axd.set_xlim(22, 48000)
-    axd.set_ylim(bayes - 0.0025, bayes + 0.0305)
-    ticks = [0.265, 0.275, 0.285, 0.295]
-    axd.set_yticks(ticks); axd.set_yticklabels([f"{v:g}" for v in ticks])
+    axd.set_ylim(2e-5, 0.35)
+    pow10_y(axd, -4, -1)
     axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
-    axd.set_ylabel(r"DSM loss", labelpad=1)
-    axd.text(40000, bayes - 0.0004, "Bayes", fontsize=7, va="top", ha="right")
+    axd.set_ylabel("excess DSM loss", labelpad=1)
+    axd.text(24, lin * 1.18, "best linear", fontsize=6.5, va="bottom", ha="left")
     axd.set_title(r"(d) Allen–Cahn, $\Theta=0.3$", loc="left", fontsize=9)
-    hd = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, mfc=col if f else "white", mec=col, label=lab)
-          for key, lab, m, ls, col, f in series[::-1]]
-    hd.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
-    axd.legend(handles=hd, loc="center right", frameon=False, fontsize=6.5, handlelength=1.8, borderaxespad=0.2,
-               labelspacing=0.2, bbox_to_anchor=(1.0, 0.56))
+    hd = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, mfc=col, mec=col, label=lab)
+          for key, lab, m, ls, col in series]
+    axd.legend(handles=hd, loc="lower left", frameon=False, fontsize=6.5, handlelength=1.8, borderaxespad=0.2,
+               labelspacing=0.2)
 
     ctx.save(fig, "fig_summary")
-    print(f"    summary (d): bayes {bayes:.4f}; " + "  ".join(
+    print(f"    summary (d): bayes {bayes:.4f}, best linear +{lin:.4f}; " + "  ".join(
         f"{key} " + " ".join(f"{v:.2e}" for v in fld[key].reindex(NS).to_numpy()) for key, *_ in series))
 
 
