@@ -222,23 +222,26 @@ def fig_summary_v5(ctx) -> None:
     lin = float(fld["lin"].median())
     series = (("mlp", "global MLP", "o", "-", C["mlp"]), ("transformer", "transformer", "<", "-", GREYS[0]),
               ("cnn", "window CNN", "^", "-", C["cnn"]), ("nk", "neural kernel (EM)", "p", "-", blue))
-    axd.axhline(lin, color=C["ink"], lw=0.9, ls="--")
+    axd.axhline(bayes, color=C["ink"], lw=0.9, ls="-")
+    axd.axhline(bayes + lin, color=C["ink"], lw=0.9, ls="--")
     for key, lab, m, ls, col in series:
         s_ = fld[key]
-        axd.loglog(s_.index, s_.values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8, mfc=col, mec=col, mew=0.9,
-                   label=lab)
+        axd.semilogx(s_.index, bayes + s_.values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8, mfc=col, mec=col,
+                     mew=0.9, label=lab)          # the MLP leaves the top of the axis for n <= 512 (stated in the caption)
     v2._log2_n(ctx, axd, [32, 512, 8192])
     axd.set_xlim(22, 48000)
-    axd.set_ylim(2e-5, 0.35)
-    pow10_y(axd, -4, -1)
+    axd.set_ylim(bayes - 0.0025, bayes + 0.0305)
+    ticks = [0.265, 0.275, 0.285, 0.295]
+    axd.set_yticks(ticks); axd.set_yticklabels([f"{v:g}" for v in ticks])
     axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
-    axd.set_ylabel("excess DSM loss", labelpad=1)
-    axd.text(24, lin * 1.18, "best linear", fontsize=6.5, va="bottom", ha="left")
+    axd.set_ylabel("DSM loss", labelpad=1)
+    axd.text(40000, bayes - 0.0004, "Bayes", fontsize=7, va="top", ha="right")
+    axd.text(24, bayes + lin + 0.0006, "best linear", fontsize=6.5, va="bottom", ha="left")
     axd.set_title(r"(d) Allen–Cahn, $\Theta=0.3$", loc="left", fontsize=9)
     hd = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, mfc=col, mec=col, label=lab)
           for key, lab, m, ls, col in series]
-    axd.legend(handles=hd, loc="lower left", frameon=False, fontsize=6.5, handlelength=1.8, borderaxespad=0.2,
-               labelspacing=0.2)
+    axd.legend(handles=hd, loc="center right", frameon=False, fontsize=6.5, handlelength=1.8, borderaxespad=0.2,
+               labelspacing=0.2, bbox_to_anchor=(1.0, 0.56))
 
     ctx.save(fig, "fig_summary")
     print(f"    summary (d): bayes {bayes:.4f}, best linear +{lin:.4f}; " + "  ".join(
