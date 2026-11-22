@@ -556,6 +556,32 @@ def fig_grid_check(ctx) -> None:
           + "  ".join(f"N={n}: {y - bayes:.1e}" for n, y in zip(grids, ys)))
 
 
+def fig_closure_cost(ctx) -> None:
+    """fig_closure_dsm (excess DSM loss against the noise level, grid BP on 401 points and Gaussian messages, medians over
+    2,000 sequences, 10-90% shaded) with an arrow for the cost of the Gaussian approximation. Same data."""
+    C = v2._c(ctx)
+    d = _closure_dsm(ctx)
+    t = d.t.to_numpy()
+    fig, ax = ctx.figure(height=2.3)
+    ax.fill_between(t, d.lin_q10, d.lin_q90, color=C["grey"], alpha=0.18, lw=0)
+    ax.loglog(t, d.lin_med, "o-", color=C["grey"], lw=1.0, ms=4.0)
+    ax.loglog(t, d.grid_med, "s-", color=C["mix"], lw=1.0, ms=4.0)
+    ax.set_xlim(t[0] / 1.2, t[-1] * 1.2)
+    lo = float(min(d.grid_med.min(), d.lin_q10.min()))
+    hi = float(d.lin_q90.max())
+    ax.set_ylim(lo / 1e3, hi * 3e3)
+    ax.text(t[0] * 1.08, hi * 6.0, "Gaussian approximation", color=C["grey"], va="bottom", ha="left")
+    ax.text(t[0] * 1.08, float(d.grid_med.iloc[0]) / 60, "grid BP", color=C["mix"], va="top", ha="left")
+    i = 2                                                     # t = 0.105: the arrow between the two curves
+    top, bot = float(d.lin_med.iloc[i]), float(d.grid_med.iloc[i])
+    ax.annotate("", xy=(t[i], bot * 2.5), xytext=(t[i], top / 2.5),
+                arrowprops=dict(arrowstyle="<->", color=C["ink"], lw=0.8, shrinkA=0, shrinkB=0))
+    ax.text(t[i] * 1.12, float(np.sqrt(top * bot)), "cost", color=C["ink"], va="center", ha="left")
+    ax.set_xlabel(r"diffusion time $t$")
+    ax.set_ylabel("DSM loss $-$ Bayes loss")
+    ctx.save(fig, "fig_closure_cost")
+
+
 # ======================================================================================= families, delta ==
 def fig_families_error_dsm(ctx) -> None:
     """Every kernel family learned by EM (E56; mixture E02a rescored) and the best of E87's six networks, from n = 128
@@ -821,6 +847,6 @@ def fig_memorization_gen(ctx) -> None:
             print(f"    {data} {metric}:\n" + sub.round(3).to_string())
 
 
-NAMES = ("fig_summary_v5", "fig_grid_check", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+NAMES = ("fig_summary_v5", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen")
