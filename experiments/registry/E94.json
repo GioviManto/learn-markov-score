@@ -1,0 +1,23 @@
+{
+ "id": "E94",
+ "script": "experiments/e94_dsm_curves.py",
+ "hypothesis": "The step-efficiency figure of the paper (parameter updates against error, Laplace chain, n = 2048) and the wall-clock figure built on it show the relative score error, whose curves were stored only pooled over levels (E63/E65), so they cannot be converted to the DSM loss, which the paper now uses everywhere. Do the paper's claims on step efficiency hold in the DSM loss: the kernels reach the final error of the window CNN with far fewer parameter updates than the CNN uses?",
+ "design": "Laplace chain (alpha = 0.85, d = 32), n = 2048 training sequences, seeds 0-15. For every seed: the mixture of 8 Gaussians by EM (checkpoints at EM iterations 10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800), the neural kernel (energy_h16) by EM from one noisy copy per sequence (EM iterations 10 ... 1200, ten Adam steps per iteration) and by maximum likelihood on the clean sequences (M-steps 10 ... 3000, ten Adam steps each), and the global MLP, the window CNN and the transformer trained by DSM on the clean sequences (E03's recipe and hyperparameters, batch 64, checkpoints at 125, 250, 500, 1000, 2000, 4000, 8000, 16000 and 32000 steps). No checkpoint is selected: every checkpoint is scored, on one test bundle of 512 sequences with the exact score from BP with the true kernel on 401 points (E89's formula, Delta_t sq_err / M, mean over the twelve levels). One update is an EM iteration of the mixture, an Adam step of the neural kernel or of a network. The wall-clock axis of the paper uses E63's seconds per update (unchanged).",
+ "predeclared_predictions": {
+  "P1": "The mixture passes the final excess DSM loss of the window CNN (its value at 32,000 steps) within 40 EM iterations in at least 12 of 16 seeds.",
+  "P2": "The neural kernel learned by EM from noisy sequences passes the window CNN's final excess within 800 Adam steps (80 EM iterations) in at least 12 of 16 seeds.",
+  "P3": "The neural kernel fitted on clean sequences passes the window CNN's final excess within 400 Adam steps (40 M-steps) in at least 12 of 16 seeds.",
+  "P4": "The window CNN's excess at 8,000 steps is still above its value at 32,000 steps by at least 5% (median over seeds): it keeps improving to the end of its budget."
+ },
+ "descriptive": {
+  "D1": "The curves against updates (the step-efficiency figure) and, with E63's seconds per update, against time (the wall-clock figure), in the DSM loss.",
+  "D2": "The same for the MLP and the transformer, and the final excess of every arm."
+ },
+ "predeclared_analysis": "tools/core/read_e94.py (to be written before the read): P1-P4 as worded on the per-seed curves; a failed or missing seed counts against.",
+ "seeds": "0-15",
+ "budget_rule": "The ladders above; nothing is extended after the read. The test bundle has 512 sequences, not 2,048, to keep 80 checkpoint scorings per seed affordable: the excess is a mean over 512 x 32 x 12 entries and the seed medians average the sampling error further.",
+ "resources": "Bocconi HPC, two jobs of 8 CPUs (8 seeds each, one process per seed), about 3 h each.",
+ "provenance_note": "Registered on 22 Nov 2026 after the user asked that every plot of draft.tex be in the DSM loss and that the recomputations needed for it be sent to the cluster. The claims P1-P3 restate the paper's step-efficiency paragraph (20 EM iterations, 400 and 200 Adam steps, 32,000 CNN steps in the relative error) with margins, in the new metric. Registered before any code of this experiment.",
+ "status": "REGISTERED 2026-11-22 (before any E94 code and before any number of it was computed)",
+ "registered": "2026-11-22"
+}
