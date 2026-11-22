@@ -250,13 +250,22 @@ def fig_summary_v5(ctx) -> None:
 
 # ================================================================================================ results ==
 def fig_results_dsm(ctx) -> None:
+    _fig_results(ctx, EXTRA, "fig_results")
+
+
+def fig_results_draft(ctx) -> None:
+    """The same figure for draft.tex: the two kernels, the global MLP, the window CNN and the transformer (no BiGRU)."""
+    _fig_results(ctx, EXTRA[:1], "fig_results_draft")
+
+
+def _fig_results(ctx, extra, out_name) -> None:
     from matplotlib.lines import Line2D
     C = v2._c(ctx)
     lap, fld = results_series(ctx)
     fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.5, sharey=True)
     for ax, data, title in zip(axes, (lap, fld), ("(a) Laplace chain", r"(b) Allen–Cahn, $\Theta=0.3$")):
         ax.axhline(float(data["lin"].median()), color=C["ink"], lw=0.9, ls=":")
-        for arch, _, m, col in EXTRA:
+        for arch, _, m, col in extra:
             s = data[arch]
             ax.loglog(s.index, s.values, marker=m, ls="-", color=col, lw=0.9, ms=3.8)
         for key, _, m, ls, filled in v2.SERIES:
@@ -277,12 +286,12 @@ def fig_results_dsm(ctx) -> None:
     handles = [Line2D([], [], color=(C["nk"] if k.startswith("nk") else C[k]), marker=m, ls=ls, lw=1.0, ms=4.5,
                       mfc=((C["nk"] if k.startswith("nk") else C[k]) if f else "white"), label=lab)
                for k, lab, m, ls, f in v2.SERIES]
-    handles += [Line2D([], [], color=col, marker=m, lw=0.9, ms=3.8, label=lab) for _, lab, m, col in EXTRA]
+    handles += [Line2D([], [], color=col, marker=m, lw=0.9, ms=3.8, label=lab) for _, lab, m, col in extra]
     handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5,
                handlelength=2.4, columnspacing=1.4)
-    ctx.save(fig, "fig_results")
-    keys = [k for k, *_ in v2.SERIES] + [a for a, *_ in EXTRA] + ["lin", "bayes"]
+    ctx.save(fig, out_name)
+    keys = [k for k, *_ in v2.SERIES] + [a for a, *_ in extra] + ["lin", "bayes"]
     for name, data in (("Laplace", lap), ("Allen-Cahn", fld)):
         print(f"    {name}: " + "  ".join(f"{k} " + " ".join(f"{v:.2e}" for v in data[k].reindex(NS).to_numpy()) for k in keys))
         print(f"      noisy/clean at 2048: {float(data['nk'][2048]) / float(data['nk_clean'][2048]):.1f}")
@@ -847,6 +856,6 @@ def fig_memorization_gen(ctx) -> None:
             print(f"    {data} {metric}:\n" + sub.round(3).to_string())
 
 
-NAMES = ("fig_summary_v5", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+NAMES = ("fig_summary_v5", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen")
