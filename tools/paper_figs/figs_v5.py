@@ -155,7 +155,7 @@ def fig_summary_v5(ctx) -> None:
     fig = ctx.plt.figure(figsize=(ctx.W["full"], 2.6))
     # panels (a)-(d) at columns 0, 2, 4, 6; columns 1, 3, 5 are the gaps (the same total as a uniform wspace of 0.40:
     # a little less between (b) and (c), more between (c) and (d), where the y label of (d) needs room)
-    outer = fig.add_gridspec(1, 7, width_ratios=[0.95, 0.465, 1.3, 0.33, 1.15, 0.60, 1.25], wspace=0.0,
+    outer = fig.add_gridspec(1, 7, width_ratios=[0.92, 0.44, 1.52, 0.30, 1.10, 0.58, 1.2], wspace=0.0,
                              left=0.03, right=0.995, bottom=0.15, top=0.9)
 
     # (a) data and noise: the same chain at t = 0, 0.3, 3 (one noise draw)
@@ -175,7 +175,7 @@ def fig_summary_v5(ctx) -> None:
             ax.set_xlabel(r"site $k$", labelpad=1)
 
     # (b) the posterior's chain (BP sweeps above it) and the kernel learned by EM from noisy chains
-    gb = outer[2].subgridspec(2, 1, height_ratios=[1.15, 1.2], hspace=0.30)
+    gb = outer[2].subgridspec(2, 1, height_ratios=[1.45, 1.1], hspace=0.18)
     axg = fig.add_subplot(gb[0])
     _factor_graph_v5(axg, C)
     axg.set_title("(b) kernel and BP", loc="left", fontsize=9)
