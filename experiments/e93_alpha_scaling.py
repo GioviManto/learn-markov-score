@@ -51,7 +51,7 @@ NETS = {"mlp": {"hp": {"hidden": [128, 128]}, "lr": 1e-3},
         "window": {"hp": {"radius": 4, "width": 64}, "lr": 1e-3},
         "transformer": {"hp": {"d": 32, "heads": 4, "layers": 2}, "lr": 3e-3}}      # outputs/E03/winners.json
 FIELD_T, FIELD_H = 0.3, 1.0
-COLS = ["dataset", "d", "n", "alpha", "seed", "arm", "excess", "bayes", "excess_levels", "val_excess", "checkpoint",
+COLS = ["dataset", "d", "n", "alpha", "seed", "arm", "dsm", "excess", "bayes", "excess_levels", "val_excess", "checkpoint",
         "at_cap", "n_params", "wall", "failed", "note"]
 
 
@@ -105,7 +105,8 @@ def excess_levels(mean_fn, bundle):
 
 
 def _row(base, arm, ex, bay, val_ex, **info):
-    return {**base, "arm": arm, "excess": float(ex.mean()), "bayes": float(bay.mean()),
+    # the paper's metric is the DSM loss itself, L_DSM = L_Bayes + excess; the Bayes loss is the same for every arm of a cell
+    return {**base, "arm": arm, "dsm": float(ex.mean() + bay.mean()), "excess": float(ex.mean()), "bayes": float(bay.mean()),
             "excess_levels": ";".join(f"{v:.6g}" for v in ex), "val_excess": val_ex, "failed": 0, **info}
 
 
@@ -264,8 +265,8 @@ def main() -> None:
                         except FloatingPointError as exc:
                             row = {**base, "arm": arm, "failed": 1, "note": f"FloatingPointError: {exc}", "wall": time.time() - t0}
                         _append(csv_path, row)
-                        ex = row.get("excess", float("nan"))
-                        print(f"[E93] {dataset:7s} d={d:<4d} n={n:<6d} seed={seed} {arm:13s} excess={ex:.3e} "
+                        ls = row.get("dsm", float("nan"))
+                        print(f"[E93] {dataset:7s} d={d:<4d} n={n:<6d} seed={seed} {arm:13s} dsm={ls:.4f} "
                               f"ck={row.get('checkpoint', '')} {time.time() - t0:6.1f}s", flush=True)
 
 
