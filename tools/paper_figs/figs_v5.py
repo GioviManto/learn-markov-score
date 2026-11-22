@@ -481,6 +481,81 @@ def fig_closure_dsm(ctx) -> None:
           f" grid {d.grid_med[0]:.1e}, Bayes {d.bayes_mean[0]:.3f}; t=3: {d.lin_med.iloc[-1]:.1e}, grid {d.grid_med.iloc[-1]:.1e}")
 
 
+def _closure_grid_sweep(ctx, n_seq: int = 2000, L: int = 32, alpha: float = 0.85, batch: int = 200,
+                        grids=(51, 101, 201, 401)):
+    """The same sequences and seeds as _closure_dsm, with the DSM loss averaged over the twelve levels: Bayes (grid BP
+    on 801 points = the reference), grid BP on each N_g of `grids`, and Gaussian messages (the best linear denoiser).
+    Per level and per N_g the MEAN over sequences of the excess Delta_t ||S_hat - S||^2 / L (the expected loss), cached."""
+    pd = v2._pd()
+    path = ctx.REPO / "reports" / "paper-figures" / "data" / f"closure_gridsweep_{n_seq}.csv"
+    if path.exists():
+        return pd.read_csv(path)
+    b = float(np.sqrt((1.0 - alpha ** 2) / 2.0))
+    dd = np.abs(np.subtract.outer(np.arange(L), np.arange(L)))
+    S0 = alpha ** dd
+    rows = []
+    for t in v2.T12:
+        rng = np.random.default_rng([20261108, round(t * 1e4)])
+        A = np.empty((n_seq, L))
+        A[:, 0] = rng.standard_normal(n_seq)
+        E = rng.laplace(0.0, b, size=(n_seq, L - 1))
+        for i in range(1, L):
+            A[:, i] = alpha * A[:, i - 1] + E[:, i - 1]
+        mu, D = float(np.exp(-t)), float(1.0 - np.exp(-2.0 * t))
+        X = mu * A + np.sqrt(D) * rng.standard_normal((n_seq, L))
+        acc = {k: [] for k in ("bayes", "lin") + tuple(f"g{n}" for n in grids)}
+        for s0 in range(0, n_seq, batch):
+            x = X[s0:s0 + batch]
+            s_ref = (mu * v2._grid_bp_means(x, t, alpha, b, 801) - x) / D
+            m_lin = mu * (S0 @ np.linalg.solve(mu * mu * S0 + D * np.eye(L), x.T)).T
+            acc["bayes"].append(1.0 - D * (s_ref ** 2).mean(axis=1))
+            acc["lin"].append(D * (((mu * m_lin - x) / D - s_ref) ** 2).mean(axis=1))
+            for n in grids:
+                s_n = (mu * v2._grid_bp_means(x, t, alpha, b, n) - x) / D
+                acc[f"g{n}"].append(D * ((s_n - s_ref) ** 2).mean(axis=1))
+        row = {"t": t, "n_seq": n_seq}
+        row.update({k: float(np.concatenate(v).mean()) for k, v in acc.items()})
+        rows.append(row)
+        print("    t=%-7g " % t + "  ".join(f"{k} {row[k]:.2e}" for k in acc), flush=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out = pd.DataFrame(rows)
+    out.to_csv(path, index=False)
+    return out
+
+
+def fig_grid_check(ctx) -> None:
+    """Grid BP against the Gaussian approximation, in the DSM loss averaged over the twelve noise levels: the Bayes
+    loss is a horizontal line (grid BP on 801 points), grid BP on fewer points sits on it, and Gaussian messages
+    (the best linear denoiser) sit above it by the cost of the approximation."""
+    C = v2._c(ctx)
+    d = _closure_grid_sweep(ctx)
+    grids = [int(c[1:]) for c in d.columns if c.startswith("g")]
+    bayes = float(d.bayes.mean())
+    lin = bayes + float(d.lin.mean())
+    ys = [bayes + float(d[f"g{n}"].mean()) for n in grids]
+    fig, ax = ctx.figure(height=2.3)
+    ax.axhline(bayes, color=C["ink"], lw=0.9, ls="-")
+    ax.axhline(lin, color=C["grey"], lw=0.9, ls="--")
+    ax.semilogx(grids, ys, "s-", color=C["mix"], lw=1.0, ms=4.0)
+    ax.semilogx([801], [bayes], "s", color=C["mix"], mfc="white", ms=4.0, mew=0.9)     # the reference, by definition
+    ax.set_xticks(grids + [801]); ax.set_xticklabels([str(n) for n in grids] + ["801"]); ax.minorticks_off()
+    ax.set_xlim(grids[0] / 1.25, 801 * 1.25)
+    gap = lin - bayes
+    ax.set_ylim(bayes - 0.28 * gap, lin + 0.35 * gap)
+    ax.text(grids[0] / 1.15, lin + 0.05 * gap, "Gaussian approximation", color=C["grey"], va="bottom", ha="left")
+    ax.text(801 * 1.2, bayes - 0.05 * gap, "Bayes", color=C["ink"], va="top", ha="right")
+    ax.text(grids[0] / 1.15, bayes + 0.07 * gap, "grid BP", color=C["mix"], va="bottom", ha="left")
+    xa = 232
+    ax.annotate("", xy=(xa, bayes + 0.02 * gap), xytext=(xa, lin - 0.02 * gap),
+                arrowprops=dict(arrowstyle="<->", color=C["ink"], lw=0.8, shrinkA=0, shrinkB=0))
+    ax.text(xa * 1.1, (bayes + lin) / 2, "cost", color=C["ink"], va="center", ha="left")
+    ax.set_xlabel(r"grid points $N_g$")
+    ax.set_ylabel("DSM loss")
+    ctx.save(fig, "fig_grid_check")
+    print(f"    Bayes {bayes:.4f}; Gaussian approx. {lin:.4f} (cost {gap:.2e}); grid BP excess "
+          + "  ".join(f"N={n}: {y - bayes:.1e}" for n, y in zip(grids, ys)))
+
+
 # ======================================================================================= families, delta ==
 def fig_families_error_dsm(ctx) -> None:
     """Every kernel family learned by EM (E56; mixture E02a rescored) and the best of E87's six networks, from n = 128
@@ -746,6 +821,6 @@ def fig_memorization_gen(ctx) -> None:
             print(f"    {data} {metric}:\n" + sub.round(3).to_string())
 
 
-NAMES = ("fig_summary_v5", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+NAMES = ("fig_summary_v5", "fig_grid_check", "fig_results_dsm", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen")
