@@ -1,0 +1,23 @@
+{
+ "id": "E95",
+ "script": "experiments/e95_field_table.py",
+ "hypothesis": "The Allen-Cahn table of the paper (kernel families and networks at four temperatures) mixes four earlier experiments (E33, E43, E60, E55) with 16 or 8 seeds, networks trained on noisy data unlike the main text, and the relative score error. In one protocol and in the DSM loss: does every kernel whose shape can change with the current value beat the networks at every temperature, with the site energy the most accurate model and the shift mixture at the level of a linear denoiser?",
+ "design": "E33's four field cells at d = 32: T0.3_h1_L32, T0.5_iso_L32, T1_iso_L32, T2_iso_L32 (rho1 about 0.85 in each). n = 2048 training sequences, seeds 0-7, the same validation (256) and test (512) bundles for every arm of a cell, with the exact score from BP with the true kernel on 401 points. Kernels, all by EM on one noisy copy per sequence (ladder 10 ... 800, checkpoint with the lowest validation excess, the kernel's own stationary law as the initial law): site energy (PairEnergyKernel, degree 4), neural kernel (energy, 16 hidden units), tilted spline (24 B-splines), free mixture (4 components), log-linear 2-D (10 x 10 basis), MDN (4 components, 32 hidden), shift mixture (8 Gaussians). Networks: global MLP, window CNN and transformer trained by DSM on the clean sequences, E03's recipe and hyperparameters (as in the main text). Reference: the best linear denoiser from the exact covariance. Every row: the DSM loss, the Bayes loss and the excess (E89's formula, mean over the twelve levels). The diffusion U-Net of the earlier table (1.2e7 parameters, GPU) is not in this protocol.",
+ "predeclared_predictions": {
+  "P1": "The site energy has the lowest excess of all models at every temperature (seed medians).",
+  "P2": "Every kernel whose shape can change with the current value (site energy, neural kernel, tilted spline, free mixture, log-linear, MDN) has a lower excess than each of the three networks at every temperature (seed medians).",
+  "P3": "The shift mixture does not beat the best linear denoiser by more than 10% at any temperature: its excess is at least 0.9 times that of the best linear denoiser (seed medians).",
+  "P4": "The neural kernel is below the window CNN in at least 7 of 8 seeds at every temperature."
+ },
+ "descriptive": {
+  "D1": "The table: excess DSM loss of every model at the four temperatures, and the Bayes loss of each cell.",
+  "D2": "The same as a ratio to the best linear denoiser, the form of the earlier table."
+ },
+ "predeclared_analysis": "tools/core/read_e95.py (to be written before the read): P1-P4 as worded on seed medians over the seeds that finish; a failed or missing cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "The ladder and network budget above; nothing is extended after the read.",
+ "resources": "Bocconi HPC, one job per temperature (8 CPUs, one process per seed), about 6-8 h each, CPU only.",
+ "provenance_note": "Registered on 22 Nov 2026 after the user asked for clean experiments with the same configuration for every arm and for every figure and table in the DSM loss. Registered before any code of this experiment.",
+ "status": "REGISTERED 2026-11-22 (before any E95 code and before any number of it was computed)",
+ "registered": "2026-11-22"
+}
