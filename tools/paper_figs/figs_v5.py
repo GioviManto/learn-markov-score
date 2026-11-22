@@ -199,7 +199,7 @@ def fig_summary_v5(ctx) -> None:
     x = al * a + np.sqrt(de) * xi
     m_bp = e58.kernel_mean_fn(c, kern)(x[None, :], t)[0]
     m_lin = e58.lmmse_mean_fn(c["cov"])(x[None, :], t)[0]
-    axc.plot(k, x / al, ls="none", marker="o", ms=2.2, mfc="white", mec=C["grey"], mew=0.6)
+    axc.plot(k, x, ls="none", marker="o", ms=2.2, mfc="white", mec=C["grey"], mew=0.6)
     axc.plot(k, a, color=C["ink"], lw=1.6, alpha=0.35)
     axc.plot(k, m_lin, color=C["ink"], lw=1.0, ls="--")
     axc.plot(k, m_bp, color=blue, lw=1.2)
@@ -208,9 +208,9 @@ def fig_summary_v5(ctx) -> None:
     axc.set_xlabel(r"site $k$", labelpad=1)
     axc.set_title(r"(c) denoising at $t=0.3$", loc="left", fontsize=9)
     hc = [Line2D([], [], color=C["ink"], lw=1.6, alpha=0.35, label=r"clean $\mathbf{a}$"),
-          Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"noisy $e^{t}\mathbf{x}$"),
-          Line2D([], [], color=blue, lw=1.2, label=r"BP $\mathbb{E}[\mathbf{a}|\mathbf{x}]$"),
-          Line2D([], [], color=C["ink"], lw=1.0, ls="--", label=r"best linear $\mathbf{A}_t\mathbf{x}$")]
+          Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"noisy $\mathbf{x}$"),
+          Line2D([], [], color=blue, lw=1.2, label=r"$\mathbb{E}[\mathbf{a}|\mathbf{x}]$"),
+          Line2D([], [], color=C["ink"], lw=1.0, ls="--", label=r"$\mathbf{A}_t\mathbf{x}$")]
     axc.legend(handles=hc, loc="upper left", frameon=False, fontsize=6.5, handlelength=1.6, borderaxespad=0.2,
                labelspacing=0.25)
     axc.set_ylim(-3.2, 3.3)
