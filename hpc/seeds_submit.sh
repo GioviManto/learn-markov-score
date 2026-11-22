@@ -11,7 +11,7 @@
 # Single-threaded BLAS, absolute paths in the #SBATCH lines, logs under $MSD_HPC_ROOT/logs/ (as icml_submit.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[[ $# -eq 7 ]] || { echo "usage: $0 NAME SCRIPT OUTSUB PARTITION CPUS TIME \"seeds\" \"extra args\"" >&2; exit 2; }
+[[ $# -eq 8 ]] || { echo "usage: $0 NAME SCRIPT OUTSUB PARTITION CPUS TIME \"seeds\" \"extra args\"" >&2; exit 2; }
 NAME=$1; SCRIPT=$2; OUTSUB=$3; PART=$4; CPUS=$5; TIME=$6; SEEDS=$7; EXTRA=$8
 source "${MSD_DEPLOY_ENV:-hpc/.last_deploy.env}"
 MEM=${MSD_HPC_MEM:-$((CPUS * 3))G}
