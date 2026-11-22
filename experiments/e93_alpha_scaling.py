@@ -7,6 +7,7 @@ Every earlier run of the paper has d = 32. Here d is a parameter (16, 32, 64, 12
 
     lmmse          the best linear denoiser from the exact covariance (reference)
     kernel_clean   neural kernel (energy_h16), maximum likelihood on the clean sequences (E58's path), BP for the score
+    mixture_em     the mixture of 8 Gaussians, EM on one noisy copy per sequence (same ladder as kernel_em)
     kernel_em      the same kernel, EM on one noisy copy per sequence (E55/E56's path)
     mlp, window, transformer   networks trained by DSM on the clean sequences (E03's recipe and screened hyperparameters)
 
@@ -35,6 +36,7 @@ from frozen_config import FROZEN  # noqa: E402
 from markov_score.bp_grid import grid_bp_batch, make_grid  # noqa: E402
 from markov_score.em import clean_statistics, fit_em  # noqa: E402
 from markov_score.energy_kernel import NeuralEnergyKernel  # noqa: E402
+from markov_score.kernels import MixtureInnovationKernel  # noqa: E402
 from markov_score.noising import alpha_delta  # noqa: E402
 from markov_score.priors import LaplaceAR1  # noqa: E402
 from markov_score.utils import rng_for  # noqa: E402
@@ -46,7 +48,7 @@ import e55_unet_energy as e55  # noqa: E402
 import e58_clean_kernel as e58  # noqa: E402
 
 T_SCHEDULE = tuple(FROZEN.t_grid)
-ARMS = ("lmmse", "kernel_clean", "kernel_em", "mlp", "window", "transformer")
+ARMS = ("lmmse", "mixture_em", "kernel_clean", "kernel_em", "mlp", "window", "transformer")
 NETS = {"mlp": {"hp": {"hidden": [128, 128]}, "lr": 1e-3},
         "window": {"hp": {"radius": 4, "width": 64}, "lr": 1e-3},
         "transformer": {"hp": {"d": 32, "heads": 4, "layers": 2}, "lr": 3e-3}}      # outputs/E03/winners.json
@@ -182,6 +184,22 @@ def arm_kernel_em(cfg, data, base):
                  note=f"iters={len(trace.log_evidence)};{trace.stop_reason}")
 
 
+def arm_mixture_em(cfg, data, base):
+    """The mixture of 8 Gaussians by EM, on the same noisy views, ladder and selection as kernel_em."""
+    t0 = time.time()
+    grid, w = data["grid"], data["w"]
+    d, seed, n = base["d"], base["seed"], base["n"]
+    groups = [(X, *alpha_delta(t)) for X, t in e14._one_view_groups(data["A"], f"e93-em-{data['tag']}-M{n}", seed, d)]
+    ck = set(_ladder(cfg["em_top"]))
+    k0 = MixtureInnovationKernel.init(8, rho=e58.SETTINGS["em_init_rho"], var=e58.SETTINGS["em_init_var"],
+                                      rng=rng_for("e93-mix-init", data["tag"], seed, n))
+    _, trace, saved = fit_em(k0, grid, w, groups, n_iters=max(ck), tol=FROZEN.em_loglik_tol, checkpoints=ck,
+                             log_mu=data["em_mu"])
+    cand = {it: (lambda k=k: _kernel_mean(data, k)) for it, k in saved.items()}
+    return _pick(cand, data, base, "mixture_em", t0, n_params=int(np.asarray(k0.theta).size),
+                 note=f"iters={len(trace.log_evidence)};{trace.stop_reason}")
+
+
 def arm_net(cfg, data, base, arch):
     import torch
     from markov_score import nn_torch as nt
@@ -201,7 +219,7 @@ def arm_net(cfg, data, base, arch):
     return _pick(cand, data, base, arch, t0, n_params=int(nt.n_params(model)))
 
 
-ARM_FN = {"lmmse": arm_lmmse, "kernel_clean": arm_kernel_clean, "kernel_em": arm_kernel_em}
+ARM_FN = {"lmmse": arm_lmmse, "mixture_em": arm_mixture_em, "kernel_clean": arm_kernel_clean, "kernel_em": arm_kernel_em}
 
 
 # ----------------------------------------------------------------------------------------------- driver
