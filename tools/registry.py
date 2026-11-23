@@ -201,6 +201,10 @@ _E92_DIRS = {"hpc_E92_laplace": "memorization.csv", "hpc_E92_field": "memorizati
 OUTPUT_DIRS["E92"] = "hpc_E92_laplace"
 MAIN_CSV.update(_E92_DIRS)
 SCRIPTS.update({d: "e92_memorization.py" for d in _E92_DIRS})
+_E94_DIRS = {f"hpc_E94_s{s}": "rows.csv" for s in range(16)}   # one directory per seed (hpc/seeds_submit.sh)
+OUTPUT_DIRS["E94"] = "hpc_E94_s0"
+MAIN_CSV.update(_E94_DIRS)
+SCRIPTS.update({d: "e94_dsm_curves.py" for d in _E94_DIRS})
 OUTPUT_DIRS["E90"] = "hpc_E90_n8192"
 MAIN_CSV["hpc_E90_n8192"] = "capacity.csv"
 SCRIPTS["hpc_E90_n8192"] = "e86_em_large_n.py"
@@ -279,3 +283,17 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# E93-E95 (22 Nov 2026): standalone drivers, one folder per seed merged by tools/core/merge_seed_dirs.py into rows.csv.
+_E93_DIRS = {f"hpc_E93_{c}_d{d}": "rows.csv" for c in ("field", "laplace") for d in (16, 32, 64, 128)}
+_E93_DIRS.update({"hpc_E93_field_d32_n32768": "rows.csv", "hpc_E93_laplace_d32_n32768": "rows.csv"})
+OUTPUT_DIRS["E93"] = "hpc_E93_field_d32"
+MAIN_CSV.update(_E93_DIRS)
+SCRIPTS.update({d: "e93_alpha_scaling.py" for d in _E93_DIRS})
+_E94_DIRS = {"hpc_E94_curves": "rows.csv"}
+OUTPUT_DIRS["E94"] = "hpc_E94_curves"
+MAIN_CSV.update(_E94_DIRS)
+SCRIPTS.update({d: "e94_dsm_curves.py" for d in _E94_DIRS})
+_E95_DIRS = {f"hpc_E95_{c}": "rows.csv" for c in ("T0.3_h1_L32", "T0.5_iso_L32", "T1_iso_L32", "T2_iso_L32")}
+OUTPUT_DIRS["E95"] = "hpc_E95_T0.3_h1_L32"
+MAIN_CSV.update(_E95_DIRS)
+SCRIPTS.update({d: "e95_field_table.py" for d in _E95_DIRS})
