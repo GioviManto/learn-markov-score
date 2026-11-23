@@ -1,0 +1,8 @@
+{
+ "git_commit": "83e4913a7a361bf83bca22d7737208ec1537e2ca",
+ "git_dirty": "",
+ "archive_sha256": "491d95f78cffbcb28ae53e314319d8b512c6c2bdaf660cb7261519658e05e267",
+ "deployed_at": "20261122T140221Z",
+ "deploy_tag": "83e4913-20261122T140221Z",
+ "note": "Written 23 Nov 2026 at freeze time from the cluster deployment stamp (msd-icml/src/<tag>/REVISION, clean tree). e94_dsm_curves.py wrote params.json without a commit stamp; this file is the only provenance record of the run."
+}

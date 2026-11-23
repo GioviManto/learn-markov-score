@@ -865,6 +865,78 @@ def fig_memorization_gen(ctx) -> None:
             print(f"    {data} {metric}:\n" + sub.round(3).to_string())
 
 
+# ============================================================================================ step efficiency ==
+# E94 (23 Nov 2026): the step-efficiency and wall-clock figures in the DSM loss. Every checkpoint of every arm was scored
+# on one test bundle per seed against the exact score (E89's formula); the y axis is the excess, DSM loss minus the Bayes
+# loss of the same bundle. One update = an EM iteration of the mixture, an Adam step of the neural kernel or of a network.
+E94_ARMS = (  # (arm, colour key, label, marker, linestyle, filled, ladder, Adam steps per checkpoint, timing arm, s/checkpoint key)
+    ("mixture_em", "mix", "mixture (EM)", "s", "-", True, (10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800), 1, "em_bp"),
+    ("energy_em", "nk", "neural kernel (EM)", "p", "-", True, (10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200), 10, "energy"),
+    ("energy_clean", "nk", "neural kernel (clean)", "p", "--", False,
+     (10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3000), 10, "clean_energy"),
+    ("mlp", "mlp", "global MLP", "o", "-", True, (125, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000), 1, "mlp"),
+    ("window", "cnn", "window CNN", "^", "-", True, (125, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000), 1, "window"),
+    ("transformer", None, "transformer", "<", "-", True, (125, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000), 1, "transformer"),
+)
+
+
+def _e94(ctx):
+    """The 16 frozen per-seed files of E94 (outputs/hpc_E94_s0..s15), failed rows dropped."""
+    pd = v2._pd()
+    d = pd.concat([pd.read_csv(f) for f in sorted((ctx.REPO / "outputs").glob("hpc_E94_s*/rows.csv"))])
+    return d[d.failed == 0]
+
+
+def _e94_ladder(d, arm: str, ladder):
+    """Median over seeds of the excess at each ladder point. A fit that stopped on its tolerance before the last point keeps
+    its final parameters, so its last scored value is carried forward (it would not change)."""
+    a = d[d.arm == arm]
+    cols = []
+    for _, g in a.groupby("seed"):
+        g = g.sort_values("checkpoint")
+        cols.append([g[g.checkpoint <= c].excess.iloc[-1] if (g.checkpoint <= c).any() else np.nan for c in ladder])
+    return np.nanmedian(np.array(cols, float), axis=0)
+
+
+def _step_figure_dsm(ctx, out_name: str, wall: bool) -> None:
+    from matplotlib.lines import Line2D
+    pd = v2._pd()
+    C = v2._c(ctx)
+    d = _e94(ctx)
+    sec = {}
+    if wall:
+        t = pd.read_csv(ctx.REPO / "outputs" / "hpc_E63" / "timing.csv")
+        t = t[(t.what == "update") & (t.n_chains == 2048)].set_index("arm").seconds
+        setup = pd.read_csv(ctx.REPO / "outputs" / "hpc_E63" / "timing.csv")
+        setup = setup[(setup.what == "setup") & (setup.n_chains == 2048)].set_index("arm").seconds
+    fig, ax = ctx.figure(height=2.75)
+    handles = []
+    for arm, ck, lab, m, ls, filled, ladder, scale, tarm in E94_ARMS:
+        col = GREYS[0] if ck is None else C[ck]
+        err = _e94_ladder(d, arm, ladder)
+        c = np.array(ladder, float)
+        x = c * t[tarm] + float(setup.get(tarm, 0.0)) if wall else c * scale
+        ax.loglog(x, err, marker=m, ls=ls, color=col, lw=1.0, ms=3.8, mfc=col if filled else "white", mec=col)
+        handles.append(Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, mfc=col if filled else "white", label=lab))
+        print(f"    {out_name} {arm:13s} x {x[0]:.3g}..{x[-1]:.3g}  excess {err[0]:.2e} -> min {np.nanmin(err):.2e} "
+              f"at x={x[int(np.nanargmin(err))]:.3g}, last {err[-1]:.2e}")
+    ax.set_ylim(8e-6, 0.12)
+    pow10_y(ax, -5, -1)
+    ax.set_xlabel("wall-clock seconds" if wall else "parameter updates")
+    ax.set_ylabel("DSM loss $-$ Bayes loss")
+    fig.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8, handlelength=2.2,
+               columnspacing=1.0)
+    ctx.save(fig, out_name)
+
+
+def fig_steps_dsm(ctx) -> None:
+    _step_figure_dsm(ctx, "fig_steps", wall=False)
+
+
+def fig_wall_dsm(ctx) -> None:
+    _step_figure_dsm(ctx, "fig_wall", wall=True)
+
+
 NAMES = ("fig_summary_v5", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
-         "fig_memorization_gen")
+         "fig_memorization_gen", "fig_steps_dsm", "fig_wall_dsm")

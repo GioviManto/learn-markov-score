@@ -1,0 +1,104 @@
+{
+ "half_width": 8.0,
+ "grid_size": 401,
+ "n_val": 64,
+ "n_test": 512,
+ "energy_lr": 0.01,
+ "energy_inner": 10,
+ "components": 8,
+ "em_init_rho": 0.3,
+ "em_init_var": 0.8,
+ "mix_ladder": [
+  10,
+  20,
+  40,
+  60,
+  80,
+  120,
+  160,
+  220,
+  300,
+  400,
+  600,
+  800
+ ],
+ "em_ladder": [
+  10,
+  20,
+  40,
+  60,
+  80,
+  120,
+  160,
+  220,
+  300,
+  400,
+  600,
+  800,
+  1200
+ ],
+ "clean_ladder": [
+  10,
+  20,
+  40,
+  60,
+  80,
+  120,
+  160,
+  220,
+  300,
+  400,
+  600,
+  800,
+  1200,
+  1600,
+  2400,
+  3000
+ ],
+ "net_steps": [
+  125,
+  250,
+  500,
+  1000,
+  2000,
+  4000,
+  8000,
+  16000,
+  32000
+ ],
+ "args": {
+  "out": "/home/3164542/msd-icml/outputs/83e4913-20261122T140221Z/E94/s5",
+  "seeds": "5",
+  "arms": "mixture_em,energy_em,energy_clean,mlp,window,transformer",
+  "n_test": 512,
+  "quick": false
+ },
+ "nets": {
+  "mlp": {
+   "hp": {
+    "hidden": [
+     128,
+     128
+    ]
+   },
+   "lr": 0.001
+  },
+  "window": {
+   "hp": {
+    "radius": 4,
+    "width": 64
+   },
+   "lr": 0.001
+  },
+  "transformer": {
+   "hp": {
+    "d": 32,
+    "heads": 4,
+    "layers": 2
+   },
+   "lr": 0.003
+  }
+ },
+ "d": 32,
+ "n_train": 2048
+}

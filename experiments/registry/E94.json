@@ -18,6 +18,133 @@
  "budget_rule": "The ladders above; nothing is extended after the read. The test bundle has 512 sequences, not 2,048, to keep 80 checkpoint scorings per seed affordable: the excess is a mean over 512 x 32 x 12 entries and the seed medians average the sampling error further.",
  "resources": "Bocconi HPC, two jobs of 8 CPUs (8 seeds each, one process per seed), about 3 h each.",
  "provenance_note": "Registered on 22 Nov 2026 after the user asked that every plot of draft.tex be in the DSM loss and that the recomputations needed for it be sent to the cluster. The claims P1-P3 restate the paper's step-efficiency paragraph (20 EM iterations, 400 and 200 Adam steps, 32,000 CNN steps in the relative error) with margins, in the new metric. Registered before any code of this experiment.",
- "status": "REGISTERED 2026-11-22 (before any E94 code and before any number of it was computed)",
- "registered": "2026-11-22"
+ "status": "FROZEN hpc_E94_curves 2026-11-23T15:20:17Z; REGISTERED 2026-11-22 (before any E94 code and before any number of it was computed)",
+ "registered": "2026-11-22",
+ "frozen_outputs": {
+  "outputs/hpc_E94_curves/rows.csv": "f0c33c56b4546fbd5eaab21d806841a936f34dbce55ab3c954b5f306d1fd63df",
+  "outputs/hpc_E94_curves/params_run.json": "10afd207e4fe502ab8c7970256f0e2248eca6c002a44fe99cef9450ed7fd1ae3",
+  "outputs/hpc_E94_s0/rows.csv": "85b25fbffebe23c1dd2b6fa717cd11d43e3ac037d19db440a9c2bfab5606bc1e",
+  "outputs/hpc_E94_s0/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s1/rows.csv": "3a35d4d55ae13c8b4b6408ff1db8723c40a6e45a47e5bdf46d7c0f671946076e",
+  "outputs/hpc_E94_s1/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s2/rows.csv": "0402b1833bf984f602ff419d9580139dfe5fe434a2dd3d72b4e4ef988396a557",
+  "outputs/hpc_E94_s2/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s3/rows.csv": "e0f65ec40b13736d1b62b3f5741343adecbd5c38384376f3391a182a2dc68293",
+  "outputs/hpc_E94_s3/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s4/rows.csv": "c29d5cc3d9290652a839adf1826d9059c3344c684a885d8113bca07de5b8dee0",
+  "outputs/hpc_E94_s4/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s5/rows.csv": "628ec0d7ba214ae8ccc77e6b7464f5d00df21c24505df07b934cf8aaf88c4365",
+  "outputs/hpc_E94_s5/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s6/rows.csv": "a318ab91fb6494ddca98b6dfa9cc3bba7c64f968863ee925bde3b3e38fc14067",
+  "outputs/hpc_E94_s6/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s7/rows.csv": "9bb40a940938e64ba730e4ce3294cc61dc465dad48bfc462f201b66d6fbb763f",
+  "outputs/hpc_E94_s7/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s8/rows.csv": "efa4dfd020feb6523821323bb662bf8f72711309b4cc6cf27487327c3f367dd5",
+  "outputs/hpc_E94_s8/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s9/rows.csv": "71e4edde6702dd735dcfde5533e32b852276601e9caae39830e4d526457ae768",
+  "outputs/hpc_E94_s9/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s10/rows.csv": "72b5057d340600d1817209962d16d46a81afb56b7c52905b9ccc8e1ba014c964",
+  "outputs/hpc_E94_s10/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s11/rows.csv": "b04fc3343d9f1779cda9ac643904b1882c80a012727547fe0cfb68565ed8249b",
+  "outputs/hpc_E94_s11/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s12/rows.csv": "52c259a6237ae156255a2b0ae2ba842e3684719fd5ea31695f9e7907856d261b",
+  "outputs/hpc_E94_s12/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s13/rows.csv": "58abca46a800448a19704ad6a1ab32c2cf5fc537bc87483062f0abdaed7db60d",
+  "outputs/hpc_E94_s13/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s14/rows.csv": "d373f9605961347863d0047572463178cbd55521e1aeb38ce3a93f88a29a7f6b",
+  "outputs/hpc_E94_s14/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a",
+  "outputs/hpc_E94_s15/rows.csv": "f4e600a5acab1e92184645daf1cca9e85edf2823118f02674d854f0f96f4acdd",
+  "outputs/hpc_E94_s15/params_deploy.json": "4d1aa0a48fdfbca604e630ea605ee356f244f970b20f47d2ca54a2b38d20274a"
+ },
+ "frozen_at": {
+  "hpc_E94_curves": "2026-11-23T15:20:17Z",
+  "hpc_E94_s0": "2026-11-23T15:20:33Z",
+  "hpc_E94_s1": "2026-11-23T15:20:33Z",
+  "hpc_E94_s2": "2026-11-23T15:20:34Z",
+  "hpc_E94_s3": "2026-11-23T15:20:35Z",
+  "hpc_E94_s4": "2026-11-23T15:20:37Z",
+  "hpc_E94_s5": "2026-11-23T15:20:39Z",
+  "hpc_E94_s6": "2026-11-23T15:20:39Z",
+  "hpc_E94_s7": "2026-11-23T15:20:40Z",
+  "hpc_E94_s8": "2026-11-23T15:20:40Z",
+  "hpc_E94_s9": "2026-11-23T15:20:41Z",
+  "hpc_E94_s10": "2026-11-23T15:20:41Z",
+  "hpc_E94_s11": "2026-11-23T15:20:41Z",
+  "hpc_E94_s12": "2026-11-23T15:20:41Z",
+  "hpc_E94_s13": "2026-11-23T15:20:42Z",
+  "hpc_E94_s14": "2026-11-23T15:20:42Z",
+  "hpc_E94_s15": "2026-11-23T15:20:42Z"
+ },
+ "frozen_commit": {
+  "hpc_E94_curves": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s0": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s1": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s2": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s3": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s4": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s5": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s6": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s7": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s8": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s9": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s10": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s11": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s12": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s13": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s14": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E94_s15": "01ef3cafd5414d0db28d783685ea09398e7baa32"
+ },
+ "frozen_run_commits": {
+  "hpc_E94_curves": [
+   "83e4913"
+  ],
+  "hpc_E94_s0": [
+   "83e4913"
+  ],
+  "hpc_E94_s1": [
+   "83e4913"
+  ],
+  "hpc_E94_s2": [
+   "83e4913"
+  ],
+  "hpc_E94_s3": [
+   "83e4913"
+  ],
+  "hpc_E94_s4": [
+   "83e4913"
+  ],
+  "hpc_E94_s5": [
+   "83e4913"
+  ],
+  "hpc_E94_s6": [
+   "83e4913"
+  ],
+  "hpc_E94_s7": [
+   "83e4913"
+  ],
+  "hpc_E94_s8": [
+   "83e4913"
+  ],
+  "hpc_E94_s9": [
+   "83e4913"
+  ],
+  "hpc_E94_s10": [
+   "83e4913"
+  ],
+  "hpc_E94_s11": [
+   "83e4913"
+  ],
+  "hpc_E94_s12": [
+   "83e4913"
+  ],
+  "hpc_E94_s13": [
+   "83e4913"
+  ],
+  "hpc_E94_s14": [
+   "83e4913"
+  ],
+  "hpc_E94_s15": [
+   "83e4913"
+  ]
+ }
 }
