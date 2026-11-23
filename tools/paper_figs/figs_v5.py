@@ -937,6 +937,71 @@ def fig_wall_dsm(ctx) -> None:
     _step_figure_dsm(ctx, "fig_wall", wall=True)
 
 
-NAMES = ("fig_summary_v5", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+# ============================================================================== E93: one protocol, d = 32 ==
+E93_ARMS = (("mixture_em", "mixture (EM)", "s", "-", True, "mix"), ("kernel_em", "neural kernel (EM)", "p", "-", True, "nk"),
+            ("kernel_clean", "neural kernel (clean)", "p", "--", False, "nk"), ("mlp", "global MLP", "o", "-", True, "mlp"),
+            ("window", "window CNN", "^", "-", True, "cnn"), ("transformer", "transformer", "<", "-", True, None))
+
+
+def _e93_d32(ctx):
+    """Seed medians of the excess DSM loss per (chain, arm, n) from E93's frozen d = 32 outputs (every arm on the same 8
+    seeds, n and test bundle), with the n = 32768 cells when their outputs are in."""
+    import glob
+    pd = v2._pd()
+    fs = []
+    for chain in ("laplace", "field"):
+        fs += glob.glob(str(ctx.REPO / "outputs" / f"hpc_E93_{chain}_d32" / "rows.csv"))
+        fs += glob.glob(str(ctx.REPO / "outputs" / f"hpc_E93_{chain}_d32_n32768" / "rows.csv"))
+    d = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True)
+    d = d[(d.d == 32) & (d.failed.fillna(0) == 0)]
+    return d.groupby(["dataset", "arm", "n"]).excess.median(), d
+
+
+def _fig_results_e93(ctx, with_clean, out_name) -> None:
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    med, d = _e93_d32(ctx)
+    arms = [a for a in E93_ARMS if with_clean or a[0] != "kernel_clean"]
+    fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.5, sharey=True)
+    ns = sorted(d.n.unique())
+    for ax, chain, title in zip(axes, ("laplace", "field"), ("(a) Laplace chain", r"(b) Allen–Cahn, $\Theta=0.3$")):
+        ax.axhline(float(med[chain]["lmmse"].median()), color=C["ink"], lw=0.9, ls=":")
+        for arm, _, m, ls, filled, ck in arms:
+            s = med[chain][arm]
+            col = GREYS[0] if ck is None else C[ck]
+            ax.loglog(s.index, s.values, marker=m, ls=ls, color=col, lw=1.0, ms=4.5, mfc=col if filled else "white",
+                      mec=col, mew=1.0)
+        if with_clean:
+            lo, hi = float(med[chain]["kernel_clean"][2048]), float(med[chain]["kernel_em"][2048])
+            ax.annotate("", xy=(2048 * 1.32, hi), xytext=(2048 * 1.32, lo),
+                        arrowprops=dict(arrowstyle="<|-|>", color=C["nk"], lw=0.9, mutation_scale=6, shrinkA=0, shrinkB=0))
+        v2._log2_n(ctx, ax, ns)
+        ax.set_xlabel(rf"training sequences ${ctx.NSYM}$")
+        ax.set_title(title, loc="left")
+    axes[0].set_ylim(8e-7, 0.25)
+    pow10_y(axes[0], -6, -1)
+    axes[0].set_ylabel("DSM loss $-$ Bayes loss")
+    handles = [Line2D([], [], color=(GREYS[0] if ck is None else C[ck]), marker=m, ls=ls, lw=1.0, ms=4.5,
+                      mfc=((GREYS[0] if ck is None else C[ck]) if f else "white"), label=lab)
+               for _, lab, m, ls, f, ck in arms]
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5, handlelength=2.4,
+               columnspacing=1.4)
+    ctx.save(fig, out_name)
+    for chain in ("laplace", "field"):
+        print(f"    {chain}: seeds {sorted(d[d.dataset == chain].seed.unique())} n {ns}")
+
+
+def fig_results_e93(ctx) -> None:
+    """Fig. 5 of draft.tex from E93 alone: kernels by EM, MLP, window CNN, transformer, best linear (no clean kernel)."""
+    _fig_results_e93(ctx, False, "fig_results_e93")
+
+
+def fig_results_e93_clean(ctx) -> None:
+    """The same with the neural kernel fitted on clean sequences and the arrow (draft-updated's Fig. 4)."""
+    _fig_results_e93(ctx, True, "fig_results_e93_clean")
+
+
+NAMES = ("fig_summary_v5", "fig_results_e93", "fig_results_e93_clean", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen", "fig_steps_dsm", "fig_wall_dsm")
