@@ -1,0 +1,6 @@
+[E94] seed=11 mixture_em    12 checkpoints, last updates=800 excess=2.558e-04  1718.0s
+[E94] seed=11 energy_em     13 checkpoints, last updates=12000 excess=2.440e-04  2842.2s
+[E94] seed=11 energy_clean  16 checkpoints, last updates=30000 excess=2.219e-05  1878.6s
+[E94] seed=11 mlp           9 checkpoints, last updates=32000 excess=1.764e-02    23.2s
+[E94] seed=11 window        9 checkpoints, last updates=32000 excess=5.942e-03    54.3s
+[E94] seed=11 transformer   9 checkpoints, last updates=32000 excess=1.608e-03   259.8s

@@ -1,0 +1,90 @@
+{
+ "git_commit": "67c449c5bb2c43f6f9b74dd3ea48a55d76aad492",
+ "git_dirty": "",
+ "archive_sha256": "5a687e43e55a4ab314091dcf3583484f90c057838f8d3ce6da9a03432edd3bdd",
+ "deployed_at": "20261122T140858Z",
+ "merged_by": "tools/core/merge_seed_dirs.py",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "n_rows": 280,
+ "merged_from": {
+  "outputs/hpc_E93_field_d32/s0/rows.csv": "5045f6d5552ffc62f098efe74a23266bf762454e352c0dc0a641d2acc43617d8",
+  "outputs/hpc_E93_field_d32/s1/rows.csv": "dd13f5fbff318658a6467f77683b36207ea2be13143e1da5f99b19bef83aa24d",
+  "outputs/hpc_E93_field_d32/s2/rows.csv": "796902d75835b83e201b8c7bddf7dfdde1e58dd606e7906f6cbaec39ceebcbf3",
+  "outputs/hpc_E93_field_d32/s3/rows.csv": "d7e1c432273275eb70d2f4789a8f07030c499bf84777fe12c9c565bd1ad41325",
+  "outputs/hpc_E93_field_d32/s4/rows.csv": "75ed2eef785c87bd1de0d1124b303aa30f5f4b3a55f25507ed4604780da24b82",
+  "outputs/hpc_E93_field_d32/s5/rows.csv": "cf661026ea9ae56fd7d4a4d6a7ddf166e6094986e1265a58b22f13f6293f9f00",
+  "outputs/hpc_E93_field_d32/s6/rows.csv": "06bceebd81db83fd54617fa143e5b491ab01ed738ddbbebde224d26cd0d09e3a",
+  "outputs/hpc_E93_field_d32/s7/rows.csv": "fc975281bfae116ab323f90d66bbcfb4e9339299547e61cb0bb635c71c22d62c"
+ },
+ "driver_params": {
+  "half_width": 8.0,
+  "grid_size": 401,
+  "n_val": 256,
+  "n_test": 512,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "clean_top": 800,
+  "em_top": 800,
+  "torch_threads": 1,
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "net_checkpoints": [
+   500,
+   1000,
+   2000,
+   4000,
+   8000,
+   16000,
+   32000
+  ],
+  "args": {
+   "out": "/home/3164542/msd-icml/outputs/67c449c-20261122T140858Z/E93/field_d32/s0",
+   "datasets": "field",
+   "ds": "32",
+   "ns": "32,128,512,2048,8192",
+   "seeds": "0",
+   "arms": "lmmse,mixture_em,kernel_clean,kernel_em,mlp,window,transformer",
+   "n_val": 256,
+   "n_test": 512,
+   "clean_top": 800,
+   "em_top": 800,
+   "net_steps": 32000,
+   "quick": false
+  },
+  "nets": {
+   "mlp": {
+    "hp": {
+     "hidden": [
+      128,
+      128
+     ]
+    },
+    "lr": 0.001
+   },
+   "window": {
+    "hp": {
+     "radius": 4,
+     "width": 64
+    },
+    "lr": 0.001
+   },
+   "transformer": {
+    "hp": {
+     "d": 32,
+     "heads": 4,
+     "layers": 2
+    },
+    "lr": 0.003
+   }
+  }
+ }
+}

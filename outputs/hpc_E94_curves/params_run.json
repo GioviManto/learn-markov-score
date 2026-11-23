@@ -1,0 +1,148 @@
+{
+ "git_commit": "83e4913a7a361bf83bca22d7737208ec1537e2ca",
+ "git_dirty": "",
+ "archive_sha256": "491d95f78cffbcb28ae53e314319d8b512c6c2bdaf660cb7261519658e05e267",
+ "deployed_at": "20261122T140221Z",
+ "merged_by": "tools/core/merge_seed_dirs.py",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "n_rows": 1067,
+ "merged_from": {
+  "outputs/hpc_E94_curves/s0/rows.csv": "85b25fbffebe23c1dd2b6fa717cd11d43e3ac037d19db440a9c2bfab5606bc1e",
+  "outputs/hpc_E94_curves/s1/rows.csv": "3a35d4d55ae13c8b4b6408ff1db8723c40a6e45a47e5bdf46d7c0f671946076e",
+  "outputs/hpc_E94_curves/s2/rows.csv": "0402b1833bf984f602ff419d9580139dfe5fe434a2dd3d72b4e4ef988396a557",
+  "outputs/hpc_E94_curves/s3/rows.csv": "e0f65ec40b13736d1b62b3f5741343adecbd5c38384376f3391a182a2dc68293",
+  "outputs/hpc_E94_curves/s4/rows.csv": "c29d5cc3d9290652a839adf1826d9059c3344c684a885d8113bca07de5b8dee0",
+  "outputs/hpc_E94_curves/s5/rows.csv": "628ec0d7ba214ae8ccc77e6b7464f5d00df21c24505df07b934cf8aaf88c4365",
+  "outputs/hpc_E94_curves/s6/rows.csv": "a318ab91fb6494ddca98b6dfa9cc3bba7c64f968863ee925bde3b3e38fc14067",
+  "outputs/hpc_E94_curves/s7/rows.csv": "9bb40a940938e64ba730e4ce3294cc61dc465dad48bfc462f201b66d6fbb763f",
+  "outputs/hpc_E94_curves/s8/rows.csv": "efa4dfd020feb6523821323bb662bf8f72711309b4cc6cf27487327c3f367dd5",
+  "outputs/hpc_E94_curves/s9/rows.csv": "71e4edde6702dd735dcfde5533e32b852276601e9caae39830e4d526457ae768",
+  "outputs/hpc_E94_curves/s10/rows.csv": "72b5057d340600d1817209962d16d46a81afb56b7c52905b9ccc8e1ba014c964",
+  "outputs/hpc_E94_curves/s11/rows.csv": "b04fc3343d9f1779cda9ac643904b1882c80a012727547fe0cfb68565ed8249b",
+  "outputs/hpc_E94_curves/s12/rows.csv": "52c259a6237ae156255a2b0ae2ba842e3684719fd5ea31695f9e7907856d261b",
+  "outputs/hpc_E94_curves/s13/rows.csv": "58abca46a800448a19704ad6a1ab32c2cf5fc537bc87483062f0abdaed7db60d",
+  "outputs/hpc_E94_curves/s14/rows.csv": "d373f9605961347863d0047572463178cbd55521e1aeb38ce3a93f88a29a7f6b",
+  "outputs/hpc_E94_curves/s15/rows.csv": "f4e600a5acab1e92184645daf1cca9e85edf2823118f02674d854f0f96f4acdd"
+ },
+ "driver_params": {
+  "half_width": 8.0,
+  "grid_size": 401,
+  "n_val": 64,
+  "n_test": 512,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "components": 8,
+  "em_init_rho": 0.3,
+  "em_init_var": 0.8,
+  "mix_ladder": [
+   10,
+   20,
+   40,
+   60,
+   80,
+   120,
+   160,
+   220,
+   300,
+   400,
+   600,
+   800
+  ],
+  "em_ladder": [
+   10,
+   20,
+   40,
+   60,
+   80,
+   120,
+   160,
+   220,
+   300,
+   400,
+   600,
+   800,
+   1200
+  ],
+  "clean_ladder": [
+   10,
+   20,
+   40,
+   60,
+   80,
+   120,
+   160,
+   220,
+   300,
+   400,
+   600,
+   800,
+   1200,
+   1600,
+   2400,
+   3000
+  ],
+  "net_steps": [
+   125,
+   250,
+   500,
+   1000,
+   2000,
+   4000,
+   8000,
+   16000,
+   32000
+  ],
+  "args": {
+   "out": "/home/3164542/msd-icml/outputs/83e4913-20261122T140221Z/E94/s0",
+   "seeds": "0",
+   "arms": "mixture_em,energy_em,energy_clean,mlp,window,transformer",
+   "n_test": 512,
+   "quick": false
+  },
+  "nets": {
+   "mlp": {
+    "hp": {
+     "hidden": [
+      128,
+      128
+     ]
+    },
+    "lr": 0.001
+   },
+   "window": {
+    "hp": {
+     "radius": 4,
+     "width": 64
+    },
+    "lr": 0.001
+   },
+   "transformer": {
+    "hp": {
+     "d": 32,
+     "heads": 4,
+     "layers": 2
+    },
+    "lr": 0.003
+   }
+  },
+  "d": 32,
+  "n_train": 2048
+ }
+}
