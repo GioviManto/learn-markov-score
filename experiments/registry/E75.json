@@ -29,17 +29,24 @@
   "outputs/E75/bundles.csv": "c854199ac113e5e6035aae837f043774bf98e4426d645ba95bac8c1970afa274",
   "outputs/E75/learned.csv": "1beee48ed64c95d84070e99082fe3f815f57d88c75ee8e03c5245bf9b09d93a2",
   "outputs/E75/oracle.csv": "fb2d16677429919e501e72b83bfc1f0d0a1082b4aae33391783513ce171ecae4",
-  "outputs/E75/params_bundles_oracle_learned.json": "cf8a0e43e1d61a0e1cb7ef985b3c2e9c08b51ce742732384b3d3164a8817c956"
+  "outputs/E75/params_bundles_oracle_learned.json": "cf8a0e43e1d61a0e1cb7ef985b3c2e9c08b51ce742732384b3d3164a8817c956",
+  "outputs/hpc_E75_timing/timing.csv": "2da59c49f6223d00020bae3e3171346a2d8cbcf1e58fb0ae66137fc2e173330c",
+  "outputs/hpc_E75_timing/params_timing.json": "a7f4d4c5d766627c35fdd1daa72390ec2ffc59887f75ebe8d49f23a88958ca62"
  },
  "frozen_at": {
-  "E75": "2026-11-13T11:18:38Z"
+  "E75": "2026-11-13T11:18:38Z",
+  "hpc_E75_timing": "2026-11-24T14:29:31Z"
  },
  "frozen_commit": {
-  "E75": "cdae0b0fb6a6a65d6ec406ce8b041523c719b6b1"
+  "E75": "cdae0b0fb6a6a65d6ec406ce8b041523c719b6b1",
+  "hpc_E75_timing": "b0b4800ea973f5a60375d861bdbc70a368589b10"
  },
  "frozen_run_commits": {
   "E75": [
    "a3c22b1"
+  ],
+  "hpc_E75_timing": [
+   "80bb2e6"
   ]
  }
 }

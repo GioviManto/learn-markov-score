@@ -68,7 +68,15 @@
   "outputs/hpc_E55_kern_T0.3_h0.5_L64/params_energy.json": "ed7c37db4bcd7da35888b9f0d3f67d841c01c569161d293c1a094829def6cb86",
   "outputs/hpc_E55_kern_T0.3_h0.5_L64/params_pair.json": "f1ce984dcb79632b42227a67825b4a9e02a1757ff3094ec6ae550e78125eb4ee",
   "outputs/hpc_E55_nets_T0.3_h0.5_L64/nets.csv": "0a3cb5ba4e9ced6d43ed0f9de78c53c9c2befede8b344f672c9ab2dc41a250d7",
-  "outputs/hpc_E55_nets_T0.3_h0.5_L64/params_nets.json": "f8a7aeb2fd7296ed982ef504eb137b71577b608f98ec1f31ff6cadbc6d361925"
+  "outputs/hpc_E55_nets_T0.3_h0.5_L64/params_nets.json": "f8a7aeb2fd7296ed982ef504eb137b71577b608f98ec1f31ff6cadbc6d361925",
+  "outputs/hpc_E55_gen_T0.3_h0.25_L128/generation.csv": "4e1f554fa0056f84d6ab7035d673ef2a6ff39d5ea868dc0a6158257355a3d067",
+  "outputs/hpc_E55_gen_T0.3_h0.25_L128/params_gen.json": "12e3f64d5cbd500d3ba57eb269ad8ef54b787fd1527acd44dad635cd93c5432a",
+  "outputs/hpc_E55_gen_T0.3_h1_L32/generation.csv": "89f8dd84b8f6c6e5e1325c7d5712e02754be92af92607adc78328467d248d963",
+  "outputs/hpc_E55_gen_T0.3_h1_L32/params_gen.json": "6298830f12ef2aeb2e987e2b4ba6312a2d9e56806e09f1bad219d134d20efda8",
+  "outputs/hpc_E55_gen_T0.3_h1_L512/generation.csv": "72bbb8fbd9ffa1153d3b71ba6039aeb89eacfe1afeb9d05e06cae3e412eb939f",
+  "outputs/hpc_E55_gen_T0.3_h1_L512/params_gen.json": "be0c5cc68aabffbb9cf13c47fb8d162f2bc167f442a7741a640dbe4eda8fdde4",
+  "outputs/hpc_E55_gen_T1_iso_L32/generation.csv": "9a53a1c91da79eba87dd7cdb9c77a913b657eb2d1a797e5e28459f5018129819",
+  "outputs/hpc_E55_gen_T1_iso_L32/params_gen.json": "0db7464cf8eddb9399ecbb9694d5e48b33b6e0eafdb8cbdde33b483758bb45a1"
  },
  "frozen_at": {
   "hpc_E55_kern_T0.3_h1_L32": "2026-11-07T12:35:08Z",
@@ -80,7 +88,11 @@
   "hpc_E55_kern_T2_iso_L32": "2026-11-07T12:35:10Z",
   "hpc_E55_nets_T2_iso_L32": "2026-11-07T12:35:11Z",
   "hpc_E55_kern_T0.3_h0.5_L64": "2026-11-07T12:35:11Z",
-  "hpc_E55_nets_T0.3_h0.5_L64": "2026-11-07T12:35:11Z"
+  "hpc_E55_nets_T0.3_h0.5_L64": "2026-11-07T12:35:11Z",
+  "hpc_E55_gen_T0.3_h0.25_L128": "2026-11-24T14:29:31Z",
+  "hpc_E55_gen_T0.3_h1_L32": "2026-11-24T14:29:31Z",
+  "hpc_E55_gen_T0.3_h1_L512": "2026-11-24T14:29:32Z",
+  "hpc_E55_gen_T1_iso_L32": "2026-11-24T14:29:32Z"
  },
  "frozen_commit": {
   "hpc_E55_kern_T0.3_h1_L32": "0231141b1bf56555a75bc319856bd4655c606c05",
@@ -92,7 +104,11 @@
   "hpc_E55_kern_T2_iso_L32": "0231141b1bf56555a75bc319856bd4655c606c05",
   "hpc_E55_nets_T2_iso_L32": "0231141b1bf56555a75bc319856bd4655c606c05",
   "hpc_E55_kern_T0.3_h0.5_L64": "0231141b1bf56555a75bc319856bd4655c606c05",
-  "hpc_E55_nets_T0.3_h0.5_L64": "0231141b1bf56555a75bc319856bd4655c606c05"
+  "hpc_E55_nets_T0.3_h0.5_L64": "0231141b1bf56555a75bc319856bd4655c606c05",
+  "hpc_E55_gen_T0.3_h0.25_L128": "b0b4800ea973f5a60375d861bdbc70a368589b10",
+  "hpc_E55_gen_T0.3_h1_L32": "b0b4800ea973f5a60375d861bdbc70a368589b10",
+  "hpc_E55_gen_T0.3_h1_L512": "b0b4800ea973f5a60375d861bdbc70a368589b10",
+  "hpc_E55_gen_T1_iso_L32": "b0b4800ea973f5a60375d861bdbc70a368589b10"
  },
  "frozen_run_commits": {
   "hpc_E55_kern_T0.3_h1_L32": [
@@ -123,6 +139,18 @@
    "0fe5654"
   ],
   "hpc_E55_nets_T0.3_h0.5_L64": [
+   "0fe5654"
+  ],
+  "hpc_E55_gen_T0.3_h0.25_L128": [
+   "0fe5654"
+  ],
+  "hpc_E55_gen_T0.3_h1_L32": [
+   "0fe5654"
+  ],
+  "hpc_E55_gen_T0.3_h1_L512": [
+   "0fe5654"
+  ],
+  "hpc_E55_gen_T1_iso_L32": [
    "0fe5654"
   ]
  }

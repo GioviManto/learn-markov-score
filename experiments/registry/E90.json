@@ -1,26 +1,42 @@
 {
-  "id": "E90",
-  "script": "experiments/e86_em_large_n.py",
-  "hypothesis": "E86 at n = 8192 was budget-limited: the mixture stopped at its 1200-iteration cap in 7 of 8 seeds with the validation error still falling, the neural kernel was censored in 4 of 8. Give EM four times the budget: does the EM error at n = 8192 keep falling below n = 2048's, and does the price of noisy data shrink?",
-  "design": "E86's n = 8192 cell unchanged (same tags, bundles, selection) except the ladders: mixture to 4800 (adds 1600, 2400, 3200, 4800), neural kernel to 7200 (adds 3200, 4800, 7200). Seeds 0-7. Same driver (e86_em_large_n.py) with overrides; output E90_n8192.",
-  "gates": {
-    "G1": "At every checkpoint up to E86's caps the kept error equals E86's row within 1e-9 (same seeds, same path)."
-  },
-  "predeclared_predictions": {
-    "P1": "The mixture at n = 8192 ends below E02a's mixture at n = 2048 in at least 7 of 8 seeds (pooled relative error and excess DSM loss).",
-    "P2": "At most 3 of 8 mixture fits and at most 2 of 8 neural-kernel fits end on the new cap.",
-    "P3": "The neural kernel (EM) at n = 8192 has a lower seed-median error than at n = 2048 (E56)."
-  },
-  "descriptive": {
-    "D1": "Validation curves to the new caps.",
-    "D2": "fig_results (a) EM points at 8192 replaced by E90."
-  },
-  "predeclared_analysis": "tools/core/read_e90.py: G1, P1-P3 as worded.",
-  "seeds": "0-7",
-  "budget_rule": "The ladders above; nothing is extended after the read.",
-  "resources": "Bocconi HPC compute partition (3-day limit), 16 CPUs.",
-  "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
-  "status": "REGISTERED 2026-11-20 (before any E90 code)",
-  "registered": "2026-11-20",
-  "seen_before_read_2026-11-21": "While checking job states on 21 Nov ~12:10 a tail of the running job's log (777481) was printed by mistake; it showed four finished fits: '[E56] seed=4 n=8192 energy pooled=0.0160 ck=600 at_cap=0 converged', 'seed=3 pooled=0.0247 ck=3006 at_cap=1 converged', 'seed=0 pooled=0.0148 ck=1600 at_cap=0 converged', 'seed=1 pooled=0.0163 ck=400 at_cap=0 converged'. Nothing else of E90 has been seen; the reader is not yet written and will follow the registered wording unchanged."
+ "id": "E90",
+ "script": "experiments/e86_em_large_n.py",
+ "hypothesis": "E86 at n = 8192 was budget-limited: the mixture stopped at its 1200-iteration cap in 7 of 8 seeds with the validation error still falling, the neural kernel was censored in 4 of 8. Give EM four times the budget: does the EM error at n = 8192 keep falling below n = 2048's, and does the price of noisy data shrink?",
+ "design": "E86's n = 8192 cell unchanged (same tags, bundles, selection) except the ladders: mixture to 4800 (adds 1600, 2400, 3200, 4800), neural kernel to 7200 (adds 3200, 4800, 7200). Seeds 0-7. Same driver (e86_em_large_n.py) with overrides; output E90_n8192.",
+ "gates": {
+  "G1": "At every checkpoint up to E86's caps the kept error equals E86's row within 1e-9 (same seeds, same path)."
+ },
+ "predeclared_predictions": {
+  "P1": "The mixture at n = 8192 ends below E02a's mixture at n = 2048 in at least 7 of 8 seeds (pooled relative error and excess DSM loss).",
+  "P2": "At most 3 of 8 mixture fits and at most 2 of 8 neural-kernel fits end on the new cap.",
+  "P3": "The neural kernel (EM) at n = 8192 has a lower seed-median error than at n = 2048 (E56)."
+ },
+ "descriptive": {
+  "D1": "Validation curves to the new caps.",
+  "D2": "fig_results (a) EM points at 8192 replaced by E90."
+ },
+ "predeclared_analysis": "tools/core/read_e90.py: G1, P1-P3 as worded.",
+ "seeds": "0-7",
+ "budget_rule": "The ladders above; nothing is extended after the read.",
+ "resources": "Bocconi HPC compute partition (3-day limit), 16 CPUs.",
+ "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
+ "status": "FROZEN hpc_E90_n8192 2026-11-24T14:29:31Z; REGISTERED 2026-11-20 (before any E90 code)",
+ "registered": "2026-11-20",
+ "seen_before_read_2026-11-21": "While checking job states on 21 Nov ~12:10 a tail of the running job's log (777481) was printed by mistake; it showed four finished fits: '[E56] seed=4 n=8192 energy pooled=0.0160 ck=600 at_cap=0 converged', 'seed=3 pooled=0.0247 ck=3006 at_cap=1 converged', 'seed=0 pooled=0.0148 ck=1600 at_cap=0 converged', 'seed=1 pooled=0.0163 ck=400 at_cap=0 converged'. Nothing else of E90 has been seen; the reader is not yet written and will follow the registered wording unchanged.",
+ "frozen_outputs": {
+  "outputs/hpc_E90_n8192/capacity.csv": "2212b2f49b942229d9dc008f4e41a77587cb6ac40776617715cc233603a49fdc",
+  "outputs/hpc_E90_n8192/kernels.csv": "45cd2dbc2e6b09021a68a35f577d1c7b1510d7731a253706f65b9663eb6a13a8",
+  "outputs/hpc_E90_n8192/params_mixture_energy.json": "8a0938734691696d32437e7259f81ec04cd50332097d764117fc509fdf076bf9"
+ },
+ "frozen_at": {
+  "hpc_E90_n8192": "2026-11-24T14:29:31Z"
+ },
+ "frozen_commit": {
+  "hpc_E90_n8192": "b0b4800ea973f5a60375d861bdbc70a368589b10"
+ },
+ "frozen_run_commits": {
+  "hpc_E90_n8192": [
+   "6a2e28a"
+  ]
+ }
 }

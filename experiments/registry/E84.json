@@ -1,54 +1,82 @@
 {
-  "id": "E84",
-  "script": "experiments/e84_calcium.py",
-  "hypothesis": "Jerome (email, 17 Nov): calcium imaging. The calcium concentration is a first-order chain c' = gamma c + s with sparse non-negative jumps s (spikes) and the fluorescence adds Gaussian noise, which composes with the diffusion noise into one Gaussian factor per site: real fluorescence is the latent chain already at a finite diffusion time. This first experiment is synthetic, where the exact score is known: (1) how much does the Gaussian closure (the best linear denoiser, the score of the Gaussian chain with the same covariance) lose against grid BP, and is the loss at small noise, where spikes are sharp; (2) does EM through BP learn the decay and the spike law from noisy traces; (3) do the kernels beat the networks as on the Laplace chain. Real recordings (spikefinder) follow once the data download is approved.",
-  "design": "CHAINS (markov_score.calcium.CalciumChain): raw c' = gamma c + sigma0 z + J B, z ~ N(0,1), B ~ Bernoulli(p), J ~ Exp(mean 1); standardised to zero mean and unit stationary variance; sigma0 set so that the Gaussian part has sd 0.1 in standardised units (it smooths the delta(c' - gamma c) of the noiseless model so that the grid resolves the kernel: 2.5 grid spacings). Two chains: calcium_a (gamma 0.9, p 0.05) and calcium_b (gamma 0.95, p 0.02). The kernel is (1-p) N(u; 0, s0^2) + p EMG(u; s0, rate) with u = a' - gamma a + p/sd, in closed form. a_1 ~ N(0,1), the package's convention, so the reference BP with the default initial law is exact. GRID: half-width 14, 701 points (spacing 0.04; standardised spikes are large). PROTOCOL and ARMS: E61's panel run in process on these chains with E84's tags: kernels mixture (C = 8), free4, energy (width 16, fresh_on_reject) by EM through grid BP from one noisy view per chain, energy_clean by clean-data maximum likelihood, lmmse (the Gaussian closure: the best linear denoiser with the chain's exact covariance); networks mlp and window (E03's winners, DSM on the clean chains). n in (128, 512, 2048), seeds 0-7.",
-  "gates": {
-    "G1": "Reference refinement: on 256 test chains of seed 0, the posterior mean from the 701-point grid against a 1401-point grid on the same half-width differs by at most 1e-3 in pooled relative score error, on both chains."
-  },
-  "predeclared_predictions": {
-    "P1": "The Gaussian closure fails: at n = 2048 the seed-mean pooled error of lmmse is at least 3 times that of the mixture, on both chains.",
-    "P2": "The loss is at small noise: on both chains, the seed-mean ratio lmmse / mixture at t = 0.05 is larger than at t = 0.9821.",
-    "P3": "Kernels beat networks: mixture and energy (EM) are below both networks at every n in at least 7 of 8 seeds, on both chains.",
-    "P4": "EM recovers the decay: the mixture's fitted rho is within 0.02 of gamma at n = 2048 in at least 7 of 8 seeds, on both chains.",
-    "P5": "The price of noisy data: energy_clean is below energy (EM) at every n in at least 7 of 8 seeds, on both chains."
-  },
-  "descriptive": {
-    "D1": "Error against n for every arm on both chains.",
-    "D2": "Error by level for lmmse, mixture and the best network at n = 2048.",
-    "D3": "The learned spike law (mixture and energy) against the true EMG.",
-    "D4": "Example traces: x, the exact posterior mean, lmmse and mixture at t = 0.05 and 0.3."
-  },
-  "predeclared_analysis": "tools/core/read_e84.py: G1, then P1-P5 as worded; a failed or missing cell counts against.",
-  "seeds": "0-7",
-  "budget_rule": "E61's ladders and selection; nothing is extended after the read.",
-  "resources": "Bocconi HPC defq, kernels and networks in separate jobs per chain, about 150 CPU-hours (the 701-point grid costs 3 times the 401-point one).",
-  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
-  "status": "FROZEN hpc_E84_check 2026-11-19T14:46:35Z; REGISTERED 2026-11-19 (before any E84 code); code and tests written 19 Nov",
-  "registered": "2026-11-19",
-  "amendment_2026-11-19": "Before any E84 code ran on data: a tail check of the true chains (exact sampling only, 400 x 400 stationary sites, no fit) gave P(a > 12) of 1.3-1.9e-5 per site, about one site per 2048-chain test bundle outside a half-width-12 grid, so the grid moved from half-width 12 / 601 points to half-width 14 / 701 points (same spacing 0.04) and G1 compares 701 with 1401 points. No prediction changed.",
-  "seen_before_run_2026-11-19": "Before submission: the --quick smoke run (141-point grid, ladders of 2-4, n = 32) and gate G1 at full resolution (701 vs 1401 points, 256 chains of seed 0): pooled 1.2e-8 (calcium_a) and 3.0e-9 (calcium_b), far inside 1e-3. No prediction changed.",
-  "frozen_outputs": {
-    "outputs/hpc_E84_check/check.csv": "c26960c321beb884caf54816f991b9aca999f16433755f67f2f1815f3217874d",
-    "outputs/hpc_E84_check/params_check.json": "0983e42c60ab25cf10013fca7e5497f915a4c1dba80751e72e233644f6ed55ce",
-    "outputs/hpc_E84_nets/nets.csv": "4ac9d0dc21b04842a52761a2a58b7428289b035d63504fb67cefc5edee56bf6c",
-    "outputs/hpc_E84_nets/params_nets.json": "cbb729082aba39bd4c6a1c5f01c0d11a0603c2f1e9b9a8f40eb5d1a715d9971f"
-  },
-  "frozen_at": {
-    "hpc_E84_check": "2026-11-19T14:46:35Z",
-    "hpc_E84_nets": "2026-11-19T14:46:35Z"
-  },
-  "frozen_commit": {
-    "hpc_E84_check": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
-    "hpc_E84_nets": "80bb2e61d674be86d33271165ba22ae3cc1a1113"
-  },
-  "frozen_run_commits": {
-    "hpc_E84_check": [
-      "80bb2e6"
-    ],
-    "hpc_E84_nets": [
-      "80bb2e6"
-    ]
-  },
-  "post_submission_note_2026-11-21": "Partition move only, no change to code, data, scripts or output dirs: on 21 Nov ~12:25 the resume jobs 775971 (kern-a) and 775974 (kern-b) were PENDING on defq with estimates 22 Nov 09:27 / 10:09; moved with `scontrol update partition=compute` (CPU partition, same node type as defq; a same-size test job estimated 13:00 on compute against 23 Nov 02:31 on defq). After the move: 775971 est. 21 Nov 13:31; 775974 not yet estimated (a same-size test job: 22 Nov 04:20)."
+ "id": "E84",
+ "script": "experiments/e84_calcium.py",
+ "hypothesis": "Jerome (email, 17 Nov): calcium imaging. The calcium concentration is a first-order chain c' = gamma c + s with sparse non-negative jumps s (spikes) and the fluorescence adds Gaussian noise, which composes with the diffusion noise into one Gaussian factor per site: real fluorescence is the latent chain already at a finite diffusion time. This first experiment is synthetic, where the exact score is known: (1) how much does the Gaussian closure (the best linear denoiser, the score of the Gaussian chain with the same covariance) lose against grid BP, and is the loss at small noise, where spikes are sharp; (2) does EM through BP learn the decay and the spike law from noisy traces; (3) do the kernels beat the networks as on the Laplace chain. Real recordings (spikefinder) follow once the data download is approved.",
+ "design": "CHAINS (markov_score.calcium.CalciumChain): raw c' = gamma c + sigma0 z + J B, z ~ N(0,1), B ~ Bernoulli(p), J ~ Exp(mean 1); standardised to zero mean and unit stationary variance; sigma0 set so that the Gaussian part has sd 0.1 in standardised units (it smooths the delta(c' - gamma c) of the noiseless model so that the grid resolves the kernel: 2.5 grid spacings). Two chains: calcium_a (gamma 0.9, p 0.05) and calcium_b (gamma 0.95, p 0.02). The kernel is (1-p) N(u; 0, s0^2) + p EMG(u; s0, rate) with u = a' - gamma a + p/sd, in closed form. a_1 ~ N(0,1), the package's convention, so the reference BP with the default initial law is exact. GRID: half-width 14, 701 points (spacing 0.04; standardised spikes are large). PROTOCOL and ARMS: E61's panel run in process on these chains with E84's tags: kernels mixture (C = 8), free4, energy (width 16, fresh_on_reject) by EM through grid BP from one noisy view per chain, energy_clean by clean-data maximum likelihood, lmmse (the Gaussian closure: the best linear denoiser with the chain's exact covariance); networks mlp and window (E03's winners, DSM on the clean chains). n in (128, 512, 2048), seeds 0-7.",
+ "gates": {
+  "G1": "Reference refinement: on 256 test chains of seed 0, the posterior mean from the 701-point grid against a 1401-point grid on the same half-width differs by at most 1e-3 in pooled relative score error, on both chains."
+ },
+ "predeclared_predictions": {
+  "P1": "The Gaussian closure fails: at n = 2048 the seed-mean pooled error of lmmse is at least 3 times that of the mixture, on both chains.",
+  "P2": "The loss is at small noise: on both chains, the seed-mean ratio lmmse / mixture at t = 0.05 is larger than at t = 0.9821.",
+  "P3": "Kernels beat networks: mixture and energy (EM) are below both networks at every n in at least 7 of 8 seeds, on both chains.",
+  "P4": "EM recovers the decay: the mixture's fitted rho is within 0.02 of gamma at n = 2048 in at least 7 of 8 seeds, on both chains.",
+  "P5": "The price of noisy data: energy_clean is below energy (EM) at every n in at least 7 of 8 seeds, on both chains."
+ },
+ "descriptive": {
+  "D1": "Error against n for every arm on both chains.",
+  "D2": "Error by level for lmmse, mixture and the best network at n = 2048.",
+  "D3": "The learned spike law (mixture and energy) against the true EMG.",
+  "D4": "Example traces: x, the exact posterior mean, lmmse and mixture at t = 0.05 and 0.3."
+ },
+ "predeclared_analysis": "tools/core/read_e84.py: G1, then P1-P5 as worded; a failed or missing cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "E61's ladders and selection; nothing is extended after the read.",
+ "resources": "Bocconi HPC defq, kernels and networks in separate jobs per chain, about 150 CPU-hours (the 701-point grid costs 3 times the 401-point one).",
+ "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
+ "status": "FROZEN hpc_E84_check 2026-11-19T14:46:35Z; REGISTERED 2026-11-19 (before any E84 code); code and tests written 19 Nov",
+ "registered": "2026-11-19",
+ "amendment_2026-11-19": "Before any E84 code ran on data: a tail check of the true chains (exact sampling only, 400 x 400 stationary sites, no fit) gave P(a > 12) of 1.3-1.9e-5 per site, about one site per 2048-chain test bundle outside a half-width-12 grid, so the grid moved from half-width 12 / 601 points to half-width 14 / 701 points (same spacing 0.04) and G1 compares 701 with 1401 points. No prediction changed.",
+ "seen_before_run_2026-11-19": "Before submission: the --quick smoke run (141-point grid, ladders of 2-4, n = 32) and gate G1 at full resolution (701 vs 1401 points, 256 chains of seed 0): pooled 1.2e-8 (calcium_a) and 3.0e-9 (calcium_b), far inside 1e-3. No prediction changed.",
+ "frozen_outputs": {
+  "outputs/hpc_E84_check/check.csv": "c26960c321beb884caf54816f991b9aca999f16433755f67f2f1815f3217874d",
+  "outputs/hpc_E84_check/params_check.json": "0983e42c60ab25cf10013fca7e5497f915a4c1dba80751e72e233644f6ed55ce",
+  "outputs/hpc_E84_nets/nets.csv": "4ac9d0dc21b04842a52761a2a58b7428289b035d63504fb67cefc5edee56bf6c",
+  "outputs/hpc_E84_nets/params_nets.json": "cbb729082aba39bd4c6a1c5f01c0d11a0603c2f1e9b9a8f40eb5d1a715d9971f",
+  "outputs/hpc_E84_kern_a/kernels.csv": "205de6fbddac9a440fe0bdc1bfda9bb43d2cbb00405a81b46d1f5c133694c7de",
+  "outputs/hpc_E84_kern_a/params_kernels.json": "4d629cf7b479c4ed6f8b93e51e669eaff8acef877b19b22c58b0d2679ab54297",
+  "outputs/hpc_E84_kern_b/kernels.csv": "3ce5666bce15e5e6a8fd7c8afae2f76a34c9a2ebb610a1b3a43fd90690bafef0",
+  "outputs/hpc_E84_kern_b/params_kernels.json": "a1415514229756264b8954c6d467beb8e7085b4bfd0b2008a94a824e8dad3476",
+  "outputs/hpc_E84_kern_a_small/kernels.csv": "7d9bfb101f082d056d4d9ac2e6f3f74cd16df96341680bd4634e857b120d7110",
+  "outputs/hpc_E84_kern_a_small/params_kernels.json": "ca4dc898b82f9074727992503e46ad4bf1448730d23e46cd87713a6fb49213a9",
+  "outputs/hpc_E84_kern_b_small/kernels.csv": "f7a485e20b2c9a8c0dac236008a69210ef25b40de7958a3ad8a6f4d7fe398c62",
+  "outputs/hpc_E84_kern_b_small/params_kernels.json": "a2524fa00b4cb8f5c6e368f27eb98a93a677c28d51b36f9f079b85b0a727c883"
+ },
+ "frozen_at": {
+  "hpc_E84_check": "2026-11-19T14:46:35Z",
+  "hpc_E84_nets": "2026-11-19T14:46:35Z",
+  "hpc_E84_kern_a": "2026-11-24T14:29:29Z",
+  "hpc_E84_kern_b": "2026-11-24T14:29:29Z",
+  "hpc_E84_kern_a_small": "2026-11-24T14:29:30Z",
+  "hpc_E84_kern_b_small": "2026-11-24T14:29:30Z"
+ },
+ "frozen_commit": {
+  "hpc_E84_check": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
+  "hpc_E84_nets": "80bb2e61d674be86d33271165ba22ae3cc1a1113",
+  "hpc_E84_kern_a": "b0b4800ea973f5a60375d861bdbc70a368589b10",
+  "hpc_E84_kern_b": "b0b4800ea973f5a60375d861bdbc70a368589b10",
+  "hpc_E84_kern_a_small": "b0b4800ea973f5a60375d861bdbc70a368589b10",
+  "hpc_E84_kern_b_small": "b0b4800ea973f5a60375d861bdbc70a368589b10"
+ },
+ "frozen_run_commits": {
+  "hpc_E84_check": [
+   "80bb2e6"
+  ],
+  "hpc_E84_nets": [
+   "80bb2e6"
+  ],
+  "hpc_E84_kern_a": [
+   "80bb2e6"
+  ],
+  "hpc_E84_kern_b": [
+   "80bb2e6"
+  ],
+  "hpc_E84_kern_a_small": [
+   "80bb2e6"
+  ],
+  "hpc_E84_kern_b_small": [
+   "80bb2e6"
+  ]
+ },
+ "post_submission_note_2026-11-21": "Partition move only, no change to code, data, scripts or output dirs: on 21 Nov ~12:25 the resume jobs 775971 (kern-a) and 775974 (kern-b) were PENDING on defq with estimates 22 Nov 09:27 / 10:09; moved with `scontrol update partition=compute` (CPU partition, same node type as defq; a same-size test job estimated 13:00 on compute against 23 Nov 02:31 on defq). After the move: 775971 est. 21 Nov 13:31; 775974 not yet estimated (a same-size test job: 22 Nov 04:20)."
 }
