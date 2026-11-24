@@ -4,7 +4,7 @@ Jerome's sketch on the title page of the 18 Nov copy.
     fig_summary_v5      (a) one Allen-Cahn chain at t = 0, 0.3, 3; (b) the posterior's factor graph with the kernel
                         learned by EM from noisy chains (E55, n = 2048) as a heat map; (c) one chain at t = 0.3 denoised
                         by BP with that kernel and by the best linear denoiser; (d) the DSM loss against n on the field,
-                        with the Bayes loss below (E89)
+                        with the Bayes loss below (E93, d = 32: the same 8 seeds, n and test bundle for every model)
     fig_results_dsm     excess DSM loss (DSM loss minus the Bayes loss) against n: Laplace chain, Allen-Cahn field
     fig_nonmarkov_dsm   second-order chains against phi2/phi1 (Jerome's pen sketch 'L_DSM vs phi2/phi1, EM vs nets'):
                         (a) the DSM loss with the Bayes loss, (b) the excess on a log axis, with BP plus a learned
@@ -217,7 +217,7 @@ def fig_summary_v5(ctx) -> None:
 
     # (d) the DSM loss against n on the field, Bayes loss below
     axd = fig.add_subplot(outer[6])
-    _, fld = results_series(ctx)
+    fld = _e93_field_series(ctx)
     bayes = float(fld["bayes"].median())
     lin = float(fld["lin"].median())
     series = (("mlp", "global MLP", "o", "-", C["mlp"]), ("transformer", "transformer", "<", "-", GREYS[0]),
@@ -231,7 +231,7 @@ def fig_summary_v5(ctx) -> None:
     v2._log2_n(ctx, axd, [32, 512, 8192])
     axd.set_xlim(22, 48000)
     axd.set_ylim(bayes - 0.0025, bayes + 0.0305)
-    ticks = [0.265, 0.275, 0.285, 0.295]
+    ticks = [v for v in (0.26, 0.27, 0.28, 0.29, 0.30) if bayes - 0.0025 < v < bayes + 0.0305]
     axd.set_yticks(ticks); axd.set_yticklabels([f"{v:g}" for v in ticks])
     axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
     axd.set_ylabel("DSM loss", labelpad=1)
@@ -957,12 +957,14 @@ def _e93_d32(ctx):
     return d.groupby(["dataset", "arm", "n"]).excess.median(), d
 
 
-def _fig_results_e93(ctx, with_clean, out_name) -> None:
+def _fig_results_e93(ctx, out_name, keep, arrow, height=2.5) -> None:
+    """Excess DSM loss against n from E93's d = 32 slice, both chains; `keep` selects the arms of E93_ARMS; with
+    `arrow`, the gap between the clean-data and the EM neural kernel at n = 2048."""
     from matplotlib.lines import Line2D
     C = v2._c(ctx)
     med, d = _e93_d32(ctx)
-    arms = [a for a in E93_ARMS if with_clean or a[0] != "kernel_clean"]
-    fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.5, sharey=True)
+    arms = [a for a in E93_ARMS if a[0] in keep]
+    fig, axes = ctx.figure(2, width=ctx.W["full"], height=height, sharey=True)
     ns = sorted(d.n.unique())
     for ax, chain, title in zip(axes, ("laplace", "field"), ("(a) Laplace chain", r"(b) Allen–Cahn, $\Theta=0.3$")):
         ax.axhline(float(med[chain]["lmmse"].median()), color=C["ink"], lw=0.9, ls=":")
@@ -971,7 +973,7 @@ def _fig_results_e93(ctx, with_clean, out_name) -> None:
             col = GREYS[0] if ck is None else C[ck]
             ax.loglog(s.index, s.values, marker=m, ls=ls, color=col, lw=1.0, ms=4.5, mfc=col if filled else "white",
                       mec=col, mew=1.0)
-        if with_clean:
+        if arrow:
             lo, hi = float(med[chain]["kernel_clean"][2048]), float(med[chain]["kernel_em"][2048])
             ax.annotate("", xy=(2048 * 1.32, hi), xytext=(2048 * 1.32, lo),
                         arrowprops=dict(arrowstyle="<|-|>", color=C["nk"], lw=0.9, mutation_scale=6, shrinkA=0, shrinkB=0))
@@ -989,19 +991,49 @@ def _fig_results_e93(ctx, with_clean, out_name) -> None:
                columnspacing=1.4)
     ctx.save(fig, out_name)
     for chain in ("laplace", "field"):
-        print(f"    {chain}: seeds {sorted(d[d.dataset == chain].seed.unique())} n {ns}")
+        g = d[d.dataset == chain]
+        print(f"    {chain}: seeds {sorted(g.seed.unique())} n {ns}; seeds per (arm, n) "
+              f"{sorted(set(g.groupby(['arm', 'n']).seed.nunique()))}")
+        for arm, *_ in arms:
+            print(f"      {arm:13s} " + " ".join(f"{v:.2e}" for v in med[chain][arm].reindex(ns).to_numpy()))
+
+
+E93_ALL = tuple(a[0] for a in E93_ARMS)
 
 
 def fig_results_e93(ctx) -> None:
     """Fig. 5 of draft.tex from E93 alone: kernels by EM, MLP, window CNN, transformer, best linear (no clean kernel)."""
-    _fig_results_e93(ctx, False, "fig_results_e93")
+    _fig_results_e93(ctx, "fig_results_e93", [a for a in E93_ALL if a != "kernel_clean"], arrow=False)
 
 
 def fig_results_e93_clean(ctx) -> None:
     """The same with the neural kernel fitted on clean sequences and the arrow (draft-updated's Fig. 4)."""
-    _fig_results_e93(ctx, True, "fig_results_e93_clean")
+    _fig_results_e93(ctx, "fig_results_e93_clean", E93_ALL, arrow=True)
 
 
-NAMES = ("fig_summary_v5", "fig_results_e93", "fig_results_e93_clean", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+def fig_clean_vs_em_e93(ctx) -> None:
+    """draft.tex's clean-vs-EM appendix figure from E93: the neural kernel by EM from noisy sequences against the same
+    kernel fitted on the clean sequences, both chains, best linear dotted, the arrow at n = 2048."""
+    _fig_results_e93(ctx, "fig_clean_vs_em_e93", ("kernel_em", "kernel_clean"), arrow=True, height=2.3)
+    med, _ = _e93_d32(ctx)
+    for chain in ("laplace", "field"):
+        r = med[chain]["kernel_em"] / med[chain]["kernel_clean"]
+        print(f"    {chain} EM / clean: " + " ".join(f"{n}:{v:.1f}" for n, v in r.items()))
+
+
+def _e93_field_series(ctx):
+    """Panel (d) of the summary from E93 (field, d = 32): seed medians of the excess per n for the four models of the
+    panel, the best linear denoiser, and the Bayes loss of each seed's test bundle."""
+    med, d = _e93_d32(ctx)
+    f = d[d.dataset == "field"]
+    spread = float(f.groupby("seed").bayes.agg(lambda x: x.max() - x.min()).max())
+    assert spread <= 1e-9, f"E93 field: Bayes loss not constant within a seed ({spread:.2e})"
+    out = {k: med["field"][arm] for k, arm in (("mlp", "mlp"), ("transformer", "transformer"), ("cnn", "window"),
+                                               ("nk", "kernel_em"), ("lin", "lmmse"))}
+    out["bayes"] = f.groupby("seed").bayes.first()
+    return out
+
+
+NAMES = ("fig_summary_v5", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen", "fig_steps_dsm", "fig_wall_dsm")
