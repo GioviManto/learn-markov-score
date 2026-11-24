@@ -1021,6 +1021,52 @@ def fig_clean_vs_em_e93(ctx) -> None:
         print(f"    {chain} EM / clean: " + " ".join(f"{n}:{v:.1f}" for n, v in r.items()))
 
 
+def fig_length_e93(ctx, n: int = 2048) -> None:
+    """E93's sequence-length axis: excess DSM loss against d = 16, 32, 64, 128 at fixed n (2048, the size of P4 and
+    P5), both chains, every arm on the same 8 seeds and test bundle per (chain, d); best linear dotted."""
+    import glob
+    from matplotlib.lines import Line2D
+    pd = v2._pd()
+    C = v2._c(ctx)
+    fs = [f for chain in ("laplace", "field") for f in glob.glob(str(ctx.REPO / "outputs" / f"hpc_E93_{chain}_d*" / "rows.csv"))
+          if not f.endswith("_n32768/rows.csv")]
+    d = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True)
+    d = d[(d.n == n) & (d.failed.fillna(0) == 0)]
+    med = d.groupby(["dataset", "arm", "d"]).excess.median()
+    ds = sorted(d.d.unique())
+    assert ds == [16, 32, 64, 128], ds
+    fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.3, sharey=True)
+    for ax, chain, title in zip(axes, ("laplace", "field"), ("(a) Laplace chain", r"(b) Allen–Cahn, $\Theta=0.3$")):
+        lin = med[chain]["lmmse"].reindex(ds)
+        ax.loglog(ds, lin.values, color=C["ink"], lw=0.9, ls=":")
+        for arm, _, m, ls, filled, ck in E93_ARMS:
+            s = med[chain][arm].reindex(ds)
+            col = GREYS[0] if ck is None else C[ck]
+            ax.loglog(ds, s.values, marker=m, ls=ls, color=col, lw=1.0, ms=4.5, mfc=col if filled else "white",
+                      mec=col, mew=1.0)
+        ax.set_xticks(ds)
+        ax.set_xticklabels([str(v) for v in ds])
+        ax.xaxis.set_minor_formatter(__import__("matplotlib.ticker", fromlist=["NullFormatter"]).NullFormatter())
+        ax.set_xlim(ds[0] / 1.3, ds[-1] * 1.3)
+        ax.set_xlabel("sequence length $d$")
+        ax.set_title(title, loc="left")
+    axes[0].set_ylim(2e-6, 0.2)
+    pow10_y(axes[0], -5, -1)
+    axes[0].set_ylabel("DSM loss $-$ Bayes loss")
+    handles = [Line2D([], [], color=(GREYS[0] if ck is None else C[ck]), marker=m, ls=ls, lw=1.0, ms=4.5,
+                      mfc=((GREYS[0] if ck is None else C[ck]) if f else "white"), label=lab)
+               for _, lab, m, ls, f, ck in E93_ARMS]
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5, handlelength=2.4,
+               columnspacing=1.4)
+    ctx.save(fig, "fig_length_e93")
+    for chain in ("laplace", "field"):
+        g = d[d.dataset == chain]
+        print(f"    {chain} n={n}: seeds per (arm, d) {sorted(set(g.groupby(['arm', 'd']).seed.nunique()))}")
+        for arm, *_ in E93_ARMS + (("lmmse",),):
+            print(f"      {arm:13s} " + " ".join(f"{v:.2e}" for v in med[chain][arm].reindex(ds).to_numpy()))
+
+
 def _e93_field_series(ctx):
     """Panel (d) of the summary from E93 (field, d = 32): seed medians of the excess per n for the four models of the
     panel, the best linear denoiser, and the Bayes loss of each seed's test bundle."""
@@ -1034,6 +1080,6 @@ def _e93_field_series(ctx):
     return out
 
 
-NAMES = ("fig_summary_v5", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+NAMES = ("fig_summary_v5", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_length_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen", "fig_steps_dsm", "fig_wall_dsm")
