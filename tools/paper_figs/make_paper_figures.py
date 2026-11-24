@@ -226,7 +226,7 @@ def fig_em_innovation() -> None:
 
     budgets = [128, 512, 2048]
     for nb, c in zip(budgets, (fs.BLUE_RAMP[1], fs.BLUE_RAMP[3], fs.BLUE_RAMP[4])):
-        aL.semilogy(*curve("fitted", nb, 8), color=c, label=rf"$N={nb}$")
+        aL.semilogy(*curve("fitted", nb, 8), color=c, label=rf"${NSYM}={nb}$")
     aL.semilogy(*curve("true", 0, 0), color=INK, ls="--", label="Laplace")
     aL.set_xlim(-2.6, 2.6); aL.set_ylim(1e-4, 6.0)
     aL.set_xlabel(r"$\varepsilon$"); aL.set_ylabel(r"$\rho(\varepsilon)$")
@@ -245,7 +245,7 @@ def fig_em_innovation() -> None:
     aR.loglog(n, rel("rho_hat", "rho_true"), "^-", color=BLUE, lw=1.0, label=r"$\alpha$")
     log_n_axis(aR, n)
     aR.set_xlim(n[0] / 1.3, n[-1] * 1.3); aR.set_ylim(1e-4, 1.0)
-    aR.set_xlabel(r"training sequences $N$"); aR.set_ylabel("relative error")
+    aR.set_xlabel(rf"training sequences ${NSYM}$"); aR.set_ylabel("relative error")
     aR.legend(loc="lower left", frameon=False)
     panel(aR, "b")
     save(fig, "fig_em_innovation")
@@ -311,7 +311,7 @@ def fig_value_of_structure() -> None:
     ax.text(ns[-1] * 1.3, mean["window"][-1] * 1.15, "window CNN", color=GREEN, va="bottom", ha="right")
     ax.text(ns[-1] * 1.3, mean["bigru"][-1] / 1.2, "BiGRU", color=GREY, va="top", ha="right")
     ax.text(ns[0], mean["em_bp"][0] / 1.35, "EM–BP", color=BLUE, va="top")
-    ax.set_xlabel(r"training sequences $N$")
+    ax.set_xlabel(rf"training sequences ${NSYM}$")
     ax.set_ylabel("relative score error")
     save(fig, "fig_value_of_structure")
     for a in ("mlp", "window", "bigru", "unet", "transformer", "tcn"):
