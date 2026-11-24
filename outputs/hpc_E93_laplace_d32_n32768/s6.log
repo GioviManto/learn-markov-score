@@ -1,0 +1,7 @@
+[E93] laplace d=32   n=32768  seed=6 lmmse         dsm=0.2826 ck=-1    0.0s
+[E93] laplace d=32   n=32768  seed=6 mixture_em    dsm=0.2756 ck=800 26483.3s
+[E93] laplace d=32   n=32768  seed=6 kernel_clean  dsm=0.2756 ck=800  724.5s
+[E93] laplace d=32   n=32768  seed=6 kernel_em     dsm=0.2756 ck=194 6538.0s
+[E93] laplace d=32   n=32768  seed=6 mlp           dsm=0.2899 ck=32000   25.5s
+[E93] laplace d=32   n=32768  seed=6 window        dsm=0.2812 ck=32000   69.7s
+[E93] laplace d=32   n=32768  seed=6 transformer   dsm=0.2770 ck=32000  370.5s

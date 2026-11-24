@@ -28,21 +28,77 @@
   "outputs/hpc_E93_field_d32/rows.csv": "a721157ecd010548885fa026472a9906ad89965dd1733d3d46c9dd4a1b5ef2e6",
   "outputs/hpc_E93_field_d32/params_run.json": "18d04d8d0992c971139f44a40c34d98b539c82eac30a0557d2118f6ac79306e3",
   "outputs/hpc_E93_laplace_d32/rows.csv": "985ae23e3b1576b1cc0336edae20714030944f5f17de1a43597c018b377ed993",
-  "outputs/hpc_E93_laplace_d32/params_run.json": "36eba4e4d63464e15673a3412ad14bb51e7aebb76a14cf415a6753a7f9a8baad"
+  "outputs/hpc_E93_laplace_d32/params_run.json": "36eba4e4d63464e15673a3412ad14bb51e7aebb76a14cf415a6753a7f9a8baad",
+  "outputs/hpc_E93_field_d16/rows.csv": "9d0f3680dc9993151958d5e0aa1a97263d8c629844094356897518382f7a26dd",
+  "outputs/hpc_E93_field_d16/params_run.json": "49e3df64ec92d88aa31bb0bb794cd2ea86516e145692b35c06bf8bf981a09c27",
+  "outputs/hpc_E93_laplace_d16/rows.csv": "376e546af210daa8bc2d76188522ee4402a716f3d46d007c7a4228bc89c6b43b",
+  "outputs/hpc_E93_laplace_d16/params_run.json": "aecce04532ec896dae9cd39f4001b14a31eab583d81ee1b21cfdbf3a53a1fda8",
+  "outputs/hpc_E93_field_d64/rows.csv": "cae44399d879b82837bd486bae3e5db7044acea6437ee56399a78e3668c133db",
+  "outputs/hpc_E93_field_d64/params_run.json": "5a573d17d38d0985d298adc61a1a6a3e416e620b30bb245ef84212b698cbd236",
+  "outputs/hpc_E93_laplace_d64/rows.csv": "abb16234899e14f73d381931e822cd475e3dbcddc45125a040158dc21c6f0672",
+  "outputs/hpc_E93_laplace_d64/params_run.json": "67b921697d2e660e6237fee30c88493143eb19b031aa71799cdf7f3d949daca0",
+  "outputs/hpc_E93_field_d128/rows.csv": "d68f5770c19232cda518dc68b108dd518ffffe013b03b78b6e83d3f4b56013ab",
+  "outputs/hpc_E93_field_d128/params_run.json": "3a08e0bd472b0a15a16d7d0425ad1425137806a4644c8692cb6fcbf53d3b7785",
+  "outputs/hpc_E93_laplace_d128/rows.csv": "24e9a8fb502006e8c4ab0b07264c5da5537a3052e129891c1662b0c14aa2ab19",
+  "outputs/hpc_E93_laplace_d128/params_run.json": "48478074bac1ccec96f676424fc8e084c2fcbf7de4e185d71367f968677d6270",
+  "outputs/hpc_E93_field_d32_n32768/rows.csv": "7e713c6911953c9f72f943c4c7644e88c26423e05e4dec5f24842a179efb03ea",
+  "outputs/hpc_E93_field_d32_n32768/params_run.json": "e97e31b1f9fa5ca09272db80ccaeb5c3453f0e90209c3399241ad1e17addea1a",
+  "outputs/hpc_E93_laplace_d32_n32768/rows.csv": "3bc7b22499d4264161988caa191b939ab26d05e91c0c61b805d047579fd22fc9",
+  "outputs/hpc_E93_laplace_d32_n32768/params_run.json": "65490a77b75ca42500883f3b0c0c6e19ed7ce3581a5864bae8fde79ff908369d"
  },
  "frozen_at": {
   "hpc_E93_field_d32": "2026-11-23T15:20:17Z",
-  "hpc_E93_laplace_d32": "2026-11-23T15:20:17Z"
+  "hpc_E93_laplace_d32": "2026-11-23T15:20:17Z",
+  "hpc_E93_field_d16": "2026-11-24T10:43:49Z",
+  "hpc_E93_laplace_d16": "2026-11-24T10:43:49Z",
+  "hpc_E93_field_d64": "2026-11-24T10:43:50Z",
+  "hpc_E93_laplace_d64": "2026-11-24T10:43:50Z",
+  "hpc_E93_field_d128": "2026-11-24T10:43:50Z",
+  "hpc_E93_laplace_d128": "2026-11-24T10:43:50Z",
+  "hpc_E93_field_d32_n32768": "2026-11-24T10:43:51Z",
+  "hpc_E93_laplace_d32_n32768": "2026-11-24T10:43:51Z"
  },
  "frozen_commit": {
   "hpc_E93_field_d32": "01ef3cafd5414d0db28d783685ea09398e7baa32",
-  "hpc_E93_laplace_d32": "01ef3cafd5414d0db28d783685ea09398e7baa32"
+  "hpc_E93_laplace_d32": "01ef3cafd5414d0db28d783685ea09398e7baa32",
+  "hpc_E93_field_d16": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E93_laplace_d16": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E93_field_d64": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E93_laplace_d64": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E93_field_d128": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E93_laplace_d128": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E93_field_d32_n32768": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E93_laplace_d32_n32768": "83923c389a76f0bd79a198a0cf3020b8229cc8d3"
  },
  "frozen_run_commits": {
   "hpc_E93_field_d32": [
    "67c449c"
   ],
   "hpc_E93_laplace_d32": [
+   "67c449c"
+  ],
+  "hpc_E93_field_d16": [
+   "67c449c"
+  ],
+  "hpc_E93_laplace_d16": [
+   "67c449c"
+  ],
+  "hpc_E93_field_d64": [
+   "67c449c"
+  ],
+  "hpc_E93_laplace_d64": [
+   "67c449c"
+  ],
+  "hpc_E93_field_d128": [
+   "67c449c"
+  ],
+  "hpc_E93_laplace_d128": [
+   "67c449c"
+  ],
+  "hpc_E93_field_d32_n32768": [
+   "67c449c"
+  ],
+  "hpc_E93_laplace_d32_n32768": [
    "67c449c"
   ]
  }

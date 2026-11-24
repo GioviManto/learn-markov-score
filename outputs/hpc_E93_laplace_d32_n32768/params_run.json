@@ -1,0 +1,90 @@
+{
+ "git_commit": "67c449c5bb2c43f6f9b74dd3ea48a55d76aad492",
+ "git_dirty": "",
+ "archive_sha256": "5a687e43e55a4ab314091dcf3583484f90c057838f8d3ce6da9a03432edd3bdd",
+ "deployed_at": "20261122T140858Z",
+ "merged_by": "tools/core/merge_seed_dirs.py",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "n_rows": 56,
+ "merged_from": {
+  "outputs/hpc_E93_laplace_d32_n32768/s0/rows.csv": "57ad6a7a27e2bbe70b7966ee22e88c4a3af6d66076214703b9e4f7ed8ff02054",
+  "outputs/hpc_E93_laplace_d32_n32768/s1/rows.csv": "c387d40874e3b6abf68691eaaeb32207cabc77130e52fc9f2960b6a7a5ec31ce",
+  "outputs/hpc_E93_laplace_d32_n32768/s2/rows.csv": "6b010450eb4b9a9892630c03fe91461b1abf46f48a9755f31a48ceefd8900666",
+  "outputs/hpc_E93_laplace_d32_n32768/s3/rows.csv": "613046df498ac03ac94f45235fc152090e8b735988b461c89e7bc4a0a5e1ee6a",
+  "outputs/hpc_E93_laplace_d32_n32768/s4/rows.csv": "702da0dc5232bc4b8bde63c60a7628ed838ff104cec369ed1919ca22c39caddc",
+  "outputs/hpc_E93_laplace_d32_n32768/s5/rows.csv": "7964ab29e4a3b08edc81a4b7896f7a58490c991b4e1137dacbbe46f5987eca2b",
+  "outputs/hpc_E93_laplace_d32_n32768/s6/rows.csv": "41cb59fc9e242ee97a66cecce8e2662ce80bc2d4137e4db0a4e84dcb1479392f",
+  "outputs/hpc_E93_laplace_d32_n32768/s7/rows.csv": "8784288847fc8803f2c03cb5f346b9b4a29d04d3cf50bcf34d42874d9204ddea"
+ },
+ "driver_params": {
+  "half_width": 8.0,
+  "grid_size": 401,
+  "n_val": 256,
+  "n_test": 512,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "clean_top": 800,
+  "em_top": 800,
+  "torch_threads": 1,
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "net_checkpoints": [
+   500,
+   1000,
+   2000,
+   4000,
+   8000,
+   16000,
+   32000
+  ],
+  "args": {
+   "out": "/home/3164542/msd-icml/outputs/67c449c-20261122T140858Z/E93/laplace_d32_n32768/s0",
+   "datasets": "laplace",
+   "ds": "32",
+   "ns": "32768",
+   "seeds": "0",
+   "arms": "lmmse,mixture_em,kernel_clean,kernel_em,mlp,window,transformer",
+   "n_val": 256,
+   "n_test": 512,
+   "clean_top": 800,
+   "em_top": 800,
+   "net_steps": 32000,
+   "quick": false
+  },
+  "nets": {
+   "mlp": {
+    "hp": {
+     "hidden": [
+      128,
+      128
+     ]
+    },
+    "lr": 0.001
+   },
+   "window": {
+    "hp": {
+     "radius": 4,
+     "width": 64
+    },
+    "lr": 0.001
+   },
+   "transformer": {
+    "hp": {
+     "d": 32,
+     "heads": 4,
+     "layers": 2
+    },
+    "lr": 0.003
+   }
+  }
+ }
+}

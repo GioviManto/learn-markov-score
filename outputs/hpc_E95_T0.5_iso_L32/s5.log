@@ -1,0 +1,11 @@
+[E95] T0.5_iso_L32 seed=5 lmmse          dsm=0.2838 excess=5.233e-03    0.0s
+[E95] T0.5_iso_L32 seed=5 site_energy    dsm=0.2786 excess=4.392e-05  420.6s
+[E95] T0.5_iso_L32 seed=5 neural_kernel  dsm=0.2841 excess=5.524e-03  158.5s
+[E95] T0.5_iso_L32 seed=5 tilted_spline  dsm=0.2786 excess=9.645e-05  691.6s
+[E95] T0.5_iso_L32 seed=5 free_mixture   dsm=0.2787 excess=2.072e-04 1798.0s
+[E95] T0.5_iso_L32 seed=5 loglinear      dsm=0.2787 excess=1.924e-04  864.4s
+[E95] T0.5_iso_L32 seed=5 mdn            dsm=0.2791 excess=5.328e-04 1540.9s
+[E95] T0.5_iso_L32 seed=5 shift_mixture  dsm=0.2838 excess=5.220e-03 1748.5s
+[E95] T0.5_iso_L32 seed=5 mlp            dsm=0.2951 excess=1.653e-02   23.2s
+[E95] T0.5_iso_L32 seed=5 window         dsm=0.2829 excess=4.385e-03   54.5s
+[E95] T0.5_iso_L32 seed=5 transformer    dsm=0.2798 excess=1.269e-03  290.3s

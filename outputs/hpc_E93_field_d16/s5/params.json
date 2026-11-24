@@ -1,0 +1,62 @@
+{
+ "half_width": 8.0,
+ "grid_size": 401,
+ "n_val": 256,
+ "n_test": 512,
+ "energy_lr": 0.01,
+ "energy_inner": 10,
+ "clean_top": 800,
+ "em_top": 800,
+ "torch_threads": 1,
+ "batch_size": 64,
+ "grad_clip": 1.0,
+ "net_checkpoints": [
+  500,
+  1000,
+  2000,
+  4000,
+  8000,
+  16000,
+  32000
+ ],
+ "args": {
+  "out": "/home/3164542/msd-icml/outputs/67c449c-20261122T140858Z/E93/field_d16/s5",
+  "datasets": "field",
+  "ds": "16",
+  "ns": "32,128,512,2048,8192",
+  "seeds": "5",
+  "arms": "lmmse,mixture_em,kernel_clean,kernel_em,mlp,window,transformer",
+  "n_val": 256,
+  "n_test": 512,
+  "clean_top": 800,
+  "em_top": 800,
+  "net_steps": 32000,
+  "quick": false
+ },
+ "nets": {
+  "mlp": {
+   "hp": {
+    "hidden": [
+     128,
+     128
+    ]
+   },
+   "lr": 0.001
+  },
+  "window": {
+   "hp": {
+    "radius": 4,
+    "width": 64
+   },
+   "lr": 0.001
+  },
+  "transformer": {
+   "hp": {
+    "d": 32,
+    "heads": 4,
+    "layers": 2
+   },
+   "lr": 0.003
+  }
+ }
+}

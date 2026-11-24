@@ -1,0 +1,85 @@
+{
+ "git_commit": "06fb8192d258bf7183eedc50b56e687834efbca8",
+ "git_dirty": "",
+ "archive_sha256": "6fcd30902b0b0169d5ab62626ed18b20841e60f0304399a558ef115686b20456",
+ "deployed_at": "20261122T142717Z",
+ "merged_by": "tools/core/merge_seed_dirs.py",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "n_rows": 88,
+ "merged_from": {
+  "outputs/hpc_E95_T1_iso_L32/s0/rows.csv": "ccf31883c94398d3d05a8b41f512986d1f9aca41674d39a55ab79d18704b2003",
+  "outputs/hpc_E95_T1_iso_L32/s1/rows.csv": "de47b08aa94c40aaf84437c085f885c2cb3425c173a56918939ef0ee980531b2",
+  "outputs/hpc_E95_T1_iso_L32/s2/rows.csv": "dd42900e26ab7708339666b202be5323b8791aa3004b6da84f092be2a810949d",
+  "outputs/hpc_E95_T1_iso_L32/s3/rows.csv": "d7bcd0f61f1b7dfc171172c4f58372004aa249a435a935f1659722cbf13a021f",
+  "outputs/hpc_E95_T1_iso_L32/s4/rows.csv": "be6edaaa37a0300bfe4bbf6feac6e37e4d9dbefbc97ca86e2038dffc63f20161",
+  "outputs/hpc_E95_T1_iso_L32/s5/rows.csv": "b588911a658373eedc24ee7a248d6ae08445607995302619ec4562b01c1007e5",
+  "outputs/hpc_E95_T1_iso_L32/s6/rows.csv": "b22912eae2fc7f8077470c42049c4835bb1f21b8fff38afb929ceab271264be1",
+  "outputs/hpc_E95_T1_iso_L32/s7/rows.csv": "140ebc0551bea4ad4423bb86d910364a344da4043f327045961f3710620f61da"
+ },
+ "driver_params": {
+  "half_width": 8.0,
+  "grid_size": 401,
+  "n_val": 256,
+  "n_test": 512,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "em_top": 800,
+  "torch_threads": 1,
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "net_checkpoints": [
+   500,
+   1000,
+   2000,
+   4000,
+   8000,
+   16000,
+   32000
+  ],
+  "args": {
+   "out": "/home/3164542/msd-icml/outputs/06fb819-20261122T142717Z/E95/T1_iso_L32/s0",
+   "cell": "T1_iso_L32",
+   "seeds": "0",
+   "arms": "lmmse,site_energy,neural_kernel,tilted_spline,free_mixture,loglinear,mdn,shift_mixture,mlp,window,transformer",
+   "n": 2048,
+   "em_top": 800,
+   "net_steps": 32000,
+   "quick": false
+  },
+  "nets": {
+   "mlp": {
+    "hp": {
+     "hidden": [
+      128,
+      128
+     ]
+    },
+    "lr": 0.001
+   },
+   "window": {
+    "hp": {
+     "radius": 4,
+     "width": 64
+    },
+    "lr": 0.001
+   },
+   "transformer": {
+    "hp": {
+     "d": 32,
+     "heads": 4,
+     "layers": 2
+    },
+    "lr": 0.003
+   }
+  }
+ }
+}

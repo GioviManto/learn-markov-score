@@ -1,0 +1,7 @@
+[E93] field   d=32   n=32768  seed=0 lmmse         dsm=0.2893 ck=-1    0.0s
+[E93] field   d=32   n=32768  seed=0 mixture_em    dsm=0.2894 ck=40 25539.9s
+[E93] field   d=32   n=32768  seed=0 kernel_clean  dsm=0.2628 ck=800  703.0s
+[E93] field   d=32   n=32768  seed=0 kernel_em     dsm=0.2629 ck=800 26573.8s
+[E93] field   d=32   n=32768  seed=0 mlp           dsm=0.2854 ck=32000   24.8s
+[E93] field   d=32   n=32768  seed=0 window        dsm=0.2660 ck=32000   64.7s
+[E93] field   d=32   n=32768  seed=0 transformer   dsm=0.2639 ck=32000  317.9s

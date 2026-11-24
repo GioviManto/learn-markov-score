@@ -1,0 +1,57 @@
+{
+ "half_width": 8.0,
+ "grid_size": 401,
+ "n_val": 256,
+ "n_test": 512,
+ "energy_lr": 0.01,
+ "energy_inner": 10,
+ "em_top": 800,
+ "torch_threads": 1,
+ "batch_size": 64,
+ "grad_clip": 1.0,
+ "net_checkpoints": [
+  500,
+  1000,
+  2000,
+  4000,
+  8000,
+  16000,
+  32000
+ ],
+ "args": {
+  "out": "/home/3164542/msd-icml/outputs/06fb819-20261122T142717Z/E95/T0.5_iso_L32/s1",
+  "cell": "T0.5_iso_L32",
+  "seeds": "1",
+  "arms": "lmmse,site_energy,neural_kernel,tilted_spline,free_mixture,loglinear,mdn,shift_mixture,mlp,window,transformer",
+  "n": 2048,
+  "em_top": 800,
+  "net_steps": 32000,
+  "quick": false
+ },
+ "nets": {
+  "mlp": {
+   "hp": {
+    "hidden": [
+     128,
+     128
+    ]
+   },
+   "lr": 0.001
+  },
+  "window": {
+   "hp": {
+    "radius": 4,
+    "width": 64
+   },
+   "lr": 0.001
+  },
+  "transformer": {
+   "hp": {
+    "d": 32,
+    "heads": 4,
+    "layers": 2
+   },
+   "lr": 0.003
+  }
+ }
+}

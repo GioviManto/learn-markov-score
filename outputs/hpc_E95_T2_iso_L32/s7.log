@@ -1,0 +1,11 @@
+[E95] T2_iso_L32 seed=7 lmmse          dsm=0.2822 excess=8.091e-04    0.0s
+[E95] T2_iso_L32 seed=7 site_energy    dsm=0.2814 excess=1.222e-05  268.6s
+[E95] T2_iso_L32 seed=7 neural_kernel  dsm=0.2814 excess=6.221e-05 1974.6s
+[E95] T2_iso_L32 seed=7 tilted_spline  dsm=0.2815 excess=1.189e-04  927.0s
+[E95] T2_iso_L32 seed=7 free_mixture   dsm=0.2814 excess=4.443e-05 1824.5s
+[E95] T2_iso_L32 seed=7 loglinear      dsm=0.2815 excess=1.198e-04 1453.9s
+[E95] T2_iso_L32 seed=7 mdn            dsm=0.2818 excess=4.117e-04 1533.9s
+[E95] T2_iso_L32 seed=7 shift_mixture  dsm=0.2822 excess=8.101e-04 1674.6s
+[E95] T2_iso_L32 seed=7 mlp            dsm=0.2962 excess=1.482e-02   22.7s
+[E95] T2_iso_L32 seed=7 window         dsm=0.2859 excess=4.549e-03   53.4s
+[E95] T2_iso_L32 seed=7 transformer    dsm=0.2822 excess=8.395e-04  232.5s

@@ -18,6 +18,42 @@
  "budget_rule": "The ladder and network budget above; nothing is extended after the read.",
  "resources": "Bocconi HPC, one job per temperature (8 CPUs, one process per seed), about 6-8 h each, CPU only.",
  "provenance_note": "Registered on 22 Nov 2026 after the user asked for clean experiments with the same configuration for every arm and for every figure and table in the DSM loss. Registered before any code of this experiment.",
- "status": "REGISTERED 2026-11-22 (before any E95 code and before any number of it was computed)",
- "registered": "2026-11-22"
+ "status": "FROZEN hpc_E95_T0.3_h1_L32 2026-11-24T10:43:51Z; REGISTERED 2026-11-22 (before any E95 code and before any number of it was computed)",
+ "registered": "2026-11-22",
+ "frozen_outputs": {
+  "outputs/hpc_E95_T0.3_h1_L32/rows.csv": "b5c0c4e9d6407781cc3d94d907bab8f1ea989d24aeb1dbb8d61253e651ae53f8",
+  "outputs/hpc_E95_T0.3_h1_L32/params_run.json": "5783385c99fbe9ae29370c6cdb77806330b095870090bea3d6419effe510a194",
+  "outputs/hpc_E95_T0.5_iso_L32/rows.csv": "0cc25e164ce1a267bc18564655bbc2461cb5a7f4cbb1548b5ca2af9c44389e1c",
+  "outputs/hpc_E95_T0.5_iso_L32/params_run.json": "a62d4a7a2bac53e06ecc7703c04edc4822490af84681ff142915105ee78ad9e7",
+  "outputs/hpc_E95_T1_iso_L32/rows.csv": "a9ae14967ed46e3a7b52d2afe76d42dc368145a08290a6f39234dc0f8914f4d8",
+  "outputs/hpc_E95_T1_iso_L32/params_run.json": "18d4c5dc96bc9a8f35b162c154b3c377b02505c0be48088bfdf76f6f9bdb2456",
+  "outputs/hpc_E95_T2_iso_L32/rows.csv": "b372f553d3c560230f2a23ed65356b25c6d967972e5ef9ba92a372a2d96c75d2",
+  "outputs/hpc_E95_T2_iso_L32/params_run.json": "6cf96c7b8114a9dcbd13229da190e54a112aa35ae2e553ba29a783efe0de9756"
+ },
+ "frozen_at": {
+  "hpc_E95_T0.3_h1_L32": "2026-11-24T10:43:51Z",
+  "hpc_E95_T0.5_iso_L32": "2026-11-24T10:43:51Z",
+  "hpc_E95_T1_iso_L32": "2026-11-24T10:43:52Z",
+  "hpc_E95_T2_iso_L32": "2026-11-24T10:43:52Z"
+ },
+ "frozen_commit": {
+  "hpc_E95_T0.3_h1_L32": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E95_T0.5_iso_L32": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E95_T1_iso_L32": "83923c389a76f0bd79a198a0cf3020b8229cc8d3",
+  "hpc_E95_T2_iso_L32": "83923c389a76f0bd79a198a0cf3020b8229cc8d3"
+ },
+ "frozen_run_commits": {
+  "hpc_E95_T0.3_h1_L32": [
+   "06fb819"
+  ],
+  "hpc_E95_T0.5_iso_L32": [
+   "06fb819"
+  ],
+  "hpc_E95_T1_iso_L32": [
+   "06fb819"
+  ],
+  "hpc_E95_T2_iso_L32": [
+   "06fb819"
+  ]
+ }
 }
