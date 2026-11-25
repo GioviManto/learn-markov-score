@@ -25,5 +25,6 @@
  "resources": "Bocconi HPC, CPU only; jobs split by datasets.",
  "provenance_note": "Registered on 25 Nov 2026 at the user's request ('yes register the pair-state kernel too'), after I proposed it as the paper's own repair for non-first-order data; before any E97 code. Not blind: E88 was read on 24 Nov (BiGRU lowest in 8/10 datasets at n = 256, 10/10 at 2048). E96 was submitted the same morning and none of its outputs had been seen when this file was written.",
  "status": "REGISTERED 2026-11-25 (before any E97 code)",
- "registered": "2026-11-25"
+ "registered": "2026-11-25",
+ "timing_pilot_2026-11-25": "Before deployment, one cell on the laptop (dataset 3, seed 0, n = 512, pair, ladder cut to (10,), loss not printed): 18.3 s per EM iteration, 84 s per validation checkpoint (512 windows), 662 s in all with the test windows and the 201-point grid check. Full ladder: about 1.8 h per n = 512 cell, 360-540 CPU-hours for the run. The registered ladder and grid are kept."
 }

@@ -400,6 +400,10 @@ cmd_for() {
     e96-kern-a)  echo "e96_spikefinder_arms.py --only kernels --set 'datasets=(1, 2, 3, 4, 5)' --output-dir {OUT}/E96_kern_a";;
     e96-kern-b)  echo "e96_spikefinder_arms.py --only kernels --set 'datasets=(6, 7, 8, 9, 10)' --output-dir {OUT}/E96_kern_b";;
     e96-nets)    echo "e96_spikefinder_arms.py --only nets --output-dir {OUT}/E96_nets";;
+    # E97 (25 Nov 2026; registry E97.json): the pair-state kernel on real calcium, E96's data, splits and sizes.
+    e97-kern-a)  echo "e97_spikefinder_pair.py --only kernels --set 'datasets=(1, 2, 3)' --output-dir {OUT}/E97_kern_a";;
+    e97-kern-b)  echo "e97_spikefinder_pair.py --only kernels --set 'datasets=(4, 5, 6, 7)' --output-dir {OUT}/E97_kern_b";;
+    e97-kern-c)  echo "e97_spikefinder_pair.py --only kernels --set 'datasets=(8, 9, 10)' --output-dir {OUT}/E97_kern_c";;
     e90)         echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --set 'em_checkpoints=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800)' --set 'ladder=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800, 7200)' --output-dir {OUT}/E90_n8192";;
     e91-r0)      echo "e58_clean_kernel.py --only kernels --set \"cells=('laplace', 'T0.3_h1_L32')\" --set \"kernel_arms=('energy_h16',)\" --set energy_fresh=True --set \"only_pairs_csv='outputs/E91_list/stalled.csv'\" --output-dir {OUT}/E91_r0";;
     # E92 (20 Nov 2026): memorization in generation, one job per data set.
