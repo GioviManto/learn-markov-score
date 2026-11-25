@@ -144,8 +144,12 @@ def _factor_graph_v5(ax, C) -> None:
 EXAMPLE_SEED = 20261125            # the pool of the summary's example (25 Nov 2026, after Jerome's question on panel (a))
 
 
-ROWS = (0.0, 0.3, 3.0)                                   # the times of panel (a)
-ROUGH = {0.0: 0.20, 0.3: 0.37, 3.0: 0.49}                # median, over random draws, of a row's smoothest 6-site stretch
+ROW_MID = 0.3                    # the middle row of panel (a): t = 0, ROW_MID, 3
+T_C = 0.7                        # the time of panel (c): noisy enough that the posterior mean visibly beats A_t x
+ROUGH = {0.0: 0.20, 0.3: 0.37, 0.5: 0.418, 0.7: 0.446, 3.0: 0.49}   # median over random draws of a row's smoothest
+                                                                     # 6-site stretch (measured 25 Nov 2026)
+NOISE_SD = (1.06, 1.20)          # the upper quarter (75th to ~97th percentile) of the sd of 32 standard normals
+PER_CHAIN = 30                   # noise draws kept per chain
 
 
 def _smoothest(row: np.ndarray) -> float:
@@ -153,7 +157,7 @@ def _smoothest(row: np.ndarray) -> float:
     return float(np.lib.stride_tricks.sliding_window_view(np.abs(np.diff(row)), 5).mean(1).min())
 
 
-def _summary_example(kern, c, e58, t: float = 0.3, pool: int = 4000, d: int = 32):
+def _summary_example(kern, c, e58, t: float = T_C, pool: int = 4000, d: int = 32):
     """The sequence and noise draw of panels (a) and (c), by a rule fixed in code. Until 25 Nov 2026 the figure showed
     the first of 64 draws with one jump and noise seed 7: the chain had a near-constant stretch (two consecutive steps
     < 0.003, a 1-in-25 coincidence for 64 chains; the sampler's rate of short steps matches the exact kernel's) and the
@@ -163,11 +167,18 @@ def _summary_example(kern, c, e58, t: float = 0.3, pool: int = 4000, d: int = 32
     9..24 (the jump panel (b)'s kernel makes), starts in the lower well (panel (c)'s legend sits in the upper left), has
     no two consecutive steps both shorter than 0.02, and its smoothest 6-site stretch is at least the median one
     (ROUGH[0]). Noise for chain i: the first draw j = 0, 1, ... from rng([EXAMPLE_SEED, i, j]) that looks like noise
-    everywhere: |mean| <= 1/sqrt(d), sd in the central half of sds of d standard normals [0.891, 1.06], |corr(xi, a)| <=
-    1/sqrt(d) (the t = 3 row is almost xi and must not show the chain's step), every value of the three rows within
-    +-2.7 (their y range is +-3), and in the t = 0.3 and t = 3 rows the smoothest 6-site stretch at least the median one
-    (ROUGH). Of the kept chains, the one whose MSE ratio (best linear / BP with the learned kernel) at time t is the
-    median, so panel (c) shows the typical gain on such sequences, not the largest."""
+    everywhere: |mean| <= 1/sqrt(d), sd in NOISE_SD, |corr(xi, a)| <= 1/sqrt(d) (the t = 3 row is almost xi and must
+    not show the chain's step), every value of the three rows of (a) (t = 0, ROW_MID, 3) within +-2.7 (their y range is
+    +-3), and in the noisy rows the smoothest 6-site stretch at least the median one (ROUGH); the first PER_CHAIN such
+    draws are kept. In panel (c) (time t = T_C) nothing may enter the legend's corner (sites 1-18 above 1.2). Of the
+    kept pairs, the one where BP's posterior mean is most VISIBLY closer to a than the linear estimator at time t: the
+    largest sum over sites of (|lin - a| - |bp - a|) where that difference exceeds 0.15, minus the same where BP is worse.
+
+    ILLUSTRATIVE, not typical (the user's choice, 25 Nov 2026: the noise should change the clean sequence visibly, (c)
+    should be very noisy and the posterior mean visibly closer to the clean sequence than the linear estimator):
+    NOISE_SD is the upper quarter of sds of d standard normals and the pick maximises the visible gain; the caption
+    must say the sequence is chosen to illustrate. Median MSE ratio (linear / BP) on random sequences: 1.15 at t = 0.3,
+    1.10 at t = 0.7."""
     from markov_score.field import Phi4Chain
     A = Phi4Chain(T=0.3, h=1.0).sample_batch(np.random.default_rng(EXAMPLE_SEED), pool, d)
 
@@ -178,10 +189,10 @@ def _summary_example(kern, c, e58, t: float = 0.3, pool: int = 4000, d: int = 32
                 and _smoothest(a) >= ROUGH[0.0])
 
     def noise_ok(a, xi):
-        if not (abs(xi.mean()) <= 1 / np.sqrt(d) and 0.891 <= xi.std() <= 1.06
+        if not (abs(xi.mean()) <= 1 / np.sqrt(d) and NOISE_SD[0] <= xi.std() <= NOISE_SD[1]
                 and abs(np.corrcoef(xi, a)[0, 1]) <= 1 / np.sqrt(d)):
             return False
-        for s in ROWS:
+        for s in (0.0, ROW_MID, 3.0):
             r = np.exp(-s) * a + np.sqrt(1.0 - np.exp(-2 * s)) * xi
             if np.abs(r).max() > 2.7 or (s > 0 and _smoothest(r) < ROUGH[s]):
                 return False
@@ -189,19 +200,26 @@ def _summary_example(kern, c, e58, t: float = 0.3, pool: int = 4000, d: int = 32
 
     idx, XI = [], []
     for i in (i for i in range(pool) if chain_ok(A[i])):
-        for j in range(500):
+        got = 0
+        for j in range(3000):
             xi = np.random.default_rng([EXAMPLE_SEED, i, j]).standard_normal(d)
             if noise_ok(A[i], xi):
-                idx.append(i); XI.append(xi)
-                break
+                idx.append(i); XI.append(xi); got += 1
+                if got == PER_CHAIN:
+                    break
     idx, XI = np.array(idx), np.stack(XI)
     al, de = np.exp(-t), 1.0 - np.exp(-2 * t)
     X = al * A[idx] + np.sqrt(de) * XI
-    e_bp = ((e58.kernel_mean_fn(c, kern)(X, t) - A[idx]) ** 2).mean(1)
-    e_lin = ((e58.lmmse_mean_fn(c["cov"])(X, t) - A[idx]) ** 2).mean(1)
-    r = e_lin / e_bp
-    j = int(np.argsort(r)[len(r) // 2])
-    print(f"    summary example: {len(idx)} kept, chain {idx[j]}, MSE ratio {r[j]:.3f} (kept median)")
+    MB, ML = e58.kernel_mean_fn(c, kern)(X, t), e58.lmmse_mean_fn(c["cov"])(X, t)
+    eb, el = np.abs(MB - A[idx]), np.abs(ML - A[idx])
+    gap = el - eb
+    score = np.where(gap > 0.15, gap, 0.0).sum(1) - np.where(gap < -0.15, -gap, 0.0).sum(1)
+    corner = np.max(np.stack([X, A[idx], MB, ML])[:, :, :18], axis=(0, 2)) > 1.2      # the legend's corner of (c)
+    score = np.where(corner, -np.inf, score)
+    r = (el ** 2).mean(1) / (eb ** 2).mean(1)
+    j = int(np.argmax(score))
+    print(f"    summary example (t = {t:g}): {len(idx)} kept pairs, chain {idx[j]}, visible-gain score {score[j]:.2f}, "
+          f"MSE ratio {r[j]:.3f} (kept median {np.median(r):.3f})")
     return A[idx[j]], XI[j]
 
 
@@ -223,7 +241,7 @@ def fig_summary_v5(ctx) -> None:
 
     # (a) data and noise: the same chain at t = 0, 0.3, 3 (one noise draw)
     ga = outer[0].subgridspec(3, 1, hspace=0.12)
-    for i, t in enumerate((0.0, 0.3, 3.0)):
+    for i, t in enumerate((0.0, ROW_MID, 3.0)):
         ax = fig.add_subplot(ga[i])
         x = np.exp(-t) * a + np.sqrt(1.0 - np.exp(-2.0 * t)) * xi
         ax.plot(k, x, color=C["ink"], lw=0.8, marker="o", ms=1.5)
@@ -258,7 +276,7 @@ def fig_summary_v5(ctx) -> None:
 
     # (c) one chain at t = 0.3 denoised by BP with the learned kernel and by the best linear denoiser
     axc = fig.add_subplot(outer[4])
-    t = 0.3
+    t = T_C
     al, de = np.exp(-t), 1.0 - np.exp(-2 * t)
     x = al * a + np.sqrt(de) * xi
     m_bp = e58.kernel_mean_fn(c, kern)(x[None, :], t)[0]
@@ -270,7 +288,7 @@ def fig_summary_v5(ctx) -> None:
     axc.set_xlim(0.3, d_sites + 0.7)
     axc.set_xticks([1, d_sites]); axc.set_xticklabels(["1", r"$d$"]); axc.set_xticks([], minor=True)
     axc.set_xlabel(r"site $k$", labelpad=1)
-    axc.set_title(r"(c) denoising at $t=0.3$", loc="left", fontsize=9)
+    axc.set_title(rf"(c) denoising at $t={T_C:g}$", loc="left", fontsize=9)
     hc = [Line2D([], [], color=C["ink"], lw=1.6, alpha=0.35, label=r"clean $\mathbf{a}$"),
           Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"noisy $\mathbf{x}$"),
           Line2D([], [], color=blue, lw=1.2, label=r"$\mathbb{E}[\mathbf{a}|\mathbf{x}]$"),
