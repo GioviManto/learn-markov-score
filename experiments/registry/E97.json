@@ -1,0 +1,29 @@
+{
+ "id": "E97",
+ "script": "experiments/e97_spikefinder_pair.py",
+ "hypothesis": "Real calcium fluorescence is not a first-order chain: indicators rise over several frames and decay slowly, so the next value depends on more than the current one (the standard deconvolution models use an AR(2) for GCaMP; Friedrich et al. 2017). E88 found the BiGRU below every first-order kernel on Spikefinder, and the paper's own repair for second-order data (Section 4.4, E62) is to make the chain first order again on the pair state (a_{t-1}, a_t), where BP is exact. Here that repair on the real recordings: the two-lag mixture kernel by EM through pair-state BP, with a matched first-order control through the same machinery, on exactly E96's data, splits, sizes and test windows, so it joins E96's comparison with the networks.",
+ "design": "Data, preprocessing, splits, validation and test windows, test noise and the DSM metric: E88's, through experiments/e88_spikefinder.py with its RNG tags, as in E96: seeds 0, 1, 2, 3 (neuron splits), n in (16, 32, 64, 128, 256, 512) training windows of d = 32 sites, every window clipped at +-13.5. Grid: 141 points on [-14, 14] (spacing 0.2; the smallest DSM level has emission sd >= 0.31). Arms, both by EM through pair-state BP (markov_score.pair_bp, ar2_kernel.fit_pair_em) on the scaled fluorescence, one noisy view per window at its neuron's t0 (e88.em_groups), the kernel's own stationary pair law as initial law, ladder (10, 20, 40, 80, 120, 160, 220, 300) (E62's), selection on the validation DSM loss: pair (Ar2MixtureKernel, a_t = phi1 a_{t-1} + phi2 a_{t-2} + eps, eps a C = 8 Gaussian mixture, 26 parameters); pair0 (the same kernel with phi2 held at 0, i.e. the first-order shift mixture, fitted and scored through the same pair-state machinery and grid; the control that isolates the second lag). Initialisation: E88's AR(1) start (rho 0.9, var 0.19), mixture start from tag e97-init. Metric: test DSM loss per level and its mean over the twelve levels, BP on c with emission variance alpha_s^2 sigma^2 + Delta_s (E88's kernel_dsm with pair-state BP). No NLL and no spike inference (pair-state BP on whole traces needs L n^2 memory per trace).",
+ "gates": {
+  "G1": "Machinery: tests/test_pair_bp.py and tests/test_ar2_kernel.py pass on the deployed revision, plus a new test that the phi2 = 0 kernel stays at phi2 = 0 through an M-step and matches MixtureInnovationKernel's transition matrix.",
+  "G2": "Grid: for seed 0 and n = 512, in every dataset, the selected pair kernel rescored on 201 points over the first 256 test windows changes the level -1 test DSM loss by at most a relative 1e-2 (computed inside the cell, stored as grid_check).",
+  "G3": "Coverage: every (dataset, seed, n, arm) cell has a row; a cell whose BP loses mass is FAILED and counts against every prediction it enters."
+ },
+ "predeclared_predictions": {
+  "P1": "The second lag matters: at n = 512 the pair kernel's test DSM loss (mean over the 4 seeds) is below pair0's in at least 8 of the 10 datasets.",
+  "P2": "At n = 512 the pair kernel is below E96's neural kernel (first order, EM) in at least 7 of the 10 datasets.",
+  "P3": "The repair closes E88's gap: at n = 512 the pair kernel is below E96's BiGRU in at least 5 of the 10 datasets.",
+  "P4": "Data efficiency: at n = 32 the pair kernel is below each of E96's networks (mlp, window, transformer, bigru) in at least 7 of the 10 datasets."
+ },
+ "descriptive": {
+  "D1": "Test DSM loss against n per dataset for pair and pair0, next to E96's arms.",
+  "D2": "The fitted phi2 per dataset at n = 512 (seed median) and the implied second root of the AR(2) part.",
+  "D3": "With E96: per n, the number of datasets in which each arm (E96's six and pair, pair0) is lowest."
+ },
+ "predeclared_analysis": "tools/core/read_e97.py, written before any E97 output is opened: G1-G3 and P1-P4 as worded; seed means over seeds 0-3; a missing or FAILED cell makes that seed mean NaN, and a comparison with a NaN side counts against the prediction. P2-P4 need E96's outputs (outputs/hpc_E96_*), read with read_e96.py's conventions; if E96's G1 fails, P2-P4 are not read.",
+ "seeds": "0, 1, 2, 3 (neuron splits; E96's)",
+ "budget_rule": "The ladder above; nothing is extended after the read. If the timing pilot before deployment shows the cells do not fit the partitions, the ladder or the grid is amended before deployment and the amendment says so.",
+ "resources": "Bocconi HPC, CPU only; jobs split by datasets.",
+ "provenance_note": "Registered on 25 Nov 2026 at the user's request ('yes register the pair-state kernel too'), after I proposed it as the paper's own repair for non-first-order data; before any E97 code. Not blind: E88 was read on 24 Nov (BiGRU lowest in 8/10 datasets at n = 256, 10/10 at 2048). E96 was submitted the same morning and none of its outputs had been seen when this file was written.",
+ "status": "REGISTERED 2026-11-25 (before any E97 code)",
+ "registered": "2026-11-25"
+}
