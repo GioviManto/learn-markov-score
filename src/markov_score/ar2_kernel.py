@@ -10,7 +10,7 @@ the mixture by its closed-form weighted update on the residuals e = u_k - phi1 u
 (phi1, phi2) by weighted least squares, a 2 x 2 system. The sweep raises the continuous-density Q; it is ACCEPTED only if the
 grid-normalised Q (what BP and the E-step use) does not fall, so the M-step is a generalised M-step of the model EM fits.
 The variances are floored at a quarter of the grid spacing squared (a component is never narrower than half a cell), and
-phi is kept inside the stationary triangle.
+phi is kept inside the stationary triangle. With fix_phi2 (E97's control) phi2 stays 0 and phi1 alone is refitted.
 
 fit_pair_em runs EM through pair-state BP with the kernel's own stationary pair law as the initial law (E33's rule),
 saving the kernels at a ladder of iterations. Every M-step returns a NEW kernel (amendment N-25).
@@ -47,13 +47,14 @@ class Ar2MixtureKernel:
     mu: np.ndarray
     s2: np.ndarray
     accepted: bool = True
+    fix_phi2: bool = False        # E97's control: phi2 held at 0, so the kernel is the first-order shift mixture
 
     @classmethod
-    def init(cls, components: int, rho: float = 0.3, var: float = 0.8, rng=None) -> Ar2MixtureKernel:
+    def init(cls, components: int, rho: float = 0.3, var: float = 0.8, rng=None, fix_phi2: bool = False) -> Ar2MixtureKernel:
         """The AR(1) start of every first-order arm (phi = (rho, 0)) with MixtureInnovationKernel's innovation start."""
         m = MixtureInnovationKernel.init(components, rho=rho, var=var, rng=rng)
         return cls(phi=np.array([float(m.rho), 0.0]), pi=np.asarray(m.pi, float), mu=np.asarray(m.mu, float),
-                   s2=np.asarray(m.s2, float))
+                   s2=np.asarray(m.s2, float), fix_phi2=bool(fix_phi2))
 
     @property
     def name(self) -> str:
@@ -92,7 +93,10 @@ class Ar2MixtureKernel:
         a = np.array([[np.sum(lam * uj * uj), np.sum(lam * uj * ui)], [np.sum(lam * uj * ui), np.sum(lam * ui * ui)]])
         y = lam * uk - lam_mu
         b = np.array([np.sum(y * uj), np.sum(y * ui)])
-        phi = _stationary_phi(np.linalg.solve(a, b))
+        if self.fix_phi2:                                                      # phi1 alone, by 1-D weighted least squares
+            phi = np.array([float(np.clip(b[0] / a[0, 0], -1 + 1e-3, 1 - 1e-3)), 0.0])
+        else:
+            phi = _stationary_phi(np.linalg.solve(a, b))
         new = replace(self, phi=phi, pi=pi, mu=mu, s2=s2, accepted=True)
         if new.q(xi3, grid, weights) < self.q(xi3, grid, weights) - 1e-12:
             return replace(self, accepted=False)

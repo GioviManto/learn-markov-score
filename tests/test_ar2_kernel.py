@@ -63,3 +63,21 @@ def test_em_through_pair_state_bp_moves_phi_towards_the_truth():
     saved, sec = fit_pair_em(k0, grid, w, groups, ladder={0, 30})
     assert abs(saved[30].phi[1] - phi2) < abs(saved[0].phi[1] - phi2) - 0.2
     assert sec > 0
+
+
+def test_fix_phi2_holds_phi2_at_zero_and_is_the_shift_mixture():
+    """E97's control arm: with fix_phi2 the M-step refits phi1 and the mixture only, so the kernel stays the first-order
+    shift mixture (MixtureInnovationKernel's transition matrix, repeated over a_{t-2}) and Q still never falls."""
+    grid, w = make_grid(5.0, 41)
+    xi = _triples(_truth(), grid, w)
+    k = Ar2MixtureKernel.init(2, rho=0.3, var=0.8, rng=np.random.default_rng(0), fix_phi2=True)
+    assert k.fix_phi2 and k.phi[1] == 0.0
+    for _ in range(30):
+        new = k.m_step(xi, grid, w)
+        assert new.q(xi, grid, w) >= k.q(xi, grid, w) - 1e-12
+        assert new.phi[1] == 0.0 and new.fix_phi2
+        k = new
+    assert abs(k.phi[0]) > 0.5                                  # it moved towards the lag-one dependence of the truth
+    m = MixtureInnovationKernel(rho=float(k.phi[0]), pi=k.pi, mu=k.mu, s2=k.s2)
+    np.testing.assert_allclose(k.log_k2(grid), np.repeat(m.log_transition_matrix(grid)[:, :, None], len(grid), axis=2),
+                               atol=1e-12)
