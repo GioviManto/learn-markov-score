@@ -142,39 +142,67 @@ def _factor_graph_v5(ax, C) -> None:
 
 
 EXAMPLE_SEED = 20261125            # the pool of the summary's example (25 Nov 2026, after Jerome's question on panel (a))
-SUMMARY_C_POINTS = "none"          # panel (c): "none" (x is the middle row of (a)) or "rescaled" (e^t x)
+
+
+ROWS = (0.0, 0.3, 3.0)                                   # the times of panel (a)
+ROUGH = {0.0: 0.20, 0.3: 0.37, 3.0: 0.49}                # median, over random draws, of a row's smoothest 6-site stretch
+
+
+def _smoothest(row: np.ndarray) -> float:
+    """Mean |step| over the smoothest 6 consecutive sites of a row: small where the row looks flat or noiseless."""
+    return float(np.lib.stride_tricks.sliding_window_view(np.abs(np.diff(row)), 5).mean(1).min())
 
 
 def _summary_example(kern, c, e58, t: float = 0.3, pool: int = 4000, d: int = 32):
-    """The sequence and noise draw of panels (a) and (c), by a rule fixed before rendering. Until 25 Nov 2026 the figure
-    showed the first of 64 draws with one jump and noise seed 7; that draw had a near-constant stretch (two consecutive
-    steps < 0.003, a 1-in-25 coincidence for 64 chains; the sampler's rate of short steps matches the exact kernel's)
-    and its noise had |mean| in the top 1.1% and sd in the bottom 10% of draws, so x_t looked nearly noiseless.
+    """The sequence and noise draw of panels (a) and (c), by a rule fixed in code. Until 25 Nov 2026 the figure showed
+    the first of 64 draws with one jump and noise seed 7: the chain had a near-constant stretch (two consecutive steps
+    < 0.003, a 1-in-25 coincidence for 64 chains; the sampler's rate of short steps matches the exact kernel's) and the
+    noise had |mean| in the top 1.1% and sd in the bottom 10% of draws, so the t = 0.3 row looked nearly noiseless.
 
-    Pool: `pool` stationary chains (rng EXAMPLE_SEED), chain i with noise from rng([EXAMPLE_SEED, i]). Kept: (1) exactly
-    one sign change, after site 9..24 (the jump panel (b)'s kernel makes); (2) no two consecutive steps both shorter than
-    0.02; (3) a typical noise draw: |mean| <= 1/sqrt(d), sd within the central half of sds of d standard normals
-    [0.891, 1.06]. Of the kept pairs, the one whose MSE ratio (best linear / BP with the learned kernel) at time t is the
-    median, so panel (c) shows the typical gain on such sequences, not the largest (76 kept; ratio 1.27, chain 271)."""
+    Chains: `pool` stationary chains (rng EXAMPLE_SEED); chain i is kept if it has exactly one sign change, after site
+    9..24 (the jump panel (b)'s kernel makes), starts in the lower well (panel (c)'s legend sits in the upper left), has
+    no two consecutive steps both shorter than 0.02, and its smoothest 6-site stretch is at least the median one
+    (ROUGH[0]). Noise for chain i: the first draw j = 0, 1, ... from rng([EXAMPLE_SEED, i, j]) that looks like noise
+    everywhere: |mean| <= 1/sqrt(d), sd in the central half of sds of d standard normals [0.891, 1.06], |corr(xi, a)| <=
+    1/sqrt(d) (the t = 3 row is almost xi and must not show the chain's step), every value of the three rows within
+    +-2.7 (their y range is +-3), and in the t = 0.3 and t = 3 rows the smoothest 6-site stretch at least the median one
+    (ROUGH). Of the kept chains, the one whose MSE ratio (best linear / BP with the learned kernel) at time t is the
+    median, so panel (c) shows the typical gain on such sequences, not the largest."""
     from markov_score.field import Phi4Chain
     A = Phi4Chain(T=0.3, h=1.0).sample_batch(np.random.default_rng(EXAMPLE_SEED), pool, d)
-    XI = np.stack([np.random.default_rng([EXAMPLE_SEED, i]).standard_normal(d) for i in range(pool)])
 
-    def keep(a, xi):
+    def chain_ok(a):
         cuts = np.flatnonzero(np.diff(np.sign(a)) != 0)
         small = np.abs(np.diff(a)) < 0.02
-        return (len(cuts) == 1 and 8 <= cuts[0] <= d - 9 and not np.any(small[:-1] & small[1:])
-                and abs(xi.mean()) <= 1 / np.sqrt(d) and 0.891 <= xi.std() <= 1.06)
+        return (len(cuts) == 1 and 8 <= cuts[0] <= d - 9 and a[0] < 0 and not np.any(small[:-1] & small[1:])
+                and _smoothest(a) >= ROUGH[0.0])
 
-    idx = np.array([i for i in range(pool) if keep(A[i], XI[i])])
+    def noise_ok(a, xi):
+        if not (abs(xi.mean()) <= 1 / np.sqrt(d) and 0.891 <= xi.std() <= 1.06
+                and abs(np.corrcoef(xi, a)[0, 1]) <= 1 / np.sqrt(d)):
+            return False
+        for s in ROWS:
+            r = np.exp(-s) * a + np.sqrt(1.0 - np.exp(-2 * s)) * xi
+            if np.abs(r).max() > 2.7 or (s > 0 and _smoothest(r) < ROUGH[s]):
+                return False
+        return True
+
+    idx, XI = [], []
+    for i in (i for i in range(pool) if chain_ok(A[i])):
+        for j in range(500):
+            xi = np.random.default_rng([EXAMPLE_SEED, i, j]).standard_normal(d)
+            if noise_ok(A[i], xi):
+                idx.append(i); XI.append(xi)
+                break
+    idx, XI = np.array(idx), np.stack(XI)
     al, de = np.exp(-t), 1.0 - np.exp(-2 * t)
-    X = al * A[idx] + np.sqrt(de) * XI[idx]
+    X = al * A[idx] + np.sqrt(de) * XI
     e_bp = ((e58.kernel_mean_fn(c, kern)(X, t) - A[idx]) ** 2).mean(1)
     e_lin = ((e58.lmmse_mean_fn(c["cov"])(X, t) - A[idx]) ** 2).mean(1)
     r = e_lin / e_bp
     j = int(np.argsort(r)[len(r) // 2])
     print(f"    summary example: {len(idx)} kept, chain {idx[j]}, MSE ratio {r[j]:.3f} (kept median)")
-    return A[idx[j]], XI[idx[j]]
+    return A[idx[j]], XI[j]
 
 
 def fig_summary_v5(ctx) -> None:
@@ -235,28 +263,21 @@ def fig_summary_v5(ctx) -> None:
     x = al * a + np.sqrt(de) * xi
     m_bp = e58.kernel_mean_fn(c, kern)(x[None, :], t)[0]
     m_lin = e58.lmmse_mean_fn(c["cov"])(x[None, :], t)[0]
-    # the noisy x itself is the middle row of (a); here either no points, or e^t x, which has mean a and so sits around
-    # the clean line (raw x is shrunk by e^{-t} and sat below it in the upper well, which read as a bias)
-    pts = SUMMARY_C_POINTS == "rescaled"
-    if pts:
-        axc.plot(k, x / al, ls="none", marker="o", ms=2.2, mfc="white", mec=C["grey"], mew=0.6, zorder=1)
-    axc.plot(k, a, color=C["ink"], lw=2.4, alpha=0.25, solid_capstyle="round", zorder=2)
-    axc.plot(k, m_lin, color=C["ink"], lw=1.0, ls="--", zorder=3)
-    axc.plot(k, m_bp, color=blue, lw=1.3, zorder=4)
+    axc.plot(k, x, ls="none", marker="o", ms=2.2, mfc="white", mec=C["grey"], mew=0.6)
+    axc.plot(k, a, color=C["ink"], lw=1.6, alpha=0.35)
+    axc.plot(k, m_lin, color=C["ink"], lw=1.0, ls="--")
+    axc.plot(k, m_bp, color=blue, lw=1.2)
     axc.set_xlim(0.3, d_sites + 0.7)
     axc.set_xticks([1, d_sites]); axc.set_xticklabels(["1", r"$d$"]); axc.set_xticks([], minor=True)
     axc.set_xlabel(r"site $k$", labelpad=1)
     axc.set_title(r"(c) denoising at $t=0.3$", loc="left", fontsize=9)
-    hc = [Line2D([], [], color=C["ink"], lw=2.4, alpha=0.25, label=r"clean $\mathbf{a}$")]
-    if pts:
-        hc.append(Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"$e^{t}\mathbf{x}$"))
-    hc += [Line2D([], [], color=blue, lw=1.3, label=r"$\mathbb{E}[\mathbf{a}|\mathbf{x}]$"),
-           Line2D([], [], color=C["ink"], lw=1.0, ls="--", label=r"$\mathbf{A}_t\mathbf{x}$")]
-    # the legend in the corner the sequence leaves empty: it starts in one well and ends in the other
-    axc.legend(handles=hc, loc="lower left" if a[0] > 0 else "upper left", frameon=False, fontsize=6.5,
-               handlelength=1.6, borderaxespad=0.2, labelspacing=0.25)
-    lim = 3.4 if pts else 2.4
-    axc.set_ylim(-lim, lim); axc.set_yticks([-2, -1, 0, 1, 2] if not pts else [-3, -2, -1, 0, 1, 2, 3])
+    hc = [Line2D([], [], color=C["ink"], lw=1.6, alpha=0.35, label=r"clean $\mathbf{a}$"),
+          Line2D([], [], ls="none", marker="o", ms=2.6, mfc="white", mec=C["grey"], label=r"noisy $\mathbf{x}$"),
+          Line2D([], [], color=blue, lw=1.2, label=r"$\mathbb{E}[\mathbf{a}|\mathbf{x}]$"),
+          Line2D([], [], color=C["ink"], lw=1.0, ls="--", label=r"$\mathbf{A}_t\mathbf{x}$")]
+    axc.legend(handles=hc, loc="upper left", frameon=False, fontsize=6.5, handlelength=1.6, borderaxespad=0.2,
+               labelspacing=0.25)
+    axc.set_ylim(-3.2, 3.3)
 
     # (d) the DSM loss against n on the field, Bayes loss below
     axd = fig.add_subplot(outer[6])
