@@ -24,7 +24,8 @@
  "budget_rule": "The ladder above; nothing is extended after the read. If the timing pilot before deployment shows the cells do not fit the partitions, the ladder or the grid is amended before deployment and the amendment says so.",
  "resources": "Bocconi HPC, CPU only; jobs split by datasets.",
  "provenance_note": "Registered on 25 Nov 2026 at the user's request ('yes register the pair-state kernel too'), after I proposed it as the paper's own repair for non-first-order data; before any E97 code. Not blind: E88 was read on 24 Nov (BiGRU lowest in 8/10 datasets at n = 256, 10/10 at 2048). E96 was submitted the same morning and none of its outputs had been seen when this file was written.",
- "status": "REGISTERED 2026-11-25 (before any E97 code)",
+ "status": "SUBMITTED 2026-11-25 (deploy f357f84-20261125T110450Z); REGISTERED 2026-11-25 (before any E97 code)",
  "registered": "2026-11-25",
- "timing_pilot_2026-11-25": "Before deployment, one cell on the laptop (dataset 3, seed 0, n = 512, pair, ladder cut to (10,), loss not printed): 18.3 s per EM iteration, 84 s per validation checkpoint (512 windows), 662 s in all with the test windows and the 201-point grid check. Full ladder: about 1.8 h per n = 512 cell, 360-540 CPU-hours for the run. The registered ladder and grid are kept."
+ "timing_pilot_2026-11-25": "Before deployment, one cell on the laptop (dataset 3, seed 0, n = 512, pair, ladder cut to (10,), loss not printed): 18.3 s per EM iteration, 84 s per validation checkpoint (512 windows), 662 s in all with the test windows and the 201-point grid check. Full ladder: about 1.8 h per n = 512 cell, 360-540 CPU-hours for the run. The registered ladder and grid are kept.",
+ "post_submission_note_2026-11-25": "G1: tests/test_pair_bp.py + tests/test_ar2_kernel.py (incl. the new fix_phi2 test) 7 passed on the deployed revision f357f84 (cluster venv, numpy 2.5.3, torch 2.14.0+cpu). Jobs: 791479 e97-kern-a (long_gpunew, 16 CPUs, 3 days), 791480 e97-kern-b (defq, 16 CPUs, 1 day), 791485 e97-kern-c (gpunew, 16 CPUs, 1 day); env hpc/.deploy_f357f84.env; output dirs E97_kern_{a,b,c}. Nothing of E97's outputs has been seen."
 }
