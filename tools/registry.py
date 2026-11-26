@@ -308,3 +308,8 @@ _E97_DIRS = {f"hpc_E97_kern_{x}": "kernels.csv" for x in ("a", "b", "c")}
 OUTPUT_DIRS["E97"] = "hpc_E97_kern_a"
 MAIN_CSV.update(_E97_DIRS)
 SCRIPTS.update({d: "e97_spikefinder_pair.py" for d in _E97_DIRS})
+# E98 (26 Nov 2026): the DNA hairpin extension; one directory per job.
+_E98_DIRS = {"hpc_E98_kern": "kernels.csv", "hpc_E98_nets": "nets.csv"}
+OUTPUT_DIRS["E98"] = "hpc_E98_kern"
+MAIN_CSV.update(_E98_DIRS)
+SCRIPTS.update({d: "e98_hairpin.py" for d in _E98_DIRS})
