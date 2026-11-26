@@ -26,5 +26,6 @@
  "resources": "Bocconi HPC, CPU only; one job for the kernels, one for the networks and the reference.",
  "provenance_note": "Registered on 26 Nov 2026 at the user's request ('I would like a first order Markov in real data where our models can be useful and beat window CNN, global MLP and transformer'; 'yes try'), before any E98 code. The dataset, force and step were chosen by a data-only screen (scratchpad screen.py / screen_noise.py, 26 Nov: Markov-order gain over a surrogate, lag-2 partial autocorrelation, the chain-plus-white-noise autocorrelation fit), with no model fitted or compared on these data. Not blind: E96 (read 26 Nov) showed networks beating the kernels on calcium from n = 64 on, and the user's stated aim is a dataset where the kernels win; the selection criterion was a property of the data (first order through white noise), not a model result. The BiGRU is kept, as in E96, so the comparison is not narrowed after the fact.",
  "status": "REGISTERED 2026-11-26 (before any E98 code)",
- "registered": "2026-11-26"
+ "registered": "2026-11-26",
+ "timing_pilot_2026-11-26": "Before deployment, on the laptop (seed 0, n = 256, ladders cut to (10,), losses not printed): energy 17.8 s and free4 7.8 s per cell, i.e. about 1.5 s per energy EM iteration at n = 256; the full ladder (2,400) is about 1 h for the largest cells and about 25 CPU-hours for the kernel part; the networks about 15 CPU-hours (E96's rate). The registered ladders are kept. A --quick smoke run of every part completed with no FAILED cell (losses not printed)."
 }
