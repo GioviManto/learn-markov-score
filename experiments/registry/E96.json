@@ -24,8 +24,44 @@
  "budget_rule": "The ladders above; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: two kernel jobs (datasets 1-5, 6-10) and one network job, 32 CPUs each.",
  "provenance_note": "Registered on 25 Nov 2026 at the user's request ('try on the real dataset just a free mixture of Gaussian kernel (EM), a neural kernel (EM), CNN, MLP, Transformer'), before any E96 code. NOT blind to E88: every E88 value was read on 24 Nov (P1-P4 falsified, P5 confirmed; the D1 table of read_e88.py was printed again on 25 Nov while designing this run), and the sizes (n <= 512) and P1/P2 were chosen with that table in view. The BiGRU is kept because it was E88's best model: dropping it would select the comparison after seeing the result.",
- "status": "SUBMITTED 2026-11-25 (deploy 7b27ddd-20261125T103723Z); AMENDED 2026-11-25 (G1 tolerance, before deployment); REGISTERED 2026-11-25 (before any E96 code)",
+ "status": "FROZEN hpc_E96_kern_a 2026-11-26T10:49:24Z; SUBMITTED 2026-11-25 (deploy 7b27ddd-20261125T103723Z); AMENDED 2026-11-25 (G1 tolerance, before deployment); REGISTERED 2026-11-25 (before any E96 code)",
  "registered": "2026-11-25",
  "amendment_2026-11-25": "Before deployment, after a laptop pilot of one real cell (window, dataset 5, seed 0, n = 256, full settings): same n_train (256) and same selected checkpoint (32,000) as E88, test DSM loss 0.10512 against E88's 0.10410 (relative 9.9e-3), the floating-point drift of 32,000 Adam steps between macOS and the cluster's Linux build. The registered G1 tolerance (1e-2 per cell) would fail on platform drift alone, so G1 now asks for 5e-2 per cell and 1e-2 in median. That cell was the only E96 value computed before this amendment; no prediction changed.",
- "post_submission_note_2026-11-25": "Deployment 7b27ddd-20261125T103723Z (env hpc/.deploy_7b27ddd.env). Jobs: 791437 e96-kern-a (compute, 32 CPUs, 3 days), 791438 e96-kern-b (gpunew, 24 CPUs, 1 day), 791439 e96-nets (defq, 16 CPUs, 1 day), 791440 e96-ref (short_cpu, 4 CPUs; COMPLETED in 25 s). Output dirs E96_{kern_a,kern_b,nets,ref} (fetch to outputs/hpc_E96_*). Nothing of E96's outputs has been seen."
+ "post_submission_note_2026-11-25": "Deployment 7b27ddd-20261125T103723Z (env hpc/.deploy_7b27ddd.env). Jobs: 791437 e96-kern-a (compute, 32 CPUs, 3 days), 791438 e96-kern-b (gpunew, 24 CPUs, 1 day), 791439 e96-nets (defq, 16 CPUs, 1 day), 791440 e96-ref (short_cpu, 4 CPUs; COMPLETED in 25 s). Output dirs E96_{kern_a,kern_b,nets,ref} (fetch to outputs/hpc_E96_*). Nothing of E96's outputs has been seen.",
+ "frozen_outputs": {
+  "outputs/hpc_E96_kern_a/kernels.csv": "33604134ab0f9bb1526ccd335a0f27f910fe2b3da3ef0b821d80ba5499259f58",
+  "outputs/hpc_E96_kern_a/params_kernels.json": "7657aebb4e058307272b6ebbaac9d07d5f8204914c15b91e2820a62d0ddf8809",
+  "outputs/hpc_E96_kern_b/kernels.csv": "9ee04d4820ca3e82b6cd04fd671c829df965c39895dc1cc62278687d05b617bd",
+  "outputs/hpc_E96_kern_b/params_kernels.json": "a1cc07518aaeae3cc3c5003c752a773b8d4ea00abe41e48a012d109cf3e7784e",
+  "outputs/hpc_E96_nets/nets.csv": "d86cd7fd24093e5981be424b982459d688bbccd0082f3d823890751650020add",
+  "outputs/hpc_E96_nets/params_nets.json": "bf42a624ce6cbc1faac0da3f569db79ceb157a22dc69e1d1a008e6bb29fc7e4a",
+  "outputs/hpc_E96_ref/ref.csv": "cfc00f301246d5a4e63a0158ed3721c7897fa355e8757337c14853939fc40598",
+  "outputs/hpc_E96_ref/params_ref.json": "2b7d3e31bab992c6bd2129d853c111753b214261e435cd03b637fbbd74373b35"
+ },
+ "frozen_at": {
+  "hpc_E96_kern_a": "2026-11-26T10:49:24Z",
+  "hpc_E96_kern_b": "2026-11-26T10:49:24Z",
+  "hpc_E96_nets": "2026-11-26T10:49:24Z",
+  "hpc_E96_ref": "2026-11-26T10:49:24Z"
+ },
+ "frozen_commit": {
+  "hpc_E96_kern_a": "77c2a24988ad5f31a6341abbf59498d02cc7e584",
+  "hpc_E96_kern_b": "77c2a24988ad5f31a6341abbf59498d02cc7e584",
+  "hpc_E96_nets": "77c2a24988ad5f31a6341abbf59498d02cc7e584",
+  "hpc_E96_ref": "77c2a24988ad5f31a6341abbf59498d02cc7e584"
+ },
+ "frozen_run_commits": {
+  "hpc_E96_kern_a": [
+   "7b27ddd"
+  ],
+  "hpc_E96_kern_b": [
+   "7b27ddd"
+  ],
+  "hpc_E96_nets": [
+   "7b27ddd"
+  ],
+  "hpc_E96_ref": [
+   "7b27ddd"
+  ]
+ }
 }

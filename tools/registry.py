@@ -297,3 +297,14 @@ _E95_DIRS = {f"hpc_E95_{c}": "rows.csv" for c in ("T0.3_h1_L32", "T0.5_iso_L32",
 OUTPUT_DIRS["E95"] = "hpc_E95_T0.3_h1_L32"
 MAIN_CSV.update(_E95_DIRS)
 SCRIPTS.update({d: "e95_field_table.py" for d in _E95_DIRS})
+# E96 (25 Nov 2026): real calcium, the paper's model set at n = 16-512; one directory per job (N-27).
+_E96_DIRS = {"hpc_E96_kern_a": "kernels.csv", "hpc_E96_kern_b": "kernels.csv", "hpc_E96_nets": "nets.csv",
+             "hpc_E96_ref": "ref.csv"}
+OUTPUT_DIRS["E96"] = "hpc_E96_kern_a"
+MAIN_CSV.update(_E96_DIRS)
+SCRIPTS.update({d: "e96_spikefinder_arms.py" for d in _E96_DIRS})
+# E97 (25 Nov 2026): the pair-state kernel on real calcium; one directory per job.
+_E97_DIRS = {f"hpc_E97_kern_{x}": "kernels.csv" for x in ("a", "b", "c")}
+OUTPUT_DIRS["E97"] = "hpc_E97_kern_a"
+MAIN_CSV.update(_E97_DIRS)
+SCRIPTS.update({d: "e97_spikefinder_pair.py" for d in _E97_DIRS})
