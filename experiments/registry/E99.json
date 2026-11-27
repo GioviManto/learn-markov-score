@@ -1,0 +1,30 @@
+{
+ "id": "E99",
+ "script": "experiments/e99_calcium_ladder.py",
+ "hypothesis": "Our neural kernel wins on synthetic calcium (E84) and loses to networks on real calcium (E88, E96). Between the two the data differ in several ways at once, so the failure cannot be attributed. Here the mechanisms are added ONE AT A TIME to the synthetic chain, every rung has an exact score, and the first-order kernel, the pair-state kernel and the networks are all fitted on the same draws. The ladder shows which mechanism (rise time, slow decay, saturation, spike jitter) breaks the first-order kernel and whether the pair-state kernel repairs it.",
+ "design": "Chains (d = 32 sites, standardised, E84's spike mixture innovation, E84's grid half-width 14): R0 calcium_a (E84, gamma 0.90, p 0.05); R1 slow decay (gamma 0.98, p 0.05; first order); R2 rise time (AR(2) with roots 0.90 and 0.55 -- phi1 = 1.45, phi2 = -0.495 -- and E84's spike innovation; exact on the pair state); R3 = R2 with gamma 0.98 root; R4 saturation (latent c as R0, observation h(c) = c/(1 + c/K) rescaled, K chosen so h compresses the top 5% of c by 30%; exact by grid BP with the nonlinear emission); R5 spike jitter (each spike lands at its site or the next with probability 1/2 each; exact on the pair state). Same seeds (0-7), n in (32, 128, 512, 2048), twelve DSM levels of E03, same test draws for every arm within a rung. Arms: lmmse (linear estimator), first-order energy kernel (EM through grid BP, E56 ladder), pair-state kernel (Ar2MixtureKernel EM through pair-state BP, E97's ladder), window CNN and BiGRU (E03 recipe, E88 net ladder), and the exact oracle. Metric: relative score error against the exact score (the rung's own oracle), pooled over levels, plus the test DSM loss, so the same quantity as E88 appears next to the exact one.",
+ "gates": {
+  "G1": "Each rung's oracle against a grid twice as fine on 256 test chains: pooled relative difference below 1e-2 (E84's G1 form).",
+  "G2": "R0 reproduces E84's calcium_a numbers for the lmmse and first-order energy arms within 5e-2 per cell at n = 512, seeds 0-1 (same tags).",
+  "G3": "Every (rung, seed, n, arm) cell has a row; a FAILED cell counts against every prediction it enters."
+ },
+ "predeclared_predictions": {
+  "P1": "R0: the first-order kernel is within a factor 1.5 of the oracle at n = 512 and below both networks at n = 128 in at least 6 of 8 seeds (E84 repeated).",
+  "P2": "R2 (rise time): the first-order kernel's relative score error at n = 2048 is at least 2x its R0 value (misspecification bias) and the pair-state kernel's is below the first-order kernel's in at least 7 of 8 seeds.",
+  "P3": "R1 (slow decay, still first order): the first-order kernel stays within a factor 2 of its R0 relative error at n = 512 -- slow decay alone does not break it.",
+  "P4": "R4 (saturation): the first-order kernel's error rises by at least 1.5x its R0 value at n = 2048 and does not fall with n between 512 and 2048 (a bias floor); the BiGRU's keeps falling.",
+  "P5": "R5 (jitter): the pair-state kernel is below the first-order kernel at n = 512 in at least 6 of 8 seeds."
+ },
+ "descriptive": {
+  "D1": "Relative score error against n per rung and arm.",
+  "D2": "Bias floor of each kernel arm per rung: error at n = 2048 relative to n = 512.",
+  "D3": "Which arm is lowest per rung and n (a table of counts over seeds)."
+ },
+ "predeclared_analysis": "tools/core/read_e99.py, written before any E99 output is opened: G1-G3 and P1-P5 as worded; seed medians over seeds 0-7; a missing or FAILED cell makes the seed value NaN and counts against. Ratios use the median across seeds of per-seed ratios.",
+ "seeds": "0-7",
+ "budget_rule": "Ladders as named; nothing is extended after the read. If the laptop timing pilot shows the n = 2048 pair-state cells exceed the partition limits, n = 2048 is dropped for the pair arm only, by an amendment before deployment.",
+ "registered": "2026-11-27",
+ "status": "REGISTERED 2026-11-27 (before any code)",
+ "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
+ "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts."
+}

@@ -1,0 +1,30 @@
+{
+ "id": "E100",
+ "script": "experiments/e100_calcium_residual.py",
+ "hypothesis": "Misspecification is graceful if a small network repairs what the kernel cannot represent: E81 found BP plus a learned correction below both the pure kernel and the pure network when the data are second order (phi2 > 0). Real calcium is approximately but not exactly Markov. Here the same hybrid (markov_score.hybrid) on E96's real-calcium data and on E99's synthetic rungs R2, R4, R5, so that where it helps on real data can be compared with where it helps on data with a known cause.",
+ "design": "Arms: E96's six arms (free4, energy, mlp, window, transformer, bigru) and E97's pair, joined by hybrid-first (first-order energy kernel from E96 plus residual network) and hybrid-pair (E97's pair kernel plus residual). The kernel is the one fitted by EM on the same training windows; the residual network is E81's (zero-initialised last layer, input eps_BP channel), trained by DSM on the clean windows with fresh noise, E88 net ladder, selection on the validation DSM loss. Real data: E96's splits, datasets 1-10, seeds 0-3, n in (16, 32, 64, 128, 256, 512), E96's validation and test windows. Synthetic: E99's R2, R4, R5, seeds 0-7, n in (128, 512, 2048). Metric: E88's test DSM loss (real) and the relative score error against the exact score (synthetic).",
+ "gates": {
+  "G1": "Checkpoint 0 of each hybrid equals its kernel's test DSM loss (E81's property, tests/test_hybrid.py) within 1e-6 in every cell.",
+  "G2": "The kernels are E96's/E97's frozen fits (hash-checked) -- no refit inside this experiment.",
+  "G3": "Every cell has a row; FAILED counts against."
+ },
+ "predeclared_predictions": {
+  "P1": "Real calcium, n = 512: hybrid-first is below the first-order energy kernel in at least 9 of 10 datasets (the residual cannot hurt: checkpoint 0 is the kernel, selection is on validation).",
+  "P2": "Real calcium, n = 512: hybrid-first is below the BiGRU in at least 6 of 10 datasets.",
+  "P3": "Real calcium, n = 32: hybrid-first is below every network in at least 6 of 10 datasets (data efficiency from the kernel is kept).",
+  "P4": "Synthetic R2, R4, R5 at n = 512: the hybrid's relative score error is below both its own kernel's and the BiGRU's in at least 6 of 8 seeds in each of the three rungs.",
+  "P5": "hybrid-pair is below hybrid-first at n = 512 in at least 6 of 10 real datasets."
+ },
+ "descriptive": {
+  "D1": "Test DSM loss against n per dataset and arm, with E96's and E97's arms.",
+  "D2": "How much of the kernel-to-best-network gap the residual closes, per dataset.",
+  "D3": "Per dataset, size of the correction in eps units (mean squared residual output) at n = 512."
+ },
+ "predeclared_analysis": "tools/core/read_e100.py, written before any E100 output is opened: G1-G3 and P1-P5 as worded; seed means (real: seeds 0-3; synthetic: 0-7); comparisons with a NaN side count against. P2, P3, P5 need E96's outputs and (P5) E97's; E97 is read only after its own read_e97.py has run.",
+ "seeds": "real 0-3 (E96's splits); synthetic 0-7",
+ "budget_rule": "E88's net ladder (to 32,000 steps); nothing extended after the read.",
+ "registered": "2026-11-27",
+ "status": "REGISTERED 2026-11-27 (before any code)",
+ "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
+ "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts."
+}

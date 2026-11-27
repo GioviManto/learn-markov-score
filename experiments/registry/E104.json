@@ -1,0 +1,28 @@
+{
+ "id": "E104",
+ "script": "experiments/e104_sigma_estimator.py",
+ "hypothesis": "E88's noise-level estimator (sigma^2 = C0 - C1^2/C2) assumes a geometric autocovariance. On E88's real data it returns its lower clip 0.05 in 7 of 10 datasets, and on datasets 2, 4 and 9 the lag-1/lag-2 partial autocorrelations (1.4-2.4, -1.2 to -2.3) show the assumption fails. Sigma sets t0, and so how clean the data look to EM; a wrong sigma changes every kernel fit on real data. Here replacement estimators are validated on synthetic chains with known noise across E99's rungs, then recomputed on the real data.",
+ "design": "Estimators: (E0) E88's lag 0-2; (E1) AR(2)-aware: fit the AR(2) autocovariance C_k = V1 g1^k + V2 g2^k (two exponentials) to lags 0-6 with the noise as the C0 excess; (E2) the spectral-floor estimator on the 25 Hz traces (flat high-frequency part of the Welch density, E88's rejected registered estimator, re-examined only where the rung has no spikes); (E3) the Spikefinder ground truth where available -- the recordings are paired with electrophysiology, not with a noise-free fluorescence, so no ground truth: validation is synthetic only. Synthetic: E99's rungs R0-R5 with known noise sd in (0.05, 0.15, 0.3, 0.5) (standardised units), 64 traces of 3000 sites each, seeds 0-3. Real: the ten datasets with each estimator (per-neuron values); then the kernel DSM test of E88's energy arm at n = 256, seed 0, with sigma replaced by each estimator -- one dataset-seed per cell, no other change.",
+ "gates": {
+  "G1": "E0 reproduces E88's check.csv on calcium_a within 1e-6 (same estimator, same tags).",
+  "G2": "Every estimator returns a finite value in every synthetic cell or is recorded as failing there."
+ },
+ "predeclared_predictions": {
+  "P1": "On R0 and R1 (first-order rungs) E0 is within 15% of the true sigma at all four noise levels (the registered E88 G2 criterion).",
+  "P2": "On R2, R3, R5 (second-order rungs) E0 is off by more than 15% at noise 0.05 and 0.15 in at least 3 of 4 seeds, and E1 is within 15% in at least 3 of 4 seeds.",
+  "P3": "On real data, E1 returns a value above the 0.05 clip in at least 7 of 10 datasets (vs E0's 3 of 10).",
+  "P4": "Replacing sigma by E1's value changes the energy kernel's test DSM loss (n = 256, seed 0) by more than 3% in at least 3 of the 10 datasets, and by less than 1% in datasets 6, 7, 8, 10 (first-order signature)."
+ },
+ "descriptive": {
+  "D1": "sigma per estimator per dataset, and t0 = log(1 + sigma^2)/2.",
+  "D2": "Relative error per rung, noise level and estimator.",
+  "D3": "How many of the datasets move from the clip."
+ },
+ "predeclared_analysis": "tools/core/read_e104.py, written before any E104 output is opened; G1-G2 and P1-P4 as worded; seed medians over seeds 0-3 (synthetic) and the per-dataset values (real).",
+ "seeds": "0-3",
+ "budget_rule": "Estimators as named; no further estimator is added after the read.",
+ "registered": "2026-11-27",
+ "status": "REGISTERED 2026-11-27 (before any code)",
+ "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
+ "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts."
+}

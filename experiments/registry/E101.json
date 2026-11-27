@@ -1,0 +1,30 @@
+{
+ "id": "E101",
+ "script": "experiments/e101_latent_two_state.py",
+ "hypothesis": "A second-order scalar chain is the special case of a two-dimensional state (a_t, a_{t-1}) whose second coordinate is a deterministic copy. Real calcium dynamics are a genuinely two-stage chain: spike -> calcium c -> indicator-bound fraction b (rise then decay), observed through b. Here a GENERAL two-dimensional latent kernel K((c', b') | (c, b)) learned by EM through BP on a 2-D grid, against the pair-state kernel (deterministic copy) and the first-order kernel, on synthetic two-stage calcium with an exact score, then on real calcium.",
+ "design": "Synthetic: c' = gamma_c c + spikes + small noise; b' = gamma_b b + kappa (c - b) + small noise; observed a = b (standardised). Parameters gamma_c 0.90, gamma_b 0.95, kappa 0.3, p 0.05 and a second setting with gamma_c 0.98 (named at registration, not changed). Exact score by 2-D grid BP with the true kernel. Latent grid: 61 x 61 points on [-14, 14]^2 for the dev pilot, 101 x 101 for confirmation (cost G^3 per site). Arms: first-order scalar kernel (E56 energy by EM), pair-state kernel (E97's), 2-D latent kernel in two parametrisations: (i) mixture of C = 8 bivariate Gaussians for the innovation of (c, b) around a linear drift (EM, closed-form M-step), (ii) a small energy kernel on (c, b) (EM through 2-D grid BP). Seeds 0-3, n in (64, 256, 1024). Real: E96's splits and test windows, datasets 2, 4, 9 (second-order signature) and 7, 10 (first-order signature) as a contrast, same arms, E88's DSM loss.",
+ "gates": {
+  "G1": "2-D grid BP: true-kernel score at 101 x 101 against 141 x 141 on 64 test chains: pooled relative difference below 1e-2.",
+  "G2": "EM monotone (log-likelihood drop below 1e-6 per iteration) for the mixture parametrisation.",
+  "G3": "Coverage as E96; FAILED counts against."
+ },
+ "predeclared_predictions": {
+  "P1": "Synthetic: at n = 1024 the 2-D latent kernel (mixture) is within a factor 1.5 of the oracle's error floor and below the pair-state kernel in at least 3 of 4 seeds, in both parameter settings.",
+  "P2": "Synthetic: the pair-state kernel is below the first-order kernel in all four seeds in both settings (the deterministic-copy state is already a large repair).",
+  "P3": "Real, datasets 2, 4, 9: the 2-D latent mixture's test DSM loss at n = 256 is below the pair kernel's (E97) in at least 2 of 3 datasets.",
+  "P4": "Real, datasets 7 and 10: the 2-D latent kernel is NOT below the first-order kernel by more than 3% (it should not matter where the data are first order).",
+  "P5": "The 101 x 101 grid cost per site stays under 40x the pair-state cost at the same accuracy on the synthetic chains (measured wall time, one core)."
+ },
+ "descriptive": {
+  "D1": "Learned drift matrix of (c, b) against the generating one.",
+  "D2": "Error against n per arm and setting.",
+  "D3": "Wall time per EM iteration per arm."
+ },
+ "predeclared_analysis": "tools/core/read_e101.py, written before any E101 output is opened; G1-G3 and P1-P5 as worded; P3-P4 need E97's frozen outputs and only after read_e97.py has run.",
+ "seeds": "synthetic 0-3; real 0-3 (E96's splits)",
+ "budget_rule": "Dev pilot on the 61 x 61 grid decides only the parametrisation (i) versus (ii) timing; the confirmation grid and ladders are those above. If 101 x 101 does not fit the partitions, 81 x 81 is used and the amendment says so before deployment.",
+ "registered": "2026-11-27",
+ "status": "REGISTERED 2026-11-27 (before any code)",
+ "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
+ "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts."
+}

@@ -1,0 +1,29 @@
+{
+ "id": "E103",
+ "script": "experiments/e103_dim_scaling.py",
+ "hypothesis": "A d-dimensional state per site makes the grid cost G^(d+1). Three alternatives with different trade-offs: (a) a per-coordinate product kernel with a weak coupling term (cost d G^2); (b) particle messages, whose cost does not grow with a grid but which are not exact; (c) a tree-structured coupling over the coordinates, where BP stays exact. Here accuracy against cost as d grows, with the dense grid as the reference where it fits.",
+ "design": "State dimension d in (1, 2, 3, 4) per site; chain of N = 32 sites; each coordinate a first-order mixture chain (E02a's, rho 0.9) plus a coupling between neighbouring coordinates of strength lambda in (0, 0.2, 0.5) (Gaussian coupling of the innovations). Exact reference: dense grid at d = 1, 2 (G = 61), d = 3 at G = 31; tree coupling gives an exact reference at every d. Arms: product kernel ignoring the coupling (a); particle BP with M in (256, 1024, 4096) particles (b); the exact tree BP (c); dense grid where it fits. Seeds 0-3, n in (256, 2048) for the learned versions (product kernel and tree kernel fitted by EM), twelve DSM levels. Metric: relative score error against the exact reference and wall time.",
+ "gates": {
+  "G1": "Dense reference d = 2 against a 1.5x finer grid: relative difference below 1e-2; d = 3 against its tree reference at lambda coupling on the tree: below 2e-2.",
+  "G2": "Particle BP self-check: with M = 16384 on d = 1 it matches the dense grid within 2e-2 pooled.",
+  "G3": "Coverage; FAILED counts against."
+ },
+ "predeclared_predictions": {
+  "P1": "At lambda = 0 the product kernel is exact (within 1e-2 of the reference) at every d; its error grows with lambda roughly as lambda^2 (the slope on log-log between 0.2 and 0.5 within 1 +- 0.5 of 2).",
+  "P2": "At lambda = 0.5 and d = 3, the tree kernel's error is below the product kernel's by at least 3x at n = 2048.",
+  "P3": "Particle BP: at d = 4 and M = 4096 the relative score error is within 3x of the tree reference's learned error at n = 2048 and does not decrease from M = 1024 to M = 4096 by more than 2x (diminishing returns).",
+  "P4": "Cost: the dense grid is infeasible at d = 4 (memory); the particle arm's wall time per site grows no faster than linear in d."
+ },
+ "descriptive": {
+  "D1": "Error against d per arm and lambda.",
+  "D2": "Wall time per site against d.",
+  "D3": "Error against M for the particle arm."
+ },
+ "predeclared_analysis": "tools/core/read_e103.py, written before any E103 output is opened; G1-G3 and P1-P4 as worded; seed medians; missing cells count against.",
+ "seeds": "0-3",
+ "budget_rule": "Ladders as named; particle counts are not extended after the read.",
+ "registered": "2026-11-27",
+ "status": "REGISTERED 2026-11-27 (before any code)",
+ "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
+ "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts."
+}

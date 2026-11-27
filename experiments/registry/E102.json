@@ -1,0 +1,30 @@
+{
+ "id": "E102",
+ "script": "experiments/e102_order_scaling.py",
+ "hypothesis": "Dense grid BP on an order-p kernel costs G^(p+1) per site. Three ways to afford longer memory: (a) a coarser grid with a smooth parametric kernel; (b) a discrete mixture-component state, cost C^(p+1) with C << G; (c) a low-rank (tensor-train) factorisation of the order-p transition. Here their accuracy against cost on order-p chains with an exact score.",
+ "design": "Chains of order p = 1, 2, 3 (stationary AR(p) with the E84 spike innovation, roots 0.9, 0.6, 0.3 as far as p goes; standardised), d = 32 sites. Exact reference: dense grid at G = 141 (p = 2) and G = 61 (p = 3), refined by 1.5x to check. Arms: dense grid with the true kernel at G in (31, 41, 61, 101, 141) (cost curve); discrete-component state with C in (4, 8, 16, 32) fitted by EM (HMM on the component chain with Gaussian emissions per component); tensor-train transition of rank r in (2, 4, 8) fitted by gradient on the validation DSM loss. Seeds 0-3, n in (256, 2048), twelve DSM levels. Metric: relative score error against the exact reference and wall time per site (one core, E24's timing protocol).",
+ "gates": {
+  "G1": "Reference: p = 2, G = 141 against 201 points (relative difference below 1e-2 pooled); p = 3 against a 1.5x finer grid.",
+  "G2": "Timing: E24's protocol (exclusive node when run on the cluster, fixed hardware, threadpoolctl).",
+  "G3": "Coverage; FAILED counts against."
+ },
+ "predeclared_predictions": {
+  "P1": "Dense grid: at p = 2 an error within 5% of the G = 141 error is reached at G = 61; at p = 3 at G = 41 (coarse grids suffice for smooth kernels, E47).",
+  "P2": "Discrete state: at p = 3 and the same accuracy as the best dense grid within a factor 1.5, the wall time per site is at least 10x lower than the dense grid's at G = 61.",
+  "P3": "Tensor train: at p = 3, rank 4 reaches within a factor 2 of the dense-grid error at G = 41; at rank 2 it does not (error more than 2x).",
+  "P4": "Order matters on data: with the TRUE order-p kernel the error falls with p only because the data are order p; fitting an order-(p-1) discrete-state kernel to order-p data gives at least 2x the error of the order-p fit at n = 2048.",
+  "P5": "Cost of the dense grid grows as G^(p+1) within a factor 1.5 in the exponent (measured slope on log-log wall time against G)."
+ },
+ "descriptive": {
+  "D1": "Error against wall time (Pareto) per p and arm.",
+  "D2": "Memory per site.",
+  "D3": "Rank needed for a given error at p = 2 and 3."
+ },
+ "predeclared_analysis": "tools/core/read_e102.py, written before any E102 output is opened; G1-G3 and P1-P5 as worded; seed medians; missing cells count against.",
+ "seeds": "0-3",
+ "budget_rule": "Ladders as named. If the p = 3 dense grid at G = 101 does not fit memory, it is omitted for p = 3 and the amendment says so before deployment.",
+ "registered": "2026-11-27",
+ "status": "REGISTERED 2026-11-27 (before any code)",
+ "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
+ "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts."
+}
