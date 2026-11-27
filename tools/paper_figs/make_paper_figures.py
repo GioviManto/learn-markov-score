@@ -61,6 +61,8 @@ W = dict(LAYOUTS["onecol"])
 OUT = REPO / "reports" / "paper-figures" / "onecol"
 FONT = "times"
 NSYM = os.environ.get("MSD_NSYM", "N")      # "n" for draft3 (Jerome: n samples, d sites)
+TIME_T = os.environ.get("MSD_TIME", "t")    # "t/T" for draft.tex after Jerome's email of 26 Nov 2026: noise
+T_FINAL = 3.0                               # levels as a fraction of the final time T = 3 (the largest level)
 
 
 def apply_style(font: str) -> None:
@@ -123,7 +125,8 @@ def _precision_snapshots(L: int, alpha: float):
 
 def fig_locality(L: int = 24, alpha: float = 0.85) -> None:
     c5, S0, _, _, t_star = _precision_snapshots(L, alpha)
-    ts = [0.0, 0.01, t_star, 0.3, 1.8]
+    rel = TIME_T == "t/T"
+    ts = [0.0, 0.003 * T_FINAL, t_star, 0.1 * T_FINAL, 0.6 * T_FINAL] if rel else [0.0, 0.01, t_star, 0.3, 1.8]
     fig, axes = figure(len(ts), width=W["full"], height=1.45)
     im = None
     for ax, t in zip(axes, ts):
@@ -131,7 +134,10 @@ def fig_locality(L: int = 24, alpha: float = 0.85) -> None:
                        interpolation="nearest")
         ax.set_xticks([]); ax.set_yticks([])
         ax.set_xticks([], minor=True); ax.set_yticks([], minor=True)
-        ax.set_title(rf"$t^{{*}}={t_star:.3f}$" if t == t_star else rf"$t={t:g}$")
+        if rel:
+            ax.set_title(rf"$t^{{*}}/T={t_star / T_FINAL:.3f}$" if t == t_star else rf"$t/T={t / T_FINAL:g}$")
+        else:
+            ax.set_title(rf"$t^{{*}}={t_star:.3f}$" if t == t_star else rf"$t={t:g}$")
     axes[2].add_patch(Rectangle((-0.5, -0.5), L, L, fill=False, ec=BLUE, lw=1.6, clip_on=False, zorder=5))
     axes[0].set_ylabel(r"$|Q_t|$")
     cb = fig.colorbar(im, ax=list(axes), location="right", shrink=0.92, pad=0.015)
@@ -143,12 +149,16 @@ def fig_locality(L: int = 24, alpha: float = 0.85) -> None:
 def fig_locality_curve(L: int = 24, alpha: float = 0.85) -> None:
     _, _, grid, off, t_star = _precision_snapshots(L, alpha)
     fig, ax = figure(height=2.3)
+    if TIME_T == "t/T":              # t* from the same grid; the curve drawn up to t = T only
+        keep = grid <= T_FINAL
+        grid, off, t_star = grid[keep] / T_FINAL, off[keep], t_star / T_FINAL
     ax.semilogx(grid, off, color=INK, lw=1.6)
     ax.axvline(t_star, color=BLUE, lw=1.0, ls="--")
-    ax.text(t_star * 1.12, off.max() * 0.08, r"$t^\star$", color=BLUE, va="bottom")
+    ax.text(t_star * 1.12, off.max() * 0.08, r"$t^\star/T$" if TIME_T == "t/T" else r"$t^\star$", color=BLUE,
+            va="bottom")
     ax.set_xlim(grid[0], grid[-1])
     ax.set_ylim(0.0, off.max() * 1.08)
-    ax.set_xlabel(r"diffusion time $t$")
+    ax.set_xlabel(r"$t/T$" if TIME_T == "t/T" else r"diffusion time $t$")
     ax.set_ylabel(r"coupling beyond $|i-j|=1$")
     save(fig, "fig_locality_curve")
 
@@ -181,7 +191,7 @@ def fig_laplace(alpha: float = 0.85, L: int = 9) -> None:
         ax.plot(xk, sg, color=BLUE, ls="--", label="Gaussian chain")
         ax.set_xlim(xk[0], xk[-1]); ax.set_ylim(-16, 16)
         ax.set_xlabel(r"$x_k$")
-        ax.set_title(rf"$t={t:g}$")
+        ax.set_title({0.05: r"$t/T=1/60$", 1.0: r"$t/T=1/3$"}[t] if TIME_T == "t/T" else rf"$t={t:g}$")
     panel(a1, "b"); panel(a2, "c")
     a1.set_ylabel(r"score $S_k(x)$")
     a2.set_yticklabels([])

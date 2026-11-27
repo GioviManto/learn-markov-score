@@ -661,7 +661,7 @@ def fig_closure_cost(ctx) -> None:
     2,000 sequences, 10-90% shaded) with an arrow for the cost of the Gaussian approximation. Same data."""
     C = v2._c(ctx)
     d = _closure_dsm(ctx)
-    t = d.t.to_numpy()
+    t = d.t.to_numpy() / (ctx.T_FINAL if ctx.TIME_T == "t/T" else 1.0)
     fig, ax = ctx.figure(height=2.3)
     ax.fill_between(t, d.lin_q10, d.lin_q90, color=C["grey"], alpha=0.18, lw=0)
     ax.loglog(t, d.lin_med, "o-", color=C["grey"], lw=1.0, ms=4.0)
@@ -677,7 +677,7 @@ def fig_closure_cost(ctx) -> None:
     ax.annotate("", xy=(t[i], bot * 2.5), xytext=(t[i], top / 2.5),
                 arrowprops=dict(arrowstyle="<->", color=C["ink"], lw=0.8, shrinkA=0, shrinkB=0))
     ax.text(t[i] * 1.12, float(np.sqrt(top * bot)), "cost", color=C["ink"], va="center", ha="left")
-    ax.set_xlabel(r"diffusion time $t$")
+    ax.set_xlabel(r"$t/T$" if ctx.TIME_T == "t/T" else r"diffusion time $t$")
     ax.set_ylabel("DSM loss $-$ Bayes loss")
     ctx.save(fig, "fig_closure_cost")
 
@@ -831,7 +831,7 @@ def _grid_gauss_dsm(ctx, n_seq: int = 2000, L: int = 32, alpha: float = 0.85, ba
 def fig_grid_gaussian_dsm(ctx) -> None:
     """Appendix C: fig_grid_gaussian in the DSM loss (replaces the thesis exp_01 relative-error sweep)."""
     d = _grid_gauss_dsm(ctx)
-    t = d.t.to_numpy()
+    t = d.t.to_numpy() / (ctx.T_FINAL if ctx.TIME_T == "t/T" else 1.0)
     fs = ctx.fs
     fig, ax = ctx.figure(height=2.45)
     for N, c, mk in zip((101, 201, 401), (fs.BLUE_RAMP[0], fs.BLUE_RAMP[2], fs.BLUE_RAMP[4]), "o^s"):
@@ -844,7 +844,7 @@ def fig_grid_gaussian_dsm(ctx) -> None:
     from matplotlib.ticker import NullFormatter, NullLocator
     ax.yaxis.set_minor_locator(NullLocator())
     ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel(r"diffusion time $t$")
+    ax.set_xlabel(r"$t/T$" if ctx.TIME_T == "t/T" else r"diffusion time $t$")
     ax.set_ylabel("DSM loss $-$ Bayes loss")
     ax.legend(loc="upper right", frameon=False)
     ctx.save(fig, "fig_grid_gaussian")
