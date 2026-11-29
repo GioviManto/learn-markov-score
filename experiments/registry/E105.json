@@ -1,0 +1,126 @@
+{
+ "id": "E105",
+ "script": "experiments/e105_fgn_kernels.py",
+ "hypothesis": "E83 showed the first-order EM mixture sits on its first-order floor on fractional Gaussian noise (x1.01-1.04) and that a window CNN beats it at every H != 1/2. It did not test the neural kernel, and it used one length and two sample sizes. Here the neural kernels (first-order energy net, and a pair-state energy net that sees two lags) are fitted by clean maximum likelihood on the same fGn draws, and the three axes along which the first-order assumption can fail are swept: memory (H), sample size (n up to 8192) and chain length (d). Because the data are Gaussian every arm has an exact score and two closed-form floors (best first-order chain, best second-order chain), so the error of each arm splits into a model-class part (floor) and a fitting part (arm / floor). The question is where, and in which of these two parts, the neural kernel breaks.",
+ "design": "CHAINS: fGn (E83's), d = 32 sites (d in (16, 64) at n = 2048 only), H in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9), seeds 0-7. At d = 32 the draws, validation and test bundles use E83's tags, so the first, pair, window, mlp, floor1 and floor2 rows of E83 at n in (512, 2048) are reused as they are (gate G2 checks the bundle hashes); at d != 32 the tags carry d. PROTOCOL: E83's (twelve levels of E03; clean chains for the neural kernels and the networks, one noisy view per chain for EM arms), 1024 validation and 2048 test chains per (H, seed). NEW ARMS: nk1_h{16,32,64} (NeuralEnergyKernel, E58's clean-data fit, M-step ladder of E56, fresh Adam after a rejected step, grid 401, half-width 8, checkpoint chosen on the pooled validation risk, scored by first-order grid BP with the kernel's own invariant law); nk2_h{16,32} (NeuralPairEnergyKernel, an MLP on (a_{t-2}, a_{t-1}, a_t) normalised on the pair grid, clean-triple histogram, same selection, scored by pair-state BP); mix_clean (C = 8 mixture by clean ML, E58's mixture_clean: the non-neural kernel under the same clean protocol). RERUN where E83 has no row: first, window, mlp at n in (128, 8192 -- window and mlp only) and at d in (16, 64); pair at n = 128. SIZES: n in (128, 512, 2048, 8192) for nk1_h32, nk2_h32, mix_clean, window, mlp, floors; widths nk1_h16, nk1_h64, nk2_h16 at n in (512, 2048); d axis at n = 2048 with arms nk1_h32, nk2_h32, mix_clean, first, window, mlp, floors. NOT RUN: EM-through-BP first at n = 8192 (E86: 1200-iteration cap, days), pair EM at n > 128 beyond E83's. REFERENCE: exact Gaussian posterior mean. METRIC: pooled relative score error (E03) against the exact score; divided by the closed-form floor1 / floor2 of the same (H, d).",
+ "gates": {
+  "G1": "floor1 and floor2 rows (seed mean, n = 2048) match the closed forms in calibration_2026_11_29 within 2% at every (H, d) with H != 1/2 (E83's G1/G2).",
+  "G2": "At d = 32 the validation and test bundle hashes of every E105 row equal those of the E83 row with the same (H, seed, n); where E83 has the arm (window, mlp, first), the E105 rerun at n = 2048, seeds 0-1, equals the E83 value within 5e-2 (a check of the tags, run once on the laptop pilot).",
+  "G3": "Every (H, seed, n, d, arm) cell of the design has a row; a FAILED cell counts against every prediction it enters, and a stalled fit (final lr below 1e-10 with the checkpoint at the cap) is counted and reported (descriptive D3), not removed.",
+  "G4": "nk2 at a state with H = 1/2 recovers the first-order kernel: the pair-state kernel's relative error at H = 1/2, n = 2048 is within a factor 1.5 of nk1's (a pair kernel must not be worse than a first-order one where the data are first order, up to fitting cost); if not, the pair grid or the ladder is the culprit and the amendment is recorded before reading anything else."
+ },
+ "predeclared_predictions": {
+  "P1": "The first-order neural kernel is on the first-order floor: at d = 32, n = 2048, nk1_h32's seed-mean error divided by floor1 is within [0.95, 1.30] at every H in (0.3, 0.6, 0.7, 0.8, 0.9), and never below 0.98 (it cannot beat the best first-order chain).",
+  "P2": "The pair-state neural kernel reaches the second-order floor and beats the first-order one: at d = 32, n = 2048 and H in (0.6, 0.7, 0.8), nk2_h32's seed-mean error is within [0.95, 1.6] of floor2 and below nk1_h32's in at least 7 of 8 seeds at each of the three H.",
+  "P3": "Where the first-order assumption is exactly true the neural kernel wins: at H = 1/2, n = 512, nk1_h32 beats both window and mlp in at least 7 of 8 seeds; at every H != 1/2 with n = 2048 the window CNN beats nk1_h32 in at least 6 of 8 seeds (E83's P3 outcome repeated for the neural kernel).",
+  "P4": "Bias floor in n: for H in (0.7, 0.8, 0.9), nk1_h32's seed-mean error falls by less than 15% from n = 512 to n = 8192, and the window CNN's falls by more than 25% over the same range. (The first-order class is the limit, not the data.)",
+  "P5": "Width does not matter for the first-order neural kernel: at n = 2048 the seed-mean errors of nk1_h16, nk1_h32 and nk1_h64 agree within 10% at every H with H != 1/2.",
+  "P6": "Chain length does not move the ratio to the floor: at n = 2048 nk1_h32 / floor1 is within [0.95, 1.40] at d in (16, 64) for H in (0.6, 0.8, 0.9), and nk2_h32 / floor2 is within [0.95, 1.8] for the same cells.",
+  "P7": "Fit failures: fewer than 2% of nk1 and nk2 cells have final lr below 1e-10 (E58 had 4% before fresh_on_reject; E60 fixed it).",
+  "P8": "mix_clean (non-neural, clean ML) and nk1_h32 agree within 10% at every (H != 1/2, n = 2048): the neural kernel buys nothing over a mixture when the truth is Gaussian."
+ },
+ "descriptive": {
+  "D1": "Relative score error against n, per H and arm; ratio to floor1 and floor2.",
+  "D2": "The H at which each arm first loses to the window CNN, per n and d (a table of seed counts).",
+  "D3": "Count and list of stalled / failed fits per arm.",
+  "D4": "Fitted bond of nk1: the learned conditional mean slope E[a_t | a_{t-1}] against the lag-1 correlation r(1) of the fGn, per H and n (does the kernel at least learn the right first-order coefficient?)."
+ },
+ "predeclared_analysis": "tools/core/read_e105.py, written before any E105 output is opened: gates G1-G4 and P1-P8 as worded; seed means over seeds 0-7, per-seed wins counted over seeds 0-7 with a missing or FAILED cell counting as a loss; ratios use seed means.",
+ "calibration_2026_11_29": {
+  "H": [
+   0.3,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9
+  ],
+  "floor1_floor2_by_d": {
+   "16": [
+    [
+     0.117,
+     0.0799
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0499,
+     0.0351
+    ],
+    [
+     0.0923,
+     0.0662
+    ],
+    [
+     0.1261,
+     0.0933
+    ],
+    [
+     0.1499,
+     0.1152
+    ]
+   ],
+   "32": [
+    [
+     0.1268,
+     0.0909
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0541,
+     0.0397
+    ],
+    [
+     0.0989,
+     0.0736
+    ],
+    [
+     0.1332,
+     0.1014
+    ],
+    [
+     0.1554,
+     0.1222
+    ]
+   ],
+   "64": [
+    [
+     0.1323,
+     0.0971
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0564,
+     0.0424
+    ],
+    [
+     0.1026,
+     0.0777
+    ],
+    [
+     0.1369,
+     0.1056
+    ],
+    [
+     0.1577,
+     0.1251
+    ]
+   ]
+  },
+  "note": "closed form, [floor1, floor2] per H for d = 16, 32, 64; floor 0 at H = 1/2"
+ },
+ "seeds": "0-7",
+ "budget_rule": "Ladders as named; nothing is extended after the read. If the laptop timing pilot shows that nk2 cells exceed the partition limit on the 101-point pair grid, the pair grid of nk2 (only) is lowered to 61 by an amendment before deployment, and the E83 pair arm stays at 101; nk2 then is not compared with the E83 pair arm at the same grid.",
+ "registered": "2026-11-29",
+ "status": "REGISTERED 2026-11-29 (before the experiment script; the NeuralPairEnergyKernel class and its test exist, no E105 output)",
+ "resources": "Bocconi HPC, CPU only; laptop for the dev pilots; cluster lnode01.",
+ "provenance_note": "Registered 29 Nov 2026 at the user's request ('run more experiments on this, using also the neural kernel and see how it breaks') after E83 was explained. NOT blind w.r.t. E83 (read 19 Nov: first on its first-order floor x1.01-1.04, window beats first at every H != 1/2); P1, P3 and P8 extend that reading to the neural kernel and are partly expected. The calibration is closed form only. No neural-kernel number on fGn has been seen."
+}
