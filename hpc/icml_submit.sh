@@ -413,8 +413,15 @@ cmd_for() {
     e105-nk2-b)  echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk2_h32\"' --set 'only_d=\"32\"' --set 'only_n=\"2048,8192\"' --output-dir {OUT}/E105_nk2_b";;
     e105-nk2-c)  echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk2_h16\"' --output-dir {OUT}/E105_nk2_c";;
     e105-nk2-d)  echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk2_h32\"' --set 'only_d=\"16,64\"' --output-dir {OUT}/E105_nk2_d";;
-    e105-nk1)    echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk1_h16,nk1_h32,nk1_h64,mix_clean,floor1,floor2\"' --output-dir {OUT}/E105_nk1";;
-    e105-base)   echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"first,pair,window,mlp\"' --output-dir {OUT}/E105_base";;
+    e105-nk1-a) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk1_h32\"' --set 'only_d=\"32\"' --set 'only_n=\"128,512,2048\"' --output-dir {OUT}/E105_nk1_a";;
+    e105-nk1-b) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk1_h32\"' --set 'only_d=\"32\"' --set 'only_n=\"8192\"' --output-dir {OUT}/E105_nk1_b";;
+    e105-nk1-c) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk1_h32\"' --set 'only_d=\"16,64\"' --output-dir {OUT}/E105_nk1_c";;
+    e105-nk1-h16) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk1_h16\"' --output-dir {OUT}/E105_nk1_h16";;
+    e105-nk1-h64a) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk1_h64\"' --set 'only_n=\"512\"' --output-dir {OUT}/E105_nk1_h64a";;
+    e105-nk1-h64b) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"nk1_h64\"' --set 'only_n=\"2048\"' --output-dir {OUT}/E105_nk1_h64b";;
+    e105-misc) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"mix_clean,floor1,floor2\"' --output-dir {OUT}/E105_misc";;
+    e105-base-a) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"first,pair\"' --output-dir {OUT}/E105_base_a";;
+    e105-base-b) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"window,mlp\"' --output-dir {OUT}/E105_base_b";;
     e90)         echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --set 'em_checkpoints=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800)' --set 'ladder=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800, 7200)' --output-dir {OUT}/E90_n8192";;
     e91-r0)      echo "e58_clean_kernel.py --only kernels --set \"cells=('laplace', 'T0.3_h1_L32')\" --set \"kernel_arms=('energy_h16',)\" --set energy_fresh=True --set \"only_pairs_csv='outputs/E91_list/stalled.csv'\" --output-dir {OUT}/E91_r0";;
     # E92 (20 Nov 2026): memorization in generation, one job per data set.
