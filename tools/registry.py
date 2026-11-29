@@ -171,6 +171,11 @@ _E83_DIRS = {f"hpc_E83_h{i}": "arms.csv" for i in (1, 2, 3)}
 OUTPUT_DIRS["E83"] = "hpc_E83_h1"
 MAIN_CSV.update(_E83_DIRS)
 SCRIPTS.update({d: "e83_fgn.py" for d in _E83_DIRS})
+# E105 (29 Nov 2026): neural kernels on fGn, one directory per concurrent job (N-27).
+_E105_DIRS = {f"hpc_E105_{k}": "arms.csv" for k in ("nk2_a", "nk2_b", "nk2_c", "nk2_d", "nk1", "base")}
+OUTPUT_DIRS["E105"] = "hpc_E105_nk1"
+MAIN_CSV.update(_E105_DIRS)
+SCRIPTS.update({d: "e105_fgn_kernels.py" for d in _E105_DIRS})
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}
