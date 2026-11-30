@@ -17,13 +17,14 @@ from _jgb_review import ROOT, csvs, one_per_fit, seed_mean, seed_values, verdict
 
 SEEDS = tuple(range(8))
 HURST = (0.3, 0.5, 0.6, 0.7, 0.8, 0.9)
-KEYS = ["d", "hurst", "seed", "n_chains", "arm"]
+KEYS = ["dim", "hurst", "seed", "n_chains", "arm"]
 
 
 def load():
     new = csvs("outputs/hpc_E105_*/arms.csv")
     old = csvs("outputs/hpc_E83_h*/arms.csv")
     old["d"] = 32
+    new = new.rename(columns={"d": "dim"}); old = old.rename(columns={"d": "dim"})
     old = old[old.arm.isin(["first", "pair", "window", "mlp"]) & old.n_chains.isin([512, 2048])]
     for d in (new, old):
         d["hurst"] = d.hurst.round(2)
@@ -37,7 +38,7 @@ def cal():
 
 
 def sv(d, dd, H, arm, n):
-    return seed_values(d, SEEDS, d=dd, hurst=H, arm=arm, n_chains=n)
+    return seed_values(d, SEEDS, dim=dd, hurst=H, arm=arm, n_chains=n)
 
 
 def m(d, dd, H, arm, n):
@@ -57,8 +58,7 @@ def gates(d, c):
     print(f"  G1 (floors vs closed form, 2%): {'ok' if ok else 'FAIL'}")
     # G2 needs the E83 rows next to the E105 rows: compare bundle hashes of any shared (H, seed, n)
     new = csvs("outputs/hpc_E105_*/arms.csv"); old = csvs("outputs/hpc_E83_h*/arms.csv")
-    h = lambda x: x[(x.get("d", 32) == 32) if "d" in x else True].drop_duplicates(["hurst", "seed", "val_bundle", "test_bundle"])
-    a, b = new[new.d == 32][["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates(), old[["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates()
+    a, b = new[new.dim == 32][["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates(), old[["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates()
     a["hurst"], b["hurst"] = a.hurst.round(2), b.hurst.round(2)
     mm = a.merge(b, on=["hurst", "seed"], suffixes=("_105", "_83"))
     g2 = bool(len(mm) and (mm.val_bundle_105 == mm.val_bundle_83).all() and (mm.test_bundle_105 == mm.test_bundle_83).all())
@@ -120,7 +120,7 @@ def predictions(d, c):
 def descriptives(d, c):
     pd.set_option("display.width", 200)
     for dd, n in ((32, 128), (32, 512), (32, 2048), (32, 8192), (16, 2048), (64, 2048)):
-        t = d[(d.d == dd) & (d.n_chains == n)].groupby(["hurst", "arm"]).risk.mean().unstack()
+        t = d[(d.dim == dd) & (d.n_chains == n)].groupby(["hurst", "arm"]).risk.mean().unstack()
         print(f"D1 seed means, d={dd} n={n}:"); print(t.round(4).to_string())
     print("D2 first H (per n, d=32) at which the window CNN beats each kernel arm in >=6/8 seeds:")
     for n in (128, 512, 2048, 8192):
@@ -132,7 +132,7 @@ def descriptives(d, c):
     print(g.groupby("arm").agg(cells=("risk", "size"), failed=("risk", lambda s: int(s.isna().sum())),
                                stalled=("stalled", lambda s: int(s.fillna(0).sum()))).to_string())
     print("D4 nk1 slope vs lag-1 correlation r(1) = 2^(2H-1) - 1 (n = 2048):")
-    s = d[(d.arm == "nk1_h32") & (d.n_chains == 2048) & (d.d == 32)].groupby("hurst").fit_slope.mean()
+    s = d[(d.arm == "nk1_h32") & (d.n_chains == 2048) & (d.dim == 32)].groupby("hurst").fit_slope.mean()
     for H in HURST:
         print(f"  H={H}: slope {s.get(H, np.nan):.3f} vs r1 {2 ** (2 * H - 1) - 1:.3f}")
 
