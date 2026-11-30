@@ -24,8 +24,38 @@
  "budget_rule": "The ladder above; nothing is extended after the read. If the timing pilot before deployment shows the cells do not fit the partitions, the ladder or the grid is amended before deployment and the amendment says so.",
  "resources": "Bocconi HPC, CPU only; jobs split by datasets.",
  "provenance_note": "Registered on 25 Nov 2026 at the user's request ('yes register the pair-state kernel too'), after I proposed it as the paper's own repair for non-first-order data; before any E97 code. Not blind: E88 was read on 24 Nov (BiGRU lowest in 8/10 datasets at n = 256, 10/10 at 2048). E96 was submitted the same morning and none of its outputs had been seen when this file was written.",
- "status": "SUBMITTED 2026-11-25 (deploy f357f84-20261125T110450Z); REGISTERED 2026-11-25 (before any E97 code)",
+ "status": "FROZEN hpc_E97_kern_a 2026-11-29T10:24:45Z; SUBMITTED 2026-11-25 (deploy f357f84-20261125T110450Z); REGISTERED 2026-11-25 (before any E97 code)",
  "registered": "2026-11-25",
  "timing_pilot_2026-11-25": "Before deployment, one cell on the laptop (dataset 3, seed 0, n = 512, pair, ladder cut to (10,), loss not printed): 18.3 s per EM iteration, 84 s per validation checkpoint (512 windows), 662 s in all with the test windows and the 201-point grid check. Full ladder: about 1.8 h per n = 512 cell, 360-540 CPU-hours for the run. The registered ladder and grid are kept.",
- "post_submission_note_2026-11-25": "G1: tests/test_pair_bp.py + tests/test_ar2_kernel.py (incl. the new fix_phi2 test) 7 passed on the deployed revision f357f84 (cluster venv, numpy 2.5.3, torch 2.14.0+cpu). Jobs: 791479 e97-kern-a (long_gpunew, 16 CPUs, 3 days), 791480 e97-kern-b (defq, 16 CPUs, 1 day), 791485 e97-kern-c (gpunew, 16 CPUs, 1 day); env hpc/.deploy_f357f84.env; output dirs E97_kern_{a,b,c}. Nothing of E97's outputs has been seen."
+ "post_submission_note_2026-11-25": "G1: tests/test_pair_bp.py + tests/test_ar2_kernel.py (incl. the new fix_phi2 test) 7 passed on the deployed revision f357f84 (cluster venv, numpy 2.5.3, torch 2.14.0+cpu). Jobs: 791479 e97-kern-a (long_gpunew, 16 CPUs, 3 days), 791480 e97-kern-b (defq, 16 CPUs, 1 day), 791485 e97-kern-c (gpunew, 16 CPUs, 1 day); env hpc/.deploy_f357f84.env; output dirs E97_kern_{a,b,c}. Nothing of E97's outputs has been seen.",
+ "frozen_outputs": {
+  "outputs/hpc_E97_kern_a/kernels.csv": "0ad2cd68a2e81bffb399acb7eab4cf6e976c89f1406ceb952c6a31a4d6148d02",
+  "outputs/hpc_E97_kern_a/params_kernels.json": "2d4e1a04e16410f90a883754f53a0082b59f40198820b7ffbacdff4481ca50c7",
+  "outputs/hpc_E97_kern_b/kernels.csv": "30a5df146d8a0cdf863ceecf6fe1a5de9dccf542c5177f9979d015da59708f58",
+  "outputs/hpc_E97_kern_b/params_kernels.json": "3bc48ffb4fc95fcff7f89f2e8ba86016b0c66040a7c63d14d5e63b93a9f44a8b",
+  "outputs/hpc_E97_kern_c/kernels.csv": "92ad899f7c8cdc079546c4bcb2384baadb1564fbf8f9efe9e8466bb9848298ee",
+  "outputs/hpc_E97_kern_c/params_kernels.json": "d054d2a8b4fd63ecfd02ba8ebbbfb25be0898fe612d0e4748572eea359ffe34c"
+ },
+ "frozen_at": {
+  "hpc_E97_kern_a": "2026-11-29T10:24:45Z",
+  "hpc_E97_kern_b": "2026-11-29T10:24:45Z",
+  "hpc_E97_kern_c": "2026-11-29T10:24:46Z"
+ },
+ "frozen_commit": {
+  "hpc_E97_kern_a": "2d3358214dd7d29ad697012f8306685d0734ef70",
+  "hpc_E97_kern_b": "2d3358214dd7d29ad697012f8306685d0734ef70",
+  "hpc_E97_kern_c": "2d3358214dd7d29ad697012f8306685d0734ef70"
+ },
+ "frozen_run_commits": {
+  "hpc_E97_kern_a": [
+   "f357f84"
+  ],
+  "hpc_E97_kern_b": [
+   "f357f84"
+  ],
+  "hpc_E97_kern_c": [
+   "f357f84"
+  ]
+ },
+ "amendment_A1_2026-11-30": "Written BEFORE the rerun. E97's outputs were read on 29 Nov 2026: 34 of 480 pair/pair0 cells FAILED ('every checkpoint lost mass': dataset 4 all 24 pair cells, dataset 2 6, dataset 3 2, dataset 8 pair 1 + pair0 1), so G3 and G2 failed and P1-P4 stand for nothing. Cause (diagnosed 29-30 Nov): for a strongly second-order fit (dataset 4 reaches phi = (1.58, -0.79)) some (a_{t-1}, a_{t-2}) have a predicted mean far outside the +-14 grid, the transition mass on the grid is 0, log_k2's normaliser is log 0 and NaN spreads through EM by iteration 3. Fix: markov_score.ar2_kernel.Ar2MixtureKernel.log_k2 gives such unreachable rows the uniform density and uses a log-domain normaliser where exp(lk) is subnormal; finite rows are computed as before (tests/test_ar2_kernel.py, test_log_k2_is_finite_when_the_mean_leaves_the_grid; dataset 4 seed 0 n = 16 stays finite to 25 iterations). Nothing else changes: same seeds, RNG tags, ladder, grid, gates and predictions. ONLY the 34 failed cells are rerun (list: experiments/e97_rerun_cells.txt, driver setting rerun=true) into outputs hpc_E97_kern_rerun; the reader picks them up unchanged (glob hpc_E97_kern_*, last row per cell wins, failed rows dropped). The 446 cells that succeeded are NOT rerun: the fix does not touch finite rows, so they stand. The 34 reruns are chosen by failure, not by outcome, and the predictions keep their wording. The 'FAILED' count the reader prints keeps counting the original failures (history)."
 }

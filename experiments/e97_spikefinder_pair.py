@@ -34,10 +34,11 @@ from markov_score.pair_bp import pair_bp_batch, stationary_pair  # noqa: E402
 from markov_score.utils import ensure_dir, rng_for, write_csv, write_json  # noqa: E402
 
 T_SCHEDULE = e88.T_SCHEDULE
+RERUN_CELLS = Path(__file__).resolve().parent / "e97_rerun_cells.txt"
 ARMS = ("pair", "pair0")
 SETTINGS = dict(e88.SETTINGS, seeds=(0, 1, 2, 3), sizes=(512, 256, 128, 64, 32, 16), arms=ARMS, components=8,
                 pair_grid=141, check_grid=201, check_windows=256, check_seed=0, check_n=512,
-                pair_ladder=(10, 20, 40, 80, 120, 160, 220, 300))
+                pair_ladder=(10, 20, 40, 80, 120, 160, 220, 300), rerun=False)
 QUICK = dict(e88.QUICK, seeds=(0,), sizes=(32,), arms=ARMS, pair_grid=41, check_grid=61, check_windows=16, check_n=32,
              pair_ladder=(2, 4))
 
@@ -129,6 +130,10 @@ def _cell_body(args):
 def part_kernels(cfg, out, workers):
     cells = [(cfg, k, s, n, a) for n in sorted(cfg["sizes"], reverse=True) for a in cfg["arms"]
              for k in cfg["datasets"] for s in cfg["seeds"]]
+    if cfg.get("rerun"):        # amendment A1: only the cells that failed on 25-26 Nov (RERUN_CELLS), same seeds/RNG tags
+        keep = set(RERUN_CELLS.read_text().split())
+        cells = [c for c in cells if f"d{c[1]}_s{c[2]}_n{c[3]}_{c[4]}" in keep]
+        assert len(cells) == len(keep), (len(cells), len(keep))
     write_csv(Path(out) / "kernels.csv", run_cells(cells, _cell, workers, out, "kernels.csv",
                                                    key=lambda c: f"d{c[1]}_s{c[2]}_n{c[3]}_{c[4]}"))
 

@@ -81,3 +81,14 @@ def test_fix_phi2_holds_phi2_at_zero_and_is_the_shift_mixture():
     m = MixtureInnovationKernel(rho=float(k.phi[0]), pi=k.pi, mu=k.mu, s2=k.s2)
     np.testing.assert_allclose(k.log_k2(grid), np.repeat(m.log_transition_matrix(grid)[:, :, None], len(grid), axis=2),
                                atol=1e-12)
+
+
+def test_log_k2_is_finite_when_the_mean_leaves_the_grid():
+    """phi = (1.55, -0.71) on a +-14 grid sends some (a_{t-1}, a_{t-2}) pairs' mean far off the grid: their transition mass
+    on the grid is zero. E97 dataset 4 went NaN from this (the normaliser was log 0). Those rows must be finite densities."""
+    grid, w = make_grid(14.0, 141)
+    k = Ar2MixtureKernel(phi=np.array([1.55, -0.71]), pi=np.array([0.5, 0.5]), mu=np.array([0.0, 0.0]),
+                         s2=np.array([0.01, 0.01]))
+    lk = k.log_k2(grid, w)
+    assert np.all(np.isfinite(lk))
+    assert np.allclose(np.einsum("kji,k->ji", np.exp(lk), w), 1.0)

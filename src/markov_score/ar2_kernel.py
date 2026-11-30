@@ -72,7 +72,19 @@ class Ar2MixtureKernel:
         lk = logsumexp(self._log_comp(_residual(self.phi, grid)), axis=0)
         if weights is None:
             return lk
-        return lk - np.log(np.einsum("kji,k->ji", np.exp(lk), weights))[None]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            z = np.log(np.einsum("kji,k->ji", np.exp(lk), weights))
+            small = ~(z > -300.0)                                              # exp(lk) is subnormal or zero there
+            if small.any():                                                    # log-domain normaliser for those rows only
+                z[small] = logsumexp(lk[:, small] + np.log(weights)[:, None], axis=0)
+            out = lk - z[None]
+        # A pair (a_{t-1}, a_{t-2}) whose predicted mean is far off the grid has no transition mass on it (z = -inf): the row
+        # is unreachable, so it gets the uniform density, which keeps every array finite (E97 dataset 4 went NaN here).
+        # Finite rows are untouched, so earlier results are reproduced bit for bit.
+        bad = ~np.isfinite(z)
+        if bad.any():
+            out[:, bad] = -np.log(np.sum(weights))
+        return out
 
     def q(self, xi3, grid, weights) -> float:
         return float(np.sum(xi3 * self.log_k2(grid, weights)) / max(np.sum(xi3), 1e-300))
