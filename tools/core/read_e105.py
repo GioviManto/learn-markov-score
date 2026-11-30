@@ -58,7 +58,7 @@ def gates(d, c):
     print(f"  G1 (floors vs closed form, 2%): {'ok' if ok else 'FAIL'}")
     # G2 needs the E83 rows next to the E105 rows: compare bundle hashes of any shared (H, seed, n)
     new = csvs("outputs/hpc_E105_*/arms.csv"); old = csvs("outputs/hpc_E83_h*/arms.csv")
-    a, b = new[new.dim == 32][["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates(), old[["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates()
+    a, b = new[new.d == 32][["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates(), old[["hurst", "seed", "val_bundle", "test_bundle"]].drop_duplicates()
     a["hurst"], b["hurst"] = a.hurst.round(2), b.hurst.round(2)
     mm = a.merge(b, on=["hurst", "seed"], suffixes=("_105", "_83"))
     g2 = bool(len(mm) and (mm.val_bundle_105 == mm.val_bundle_83).all() and (mm.test_bundle_105 == mm.test_bundle_83).all())
