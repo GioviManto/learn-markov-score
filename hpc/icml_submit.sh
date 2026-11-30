@@ -406,6 +406,14 @@ cmd_for() {
     e97-kern-c)  echo "e97_spikefinder_pair.py --only kernels --set 'datasets=(8, 9, 10)' --output-dir {OUT}/E97_kern_c";;
     # E97 amendment A1 (30 Nov 2026): only the 34 cells that failed (experiments/e97_rerun_cells.txt), after the log_k2 fix.
     e97-rerun)   echo "e97_spikefinder_pair.py --only kernels --set 'rerun=True' --output-dir {OUT}/E97_kern_rerun";;
+    # E99 (30 Nov 2026; registry E99.json + amendments A1, A2): the synthetic-calcium ladder. The oracle job writes the cached
+    # bundles that every kernel/net job reads (--set bundle_dir); run e99-oracle first and pass its id with --after.
+    e99-oracle)  echo "e99_calcium_ladder.py --only oracle --output-dir {OUT}/E99_oracle";;
+    e99-check)   echo "e99_calcium_ladder.py --only check --output-dir {OUT}/E99_check";;
+    e99-kern-R0|e99-kern-R1|e99-kern-R2|e99-kern-R4|e99-kern-R5)
+                 r=${1##*-}; echo "e99_calcium_ladder.py --only kernels --set \"rungs=('$r',)\" --set bundle_dir=\"'{OUT}/E99_oracle/bundles'\" --output-dir {OUT}/E99_kern_$r";;
+    e99-nets-R0|e99-nets-R1|e99-nets-R2|e99-nets-R4|e99-nets-R5)
+                 r=${1##*-}; echo "e99_calcium_ladder.py --only nets --set \"rungs=('$r',)\" --set bundle_dir=\"'{OUT}/E99_oracle/bundles'\" --output-dir {OUT}/E99_nets_$r";;
     # E98 (26 Nov 2026; registry E98.json): the DNA hairpin extension (optical trap), kernels vs networks, n = 16-256.
     e98-kern)    echo "e98_hairpin.py --only kernels --output-dir {OUT}/E98_kern";;
     e98-nets)    echo "e98_hairpin.py --only check,ref,nets --output-dir {OUT}/E98_nets";;

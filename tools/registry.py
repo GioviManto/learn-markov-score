@@ -313,6 +313,13 @@ _E97_DIRS = {f"hpc_E97_kern_{x}": "kernels.csv" for x in ("a", "b", "c", "rerun"
 OUTPUT_DIRS["E97"] = "hpc_E97_kern_a"
 MAIN_CSV.update(_E97_DIRS)
 SCRIPTS.update({d: "e97_spikefinder_pair.py" for d in _E97_DIRS})
+# E99 (30 Nov 2026): the synthetic-calcium ladder; one directory per job (N-27). The oracle's npz bundles stay on the cluster.
+_E99_RUNGS = ("R0", "R1", "R2", "R4", "R5")
+_E99_DIRS = {"hpc_E99_oracle": "oracle.csv", "hpc_E99_check": "check.csv",
+             **{f"hpc_E99_kern_{r}": "kernels.csv" for r in _E99_RUNGS}, **{f"hpc_E99_nets_{r}": "nets.csv" for r in _E99_RUNGS}}
+OUTPUT_DIRS["E99"] = "hpc_E99_kern_R0"
+MAIN_CSV.update(_E99_DIRS)
+SCRIPTS.update({d: "e99_calcium_ladder.py" for d in _E99_DIRS})
 # E98 (26 Nov 2026): the DNA hairpin extension; one directory per job.
 _E98_DIRS = {"hpc_E98_kern": "kernels.csv", "hpc_E98_nets": "nets.csv"}
 OUTPUT_DIRS["E98"] = "hpc_E98_kern"
