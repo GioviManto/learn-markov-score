@@ -404,6 +404,8 @@ cmd_for() {
     e97-kern-a)  echo "e97_spikefinder_pair.py --only kernels --set 'datasets=(1, 2, 3)' --output-dir {OUT}/E97_kern_a";;
     e97-kern-b)  echo "e97_spikefinder_pair.py --only kernels --set 'datasets=(4, 5, 6, 7)' --output-dir {OUT}/E97_kern_b";;
     e97-kern-c)  echo "e97_spikefinder_pair.py --only kernels --set 'datasets=(8, 9, 10)' --output-dir {OUT}/E97_kern_c";;
+    # E97 amendment A1 (30 Nov 2026): only the 34 cells that failed (experiments/e97_rerun_cells.txt), after the log_k2 fix.
+    e97-rerun)   echo "e97_spikefinder_pair.py --only kernels --set 'rerun=True' --output-dir {OUT}/E97_kern_rerun";;
     # E98 (26 Nov 2026; registry E98.json): the DNA hairpin extension (optical trap), kernels vs networks, n = 16-256.
     e98-kern)    echo "e98_hairpin.py --only kernels --output-dir {OUT}/E98_kern";;
     e98-nets)    echo "e98_hairpin.py --only check,ref,nets --output-dir {OUT}/E98_nets";;

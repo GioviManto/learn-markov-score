@@ -309,7 +309,7 @@ OUTPUT_DIRS["E96"] = "hpc_E96_kern_a"
 MAIN_CSV.update(_E96_DIRS)
 SCRIPTS.update({d: "e96_spikefinder_arms.py" for d in _E96_DIRS})
 # E97 (25 Nov 2026): the pair-state kernel on real calcium; one directory per job.
-_E97_DIRS = {f"hpc_E97_kern_{x}": "kernels.csv" for x in ("a", "b", "c")}
+_E97_DIRS = {f"hpc_E97_kern_{x}": "kernels.csv" for x in ("a", "b", "c", "rerun")}
 OUTPUT_DIRS["E97"] = "hpc_E97_kern_a"
 MAIN_CSV.update(_E97_DIRS)
 SCRIPTS.update({d: "e97_spikefinder_pair.py" for d in _E97_DIRS})
