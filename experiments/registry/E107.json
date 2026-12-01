@@ -1,0 +1,103 @@
+{
+ "id": "E107",
+ "script": "experiments/e107_order_ladder.py",
+ "hypothesis": "E105 showed that every chain arm (first-order neural kernel, mixture, pair-state neural kernel) sits on the closed-form floor of its order (1.00-1.04x) at every H and d, and that the window CNN (radius 4) behaves like an order-2 to order-3 chain (between floor 2 and floor 3 at H = 0.6-0.8, below floor 3 at H = 0.3, above floor 2 at H = 0.9). If the network's lead over the kernels is only memory length, then (A) the window CNN's error should fall with its radius along the floor ladder, and a long enough window should beat the order-2 floor even at H = 0.9; and (B) a three-lag neural kernel should reach floor 3 and take over the cases (H = 0.3, 0.7, 0.8) where the CNN beats the pair-state kernel. If neither holds, the network gets something no chain of that order can.",
+ "design": "PART A (cheap, no new code): E105's fGn chains, d = 32, H in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9), seeds 0-7, n in (512, 2048, 8192), E83's tags (so E83's and E105's rows are the same draws). Arm: the window CNN of E03/E83 (width 64, eps mode, screened lr, same training budget and checkpoint selection) at radius r in (1, 2, 8, 16); radius 4 is E83's (n = 512, 2048) and E105's (n = 8192) window arm, reused (gate G2). References: the closed-form floors of the best order-k chain, k in (1, 2, 3, 4, 6, 8, 12) (calibration below), and E105's nk2_h32, nk1_h32 and mix_clean rows. PART B (new code, submitted later by an amendment before deployment): the three-lag neural kernel nk3_h32 (an MLP on (a_{t-3}, a_{t-2}, a_{t-1}, a_t), normalised on a 31-point grid with half-width 8, clean quadruple histogram, scored by three-lag-state BP, E105's ladder and selection), d = 32, n in (512, 2048), H in (0.3, 0.6, 0.7, 0.8, 0.9), seeds 0-7; its gate G4 is the grid check below. METRIC: pooled relative score error against the exact Gaussian posterior mean (E03/E83).",
+ "gates": {
+  "G1": "The closed-form floors of the calibration reproduce E83's floor1 and floor2 closed forms (floor_1, floor_2 at k = 1, 2) within 1e-3.",
+  "G2": "At n = 2048 and 512 the reused radius-4 rows carry the same validation and test bundle hashes as the new rows of the same (H, seed); and a rerun of radius 4 at n = 2048, seeds 0-1, H = 0.8, equals E83's value within 5e-2 (once, on the cluster, before the reading).",
+  "G3": "Every (H, seed, n, radius) cell of part A has a row; a FAILED or missing cell counts against every prediction it enters.",
+  "G4": "PART B only: the order-3 grid (31 points) against a grid twice as fine (61) on 64 test chains: pooled relative difference of the scores below 2e-2; if not, the grid is amended before deployment."
+ },
+ "predeclared_predictions": {
+  "P1": "Radius 1 is a first-order model: at n = 8192, radius-1 error divided by floor_1 is within [0.85, 1.35] at every H in (0.3, 0.6, 0.7, 0.8, 0.9).",
+  "P2": "Monotone in the radius: at n = 8192 and every H in (0.3, 0.6, 0.7, 0.8, 0.9), the seed-mean error at radius 2, 4 and 8 is at most 1.03 times the error at the next smaller radius (1, 2, 4).",
+  "P3": "Long memory needs a long window: at H = 0.9 and n = 8192, the radius-16 error is below floor_2 (0.1223) while the radius-4 error is above it.",
+  "P4": "At H = 0.3 and n = 8192 the radius-8 error is below floor_4 (0.0596).",
+  "P5": "Large windows are data-hungry: at n = 512 and H in (0.7, 0.8, 0.9) the radius-16 error is above the radius-8 error for at least two of the three H.",
+  "P6": "Sample efficiency of the kernel: at n = 512 and H = 0.6 the pair-state neural kernel (E105's nk2_h32) is below the window CNN at every radius in (1, 2, 4, 8, 16).",
+  "P7": "PART B: nk3_h32's seed-mean error divided by floor_3 is within [0.95, 1.8] at every H in (0.3, 0.6, 0.7, 0.8, 0.9) at n = 2048, and nk3 beats nk2_h32 in at least 7 of 8 seeds at each H.",
+  "P8": "PART B: at n = 2048 nk3_h32 beats the radius-4 window CNN in at least 6 of 8 seeds at H in (0.3, 0.7, 0.8) (the cases where the pair-state kernel loses to it) and at H = 0.9."
+ },
+ "descriptive": {
+  "D1": "Error against radius, per H and n, next to the floor_k ladder: the order k whose floor the window at radius r matches (interpolated).",
+  "D2": "The radius at which the window first beats nk2_h32 (E105), per H and n.",
+  "D3": "PART B: error ratio to floor_3 and the fitted lag-1..3 conditional-mean coefficients of nk3 against the order-3 Yule-Walker coefficients."
+ },
+ "predeclared_analysis": "tools/core/read_e107.py, written before any E107 output is opened: gates and P1-P8 as worded; seed means over seeds 0-7 need all eight seeds finite; wins counted over the registered seeds, a missing or FAILED cell counting as a loss. Part A is read when its cells are in; part B only after its own amendment, deployment and cells.",
+ "calibration_2026_12_01": {
+  "H": [
+   0.3,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9
+  ],
+  "floor_k_by_order": {
+   "1": [
+    0.1268,
+    0.0,
+    0.0541,
+    0.0989,
+    0.1332,
+    0.1554
+   ],
+   "2": [
+    0.0909,
+    0.0,
+    0.0397,
+    0.0736,
+    0.1014,
+    0.1222
+   ],
+   "3": [
+    0.0718,
+    0.0,
+    0.0316,
+    0.0581,
+    0.0793,
+    0.0952
+   ],
+   "4": [
+    0.0596,
+    0.0,
+    0.0263,
+    0.0482,
+    0.0657,
+    0.0793
+   ],
+   "6": [
+    0.0442,
+    0.0,
+    0.0196,
+    0.0358,
+    0.0489,
+    0.0595
+   ],
+   "8": [
+    0.0346,
+    0.0,
+    0.0154,
+    0.0281,
+    0.0385,
+    0.0471
+   ],
+   "12": [
+    0.0226,
+    0.0,
+    0.0101,
+    0.0186,
+    0.0257,
+    0.0318
+   ]
+  },
+  "note": "closed form, d = 32, [H = 0.3, 0.5, 0.6, 0.7, 0.8, 0.9], best order-k chain (k = 1 Chow-Liu, k >= 2 Yule-Walker extended by the order-k recursion)"
+ },
+ "seeds": "0-7",
+ "budget_rule": "Part A: the cells as named, nothing extended after the read. Part B: if the timing pilot shows a nk3 cell above 6 h on the 31-point grid, the n = 2048 cells are dropped by an amendment before deployment.",
+ "registered": "2026-12-01",
+ "status": "REGISTERED 2026-12-01 (before the part A script; part B has no code)",
+ "resources": "Bocconi HPC, CPU only; cluster lnode01.",
+ "provenance_note": "Registered 1 Dec 2026 at the user's request ('yes register E106 and submit'), after E105 was frozen and read (nk1 and nk2 on their order floors; window CNN ~ order-2/3). Numbered E107 because the 30 Nov exploratory session proposed an E106 (real chains and video pilot, not registered). NOT blind w.r.t. E105/E83: the radius-4 window numbers at n = 512-8192 are known (P3 and P4 are chosen against them: window r = 4 at H = 0.9 is 0.139, at H = 0.3 is 0.067); radii 1, 2, 8, 16 have not been run. The calibration is closed form only."
+}
