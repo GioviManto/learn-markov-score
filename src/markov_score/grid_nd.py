@@ -230,7 +230,7 @@ def fit_noise(A: np.ndarray, U: np.ndarray, log_pi: np.ndarray, cfg: FitConfig) 
         sch.step()
         if step in cfg.checkpoints:
             saved[step] = (copy.deepcopy(ker.state_dict()),
-                           {"sigma2": float(torch.exp(2 * log_s) + cfg.sigma_min ** 2), "loss": float(loss.detach())})
+                           {"sigma2": float(torch.exp(2 * log_s.detach()) + cfg.sigma_min ** 2), "loss": float(loss.detach())})
     return ker, saved
 
 

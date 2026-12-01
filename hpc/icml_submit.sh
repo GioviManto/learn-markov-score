@@ -432,6 +432,14 @@ cmd_for() {
     e105-misc) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"mix_clean,floor1,floor2\"' --output-dir {OUT}/E105_misc";;
     e105-base-a) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"first,pair\"' --output-dir {OUT}/E105_base_a";;
     e105-base-b) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"window,mlp\"' --output-dir {OUT}/E105_base_b";;
+    # E106 (1 Dec 2026; registry E106.json): first-order chains as latent video. One output directory per job (N-27).
+    # prep/kern/tfm on CPU partitions; unet-a/-b on a GPU (MSD_HPC_GRES=gpu:1, MSD_HPC_VENV=venv-cuda, MSD_HPC_WORKERS=8).
+    e106-prep)    echo "e106_real_chains.py --only check,oracle,ref --set torch_threads=8 --output-dir {OUT}/E106_prep";;
+    e106-kern-1d) echo "e106_real_chains.py --only kernels --set \"datasets=('hairpin', 'colloid')\" --output-dir {OUT}/E106_kern_1d";;
+    e106-kern-2d) echo "e106_real_chains.py --only kernels --set \"datasets=('synth', 'alanine')\" --output-dir {OUT}/E106_kern_2d";;
+    e106-tfm)     echo "e106_real_chains.py --only nets --set \"nets=('tfm_rel', 'tfm_abs')\" --output-dir {OUT}/E106_tfm";;
+    e106-unet-a)  echo "e106_real_chains.py --only nets --set \"nets=('unet',)\" --set \"datasets=('synth', 'alanine')\" --set device=\"'cuda'\" --output-dir {OUT}/E106_unet_a";;
+    e106-unet-b)  echo "e106_real_chains.py --only nets --set \"nets=('unet',)\" --set \"datasets=('hairpin', 'colloid')\" --set device=\"'cuda'\" --output-dir {OUT}/E106_unet_b";;
     e90)         echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --set 'em_checkpoints=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800)' --set 'ladder=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800, 7200)' --output-dir {OUT}/E90_n8192";;
     e91-r0)      echo "e58_clean_kernel.py --only kernels --set \"cells=('laplace', 'T0.3_h1_L32')\" --set \"kernel_arms=('energy_h16',)\" --set energy_fresh=True --set \"only_pairs_csv='outputs/E91_list/stalled.csv'\" --output-dir {OUT}/E91_r0";;
     # E92 (20 Nov 2026): memorization in generation, one job per data set.
