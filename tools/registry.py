@@ -176,6 +176,11 @@ _E105_DIRS = {f"hpc_E105_{k}": "arms.csv" for k in ("nk2_a", "nk2_b", "nk2_c", "
 OUTPUT_DIRS["E105"] = "hpc_E105_nk1_a"
 MAIN_CSV.update(_E105_DIRS)
 SCRIPTS.update({d: "e105_fgn_kernels.py" for d in _E105_DIRS})
+# E107 (1 Dec 2026): window-radius ladder on fGn, one directory per concurrent job (N-27).
+_E107_DIRS = {f"hpc_E107_{k}": "arms.csv" for k in ("r16", "r8", "r2", "r1", "check")}
+OUTPUT_DIRS["E107"] = "hpc_E107_r16"
+MAIN_CSV.update(_E107_DIRS)
+SCRIPTS.update({d: "e107_order_ladder.py" for d in _E107_DIRS})
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}

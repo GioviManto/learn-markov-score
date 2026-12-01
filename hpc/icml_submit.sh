@@ -432,6 +432,12 @@ cmd_for() {
     e105-misc) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"mix_clean,floor1,floor2\"' --output-dir {OUT}/E105_misc";;
     e105-base-a) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"first,pair\"' --output-dir {OUT}/E105_base_a";;
     e105-base-b) echo "e105_fgn_kernels.py --only arms --set 'only_arms=\"window,mlp\"' --output-dir {OUT}/E105_base_b";;
+    # E107 part A (1 Dec 2026; registry E107.json): the window CNN radius ladder on fGn, one job per radius, plus the G2 check.
+    e107-r16)    echo "e107_order_ladder.py --only radius --set 'only_radius=\"16\"' --output-dir {OUT}/E107_r16";;
+    e107-r8)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"8\"' --output-dir {OUT}/E107_r8";;
+    e107-r2)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"2\"' --output-dir {OUT}/E107_r2";;
+    e107-r1)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"1\"' --output-dir {OUT}/E107_r1";;
+    e107-check)  echo "e107_order_ladder.py --only radius --set 'radii=(4,)' --set 'sizes_a=(2048,)' --set 'hurst=(0.8,)' --set 'seeds=(0, 1)' --output-dir {OUT}/E107_check";;
     e90)         echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --set 'em_checkpoints=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800)' --set 'ladder=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800, 7200)' --output-dir {OUT}/E90_n8192";;
     e91-r0)      echo "e58_clean_kernel.py --only kernels --set \"cells=('laplace', 'T0.3_h1_L32')\" --set \"kernel_arms=('energy_h16',)\" --set energy_fresh=True --set \"only_pairs_csv='outputs/E91_list/stalled.csv'\" --output-dir {OUT}/E91_r0";;
     # E92 (20 Nov 2026): memorization in generation, one job per data set.
