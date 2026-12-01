@@ -120,8 +120,100 @@
  "seeds": "0-7",
  "budget_rule": "Ladders as named; nothing is extended after the read. If the laptop timing pilot shows that nk2 cells exceed the partition limit on the 101-point pair grid, the pair grid of nk2 (only) is lowered to 61 by an amendment before deployment, and the E83 pair arm stays at 101; nk2 then is not compared with the E83 pair arm at the same grid.",
  "registered": "2026-11-29",
- "status": "SUBMITTED 2026-11-29 (deploy 0cdeddd-20261129T161945Z); REGISTERED 2026-11-29 (before the experiment script)",
+ "status": "FROZEN hpc_E105_nk2_a 2026-12-01T07:24:03Z; SUBMITTED 2026-11-29 (deploy 0cdeddd-20261129T161945Z); REGISTERED 2026-11-29 (before the experiment script)",
  "resources": "Bocconi HPC, CPU only; laptop for the dev pilots; cluster lnode01.",
  "provenance_note": "Registered 29 Nov 2026 at the user's request ('run more experiments on this, using also the neural kernel and see how it breaks') after E83 was explained. NOT blind w.r.t. E83 (read 19 Nov: first on its first-order floor x1.01-1.04, window beats first at every H != 1/2); P1, P3 and P8 extend that reading to the neural kernel and are partly expected. The calibration is closed form only. No neural-kernel number on fGn has been seen.",
- "post_submission_note_2026-11-29": "Quick pass on the laptop (all 12 arm types, 40 cells, no failures; floors and nk1 slopes sane: H = 0.8 slope 0.48-0.54 vs r1 0.516). Full-size laptop pilots were NOT run to the end: an nk1 cell takes about 2 h (E58's cluster timings: h16 0.8 h, h32 2.1 h, h64 4 h per fit), an nk2 M-step 11.5 s on the 101-point pair grid (2.3 s at 61), so the pair grid stays 101 (budget_rule not triggered). Tests on the deployed revision: test_neural_pair_kernel + test_energy_kernel 10 passed (cluster venv). Deployed from a clean temporary worktree because the working tree held another session's uncommitted E97/E98 freeze records. Jobs (compute partition, 16 CPUs, 1 day, 64G): nk2-a 799158 (nk2_h32 d32 n128,512), nk2-b 799162 (n2048,8192), nk2-c 799163 (nk2_h16), nk2-d 799164 (d16,64), nk1-a 799165 (nk1_h32 d32 n128,512,2048), nk1-b 799166 (n8192), nk1-c 799168 (d16,64), nk1-h16 799169, nk1-h64a 799171 (n512), nk1-h64b 799172 (n2048), misc 799173 (mix_clean, floors), base-a 799175 (first, pair), base-b 799177 (window, mlp); env hpc/.deploy_0cdeddd.env; output dirs E105_*. Nothing of E105's outputs has been seen. Resumable: a job that times out is resubmitted with the same name into the same folder (MSD_DEPLOY_ENV=hpc/.deploy_0cdeddd.env)."
+ "post_submission_note_2026-11-29": "Quick pass on the laptop (all 12 arm types, 40 cells, no failures; floors and nk1 slopes sane: H = 0.8 slope 0.48-0.54 vs r1 0.516). Full-size laptop pilots were NOT run to the end: an nk1 cell takes about 2 h (E58's cluster timings: h16 0.8 h, h32 2.1 h, h64 4 h per fit), an nk2 M-step 11.5 s on the 101-point pair grid (2.3 s at 61), so the pair grid stays 101 (budget_rule not triggered). Tests on the deployed revision: test_neural_pair_kernel + test_energy_kernel 10 passed (cluster venv). Deployed from a clean temporary worktree because the working tree held another session's uncommitted E97/E98 freeze records. Jobs (compute partition, 16 CPUs, 1 day, 64G): nk2-a 799158 (nk2_h32 d32 n128,512), nk2-b 799162 (n2048,8192), nk2-c 799163 (nk2_h16), nk2-d 799164 (d16,64), nk1-a 799165 (nk1_h32 d32 n128,512,2048), nk1-b 799166 (n8192), nk1-c 799168 (d16,64), nk1-h16 799169, nk1-h64a 799171 (n512), nk1-h64b 799172 (n2048), misc 799173 (mix_clean, floors), base-a 799175 (first, pair), base-b 799177 (window, mlp); env hpc/.deploy_0cdeddd.env; output dirs E105_*. Nothing of E105's outputs has been seen. Resumable: a job that times out is resubmitted with the same name into the same folder (MSD_DEPLOY_ENV=hpc/.deploy_0cdeddd.env).",
+ "frozen_outputs": {
+  "outputs/hpc_E105_nk2_a/arms.csv": "bbf83a5294b06298c97d5d3e952314312697b422a015919843e1a934066f3a28",
+  "outputs/hpc_E105_nk2_a/params_arms.json": "f88c8f8bdab716a2b4073c7e5a4985ad4b47ffc25ac30d7c32202857cee311c1",
+  "outputs/hpc_E105_nk2_b/arms.csv": "b6ef87c218cddb70387ad8342df6bbd7525d1f8664586c7edf76cd733625843b",
+  "outputs/hpc_E105_nk2_b/params_arms.json": "77f4695167e7a00730366636bd920d36021cf421385c5dd284e4694d0bb0a8f0",
+  "outputs/hpc_E105_nk2_c/arms.csv": "7e672f19e9853498c0f910be2ddd414cd569ba520ddaf85ab1c6414831a9332f",
+  "outputs/hpc_E105_nk2_c/params_arms.json": "6c229b6febc1c2c9933c2ed097dd0aed6bd84e58e9d85084a5e3c2c600e8186a",
+  "outputs/hpc_E105_nk2_d/arms.csv": "927ec41b2f1fa0d8d08ce2368f8c3284fcbd7819d18a92f3f54083b5ac984328",
+  "outputs/hpc_E105_nk2_d/params_arms.json": "c8993928c50601b886d6aaabb715f5734b545b36decc984ebd83a726d08b4cb2",
+  "outputs/hpc_E105_nk1_b/arms.csv": "a325c4640047843987be2c4f95ef199e638f36f15f34559fa7228313c6d2d341",
+  "outputs/hpc_E105_nk1_b/params_arms.json": "a1ebc3aa18de96498367e65e28178bbc00df8edb217ce90dff2df3827f363858",
+  "outputs/hpc_E105_nk1_c/arms.csv": "cc52b858a24059f085295a3a53eb96a8e079e492788246092fcb800f00a2ac93",
+  "outputs/hpc_E105_nk1_c/params_arms.json": "7c416fa90849386acc746435a72d6532d5768748bb356ab3e9868992f9c9ef69",
+  "outputs/hpc_E105_nk1_h16/arms.csv": "a63a81b74510591506704d97fd37ef0c71760fec63cc2020359f9483f0740719",
+  "outputs/hpc_E105_nk1_h16/params_arms.json": "a8499acd474c4a854c4443da0dfe2f23844cf961675dd2b7aefff98745355867",
+  "outputs/hpc_E105_nk1_h64a/arms.csv": "6587db15e9331318b2148d8b77588b99ddbfb355ccf6185e5b8fe4286a477953",
+  "outputs/hpc_E105_nk1_h64a/params_arms.json": "62721a5f4152fa844d7f92d04fbf860697a19d9ea4ae986681cee03794c75391",
+  "outputs/hpc_E105_nk1_h64b/arms.csv": "50ad4a3f3561add45a375efaf2b97818f13f95f2cdbe7637fdd2d80b8642d9de",
+  "outputs/hpc_E105_nk1_h64b/params_arms.json": "c4ff728d511e8a86a469ce07f732ecff9e0a5b2ef582ab66b26b98e931d57895",
+  "outputs/hpc_E105_misc/arms.csv": "e718c4eb75de7a8f6d2253105db4c4af459b720171536a7c709e659ee04249db",
+  "outputs/hpc_E105_misc/params_arms.json": "345801af15527cda920d347930f68dc650e3a677e9db8eb62bc3acf2755dd050",
+  "outputs/hpc_E105_base_a/arms.csv": "05798d8a8c42f91b2a0635aa13c40451eb2cbec149f72ab1a3498c045583d327",
+  "outputs/hpc_E105_base_a/params_arms.json": "af1314d0d4f349eb0c21789462a9bf3cba4466c8d7205b60fa69da0b202af476",
+  "outputs/hpc_E105_base_b/arms.csv": "da04f0020606da10f9cd521629ca833dee5b5ec84b767d700e61783ebb0275bb",
+  "outputs/hpc_E105_base_b/params_arms.json": "09b69576ce17327327013bb6e886e5e31a13057e22cea9a3369ca6eaf006d094"
+ },
+ "frozen_at": {
+  "hpc_E105_nk2_a": "2026-12-01T07:24:03Z",
+  "hpc_E105_nk2_b": "2026-12-01T07:24:03Z",
+  "hpc_E105_nk2_c": "2026-12-01T07:24:03Z",
+  "hpc_E105_nk2_d": "2026-12-01T07:24:04Z",
+  "hpc_E105_nk1_b": "2026-12-01T07:24:04Z",
+  "hpc_E105_nk1_c": "2026-12-01T07:24:04Z",
+  "hpc_E105_nk1_h16": "2026-12-01T07:24:04Z",
+  "hpc_E105_nk1_h64a": "2026-12-01T07:24:04Z",
+  "hpc_E105_nk1_h64b": "2026-12-01T07:24:05Z",
+  "hpc_E105_misc": "2026-12-01T07:24:05Z",
+  "hpc_E105_base_a": "2026-12-01T07:24:05Z",
+  "hpc_E105_base_b": "2026-12-01T07:24:05Z"
+ },
+ "frozen_commit": {
+  "hpc_E105_nk2_a": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk2_b": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk2_c": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk2_d": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk1_b": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk1_c": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk1_h16": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk1_h64a": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_nk1_h64b": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_misc": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_base_a": "a5ad17810a27ba25f8bcf5f501f246799773772f",
+  "hpc_E105_base_b": "a5ad17810a27ba25f8bcf5f501f246799773772f"
+ },
+ "frozen_run_commits": {
+  "hpc_E105_nk2_a": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk2_b": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk2_c": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk2_d": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk1_b": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk1_c": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk1_h16": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk1_h64a": [
+   "0cdeddd"
+  ],
+  "hpc_E105_nk1_h64b": [
+   "0cdeddd"
+  ],
+  "hpc_E105_misc": [
+   "0cdeddd"
+  ],
+  "hpc_E105_base_a": [
+   "0cdeddd"
+  ],
+  "hpc_E105_base_b": [
+   "0cdeddd"
+  ]
+ }
 }
