@@ -34,17 +34,21 @@
   "outputs/hpc_E97_kern_b/kernels.csv": "30a5df146d8a0cdf863ceecf6fe1a5de9dccf542c5177f9979d015da59708f58",
   "outputs/hpc_E97_kern_b/params_kernels.json": "3bc48ffb4fc95fcff7f89f2e8ba86016b0c66040a7c63d14d5e63b93a9f44a8b",
   "outputs/hpc_E97_kern_c/kernels.csv": "92ad899f7c8cdc079546c4bcb2384baadb1564fbf8f9efe9e8466bb9848298ee",
-  "outputs/hpc_E97_kern_c/params_kernels.json": "d054d2a8b4fd63ecfd02ba8ebbbfb25be0898fe612d0e4748572eea359ffe34c"
+  "outputs/hpc_E97_kern_c/params_kernels.json": "d054d2a8b4fd63ecfd02ba8ebbbfb25be0898fe612d0e4748572eea359ffe34c",
+  "outputs/hpc_E97_kern_rerun/kernels.csv": "33906de2ae4a9af11e4f6b9bc65667fa476e328654af8fa05889550e82a91127",
+  "outputs/hpc_E97_kern_rerun/params_kernels.json": "e549f97ea35bb911fb028d87bba3bd4abafa7a458c66fa7fc7d8c5993c5e176a"
  },
  "frozen_at": {
   "hpc_E97_kern_a": "2026-11-29T10:24:45Z",
   "hpc_E97_kern_b": "2026-11-29T10:24:45Z",
-  "hpc_E97_kern_c": "2026-11-29T10:24:46Z"
+  "hpc_E97_kern_c": "2026-11-29T10:24:46Z",
+  "hpc_E97_kern_rerun": "2026-11-30T18:32:24Z"
  },
  "frozen_commit": {
   "hpc_E97_kern_a": "2d3358214dd7d29ad697012f8306685d0734ef70",
   "hpc_E97_kern_b": "2d3358214dd7d29ad697012f8306685d0734ef70",
-  "hpc_E97_kern_c": "2d3358214dd7d29ad697012f8306685d0734ef70"
+  "hpc_E97_kern_c": "2d3358214dd7d29ad697012f8306685d0734ef70",
+  "hpc_E97_kern_rerun": "8f6d7115368a47ba3baafbe9eaa9be5dbbad038d"
  },
  "frozen_run_commits": {
   "hpc_E97_kern_a": [
@@ -55,6 +59,9 @@
   ],
   "hpc_E97_kern_c": [
    "f357f84"
+  ],
+  "hpc_E97_kern_rerun": [
+   "92a0903"
   ]
  },
  "amendment_A1_2026-11-30": "Written BEFORE the rerun. E97's outputs were read on 29 Nov 2026: 34 of 480 pair/pair0 cells FAILED ('every checkpoint lost mass': dataset 4 all 24 pair cells, dataset 2 6, dataset 3 2, dataset 8 pair 1 + pair0 1), so G3 and G2 failed and P1-P4 stand for nothing. Cause (diagnosed 29-30 Nov): for a strongly second-order fit (dataset 4 reaches phi = (1.58, -0.79)) some (a_{t-1}, a_{t-2}) have a predicted mean far outside the +-14 grid, the transition mass on the grid is 0, log_k2's normaliser is log 0 and NaN spreads through EM by iteration 3. Fix: markov_score.ar2_kernel.Ar2MixtureKernel.log_k2 gives such unreachable rows the uniform density and uses a log-domain normaliser where exp(lk) is subnormal; finite rows are computed as before (tests/test_ar2_kernel.py, test_log_k2_is_finite_when_the_mean_leaves_the_grid; dataset 4 seed 0 n = 16 stays finite to 25 iterations). Nothing else changes: same seeds, RNG tags, ladder, grid, gates and predictions. ONLY the 34 failed cells are rerun (list: experiments/e97_rerun_cells.txt, driver setting rerun=true) into outputs hpc_E97_kern_rerun; the reader picks them up unchanged (glob hpc_E97_kern_*, last row per cell wins, failed rows dropped). The 446 cells that succeeded are NOT rerun: the fix does not touch finite rows, so they stand. The 34 reruns are chosen by failure, not by outcome, and the predictions keep their wording. The 'FAILED' count the reader prints keeps counting the original failures (history)."
