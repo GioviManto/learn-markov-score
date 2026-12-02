@@ -27,7 +27,59 @@
  "budget_rule": "The ladders above; nothing is extended after the read. If the timing pilot shows the cells do not fit the partitions, the ladders or sizes are cut before deployment and an amendment says so.",
  "resources": "Bocconi HPC. Kernels and references on CPU (compute partition, 16 CPUs per job); networks on a GPU if the queue allows, else CPU, decided by the timing pilot and recorded in an amendment.",
  "provenance_note": "Registered on 1 Dec 2026 at the user's request (30 Nov: 'explain video diffusion ... find a way to use our architecture to generate images and videos that are first order markov chains ... compare standard diffusion with U-Net vs ours vs transformers'; 'we probably need to find some first order markov real examples to show in the paper'; 'try all of those three'; 1 Dec: 'go ahead with E106'), before any E106 code. NOT blind. Exploratory laptop pilots preceded it (30 Nov, scripts in the main repo's experiments/exploratory/, untracked): on a grid version of the synth chain (states on the 32^2 grid, seed 0) ours reached 1.002 x Bayes at n = 256 against U-Net 1.41 and an absolute-position transformer 1.06, and that transformer rose to 4.4 x Bayes on clips three times the training length; on the hairpin (seed 0, n = 64, d = 16) ours_noise 0.900 x lmmse, ours 0.913, transformer 0.945, U-Net 1.167. The predictions were proposed to the user after those pilots. The datasets were chosen by data-only screens (30 Nov): a conditional-mutual-information Markov test against a first-order surrogate (hairpin 0.04-0.056 nats/step at 10 bins, not first order as recorded, E98's chain plus white noise; alanine 0.045 at 6 bins against 0.033-0.042 for an exact first-order 2-D chain of the same size; colloid 0.002-0.009, lag-2 partial autocorrelation 0.06 at the 0.32 s step, excess kurtosis 1.1) and the lag-one correlation (steps chosen near E03's 0.85-0.9). The synth chain is continuous here (the pilot's was on the grid), so the kernel grid is not the truth's grid. The transformer is split into tfm_rel (the paper's arm, length-agnostic by design) and tfm_abs (the pilot's positional code) so that P2 tests the property the pilot saw without misattributing it to the paper's transformer. Alanine is a molecular-dynamics simulation, not an experiment.",
- "status": "AMENDED A1 2026-12-01 (resources, before deployment); REGISTERED 2026-12-01 (before any E106 code)",
+ "status": "FROZEN hpc_E106_prep 2026-12-02T15:34:17Z; AMENDED A1 2026-12-01 (resources, before deployment); REGISTERED 2026-12-01 (before any E106 code)",
  "registered": "2026-12-01",
- "amendment_A1_2026-12-01": "Resources, before deployment (no E106 output exists). Laptop timings, one thread: 2-D kernel clean ML 0.80 s/step (4000 steps ~55 min) + BP ~3 min per cell; 1-D clean ML 0.044 s/step, hidden-chain marginal ML 0.35 s/step (~23 min); U-Net (base 32, 744k parameters) 0.63-0.67 s/step on the CPU (32k steps ~6 h per cell, ~900 CPU-hours over 152 cells, so it runs on a GPU); transformers (18k parameters) 11 ms/step (~6 min per cell). Jobs (one output directory each): e106-prep (check, oracle, ref; medium_cpu), e106-kern-1d (hairpin, colloid; medium_cpu), e106-kern-2d (synth, alanine; defq), e106-tfm (tfm_rel, tfm_abs, all datasets; defq), e106-unet-a (synth, alanine) and e106-unet-b (hairpin, colloid) on gpunew with one H100 and 8 workers sharing it. compute is avoided because nine E99 jobs (3-day limits) queue there. Nothing in the design, sizes, ladders or predictions changes. Also recorded before any output: with the coarse quick-run grid the synth lmmse is only about 2% above the oracle, i.e. the registered synth chain is close to Gaussian in its posterior means; it tests sample efficiency and length, not non-Gaussian structure. The design is not changed."
+ "amendment_A1_2026-12-01": "Resources, before deployment (no E106 output exists). Laptop timings, one thread: 2-D kernel clean ML 0.80 s/step (4000 steps ~55 min) + BP ~3 min per cell; 1-D clean ML 0.044 s/step, hidden-chain marginal ML 0.35 s/step (~23 min); U-Net (base 32, 744k parameters) 0.63-0.67 s/step on the CPU (32k steps ~6 h per cell, ~900 CPU-hours over 152 cells, so it runs on a GPU); transformers (18k parameters) 11 ms/step (~6 min per cell). Jobs (one output directory each): e106-prep (check, oracle, ref; medium_cpu), e106-kern-1d (hairpin, colloid; medium_cpu), e106-kern-2d (synth, alanine; defq), e106-tfm (tfm_rel, tfm_abs, all datasets; defq), e106-unet-a (synth, alanine) and e106-unet-b (hairpin, colloid) on gpunew with one H100 and 8 workers sharing it. compute is avoided because nine E99 jobs (3-day limits) queue there. Nothing in the design, sizes, ladders or predictions changes. Also recorded before any output: with the coarse quick-run grid the synth lmmse is only about 2% above the oracle, i.e. the registered synth chain is close to Gaussian in its posterior means; it tests sample efficiency and length, not non-Gaussian structure. The design is not changed.",
+ "frozen_outputs": {
+  "outputs/hpc_E106_prep/check.csv": "e16ad0fe5dee4d79d7e551807860c88b7a1b2a037131f60bd241d41d387dea18",
+  "outputs/hpc_E106_prep/oracle.csv": "c37153e2bd1dffd13e97e94feef9be8d63df35165bb70a1924dc35c3751a5fee",
+  "outputs/hpc_E106_prep/ref.csv": "54f5186abfe419f79e7a62dbc582cb29eb12018444f96eb277ab7a25111983d2",
+  "outputs/hpc_E106_prep/params_check_oracle_ref.json": "c84d5a3f0603e169bf91820c95c66b045d188f2384927b39b521d86fde0b8a27",
+  "outputs/hpc_E106_kern_1d/kernels.csv": "b52e26343d3d11b2abb2a8dfd932791518ed1c4bcf0dadd4a39f3e1f3d777964",
+  "outputs/hpc_E106_kern_1d/params_kernels.json": "ec1ab7cb5a1c5778ef7ae2213d54dd903d2f6123f409f77494f1c9fd30e9d535",
+  "outputs/hpc_E106_kern_2d/kernels.csv": "2aa6c658ef7a23fccdb65f4eb96a1a072f8d9d25c3aee9a06ebb5108b72c163b",
+  "outputs/hpc_E106_kern_2d/params_kernels.json": "e858a8b6a50d0c8fa66b94004d55e6417ef78249959f663da3ad1574149cc5d0",
+  "outputs/hpc_E106_tfm/nets.csv": "dccd06d7423831bac16e402c43254cc6f9103a0006f2a1bb575e0e1e4507461b",
+  "outputs/hpc_E106_tfm/params_nets.json": "63f37ed4c10d448e2353f7991b9e77a319f25f9c9c14047eb1df0fa9b65479c2",
+  "outputs/hpc_E106_unet_a/nets.csv": "e8806806cbea3d5aecd90668fafa7d6bc250333ca32b4846af066c6646d721d4",
+  "outputs/hpc_E106_unet_a/params_nets.json": "8446a0660098772b0b9c6e5662d0b4590db6bcbbf3fe7a85cbee97aedf4f14aa",
+  "outputs/hpc_E106_unet_b/nets.csv": "b346d18967d1af12f2afb4209af78c6f770838745712c5d3132822b820136c37",
+  "outputs/hpc_E106_unet_b/params_nets.json": "39ece183493d76eed34b2d0e79aa7c9050c71291972e8baa7a9ca99a8929ab91"
+ },
+ "frozen_at": {
+  "hpc_E106_prep": "2026-12-02T15:34:17Z",
+  "hpc_E106_kern_1d": "2026-12-02T15:34:17Z",
+  "hpc_E106_kern_2d": "2026-12-02T15:34:17Z",
+  "hpc_E106_tfm": "2026-12-02T15:34:17Z",
+  "hpc_E106_unet_a": "2026-12-02T15:34:17Z",
+  "hpc_E106_unet_b": "2026-12-02T15:34:17Z"
+ },
+ "frozen_commit": {
+  "hpc_E106_prep": "3f972f5ebacb64f25bb207b40216f7671490c05d",
+  "hpc_E106_kern_1d": "3f972f5ebacb64f25bb207b40216f7671490c05d",
+  "hpc_E106_kern_2d": "3f972f5ebacb64f25bb207b40216f7671490c05d",
+  "hpc_E106_tfm": "3f972f5ebacb64f25bb207b40216f7671490c05d",
+  "hpc_E106_unet_a": "3f972f5ebacb64f25bb207b40216f7671490c05d",
+  "hpc_E106_unet_b": "3f972f5ebacb64f25bb207b40216f7671490c05d"
+ },
+ "frozen_run_commits": {
+  "hpc_E106_prep": [
+   "3f972f5"
+  ],
+  "hpc_E106_kern_1d": [
+   "3f972f5"
+  ],
+  "hpc_E106_kern_2d": [
+   "3f972f5"
+  ],
+  "hpc_E106_tfm": [
+   "3f972f5"
+  ],
+  "hpc_E106_unet_a": [
+   "3f972f5"
+  ],
+  "hpc_E106_unet_b": [
+   "3f972f5"
+  ]
+ }
 }
