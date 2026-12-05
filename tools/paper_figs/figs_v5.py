@@ -1334,6 +1334,185 @@ def fig_summary_v6(ctx) -> None:
     ctx.save(fig, "fig_summary_v6")
 
 
-NAMES = ("fig_summary_v5", "fig_summary_v6", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_length_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+# ============================================================================== summary v7 (5 Dec 2026) ==
+# Panel (b) redrawn at twice the size: the same noisy sequence goes into a network (trained on the DSM loss) or into BP,
+# whose forward and backward messages use the kernel K, learned by EM from the posterior of neighbouring pairs. Two rows:
+# (a) data and noise | (b) the two denoisers; (c) DSM loss against n | (d) against parameter updates.
+
+def _loop_diagram_v7(ax, C, kern_img, G, k, x_thumb) -> None:
+    from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
+    ink, blue, grey = C["ink"], C["nk"], "#d9d9d9"
+    ax.set_xlim(0, 22); ax.set_ylim(0, 12.0); ax.set_aspect("equal"); ax.axis("off")
+
+    def box(xc, yc, w, h, txt=None, fc="white", ec=ink, lw=0.9, fs=8, r=0.35):
+        ax.add_patch(FancyBboxPatch((xc - w / 2, yc - h / 2), w, h, boxstyle=f"round,pad=0.0,rounding_size={r}",
+                                    fc=fc, ec=ec, lw=lw, zorder=2))
+        if txt:
+            ax.text(xc, yc, txt, ha="center", va="center", fontsize=fs, zorder=3)
+
+    def arrow(p, q, rad=0.0, col=ink, lw=0.9, ms=7, ls="-"):
+        ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=ms, lw=lw, color=col, zorder=4,
+                                     connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0, linestyle=ls))
+
+    def thumb(xc, yc):
+        ins = ax.inset_axes([xc - 1.5, yc - 1.15, 3.0, 2.3], transform=ax.transData, zorder=3)
+        ins.plot(k, x_thumb, color=ink, lw=0.6, marker="o", ms=1.0)
+        ins.set_xlim(0.3, len(k) + 0.7); ins.set_ylim(-3.2, 3.2)
+        ins.set_xticks([]); ins.set_yticks([]); ins.set_xticks([], minor=True); ins.set_yticks([], minor=True)
+        for sp in ins.spines.values():
+            sp.set_linewidth(0.6)
+        ax.text(xc, yc + 1.3, r"$\mathbf{x}$", ha="center", va="bottom", fontsize=8)
+
+    xin, xl, xr, xout = 1.6, 4.4, 16.6, 20.1          # input, box left/right edges, output
+    # ---- top lane: a network trained on the DSM loss ----------------------------------------------------------
+    yt = 8.4
+    ax.text(0.0, 11.65, "standard denoiser", ha="left", va="center", fontsize=7.5, style="italic")
+    thumb(xin, yt)
+    box((xl + xr) / 2, yt, xr - xl, 2.9)
+    layers = (4, 5, 5, 4)                              # a small fully connected network
+    xs_l = np.linspace(xl + 1.6, xr - 1.6, len(layers))
+    pts = [[(xx, yt + (j - (n - 1) / 2) * 0.58) for j in range(n)] for xx, n in zip(xs_l, layers)]
+    for A, B in zip(pts[:-1], pts[1:]):
+        for p_ in A:
+            for q_ in B:
+                ax.plot([p_[0], q_[0]], [p_[1], q_[1]], color="#b5b5b5", lw=0.3, zorder=2.5)
+    for L in pts:
+        for p_ in L:
+            ax.add_patch(Circle(p_, 0.17, fc="white", ec=ink, lw=0.5, zorder=3))
+    box(xout, yt, 2.6, 1.7, r"$\widehat{\mathbf{S}}_t$")
+    arrow((xin + 1.7, yt), (xl, yt)); arrow((xr, yt), (xout - 1.3, yt))
+    arrow((xout, yt + 0.85), ((xl + xr) / 2 + 1.0, yt + 1.45), rad=0.38, lw=0.9)
+    ax.text((xl + xr) / 2 + 3.2, 11.65, r"$L_{\rm DSM}$", ha="center", va="center", fontsize=8)
+
+    # ---- bottom lane: BP with the kernel K inside, learned by EM -----------------------------------------------
+    yb, hb = 3.45, 4.9
+    ax.text(0.0, 6.45, "kernel inside BP", ha="left", va="center", fontsize=7.5, style="italic")
+    thumb(xin, yb)
+    box((xl + xr) / 2, yb, xr - xl, hb, ec=blue, lw=1.2)
+    ax.text(xr - 0.45, yb + hb / 2 - 0.45, "BP", ha="right", va="center", fontsize=8, color=blue, zorder=3)
+    # the learned kernel, a heat map
+    kx, ky, ks = xl + 0.55, yb - 1.5, 3.0
+    ins = ax.inset_axes([kx, ky, ks, ks], transform=ax.transData, zorder=3)
+    ins.imshow(kern_img, origin="lower", extent=(G[0], G[-1], G[0], G[-1]), cmap="Blues", aspect="auto",
+               interpolation="nearest", vmin=0, vmax=1)
+    ins.set_xticks([]); ins.set_yticks([]); ins.set_xticks([], minor=True); ins.set_yticks([], minor=True)
+    for sp in ins.spines.values():
+        sp.set_linewidth(0.6)
+    ax.text(kx + ks / 2, ky + ks + 0.15, r"$K$", ha="center", va="bottom", fontsize=8, zorder=3)
+    # the chain and its messages
+    cx = [9.9, 12.55, 15.2]
+    cy = yb - 0.15
+    for xx, lab in zip(cx, (r"$a_{k-1}$", r"$a_k$", r"$a_{k+1}$")):
+        ax.add_patch(Circle((xx, cy), 0.78, fc="white", ec=ink, lw=0.8, zorder=3))
+        ax.text(xx, cy, lab, ha="center", va="center", fontsize=6, zorder=4)
+    for xa, xb in zip(cx[:-1], cx[1:]):
+        xm = (xa + xb) / 2
+        ax.plot([xa + 0.78, xb - 0.78], [cy, cy], color=ink, lw=0.7, zorder=2)
+        ax.add_patch(Rectangle((xm - 0.22, cy - 0.22), 0.44, 0.44, fc=ink, zorder=3))
+        arrow((xa + 0.2, cy + 0.95), (xb - 0.2, cy + 0.95), rad=-0.35, col=ink, lw=0.8, ms=6)
+        arrow((xb - 0.2, cy - 0.95), (xa + 0.2, cy - 0.95), rad=-0.35, col=ink, lw=0.8, ms=6)
+    ax.text(cx[0] + 1.2, cy + 1.95, r"$f$", ha="center", va="center", fontsize=7.5)
+    ax.text(cx[0] + 1.2, cy - 1.95, r"$b$", ha="center", va="center", fontsize=7.5)
+    arrow((kx + ks, cy), (cx[0] - 0.82, cy), col=blue, lw=0.9, ms=6)            # K enters the messages
+    box(xout, yb, 2.6, 1.7, r"$\widehat{\mathbf{S}}_t$")
+    arrow((xin + 1.7, yb), (xl, yb)); arrow((xr, yb), (xout - 1.3, yb))
+    # EM: pair posteriors of the chain go back to K
+    arrow((cx[1], yb - hb / 2 - 0.02), (kx + ks / 2, yb - hb / 2 - 0.02), rad=-0.30, col=blue, lw=1.0)
+    ax.text((cx[1] + kx + ks / 2) / 2, 0.05, "EM", ha="center", va="top", fontsize=8, color=blue)
+
+
+def fig_summary_v7(ctx) -> None:
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import FancyArrowPatch
+    C = v2._c(ctx)
+    blue = C["nk"]
+    kern, c, e58 = _learned_field_kernel(ctx)
+    grid = c["grid"]
+    a, xi = _summary_example(kern, c, e58)
+    d_sites = len(a)
+    k = np.arange(1, d_sites + 1)
+
+    fig = ctx.plt.figure(figsize=(ctx.W["full"], 4.55))
+    top = fig.add_gridspec(1, 2, width_ratios=[2.15, 4.6], wspace=0.04, left=0.012, right=0.995, bottom=0.535, top=0.945)
+    bot = fig.add_gridspec(1, 3, width_ratios=[1.0, 0.36, 1.0], wspace=0.0, left=0.075, right=0.995, bottom=0.075,
+                           top=0.43)
+
+    # (a) the chain and its noising
+    ga = top[0].subgridspec(2, 1, height_ratios=[1.0, 0.8], hspace=0.22)
+    axg = fig.add_subplot(ga[0])
+    _factor_graph_v6(axg, C)
+    axg.set_title("(a) data and noise", loc="left", fontsize=9)
+    gr = ga[1].subgridspec(1, 3, width_ratios=[1.0, 0.30, 1.0], wspace=0.0)
+    for col, t in ((0, 0.0), (2, T_FINAL)):
+        ax = fig.add_subplot(gr[col])
+        x = np.exp(-t) * a + np.sqrt(1.0 - np.exp(-2.0 * t)) * xi
+        ax.plot(k, x, color=C["ink"], lw=0.7, marker="o", ms=1.2)
+        ax.set_xlim(0.3, d_sites + 0.7); ax.set_ylim(-3.0, 3.0)
+        ax.set_xticks([]); ax.set_yticks([]); ax.set_xticks([], minor=True); ax.set_yticks([], minor=True)
+        ax.set_xlabel(rf"$t/T={t / T_FINAL:g}$", labelpad=2, fontsize=8)
+    axr = fig.add_subplot(gr[1]); axr.axis("off"); axr.set_xlim(0, 1); axr.set_ylim(0, 1)
+    axr.add_patch(FancyArrowPatch((0.12, 0.5), (0.88, 0.5), arrowstyle="-|>", mutation_scale=7, lw=0.9,
+                                  color=C["ink"]))
+
+    # (b) the two denoisers, large
+    lk = kern.log_transition_matrix(grid)
+    sel = np.abs(grid) <= 2.6
+    G = grid[sel]
+    img = np.exp(lk[np.ix_(sel, sel)])
+    img = img / img.max(axis=0, keepdims=True)
+    t_thumb = 0.3 * T_FINAL
+    x_thumb = np.exp(-t_thumb) * a + np.sqrt(1.0 - np.exp(-2.0 * t_thumb)) * xi
+    axb = fig.add_subplot(top[1])
+    _loop_diagram_v7(axb, C, img, G, k, x_thumb)
+    axb.set_title("(b) two denoisers", loc="left", fontsize=9)
+
+    # (c) and (d): as in v6
+    axd = fig.add_subplot(bot[0])
+    fld = _e93_field_series(ctx)
+    bayes = float(fld["bayes"].median())
+    lin = float(fld["lin"].median())
+    series = (("mlp", "global MLP", "o", C["mlp"]), ("transformer", "transformer", "<", GREYS[0]),
+              ("cnn", "window CNN", "^", C["cnn"]), ("nk", "neural kernel (EM)", "p", blue))
+    axd.axhline(bayes, color=C["ink"], lw=0.9, ls="-")
+    axd.axhline(bayes + lin, color=C["ink"], lw=0.9, ls="--")
+    for key, lab, m, col in series:
+        s_ = fld[key]
+        axd.semilogx(s_.index, bayes + s_.values, marker=m, ls="-", color=col, lw=1.0, ms=3.6, mfc=col, mec=col)
+    v2._log2_n(ctx, axd, [32, 512, 8192])
+    axd.set_xlim(22, 48000)
+    axd.set_ylim(bayes - 0.0025, bayes + 0.0305)
+    ticks = [v for v in (0.26, 0.27, 0.28, 0.29, 0.30) if bayes - 0.0025 < v < bayes + 0.0305]
+    axd.set_yticks(ticks); axd.set_yticklabels([f"{v:g}" for v in ticks])
+    axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
+    axd.set_ylabel("DSM loss", labelpad=1)
+    axd.text(40000, bayes - 0.0004, "Bayes", fontsize=7, va="top", ha="right")
+    axd.text(24, bayes + lin + 0.0006, "best linear", fontsize=6.5, va="bottom", ha="left")
+    axd.set_title(r"(c) Allen–Cahn, $\Theta=0.3$", loc="left", fontsize=9)
+    hd = [Line2D([], [], color=col, marker=m, ls="-", lw=1.0, ms=3.6, mfc=col, mec=col, label=lab)
+          for key, lab, m, col in series]
+    axd.legend(handles=hd, loc="center right", frameon=False, fontsize=6.5, handlelength=1.8, borderaxespad=0.2,
+               labelspacing=0.2, bbox_to_anchor=(1.0, 0.56))
+
+    axs = fig.add_subplot(bot[2])
+    d94 = _e94(ctx)
+    by_arm = {a_[0]: a_ for a_ in E94_ARMS}
+    for arm, lab, m, ck in V6_ARMS:
+        _, _, _, _, _, _, ladder, scale, _ = by_arm[arm]
+        col = GREYS[0] if ck is None else C[ck]
+        err = _e94_ladder(d94, arm, ladder)
+        axs.loglog(np.array(ladder, float) * scale, err, marker=m, ls="-", color=col, lw=1.0, ms=3.6, mfc=col,
+                   mec=col)
+    axs.set_ylim(1e-4, 0.12)
+    pow10_y(axs, -4, -1)
+    axs.set_xlim(60, 5e4)
+    axs.set_xlabel("parameter updates", labelpad=1)
+    axs.set_ylabel(r"DSM loss $-$ Bayes", labelpad=1)
+    axs.set_title(rf"(d) Laplace chain, ${ctx.NSYM}=2048$", loc="left", fontsize=9)
+
+    ctx.save(fig, "fig_summary_v7")
+
+
+
+NAMES = ("fig_summary_v5", "fig_summary_v6", "fig_summary_v7", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_length_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen", "fig_steps_dsm", "fig_wall_dsm")
