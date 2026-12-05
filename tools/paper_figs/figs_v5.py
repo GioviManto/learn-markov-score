@@ -1197,6 +1197,32 @@ def _factor_graph_v6(ax, C) -> None:
     ax.text(xs[0] + 0.45, (yo + yh) / 2, r"$\ell_t$", ha="left", va="center", fontsize=8)
 
 
+def _factor_graph_v8(ax, C) -> None:
+    """v6's factor graph with one more site shown (a_1, a_2, a_3, ..., a_d), for the wider panel (a) of v8."""
+    from matplotlib.patches import Circle, Rectangle
+    xs = (1.2, 4.3, 7.4, 11.9)
+    ax.set_xlim(0, 13.1); ax.set_ylim(0.0, 6.4); ax.set_aspect("equal"); ax.axis("off")
+    r, sq, yh, yo = 1.0, 0.5, 4.6, 1.1
+    ink = C["ink"]
+    names = (("1", "1"), ("2", "2"), ("3", "3"), ("d", "d"))
+    for x, (i, j) in zip(xs, names):
+        ax.plot([x, x], [yo + r, yh - r], color=ink, lw=0.8, zorder=1)
+        ax.add_patch(Rectangle((x - sq / 2, (yo + yh) / 2 - sq / 2), sq, sq, fc=ink, zorder=2))
+        ax.add_patch(Circle((x, yh), r, fc="white", ec=ink, lw=0.9, zorder=3))
+        ax.add_patch(Circle((x, yo), r, fc="#d9d9d9", ec=ink, lw=0.9, zorder=3))
+        ax.text(x, yh, rf"$a_{i}$", ha="center", va="center", fontsize=8, zorder=4)
+        ax.text(x, yo, rf"$x_{j}$", ha="center", va="center", fontsize=8, zorder=4)
+    for xa, xb in zip(xs[:2], xs[1:3]):                       # kernel factors between the shown neighbours
+        xm = (xa + xb) / 2
+        ax.plot([xa + r, xb - r], [yh, yh], color=ink, lw=0.8, zorder=1)
+        ax.add_patch(Rectangle((xm - sq / 2, yh - sq / 2), sq, sq, fc=ink, zorder=2))
+    ax.plot([xs[2] + r, xs[2] + r + 0.5], [yh, yh], color=ink, lw=0.8, zorder=1)
+    ax.plot([xs[3] - r - 0.5, xs[3] - r], [yh, yh], color=ink, lw=0.8, zorder=1)
+    ax.text((xs[2] + xs[3]) / 2, yh - 0.05, r"$\cdots$", ha="center", va="center", fontsize=9)
+    ax.text((xs[0] + xs[1]) / 2, yh + 0.55, r"$K$", ha="center", va="bottom", fontsize=8)
+    ax.text(xs[0] + 0.45, (yo + yh) / 2, r"$\ell_t$", ha="left", va="center", fontsize=8)
+
+
 def _loop_diagram_v6(ax, C, kern_img, G) -> None:
     """Panel (b): top, a standard denoiser (a network maps x to the score, trained on the DSM loss); bottom, BP maps x to
     the score with the kernel inside it, and only the kernel is learned (by EM)."""
@@ -1553,7 +1579,7 @@ def fig_summary_v8(ctx) -> None:
     # (a): the factor graph centred over two wider thumbnails
     th = 0.68 / H                                             # thumbnail height
     axg = fig.add_axes([ca0, y0 + th + 0.17 / H, ca1 - ca0, y1 - y0 - th - 0.17 / H], anchor="N")
-    _factor_graph_v6(axg, C)
+    _factor_graph_v8(axg, C)
     gap = 0.30 / ctx.W["full"]                                # room for the arrow between the thumbnails
     tw = (ca1 - ca0 - gap) / 2
     for x0, t in ((ca0, 0.0), (ca1 - tw, T_FINAL)):
