@@ -97,8 +97,51 @@
  "seeds": "0-7",
  "budget_rule": "Part A: the cells as named, nothing extended after the read. Part B: if the timing pilot shows a nk3 cell above 6 h on the 31-point grid, the n = 2048 cells are dropped by an amendment before deployment.",
  "registered": "2026-12-01",
- "status": "PART A SUBMITTED 2026-12-01 (deploy dd4f2f6-20261201T175941Z); REGISTERED 2026-12-01 (before the part A script; part B has no code)",
+ "status": "FROZEN hpc_E107_check 2026-12-05T15:40:09Z; PART A SUBMITTED 2026-12-01 (deploy dd4f2f6-20261201T175941Z); REGISTERED 2026-12-01 (before the part A script; part B has no code)",
  "resources": "Bocconi HPC, CPU only; cluster lnode01.",
  "provenance_note": "Registered 1 Dec 2026 at the user's request ('yes register E106 and submit'), after E105 was frozen and read (nk1 and nk2 on their order floors; window CNN ~ order-2/3). Numbered E107 because the 30 Nov exploratory session proposed an E106 (real chains and video pilot, not registered). NOT blind w.r.t. E105/E83: the radius-4 window numbers at n = 512-8192 are known (P3 and P4 are chosen against them: window r = 4 at H = 0.9 is 0.139, at H = 0.3 is 0.067); radii 1, 2, 8, 16 have not been run. The calibration is closed form only.",
- "post_submission_note_2026-12-01": "Quick pass on the laptop (radii 1, 2; 4 cells ok; radius 8 and 16 networks build at d = 32: 6017 and 7041 parameters). Part A jobs (compute, 16 CPUs, 6 h, 64G): check 803406 (radius 4, n = 2048, H = 0.8, seeds 0-1: G2), r16 803409, r8 803410, r2 803413, r1 803415, 144 cells each (6 H x 8 seeds x 3 n), output dirs E107_{check,r16,r8,r2,r1}; env hpc/.deploy_dd4f2f6.env. Deployed from the clean temporary worktree msd-e105-deploy. Part B (nk3) is NOT coded and NOT submitted: it needs a three-lag state BP (31^3 states) with a test, a grid check (G4) and a timing pilot, then an amendment here. Nothing of E107's outputs has been seen."
+ "post_submission_note_2026-12-01": "Quick pass on the laptop (radii 1, 2; 4 cells ok; radius 8 and 16 networks build at d = 32: 6017 and 7041 parameters). Part A jobs (compute, 16 CPUs, 6 h, 64G): check 803406 (radius 4, n = 2048, H = 0.8, seeds 0-1: G2), r16 803409, r8 803410, r2 803413, r1 803415, 144 cells each (6 H x 8 seeds x 3 n), output dirs E107_{check,r16,r8,r2,r1}; env hpc/.deploy_dd4f2f6.env. Deployed from the clean temporary worktree msd-e105-deploy. Part B (nk3) is NOT coded and NOT submitted: it needs a three-lag state BP (31^3 states) with a test, a grid check (G4) and a timing pilot, then an amendment here. Nothing of E107's outputs has been seen.",
+ "frozen_outputs": {
+  "outputs/hpc_E107_check/arms.csv": "78d3af841e671d443be98b6a20edf9897f4410f2cec0d7314a980d2c10ce29b1",
+  "outputs/hpc_E107_check/params_radius.json": "0281a00a59a777a149f2d2cb3614f04c2556c5fe79dd1e1101d96bf053fe1e72",
+  "outputs/hpc_E107_r16/arms.csv": "74fd1a555ee230325bc2cf82651178d0845ea0790b8c1ad1de97947326ad0ca4",
+  "outputs/hpc_E107_r16/params_radius.json": "1f2a4739670acff155e353efd4a3b87ebe621101c38175fcb7082c79e648c4e2",
+  "outputs/hpc_E107_r8/arms.csv": "8598dbdb0ad0a5fb6f72527c5255d140bf827dc96b22c40d03e5e584f196b0b5",
+  "outputs/hpc_E107_r8/params_radius.json": "ed10950b2edce12ccd30cab918a792023bfe00e7e6aecde6d54a1e037042a71b",
+  "outputs/hpc_E107_r2/arms.csv": "5e46819de2bf03a29efe61be34c3b830c8ee9f184d1a8551a3fbb90aea638a0a",
+  "outputs/hpc_E107_r2/params_radius.json": "f279c4b1081dd7381eba8d8fd1ec380d9639ea895f606a3940088e5c150c7861",
+  "outputs/hpc_E107_r1/arms.csv": "5608a2afbdf2d218a66cebf654d9f4bfc6721df64241b26d29aff88c76548048",
+  "outputs/hpc_E107_r1/params_radius.json": "063930af0ffe2c5abc122ea076562152e24b6b33502bedd7b651e3f157315cb8"
+ },
+ "frozen_at": {
+  "hpc_E107_check": "2026-12-05T15:40:09Z",
+  "hpc_E107_r16": "2026-12-05T15:40:09Z",
+  "hpc_E107_r8": "2026-12-05T15:40:10Z",
+  "hpc_E107_r2": "2026-12-05T15:40:10Z",
+  "hpc_E107_r1": "2026-12-05T15:40:10Z"
+ },
+ "frozen_commit": {
+  "hpc_E107_check": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E107_r16": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E107_r8": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E107_r2": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E107_r1": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5"
+ },
+ "frozen_run_commits": {
+  "hpc_E107_check": [
+   "dd4f2f6"
+  ],
+  "hpc_E107_r16": [
+   "dd4f2f6"
+  ],
+  "hpc_E107_r8": [
+   "dd4f2f6"
+  ],
+  "hpc_E107_r2": [
+   "dd4f2f6"
+  ],
+  "hpc_E107_r1": [
+   "dd4f2f6"
+  ]
+ }
 }
