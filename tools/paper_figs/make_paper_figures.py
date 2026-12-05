@@ -684,6 +684,18 @@ def _v5(name: str):
 
 ALL.update({n: _v5(n) for n in figs_v5.NAMES})
 
+import figs_app  # noqa: E402  the applications figure (5 Dec 2026): data on top, the learned kernel below
+
+
+def _app(name: str):
+    def run() -> None:
+        getattr(figs_app, name)(sys.modules[__name__])
+    run.__name__ = name
+    return run
+
+
+ALL.update({n: _app(n) for n in figs_app.NAMES})
+
 
 def main() -> int:
     global OUT, FONT
