@@ -23,6 +23,7 @@
  "budget_rule": "E03's recipe and E83's ladder as stated; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, one job of 16 CPUs, 48 cells (6 H x 8 seeds), about 1 h wall.",
  "provenance_note": "Registered on 6 Dec 2026 after the user, reading Section 4.4 of the paper, asked 'In figure 7 why we do not have a transformer?' and then 'yes run the transformer for figure 7'. Registered before any E108 code and before any E108 number was computed. The E83 and E89 numbers of the other arms were known (they are in the paper's Figure 7).",
- "status": "REGISTERED 2026-12-06 (before any E108 code)",
- "registered": "2026-12-06"
+ "status": "REGISTERED 2026-12-06 (before any E108 code); code and reader written 6 Dec",
+ "registered": "2026-12-06",
+ "seen_before_run_2026-12-06": "Before submission only these were seen: the --quick smoke run (n = 32, 32 validation and test chains, seed 0, H in (0.5, 0.8), ladder 100/200 steps: every cell ran); a laptop regeneration of E83's test bundles at (H, seed) = (0.3, 0), (0.9, 7), (0.6, 3), whose floor1 sq_err and sq_ref match E83's cluster rows to 1.2e-14 relative (the laptop's bundle hashes differ only by BLAS round-off; the cluster reproduced E83's hashes exactly in E105, 48/48, so G1 is checked on the cluster rows); and a dry run of read_e108.py on E83's window rows relabelled 'transformer' (G1 and G2 pass, G2 worst 1.6e-13). No E108 number was seen and no prediction changed."
 }

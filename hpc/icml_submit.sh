@@ -438,6 +438,8 @@ cmd_for() {
     e107-r2)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"2\"' --output-dir {OUT}/E107_r2";;
     e107-r1)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"1\"' --output-dir {OUT}/E107_r1";;
     e107-check)  echo "e107_order_ladder.py --only radius --set 'radii=(4,)' --set 'sizes_a=(2048,)' --set 'hurst=(0.8,)' --set 'seeds=(0, 1)' --output-dir {OUT}/E107_check";;
+    # E108 (6 Dec 2026; registry E108.json): E03's transformer on E83's fGn (Figure 7), 48 cells, one 16-CPU job.
+    e108)        echo "e108_fgn_transformer.py --only arms --output-dir {OUT}/E108";;
     e90)         echo "e86_em_large_n.py --only mixture,energy --set 'sizes=(8192,)' --set 'em_checkpoints=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800)' --set 'ladder=(10, 20, 40, 60, 80, 120, 160, 220, 300, 400, 600, 800, 1200, 1600, 2400, 3200, 4800, 7200)' --output-dir {OUT}/E90_n8192";;
     e91-r0)      echo "e58_clean_kernel.py --only kernels --set \"cells=('laplace', 'T0.3_h1_L32')\" --set \"kernel_arms=('energy_h16',)\" --set energy_fresh=True --set \"only_pairs_csv='outputs/E91_list/stalled.csv'\" --output-dir {OUT}/E91_r0";;
     # E92 (20 Nov 2026): memorization in generation, one job per data set.

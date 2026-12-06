@@ -181,6 +181,10 @@ _E107_DIRS = {f"hpc_E107_{k}": "arms.csv" for k in ("r16", "r8", "r2", "r1", "ch
 OUTPUT_DIRS["E107"] = "hpc_E107_r16"
 MAIN_CSV.update(_E107_DIRS)
 SCRIPTS.update({d: "e107_order_ladder.py" for d in _E107_DIRS})
+# E108 (6 Dec 2026): E03's transformer on E83's fGn, for the paper's Figure 7; one job, one directory.
+OUTPUT_DIRS["E108"] = "hpc_E108"
+MAIN_CSV["hpc_E108"] = "arms.csv"
+SCRIPTS["hpc_E108"] = "e108_fgn_transformer.py"
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}
