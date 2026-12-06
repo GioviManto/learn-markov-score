@@ -435,8 +435,6 @@ def fig_nonmarkov_dsm(ctx) -> None:
     for ax in axes:
         ax.set_xlabel(r"$\phi_2/\phi_1$")
         ax.axvline(0.0, color="#cfcfcf", lw=0.8, ls=":", zorder=1)
-        ax.grid(axis="y", which="major", color="#ebebeb", lw=0.6, zorder=0)
-        ax.set_axisbelow(True)
     a.set_ylabel("DSM loss")
     b.set_ylabel("DSM loss $-$ Bayes loss")
     a.set_title("(a)", loc="left"); b.set_title("(b)", loc="left")
@@ -792,8 +790,6 @@ def fig_nonmarkov_fgn_dsm(ctx) -> None:
             ("mlp", "global MLP", "D", C["mlp"], 3.5))
     fig, ax = ctx.figure(1, height=2.35)
     ax.axvline(0.5, color="#cfcfcf", lw=0.8, ls=":", zorder=1)
-    ax.grid(axis="y", which="major", color="#ebebeb", lw=0.6, zorder=0)
-    ax.set_axisbelow(True)
     for arm, lab, m, col, ms in arms:
         ax.semilogy(hs, [med("E83", arm, h) for h in hs], marker=m, color=col, lw=1.2, ms=ms, zorder=3)
     ax.set_xticks([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
@@ -1649,6 +1645,70 @@ def fig_summary_v8(ctx) -> None:
 
 
 
-NAMES = ("fig_summary_v5", "fig_summary_v6", "fig_summary_v7", "fig_summary_v8", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_length_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
+def fig_summary_v9(ctx) -> None:
+    """v8 with readable axes on the two sequences of (a) (the user, 6 Dec 2026: 'why no measure on the y axis'): shared
+    y axis with ticks -2, 0, 2 labelled $x_k$ on the left plot, site ticks 1, 16, 32 and 'site k' below both, and the
+    noise level t/T as a small title above each plot. The factor graph gives up the height."""
+    from matplotlib.patches import FancyArrowPatch
+    C = v2._c(ctx)
+    kern, c, e58 = _learned_field_kernel(ctx)
+    grid = c["grid"]
+    a, xi = _summary_example(kern, c, e58)
+    d_sites = len(a)
+    k = np.arange(1, d_sites + 1)
+
+    H = 4.55
+    fig = ctx.plt.figure(figsize=(ctx.W["full"], H))
+    bot = fig.add_gridspec(1, 3, width_ratios=[1.0, 0.36, 1.0], wspace=0.0, left=0.075, right=0.995, bottom=0.075,
+                           top=0.43)
+    axd, axs = fig.add_subplot(bot[0]), fig.add_subplot(bot[2])
+    _summary_cd(ctx, C, axd, axs)
+    (ca0, _), (ca1, _) = axd.get_position().get_points()
+    (cb0, _), (cb1, _) = axs.get_position().get_points()
+    y0, y1 = 0.535, 0.945
+
+    for x0, x1, title in ((ca0, ca1, "(a) data and noise"), (cb0, cb1, "(b) two denoisers")):
+        h = fig.add_axes([x0, y0, x1 - x0, y1 - y0]); h.axis("off")
+        h.set_title(title, loc="left", fontsize=9)
+
+    th = 0.56 / H                                             # plot height
+    yb = y0 + 0.17 / H                                        # raised: room for the site ticks and label below
+    top_pad = 0.30 / H                                        # room for the t/T titles above
+    axg = fig.add_axes([ca0, yb + th + top_pad, ca1 - ca0, y1 - (yb + th + top_pad)], anchor="N")
+    _factor_graph_v8(axg, C)
+    gap = 0.30 / ctx.W["full"]
+    tw = (ca1 - ca0 - gap) / 2
+    for i, (x0, t) in enumerate(((ca0, 0.0), (ca1 - tw, T_FINAL))):
+        ax = fig.add_axes([x0, yb, tw, th])
+        x = np.exp(-t) * a + np.sqrt(1.0 - np.exp(-2.0 * t)) * xi
+        ax.plot(k, x, color=C["ink"], lw=0.7, marker="o", ms=1.2)
+        ax.set_xlim(0.3, d_sites + 0.7); ax.set_ylim(-3.0, 3.0)
+        ax.set_xticks([1, 16, 32]); ax.set_xticks([], minor=True)
+        ax.set_yticks([-2, 0, 2]); ax.set_yticks([], minor=True)
+        ax.tick_params(labelsize=7, length=2, pad=1.5)
+        ax.set_xlabel(r"site $k$", labelpad=1, fontsize=8)
+        if i == 0:
+            ax.set_ylabel(r"$x_k$", labelpad=1, fontsize=8)
+        else:
+            ax.tick_params(labelleft=False)
+        ax.set_title((r"clean, $t/T=0$", r"noisy, $t/T=1$")[i], fontsize=8, pad=2)
+    axr = fig.add_axes([ca0 + tw, yb, gap, th]); axr.axis("off"); axr.set_xlim(0, 1); axr.set_ylim(0, 1)
+    axr.add_patch(FancyArrowPatch((0.12, 0.5), (0.88, 0.5), arrowstyle="-|>", mutation_scale=7, lw=0.9,
+                                  color=C["ink"]))
+
+    lk = kern.log_transition_matrix(grid)
+    sel = np.abs(grid) <= 2.6
+    G = grid[sel]
+    img = np.exp(lk[np.ix_(sel, sel)])
+    img = img / img.max(axis=0, keepdims=True)
+    t_thumb = 0.3 * T_FINAL
+    x_thumb = np.exp(-t_thumb) * a + np.sqrt(1.0 - np.exp(-2.0 * t_thumb)) * xi
+    axb = fig.add_axes([cb0, y0, cb1 - cb0, y1 - y0], anchor="N")
+    _loop_diagram_v7(axb, C, img, G, k, x_thumb, geom=V8_GEOM)
+
+    ctx.save(fig, "fig_summary_v9")
+
+
+NAMES = ("fig_summary_v5", "fig_summary_v6", "fig_summary_v7", "fig_summary_v8", "fig_summary_v9", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_length_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
          "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_nonmarkov_fgn_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen", "fig_steps_dsm", "fig_wall_dsm")
