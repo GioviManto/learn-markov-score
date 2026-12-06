@@ -24,7 +24,8 @@ import read_e96 as r96  # noqa: E402
 import read_e98 as r98  # noqa: E402
 
 OUT = ROOT / "reports" / "paper-figures" / "twocol"
-ROWS = (("energy", "neural kernel", "337"), ("free4", "free mixture", "24"), None,
+# 6 Dec 2026 (the user): no free mixture, DSM loss itself (calcium: mean over the datasets of the seed means, as tab:all).
+ROWS = (("energy", "neural kernel", "337"), None,
         ("transformer", "transformer", "18{,}057"), ("bigru", "BiGRU", "15{,}169"), ("window", "window CNN", "5{,}505"),
         ("mlp", "global MLP", "26{,}016"))
 NETS = ("transformer", "bigru", "window", "mlp")
@@ -49,7 +50,7 @@ def hairpin() -> str:
         arm, name, p = r
         lines.append(f"{name} & " + " & ".join(f"{med[(arm, s)]:.4f}" for s in sizes) + r"\\")
     lm = float(ref[(ref.metric == "dsm") & (ref.level == -1)].drop_duplicates(["seed"], keep="last").value.median())
-    lines += [r"\midrule", rf"best linear & \multicolumn{{{len(sizes)}}}{{c}}{{{lm:.4f}}}\\", r"\bottomrule",
+    lines += [r"\midrule", rf"linear & \multicolumn{{{len(sizes)}}}{{c}}{{{lm:.4f}}}\\", r"\bottomrule",
               r"\end{tabular}"]
     # numbers quoted in the text
     piv = t.pivot_table(index=["seed", "n_req"], columns="arm", values="value")
@@ -79,13 +80,18 @@ def calcium() -> str:
         if row is None:
             lines.append(r"\midrule"); continue
         arm, name, p = row
-        lines.append(f"{name} & " + " & ".join(f"{ratio[(arm, s)]:.3f}" for s in sizes) + r"\\")
+        lines.append(f"{name} & " + " & ".join(f"{np.nanmean(d1[(s, arm)].values):.4f}" for s in sizes) + r"\\")
     kern_low = []
     for s in sizes:
         best = d1[s].dropna(how="all").idxmin(axis=1)
         kern_low.append(int(best.isin(r96.KERNELS).sum()))
-    lines += [r"\midrule", r"kernel lowest & " + " & ".join(f"{v}/10" for v in kern_low) + r"\\", r"\bottomrule",
+    lines += [r"\midrule", rf"linear & \multicolumn{{{len(sizes)}}}{{c}}{{{float(ref.mean()):.4f}}}\\", r"\bottomrule",
               r"\end{tabular}"]
+    nk_low = [int(d1[s][[a for a in r96.ARMS if a != "free4"]].dropna(how="all").idxmin(axis=1).eq("energy").sum())
+              for s in sizes]
+    print("E96 datasets in which the NEURAL kernel is the lowest of the five models (no free mixture), per n:",
+          dict(zip(sizes, nk_low)))
+    print("E96 ratio to linear (median over datasets), neural kernel:", {s: round(ratio[("energy", s)], 3) for s in sizes})
     nan_cells = [(ds, s, a) for ds in r96.DATASETS for s in sizes for a in r96.ARMS if not np.isfinite(d1.loc[ds, (s, a)])]
     print("E96 datasets in which a kernel is lowest, per n:", dict(zip(sizes, kern_low)))
     print("  seed means missing (a FAILED or missing seed):", nan_cells)

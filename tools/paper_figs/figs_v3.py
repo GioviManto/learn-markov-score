@@ -136,7 +136,7 @@ def fig_summary(ctx) -> None:
     handles = [Line2D([], [], color=(C["nk"] if k_.startswith("nk") else C[k_]), marker=m, ls=ls, lw=1.0, ms=3.6,
                       mfc=((C["nk"] if k_.startswith("nk") else C[k_]) if f else "white"), label=lab)
                for k_, lab, m, ls, f in series]
-    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="linear"))
     fig.legend(handles=handles, loc="outside upper right", ncol=5, frameon=False, fontsize=7.5, handlelength=2.0,
                columnspacing=1.1)
     ctx.save(fig, "fig_summary")

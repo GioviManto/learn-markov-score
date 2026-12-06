@@ -318,7 +318,7 @@ def fig_summary_v5(ctx) -> None:
     axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
     axd.set_ylabel("DSM loss", labelpad=1)
     axd.text(40000, bayes - 0.0004, "Bayes", fontsize=7, va="top", ha="right")
-    axd.text(24, bayes + lin + 0.0006, "best linear", fontsize=6.5, va="bottom", ha="left")
+    axd.text(24, bayes + lin + 0.0006, "linear", fontsize=6.5, va="bottom", ha="left")
     axd.set_title(r"(d) Allen–Cahn, $\Theta=0.3$", loc="left", fontsize=9)
     hd = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, mfc=col, mec=col, label=lab)
           for key, lab, m, ls, col in series]
@@ -378,7 +378,7 @@ def _fig_results(ctx, extra, out_name, keys=None, arrow=True, height=2.5) -> Non
                       mfc=((C["nk"] if k.startswith("nk") else C[k]) if f else "white"), label=lab)
                for k, lab, m, ls, f in series]
     handles += [Line2D([], [], color=col, marker=m, lw=0.9, ms=3.8, label=lab) for _, lab, m, col in extra]
-    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="linear"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5,
                handlelength=2.4, columnspacing=1.4)
     ctx.save(fig, out_name)
@@ -412,42 +412,42 @@ def nonmarkov_series(ctx, n=2048):
 
 
 def fig_nonmarkov_dsm(ctx) -> None:
+    """Appendix app:nonmarkov (6 Dec 2026, the user: simple, no exotic models): second-order chains against
+    phi2/phi1, n = 2048, seed medians over 8 seeds (E62 via E89). The same four models and styles as the body chart
+    fig_nonmarkov_fgn: first- and second-order mixture kernels by EM through BP, window CNN, global MLP. (a) DSM loss with
+    the Bayes loss (solid black; the global MLP is above the axis); (b) DSM loss above the Bayes loss."""
     from matplotlib.lines import Line2D
     C = v2._c(ctx)
     s = nonmarkov_series(ctx)
-    arms = (("first", "first-order kernel (EM)", "o", "-", C["nk"], True),
-            ("pair", "BP on pairs (EM)", "s", "-", C["mix"], True),
-            ("hybrid_bigru", "BP + learned correction", "P", "-", "#7a3b8f", True),
-            ("bigru", "BiGRU", "D", "-", GREYS[1], True),
-            ("window", "window CNN", "^", "-", C["cnn"], True),
-            ("mlp", "global MLP", "o", "-", C["mlp"], True))
+    arms = (("first", "first-order kernel (EM)", "o", C["mix"], 4.0),
+            ("pair", "second-order kernel (EM)", "s", "#0f3f80", 3.8),
+            ("window", "window CNN", "^", C["cnn"], 4.2),
+            ("mlp", "global MLP", "D", C["mlp"], 3.5))
     fig, axes = ctx.figure(2, width=ctx.W["full"], height=2.35)
     a, b = axes
     bay = s["first"]["bayes"]
-    xr = _ratio(bay.index)
-    a.plot(xr, bay.values, color=C["ink"], lw=1.0, ls="-")
-    for key, lab, m, ls, col, f in arms:
-        if key == "mlp":
-            continue
+    a.plot(_ratio(bay.index), bay.values, color=C["ink"], lw=1.0, ls="-", zorder=2)
+    for key, lab, m, col, ms in arms:
         y = s[key]
-        a.plot(_ratio(y.index), y["dsm"].values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8, mfc=col if f else "white", mec=col)
-        b.semilogy(_ratio(y.index), y["excess"].values, marker=m, ls=ls, color=col, lw=1.0, ms=3.8,
-                   mfc=col if f else "white", mec=col)
-    b.semilogy(_ratio(s["mlp"].index), s["mlp"]["excess"].values, marker="o", color=C["mlp"], lw=1.0, ms=3.8)
+        if key != "mlp":
+            a.plot(_ratio(y.index), y["dsm"].values, marker=m, color=col, lw=1.2, ms=ms, zorder=3)
+        b.semilogy(_ratio(y.index), y["excess"].values, marker=m, color=col, lw=1.2, ms=ms, zorder=3)
     for ax in axes:
         ax.set_xlabel(r"$\phi_2/\phi_1$")
-        ax.axvline(0.0, color=C["grey"], lw=0.6, ls=":")
+        ax.axvline(0.0, color="#cfcfcf", lw=0.8, ls=":", zorder=1)
+        ax.grid(axis="y", which="major", color="#ebebeb", lw=0.6, zorder=0)
+        ax.set_axisbelow(True)
     a.set_ylabel("DSM loss")
     b.set_ylabel("DSM loss $-$ Bayes loss")
     a.set_title("(a)", loc="left"); b.set_title("(b)", loc="left")
     b.set_ylim(6e-6, 0.08)
     pow10_y(b, -5, -2)
-    handles = [Line2D([], [], color=col, marker=m, ls=ls, lw=1.0, ms=3.8, label=lab) for _, lab, m, ls, col, _ in arms]
+    handles = [Line2D([], [], color=col, marker=m, lw=1.2, ms=ms, label=lab) for _, lab, m, col, ms in arms]
     handles.append(Line2D([], [], color=C["ink"], lw=1.0, label="Bayes loss"))
-    fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.2, handlelength=2.0,
+    fig.legend(handles=handles, loc="outside upper center", ncol=5, frameon=False, fontsize=8.2, handlelength=2.0,
                columnspacing=1.2)
     ctx.save(fig, "fig_nonmarkov")
-    for key in ("first", "pair", "hybrid_bigru", "bigru", "window", "mlp"):
+    for key, *_ in arms:
         print(f"    {key:13s} excess: " + " ".join(f"{p:+.1f}:{v:.2e}" for p, v in s[key]["excess"].items()))
 
 
@@ -713,7 +713,7 @@ def fig_families_error_dsm(ctx) -> None:
     ax.set_xlabel("DSM loss $-$ Bayes loss")
     h = [Line2D([], [], ls="none", marker="o", mfc="white", mec=C["ink"], label=rf"${ctx.NSYM}=128$"),
          Line2D([], [], ls="none", marker="o", color=C["ink"], label=rf"${ctx.NSYM}=2048$"),
-         Line2D([], [], color=C["ink"], ls=":", label="best linear")]
+         Line2D([], [], color=C["ink"], ls=":", label="linear")]
     # one row above the axes (6 Dec 2026): inside, the dotted line of the best linear denoiser crossed the legend
     ax.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, fontsize=7.5,
               handletextpad=0.3, columnspacing=1.2, borderaxespad=0.2)
@@ -766,6 +766,45 @@ def fig_nonmarkov_delta_dsm(ctx) -> None:
     fig.legend(handles=h, loc="outside upper center", ncol=4, frameon=False, fontsize=7.8)
     ctx.save(fig, "fig_nonmarkov_delta")
 
+
+
+def _nonmarkov_med(ctx):
+    d = _dsm(ctx)
+
+    def med(src, arm, fam):
+        x = d[(d.source == src) & (d.arm == arm) & (d.n_chains == 2048) & (d.family == str(fam))]
+        return float(x.drop_duplicates(["seed"], keep="last").excess.median())
+    return med
+
+
+def fig_nonmarkov_fgn_dsm(ctx) -> None:
+    """Body, Sec. 4.4 (6 Dec 2026, the user: one simple standard chart, no ratios, no 'best'): fractional Gaussian noise,
+    DSM loss above the Bayes loss against the Hurst index H, n = 2048, seed medians over 8 seeds (E83 via E89): the
+    first-order and the second-order (pair) mixture kernel learned by EM through BP, the window CNN and the global MLP.
+    A dotted line at H = 1/2, where fGn is white noise, a first-order chain."""
+    from matplotlib.lines import Line2D
+    C = v2._c(ctx)
+    med = _nonmarkov_med(ctx)
+    hs = (0.3, 0.5, 0.6, 0.7, 0.8, 0.9)
+    arms = (("first", "first-order kernel (EM)", "o", C["mix"], 4.0),
+            ("pair", "second-order kernel (EM)", "s", "#0f3f80", 3.8),
+            ("window", "window CNN", "^", C["cnn"], 4.2),
+            ("mlp", "global MLP", "D", C["mlp"], 3.5))
+    fig, ax = ctx.figure(1, height=2.35)
+    ax.axvline(0.5, color="#cfcfcf", lw=0.8, ls=":", zorder=1)
+    ax.grid(axis="y", which="major", color="#ebebeb", lw=0.6, zorder=0)
+    ax.set_axisbelow(True)
+    for arm, lab, m, col, ms in arms:
+        ax.semilogy(hs, [med("E83", arm, h) for h in hs], marker=m, color=col, lw=1.2, ms=ms, zorder=3)
+    ax.set_xticks([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
+    ax.set_xlim(0.27, 0.93)
+    ax.set_xlabel(r"Hurst index $H$")
+    ax.set_ylabel(r"DSM loss $-$ Bayes loss")
+    fig.legend(handles=[Line2D([], [], color=col, marker=m, lw=1.2, ms=ms, label=lab) for _, lab, m, col, ms in arms],
+               loc="outside upper center", ncol=2, frameon=False, fontsize=8)
+    for arm, *_ in arms:
+        print(f"    fGn {arm}: " + ", ".join(f"H={h} {med('E83', arm, h):.2e}" for h in hs))
+    ctx.save(fig, "fig_nonmarkov_fgn")
 
 GRID_TS = (0.005, 0.01, 0.02) + tuple(v2.T12)
 
@@ -1070,7 +1109,7 @@ def _fig_results_e93(ctx, out_name, keep, arrow, height=2.5) -> None:
     handles = [Line2D([], [], color=(GREYS[0] if ck is None else C[ck]), marker=m, ls=ls, lw=1.0, ms=4.5,
                       mfc=((GREYS[0] if ck is None else C[ck]) if f else "white"), label=lab)
                for _, lab, m, ls, f, ck in arms]
-    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="linear"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5, handlelength=2.4,
                columnspacing=1.4)
     ctx.save(fig, out_name)
@@ -1140,7 +1179,7 @@ def fig_length_e93(ctx, n: int = 2048) -> None:
     handles = [Line2D([], [], color=(GREYS[0] if ck is None else C[ck]), marker=m, ls=ls, lw=1.0, ms=4.5,
                       mfc=((GREYS[0] if ck is None else C[ck]) if f else "white"), label=lab)
                for _, lab, m, ls, f, ck in E93_ARMS]
-    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="linear"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5, handlelength=2.4,
                columnspacing=1.4)
     ctx.save(fig, "fig_length_e93")
@@ -1334,7 +1373,7 @@ def fig_summary_v6(ctx) -> None:
     axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
     axd.set_ylabel("DSM loss", labelpad=1)
     axd.text(40000, bayes - 0.0004, "Bayes", fontsize=7, va="top", ha="right")
-    axd.text(24, bayes + lin + 0.0006, "best linear", fontsize=6.5, va="bottom", ha="left")
+    axd.text(24, bayes + lin + 0.0006, "linear", fontsize=6.5, va="bottom", ha="left")
     axd.set_title(r"(c) Allen–Cahn, $\Theta=0.3$", loc="left", fontsize=9)
     hd = [Line2D([], [], color=col, marker=m, ls="-", lw=1.0, ms=3.6, mfc=col, mec=col, label=lab)
           for key, lab, m, col in series]
@@ -1479,7 +1518,7 @@ def _summary_cd(ctx, C, axd, axs) -> None:
     axd.set_xlabel(rf"training sequences ${ctx.NSYM}$", labelpad=1)
     axd.set_ylabel("DSM loss", labelpad=1)
     axd.text(40000, bayes - 0.0004, "Bayes", fontsize=7, va="top", ha="right")
-    axd.text(24, bayes + lin + 0.0006, "best linear", fontsize=6.5, va="bottom", ha="left")
+    axd.text(24, bayes + lin + 0.0006, "linear", fontsize=6.5, va="bottom", ha="left")
     axd.set_title(r"(c) Allen–Cahn, $\Theta=0.3$", loc="left", fontsize=9)
     hd = [Line2D([], [], color=col, marker=m, ls="-", lw=1.0, ms=3.6, mfc=col, mec=col, label=lab)
           for key, lab, m, col in series]
@@ -1611,5 +1650,5 @@ def fig_summary_v8(ctx) -> None:
 
 
 NAMES = ("fig_summary_v5", "fig_summary_v6", "fig_summary_v7", "fig_summary_v8", "fig_results_e93", "fig_results_e93_clean", "fig_clean_vs_em_e93", "fig_length_e93", "fig_grid_check", "fig_closure_cost", "fig_results_dsm", "fig_results_draft", "fig_clean_vs_em", "fig_nonmarkov_dsm", "fig_params_dsm", "fig_networks_dsm",
-         "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_grid_gaussian_dsm",
+         "fig_closure_dsm", "fig_families_error_dsm", "fig_nonmarkov_delta_dsm", "fig_nonmarkov_fgn_dsm", "fig_grid_gaussian_dsm",
          "fig_memorization_gen", "fig_steps_dsm", "fig_wall_dsm")

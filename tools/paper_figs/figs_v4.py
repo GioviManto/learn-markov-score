@@ -88,7 +88,7 @@ def fig_results_v4(ctx) -> None:
                       mfc=((C["nk"] if k.startswith("nk") else C[k]) if f else "white"), label=lab)
                for k, lab, m, ls, f in v2.SERIES]
     handles += [Line2D([], [], color=col, marker=m, lw=0.9, ms=3.8, label=lab) for _, lab, m, col in EXTRA_NETS]
-    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="linear"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False, fontsize=8.5,
                handlelength=2.4, columnspacing=1.4)
     ctx.save(fig, "fig_results")

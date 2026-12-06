@@ -357,10 +357,11 @@ def fig_families() -> None:
     mix = c8.read("exp_18/innovation_density.csv")
     b = c7.laplace_scale(0.85)
     eps = np.linspace(-2.6, 2.6, 400)
-    fig, axes = plt.subplots(2, 4, figsize=(W["full"], 3.1), sharex=True, sharey=True, constrained_layout=True)
+    # 6 Dec 2026 (the user: keep it simple): no log-linear 2-D panel; 2 x 3 panels, the legend above them
+    fig, axes = plt.subplots(2, 3, figsize=(W["full"], 3.3), sharex=True, sharey=True, layout="constrained")
     sizes = (128, 512, 2048)
     cols = (fs.BLUE_RAMP[1], fs.BLUE_RAMP[3], fs.BLUE_RAMP[4])
-    panels = (("mixture", "mixture, $C=8$"),) + FAMILIES
+    panels = (("mixture", "mixture, $C=8$"),) + tuple(f for f in FAMILIES if f[0] != "loglinear2d")
     for ax, (arm, label) in zip(axes.flat, panels):
         for n, c in zip(sizes, cols):
             if arm == "mixture":
@@ -381,11 +382,9 @@ def fig_families() -> None:
         ax.set_xlabel(r"$\varepsilon$")
     for ax in axes[:, 0]:
         ax.set_ylabel(r"$\rho(\varepsilon)$")
-    last = axes.flat[-1]
-    last.set_axis_off()
     handles = [Line2D([], [], color=c, label=rf"${NSYM}={n}$") for n, c in zip(sizes, cols)]
     handles.append(Line2D([], [], color=INK, ls="--", label="Laplace"))
-    last.legend(handles=handles, loc="center", frameon=False)
+    fig.legend(handles=handles, loc="outside upper center", ncol=4, frameon=False)
     save(fig, "fig_families")
 
 

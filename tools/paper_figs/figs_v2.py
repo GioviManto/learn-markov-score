@@ -285,7 +285,7 @@ def fig_results(ctx) -> None:
     handles = [Line2D([], [], color=(C["nk"] if k.startswith("nk") else C[k]), marker=m, ls=ls, lw=1.0, ms=4.5,
                       mfc=((C["nk"] if k.startswith("nk") else C[k]) if f else "white"), label=lab)
                for k, lab, m, ls, f in SERIES]
-    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear"))
+    handles.append(Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="linear"))
     fig.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8.5,
                handlelength=2.4, columnspacing=1.6)
     ctx.save(fig, "fig_results")
@@ -464,7 +464,7 @@ def fig_nonmarkov_ar2(ctx) -> None:
                Line2D([], [], color=C["mix"], ls="-", label="best first-order"),
                Line2D([], [], color=C["nk"], marker="s", ls="none", label="BP on pairs"),
                Line2D([], [], color=C["grey"], marker="D", ls="none", label="best network"),
-               Line2D([], [], color=C["ink"], ls="--", label="best linear")]
+               Line2D([], [], color=C["ink"], ls="--", label="linear")]
     fig.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8, columnspacing=1.0)
     ctx.save(fig, "fig_nonmarkov_ar2")
 
@@ -566,7 +566,7 @@ def fig_families_error(ctx) -> None:
     ax.set_xlabel("relative score error")
     handles = [Line2D([], [], color=C["ink"], marker="o", mfc="white", ls="none", label=rf"${ctx.NSYM}=128$"),
                Line2D([], [], color=C["ink"], marker="o", ls="none", label=rf"${ctx.NSYM}=2048$"),
-               Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="best linear")]
+               Line2D([], [], color=C["ink"], ls=":", lw=0.9, label="linear")]
     fig.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8, columnspacing=1.2)
     ctx.save(fig, "fig_families_error")
 
