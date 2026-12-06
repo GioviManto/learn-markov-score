@@ -211,22 +211,22 @@ def fig_applications(ctx) -> None:
     ax.set_xlabel("time (s)", labelpad=1); ax.set_ylabel("fluorescence", labelpad=1)
     _title(ax, "(c) calcium imaging")
     _kernel(fig.add_subplot(gs[1, 2]), Ca, "cond", ink, ticks=[0, 2, 4, 6])
-    # (d) alanine
+    # (d) alanine: the data on top (the angle psi against time, as for the hairpin and calcium), the two angles below
     ax = fig.add_subplot(gs[0, 3])
     a, R = Al["all"], Al["R"]
-    Hh, _, _ = np.histogram2d(a[:, 0], a[:, 1], bins=90, range=R)
-    ax.imshow(np.log(Hh.T + 1), origin="lower", extent=(*R[0], *R[1]), cmap="Blues", aspect="auto",
-              interpolation="nearest")
-    ax.set_xticks([-180, -90, 0, 90]); ax.set_yticks([-90, 0, 90, 180]); ax.minorticks_off()
-    ax.set_xlabel(r"$\phi$ (deg)", labelpad=1); ax.set_ylabel(r"$\psi$ (deg)", labelpad=1)
-    _title(ax, "(d) alanine dipeptide")
-    ax = fig.add_subplot(gs[1, 3])
     c = Al["clip"]
     tt = np.arange(len(c)) * 0.01
     ax.plot(tt, c[:, 1], color=ink, lw=0.6)
     ax.axvspan(0.5, 0.5 + 0.32, color=band, lw=0, zorder=0)
     ax.set_xlim(0, tt[-1]); ax.set_ylim(*R[1]); ax.set_yticks([-90, 0, 90, 180]); ax.minorticks_off()
     ax.set_xlabel("time (ns)", labelpad=1); ax.set_ylabel(r"$\psi$ (deg)", labelpad=1)
+    _title(ax, "(d) alanine dipeptide")
+    ax = fig.add_subplot(gs[1, 3])
+    Hh, _, _ = np.histogram2d(a[:, 0], a[:, 1], bins=90, range=R)
+    ax.imshow(np.log(Hh.T + 1), origin="lower", extent=(*R[0], *R[1]), cmap="Blues", aspect="auto",
+              interpolation="nearest")
+    ax.set_xticks([-180, -90, 0, 90]); ax.set_yticks([-90, 0, 90, 180]); ax.minorticks_off()
+    ax.set_xlabel(r"$\phi$ (deg)", labelpad=1); ax.set_ylabel(r"$\psi$ (deg)", labelpad=1)
     print(f"fig_applications: calcium dataset {CALCIUM_DS} neuron {Ca['neuron']} ({int(Ca['S'].sum())} spikes in 30 s); "
           f"hairpin {H['ext'][0]:.1f}-{H['ext'][1]:.1f} nm")
     ctx.save(fig, "fig_applications")

@@ -714,7 +714,9 @@ def fig_families_error_dsm(ctx) -> None:
     h = [Line2D([], [], ls="none", marker="o", mfc="white", mec=C["ink"], label=rf"${ctx.NSYM}=128$"),
          Line2D([], [], ls="none", marker="o", color=C["ink"], label=rf"${ctx.NSYM}=2048$"),
          Line2D([], [], color=C["ink"], ls=":", label="best linear")]
-    ax.legend(handles=h, loc="upper right", frameon=False, fontsize=7.5, bbox_to_anchor=(1.0, 1.02))
+    # one row above the axes (6 Dec 2026): inside, the dotted line of the best linear denoiser crossed the legend
+    ax.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, fontsize=7.5,
+              handletextpad=0.3, columnspacing=1.2, borderaxespad=0.2)
     ctx.save(fig, "fig_families_error")
 
 
