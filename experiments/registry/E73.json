@@ -26,7 +26,7 @@
  "predeclared_analysis": "tools/core/read_e73.py, written before any output: P1-P7 as written; a failed or missing row counts against.",
  "seeds": "0-7",
  "budget_rule": "E30/E56/E62 ladders and E03's network recipe, unchanged.",
- "status": "FROZEN hpc_E73_regime 2026-11-13T00:09:08Z; REGISTERED 2026-11-09 ; deployed 15010cf, submitted 9 Nov",
+ "status": "FROZEN and READ 2026-12-06 (P1, P2, P4, P6, P7 CONFIRMED; P3, P5 FALSIFIED); FROZEN hpc_E73_regime 2026-11-13T00:09:08Z; REGISTERED 2026-11-09 ; deployed 15010cf, submitted 9 Nov",
  "registered": "2026-11-09",
  "amendments_2026-11-09": "Pre-run: the full training sets have 398 (DTB3) and 913 (Milan) complete windows, not 397 and 912 as written; 'all' in the design means the full set, so the sizes are (32, 128, 398) and (32, 128, 512, 913). Descriptive D1 computed during the smoke run (data only, no model): DTB3 lag-1 0.9994, lag-2 partial -0.142; Milan lag-1 0.817, lag-2 partial -0.075.",
  "deployment_2026-11-09": "15010cf-20261109T173459Z (hpc/.deploy_15010cf.env); submitted 2026-11-09 ~17:40 GMT: e73-regime 749831, e73-real 749832 (defq, 16 cpus, 23 h).",
@@ -52,5 +52,16 @@
   "hpc_E73_real": [
    "a3c22b1"
   ]
+ },
+ "outcome": {
+  "read": "2026-12-06, tools/core/read_e73.py on the frozen hpc_E73_regime and hpc_E73_real (relative score error on the regime chain; paired loss on the real series). Not used in the paper (the user, 6 Dec 2026).",
+  "P1": "CONFIRMED",
+  "P2": "CONFIRMED",
+  "P3": "FALSIFIED",
+  "P4": "CONFIRMED (stay 0.948/0.945, s1/s0 2.99 at N = 2048)",
+  "P5": "FALSIFIED (T-bill: the first-order mixture is the lowest model; the neural kernel ties the MLP)",
+  "P6": "CONFIRMED",
+  "P7": "CONFIRMED",
+  "D_dsm": "Regime chain in the DSM loss (E89 formula), N = 2048 medians: regime kernel 0.2640 (Bayes 0.264, excess 4.4e-5), energy 0.2712, first 0.2747, window 0.2740, mlp 0.2910, lmmse 0.2812."
  }
 }

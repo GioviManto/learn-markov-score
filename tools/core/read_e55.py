@@ -49,9 +49,20 @@ def load():
     pair = _csvs("outputs/hpc_E55_kern_*/pair.csv", "outputs/hpc_E55_pair_*/pair.csv")
     orc = _csvs("outputs/hpc_E55_oracles/oracles.csv")
     # gate 1: every E55 part saw the same draws for a (cell, seed) -- CPU-built oracles and GPU-built fits alike
-    parts = pd.concat([d[["cell", "seed", "test_draws"]] for d in (nets, energy, pair, orc)], ignore_index=True)
-    n_draws = parts.groupby(["cell", "seed"]).test_draws.nunique()
-    assert (n_draws == 1).all(), f"E55 parts disagree on the test draws: {n_draws[n_draws > 1]}"
+    # Amendment 2026-12-06 (registry: amendment_2026-12-06_gate1_roundoff): the hash of the draws depends on the last
+    # bits of the cell scale, which differ between the CPU node (oracles) and the GPU nodes (fits) by <= 1.3e-15
+    # relative, and the bundle tag and the draws hash both carry it. The gate now asks: the GPU-built parts (nets,
+    # energy, pair) share one tag and one draws hash per (cell, seed), as before; the CPU-built oracles, whose draws come
+    # from the same (cell, seed) generator, have the same scale to 1e-12 relative.
+    fits = pd.concat([d[["cell", "seed", "test_bundle", "test_draws"]] for d in (nets, energy, pair)], ignore_index=True)
+    n_fit = fits.groupby(["cell", "seed"])[["test_bundle", "test_draws"]].nunique().max(axis=1)
+    assert (n_fit == 1).all(), f"E55 fits disagree on the test draws: {n_fit[n_fit > 1]}"
+    sc = pd.concat([d[["cell", "seed", "scale"]] for d in (nets, energy, pair, orc)], ignore_index=True)
+    g = sc.groupby(["cell", "seed"]).scale
+    spread = (g.max() - g.min()) / g.min().abs()
+    assert float(spread.max()) < 1e-12, f"E55 parts disagree on the cell scale ({float(spread.max()):.1e})"
+    print(f"gate 1: fits share one test bundle in all {len(n_fit)} (cell, seed) pairs; worst relative scale spread "
+          f"with the oracles {float(spread.max()):.1e}")
     # gate 2: E55's CPU oracles reproduce E33's, so E55's test sets ARE E33's (tools/core/check_e54_pairing.py's test)
     o33 = pd.read_csv(ROOT / "outputs/hpc_E33o/oracles.csv").set_index(["cell", "seed", "arm"]).risk
     o55 = orc[orc.cell.isin(E33_CELLS) & orc.seed.isin(SEEDS)].set_index(["cell", "seed", "arm"]).risk
