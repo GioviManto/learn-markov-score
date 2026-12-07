@@ -23,7 +23,69 @@
  "budget_rule": "E03's recipe and E83's ladder as stated; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, one job of 16 CPUs, 48 cells (6 H x 8 seeds), about 1 h wall.",
  "provenance_note": "Registered on 6 Dec 2026 after the user, reading Section 4.4 of the paper, asked 'In figure 7 why we do not have a transformer?' and then 'yes run the transformer for figure 7'. Registered before any E108 code and before any E108 number was computed. The E83 and E89 numbers of the other arms were known (they are in the paper's Figure 7).",
- "status": "REGISTERED 2026-12-06 (before any E108 code); code and reader written 6 Dec",
+ "status": "FROZEN hpc_E108 2026-12-07T06:37:36Z; REGISTERED 2026-12-06 (before any E108 code); code and reader written 6 Dec",
  "registered": "2026-12-06",
- "seen_before_run_2026-12-06": "Before submission only these were seen: the --quick smoke run (n = 32, 32 validation and test chains, seed 0, H in (0.5, 0.8), ladder 100/200 steps: every cell ran); a laptop regeneration of E83's test bundles at (H, seed) = (0.3, 0), (0.9, 7), (0.6, 3), whose floor1 sq_err and sq_ref match E83's cluster rows to 1.2e-14 relative (the laptop's bundle hashes differ only by BLAS round-off; the cluster reproduced E83's hashes exactly in E105, 48/48, so G1 is checked on the cluster rows); and a dry run of read_e108.py on E83's window rows relabelled 'transformer' (G1 and G2 pass, G2 worst 1.6e-13). No E108 number was seen and no prediction changed."
+ "seen_before_run_2026-12-06": "Before submission only these were seen: the --quick smoke run (n = 32, 32 validation and test chains, seed 0, H in (0.5, 0.8), ladder 100/200 steps: every cell ran); a laptop regeneration of E83's test bundles at (H, seed) = (0.3, 0), (0.9, 7), (0.6, 3), whose floor1 sq_err and sq_ref match E83's cluster rows to 1.2e-14 relative (the laptop's bundle hashes differ only by BLAS round-off; the cluster reproduced E83's hashes exactly in E105, 48/48, so G1 is checked on the cluster rows); and a dry run of read_e108.py on E83's window rows relabelled 'transformer' (G1 and G2 pass, G2 worst 1.6e-13). No E108 number was seen and no prediction changed.",
+ "frozen_outputs": {
+  "outputs/hpc_E108/arms.csv": "b83361c0009026d8b859550ab8a02b0e2015b9509a5f527e5282768e6492c815",
+  "outputs/hpc_E108/params_arms.json": "274911debd3b60650bb2da62d6efac77d7d40408541ac68392fe5986e169a7d4"
+ },
+ "frozen_at": {
+  "hpc_E108": "2026-12-07T06:37:36Z"
+ },
+ "frozen_commit": {
+  "hpc_E108": "973926e4c02209e8326b2ec761fc8379acccf13e"
+ },
+ "frozen_run_commits": {
+  "hpc_E108": [
+   "973926e"
+  ]
+ },
+ "read_2026-12-07": {
+  "reader": "tools/core/read_e108.py (unchanged since 973926e)",
+  "gates": "G1 ok (48/48 (H, seed) bundle hashes equal E83's); G2 ok (E89 reproduced on E83 window rows, worst 1.6e-13)",
+  "verdicts": {
+   "P1": "confirmed (8/8)",
+   "P2": "confirmed (8/8 at every H)",
+   "P3": "confirmed (8/8 at 0.7, 0.8, 0.9)",
+   "P4": "confirmed (8/8)",
+   "P5": "confirmed (7/8)"
+  },
+  "D1_median_excess_n2048": {
+   "transformer": {
+    "0.3": 0.000711,
+    "0.5": 0.000373,
+    "0.6": 0.000794,
+    "0.7": 0.000772,
+    "0.8": 0.000898,
+    "0.9": 0.00078
+   },
+   "first": {
+    "0.3": 0.00349,
+    "0.5": 3.79e-05,
+    "0.6": 0.000823,
+    "0.7": 0.00303,
+    "0.8": 0.00643,
+    "0.9": 0.0115
+   },
+   "pair": {
+    "0.3": 0.00174,
+    "0.5": 6.34e-05,
+    "0.6": 0.000468,
+    "0.7": 0.00175,
+    "0.8": 0.00398,
+    "0.9": 0.00747
+   },
+   "window": {
+    "0.3": 0.00116,
+    "0.5": 0.000646,
+    "0.6": 0.00075,
+    "0.7": 0.00174,
+    "0.8": 0.00396,
+    "0.9": 0.0102
+   }
+  },
+  "D2": "checkpoints {4000: 2, 8000: 4, 16000: 21, 32000: 21}; at the 32,000-step cap in 21/48 cells (budget rule: not extended); wall median 611 s",
+  "reading": "The transformer is nearly flat in H (7e-4 to 9e-4): it learns the long memory of fGn. At H = 1/2 the first-order kernel is about ten times below it; at H = 0.6 the pair kernel is below it; at every other H the transformer is the lowest model, up to about ten times below the pair kernel at H = 0.9. The kernels are misspecified away from H = 1/2, as the paper's 4.4 says."
+ }
 }

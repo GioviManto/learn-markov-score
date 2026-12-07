@@ -778,28 +778,39 @@ def _nonmarkov_med(ctx):
 def fig_nonmarkov_fgn_dsm(ctx) -> None:
     """Body, Sec. 4.4 (6 Dec 2026, the user: one simple standard chart, no ratios, no 'best'): fractional Gaussian noise,
     DSM loss above the Bayes loss against the Hurst index H, n = 2048, seed medians over 8 seeds (E83 via E89): the
-    first-order and the second-order (pair) mixture kernel learned by EM through BP, the window CNN and the global MLP.
-    A dotted line at H = 1/2, where fGn is white noise, a first-order chain."""
+    first-order and the second-order (pair) mixture kernel learned by EM through BP, the window CNN and the global MLP,
+    and (E108, 6 Dec 2026, read by tools/core/read_e108.py into outputs/E108_dsm with E89's formula) E03's transformer on
+    the same bundles. A dotted line at H = 1/2, where fGn is white noise, a first-order chain."""
     from matplotlib.lines import Line2D
     C = v2._c(ctx)
-    med = _nonmarkov_med(ctx)
+    med83 = _nonmarkov_med(ctx)
+    e108 = v2._pd().read_csv(ctx.REPO / "outputs" / "E108_dsm" / "dsm.csv")
+    assert set(e108.source) == {"E108"} and set(e108.arm) == {"transformer"} and len(e108) == 48, "E108_dsm"
+
+    def med(src, arm, h):
+        if src == "E108":
+            x = e108[(e108.n_chains == 2048) & (e108.family.astype(str) == str(h))]
+            return float(x.drop_duplicates(["seed"], keep="last").excess.median())
+        return med83(src, arm, h)
     hs = (0.3, 0.5, 0.6, 0.7, 0.8, 0.9)
-    arms = (("first", "first-order kernel (EM)", "o", C["mix"], 4.0),
-            ("pair", "second-order kernel (EM)", "s", "#0f3f80", 3.8),
-            ("window", "window CNN", "^", C["cnn"], 4.2),
-            ("mlp", "global MLP", "D", C["mlp"], 3.5))
+    arms = (("E83", "first", "first-order kernel (EM)", "o", C["mix"], 4.0),
+            ("E83", "pair", "second-order kernel (EM)", "s", "#0f3f80", 3.8),
+            ("E83", "window", "window CNN", "^", C["cnn"], 4.2),
+            ("E83", "mlp", "global MLP", "D", C["mlp"], 3.5),
+            ("E108", "transformer", "transformer", "<", GREYS[0], 4.2))
     fig, ax = ctx.figure(1, height=2.35)
     ax.axvline(0.5, color="#cfcfcf", lw=0.8, ls=":", zorder=1)
-    for arm, lab, m, col, ms in arms:
-        ax.semilogy(hs, [med("E83", arm, h) for h in hs], marker=m, color=col, lw=1.2, ms=ms, zorder=3)
+    for src, arm, lab, m, col, ms in arms:
+        ax.semilogy(hs, [med(src, arm, h) for h in hs], marker=m, color=col, lw=1.2, ms=ms, zorder=3)
     ax.set_xticks([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
     ax.set_xlim(0.27, 0.93)
     ax.set_xlabel(r"Hurst index $H$")
     ax.set_ylabel(r"DSM loss $-$ Bayes loss")
-    fig.legend(handles=[Line2D([], [], color=col, marker=m, lw=1.2, ms=ms, label=lab) for _, lab, m, col, ms in arms],
+    fig.legend(handles=[Line2D([], [], color=col, marker=m, lw=1.2, ms=ms, label=lab)
+                        for _, _, lab, m, col, ms in arms],
                loc="outside upper center", ncol=2, frameon=False, fontsize=8)
-    for arm, *_ in arms:
-        print(f"    fGn {arm}: " + ", ".join(f"H={h} {med('E83', arm, h):.2e}" for h in hs))
+    for src, arm, *_ in arms:
+        print(f"    fGn {arm}: " + ", ".join(f"H={h} {med(src, arm, h):.2e}" for h in hs))
     ctx.save(fig, "fig_nonmarkov_fgn")
 
 GRID_TS = (0.005, 0.01, 0.02) + tuple(v2.T12)
