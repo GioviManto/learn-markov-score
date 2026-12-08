@@ -3,7 +3,7 @@
 
     python tools/paper_figs/tab_e106.py   # -> reports/paper-figures/twocol/tab_video_dsm.tex
 
-Compact form since 6 Dec 2026 (compact()): test DSM loss, seed medians, n = 16 and 1,024, clips of 32 and 96 frames.
+Also, since 8 Dec 2026, tab_alanine_dsm.tex (alanine(): alanine dipeptide only, every n). Compact form since 6 Dec 2026 (compact()): test DSM loss, seed medians, n = 16 and 1,024, clips of 32 and 96 frames.
 Older form: rows per dataset, our kernel arms and the three networks. Entries: test DSM loss divided by the reference of the same
 clip length (the exact score on synth, the best linear denoiser on the real data), seed median over 8 seeds, as
 read_e106.py's D1. Columns: clips of 32 frames at n = 16 ... 4096 training clips, and clips of 96 frames (models trained
@@ -71,15 +71,42 @@ def compact(t) -> str:
     return "\n".join(lines) + "\n"
 
 
+def alanine(t) -> str:
+    """8 Dec 2026 (the user: alanine only, back in the paper as a short Sec. 5 paragraph + an appendix table): test DSM
+    loss of alanine dipeptide, seed medians over the same 8 seeds, at every n, for clips of 32 and of 96 frames (models
+    trained on 32); the kernel, the two transformers and the U-Net; last row of each block the linear denoiser."""
+    arms = ("ours", "tfm_rel", "tfm_abs", "unet")
+    lines = [r"\begin{tabular}{@{}rcccc@{}}", r"\toprule",
+             r"$n$ & kernel & tr.\,rel. & tr.\,abs. & U-Net\\"]
+    for L, title in ((r.D, "clips of 32 frames"), (r.DL, "clips of 96 frames")):
+        lines += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{{title}}}}}\\"]
+        for n in r.SIZES:
+            vals = [dsm(t, "alanine", n, a, L) for a in arms]
+            lo = min(vals)
+            cells = [rf"\textbf{{{v:.4f}}}" if v == lo else f"{v:.4f}" for v in vals]
+            lines.append(f"{n:,}".replace(",", "{,}") + " & " + " & ".join(cells) + r"\\")
+        lines.append(rf"linear & \multicolumn{{4}}{{c}}{{{lin(t, 'alanine', L):.4f}}}\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     check, t = r.load()
     t = r.dsm_table(t)
     pool = r.pools(check)
     assert all(n <= pool[ds] for ds in r.DATASETS for n in SHORT)
+    assert all(n <= pool["alanine"] for n in r.SIZES)
     text = compact(t)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "tab_video_dsm.tex").write_text(text)
     print(f"== {OUT / 'tab_video_dsm.tex'}\n{text}")
+    text = alanine(t)
+    (OUT / "tab_alanine_dsm.tex").write_text(text)
+    print(f"== {OUT / 'tab_alanine_dsm.tex'}\n{text}")
+    for n in r.SIZES:   # seeds in which the kernel is below each network (clips of 32 / 96 frames)
+        won = {a: [sum(r.val(t, "alanine", s, n, "ours", L) < r.val(t, "alanine", s, n, a, L) for s in r.SEEDS)
+                   for L in (r.D, r.DL)] for a in r.NETS}
+        print(f"alanine n={n}: kernel below in seeds (32, 96 frames): {won}")
     # numbers quoted in the text: change of each model's DSM loss from 32 to 96 frames (seed medians of the ratio)
     for ds in r.DATASETS:
         for a in (KERNEL[ds],) + r.NETS:
