@@ -3,8 +3,8 @@
     MSD_NSYM=n MSD_TIME=t/T PYTHONPATH=$PWD/src .venv/bin/python tools/paper_figs/make_paper_figures.py \
         --layout twocol --font times fig_applications
 
-Columns: (a) the stochastic Allen-Cahn field, (b) the DNA hairpin (E98), (c) calcium imaging (E96, Spikefinder dataset 7).
-The alanine-dipeptide column (d) left with the frames section on 8 Dec 2026. Inputs: frozen outputs only (the kernels.csv thetas of E55, E98, E96) and the raw
+Columns: (a) the stochastic Allen-Cahn field, (b) the DNA hairpin (E98), (c) calcium imaging (E96, Spikefinder dataset 7),
+(d) alanine dipeptide (E106's data). Inputs: frozen outputs only (the kernels.csv thetas of E55, E98, E96) and the raw
 data files under $MSD_DATA_EXTERNAL (default: <repo>/../data-external).
 
 (a) top is an ILLUSTRATION, not a result: Euler-Maruyama of d phi = (phi_{i+1} - 2 phi_i + phi_{i-1} - V'(phi_i)) dtau
@@ -29,6 +29,7 @@ NAMES = ("fig_applications",)
 KYMO = dict(L=200, T=300.0, dt=0.01, every=100, theta=0.3, seed=3)
 HAIRPIN_SLICE = (2000, 2500)        # points of the training block at 0.4 ms (200 ms)
 CALCIUM_DS, CALCIUM_T = 7, 750      # Spikefinder dataset, first 30 s at 25 Hz
+ALANINE_FRAMES = (5000, 5200)       # trajectory 0, every 10th frame (10 ps): 2 ns
 VMIN = -3.0
 
 
@@ -140,6 +141,21 @@ def _calcium(ctx) -> dict:
     return out
 
 
+def _alanine(ctx) -> dict:
+    z = np.load(_data_dir(ctx) / "mdshare-alanine-dipeptide" / "alanine-dipeptide-3x250ns-backbone-dihedrals.npz")
+
+    def cut(x):   # E106's cuts: phi in [2.1 - 2 pi, 2.1), psi in [-1.9, 2 pi - 1.9) (radians), so no basin wraps
+        x = np.array(x, float)
+        x[:, 0] = (x[:, 0] - 2.1) % (2 * np.pi) + 2.1 - 2 * np.pi
+        x[:, 1] = (x[:, 1] + 1.9) % (2 * np.pi) - 1.9
+        return np.degrees(x)
+    a, b = ALANINE_FRAMES
+    return dict(all=cut(np.concatenate([z[k][::10] for k in ("arr_0", "arr_1", "arr_2")])),
+                clip=cut(z["arr_0"][::10][a:b]),
+                R=[[np.degrees(2.1) - 360, np.degrees(2.1)], [np.degrees(-1.9), np.degrees(-1.9) + 360]])
+
+
+# ------------------------------------------------------------------------------------------------ panels
 def _kernel(ax, Kd, view, ink, true=None, ticks=None):
     img = Kd[view]
     ax.imshow(np.log10(np.maximum(img, 10 ** VMIN)), origin="lower", extent=(*Kd["ext"], *Kd["ext"]), cmap="Blues",
@@ -162,12 +178,12 @@ def _title(ax, s):
 def fig_applications(ctx) -> None:
     sys.path.insert(0, str(ctx.REPO / "experiments"))
     ink, band = ctx.INK, "0.85"
-    AC, H, Ca = _field(ctx), _hairpin(ctx), _calcium(ctx)
+    AC, H, Ca, Al = _field(ctx), _hairpin(ctx), _calcium(ctx), _alanine(ctx)
     K = _kymograph()
 
     fig = ctx.plt.figure(figsize=(ctx.W["full"], 3.35))
-    gs = fig.add_gridspec(2, 3, width_ratios=[1, 1.25, 1.25], height_ratios=[1, 1.05], wspace=0.38, hspace=0.55,
-                          left=0.06, right=0.975, top=0.93, bottom=0.11)
+    gs = fig.add_gridspec(2, 4, width_ratios=[1, 1.25, 1.25, 1.0], height_ratios=[1, 1.05], wspace=0.45, hspace=0.55,
+                          left=0.06, right=0.99, top=0.93, bottom=0.11)
     # (a) the field
     ax = fig.add_subplot(gs[0, 0])
     ax.imshow(K, origin="lower", aspect="auto", cmap="RdBu_r", vmin=-1.6, vmax=1.6, interpolation="nearest",
@@ -194,6 +210,22 @@ def fig_applications(ctx) -> None:
     ax.set_xlabel("time (s)", labelpad=1); ax.set_ylabel("fluorescence", labelpad=1)
     _title(ax, "(c) calcium imaging")
     _kernel(fig.add_subplot(gs[1, 2]), Ca, "cond", ink, ticks=[0, 2, 4, 6])
+    # (d) alanine: the data on top (the angle psi against time, as for the hairpin and calcium), the two angles below
+    ax = fig.add_subplot(gs[0, 3])
+    a, R = Al["all"], Al["R"]
+    c = Al["clip"]
+    tt = np.arange(len(c)) * 0.01
+    ax.plot(tt, c[:, 1], color=ink, lw=0.6)
+    ax.axvspan(0.5, 0.5 + 0.32, color=band, lw=0, zorder=0)
+    ax.set_xlim(0, tt[-1]); ax.set_ylim(*R[1]); ax.set_yticks([-90, 0, 90, 180]); ax.minorticks_off()
+    ax.set_xlabel("time (ns)", labelpad=1); ax.set_ylabel(r"$\psi$ (deg)", labelpad=1)
+    _title(ax, "(d) alanine dipeptide")
+    ax = fig.add_subplot(gs[1, 3])
+    Hh, _, _ = np.histogram2d(a[:, 0], a[:, 1], bins=90, range=R)
+    ax.imshow(np.log(Hh.T + 1), origin="lower", extent=(*R[0], *R[1]), cmap="Blues", aspect="auto",
+              interpolation="nearest")
+    ax.set_xticks([-180, -90, 0, 90]); ax.set_yticks([-90, 0, 90, 180]); ax.minorticks_off()
+    ax.set_xlabel(r"$\phi$ (deg)", labelpad=1); ax.set_ylabel(r"$\psi$ (deg)", labelpad=1)
     print(f"fig_applications: calcium dataset {CALCIUM_DS} neuron {Ca['neuron']} ({int(Ca['S'].sum())} spikes in 30 s); "
           f"hairpin {H['ext'][0]:.1f}-{H['ext'][1]:.1f} nm")
     ctx.save(fig, "fig_applications")
