@@ -9,10 +9,9 @@ Columns: two training-set sizes (few, many) per experiment, every model of a col
 data (each experiment's own protocol):
   Laplace chain, Allen-Cahn field (Theta = 0.3)   E93, d = 32, n = 32 and 2048, medians over 8 seeds
   DNA hairpin                                      E98, d = 32, n = 16 and 256, medians over 8 seeds
-  calcium imaging                                  E96, d = 32, n = 16 and 512, mean over the ten datasets of the mean
-                                                   over 4 neuron splits (a mean, so that the column stays paired:
-                                                   the datasets differ in scale)
-The frames (E106) are not here: they have no global MLP or window CNN. The lowest model of each column is in bold.
+Calcium imaging (E96) left the table on 8 Dec 2026 (the user: only approximately first order, said in the text; every n
+in the appendix table, tab_real.py). The frames (E106) left the paper the same day. The lowest model of each column is
+in bold. The table is narrow enough for one column (\footnotesize, 3.5 pt column separation).
 """
 from __future__ import annotations
 
@@ -20,21 +19,18 @@ import glob
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "core"))
-import read_e96 as r96  # noqa: E402
 import read_e98 as r98  # noqa: E402
 
 OUT = ROOT / "reports" / "paper-figures" / "twocol"
-MODELS = (("nk", "neural kernel (EM)"), ("mlp", "global MLP"), ("window", "window CNN"),
+MODELS = (("nk", "neural kernel"), ("mlp", "global MLP"), ("window", "window CNN"),
           ("transformer", "transformer"))
 E93_ARM = {"nk": "kernel_em", "mlp": "mlp", "window": "window", "transformer": "transformer"}
 E9X_ARM = {"nk": "energy", "mlp": "mlp", "window": "window", "transformer": "transformer"}
-COLS = (("laplace", 32), ("laplace", 2048), ("field", 32), ("field", 2048), ("hairpin", 16), ("hairpin", 256),
-        ("calcium", 16), ("calcium", 512))
+COLS = (("laplace", 32), ("laplace", 2048), ("field", 32), ("field", 2048), ("hairpin", 16), ("hairpin", 256))
 
 
 def synthetic() -> dict:
@@ -67,23 +63,10 @@ def hairpin() -> dict:
     return out
 
 
-def calcium() -> dict:
-    k, n, _ = r96.load()
-    t = r96.table(k, n)
-    out = {}
-    for _, s in COLS[6:]:
-        for m, arm in E9X_ARM.items():
-            v = np.array([r96.seed_mean(t, ds, s, arm) for ds in r96.DATASETS])
-            assert not np.isnan(v).any(), (m, s)
-            out[("calcium", s, m)] = float(v.mean())
-    return out
-
-
 def table(vals: dict) -> str:
-    lines = [r"\begin{tabular}{@{}lcccccccc@{}}", r"\toprule",
-             r" & \multicolumn{2}{c}{Laplace chain} & \multicolumn{2}{c}{Allen--Cahn field} & "
-             r"\multicolumn{2}{c}{DNA hairpin} & \multicolumn{2}{c}{calcium imaging}\\",
-             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}",
+    lines = [r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
+             r" & \multicolumn{2}{c}{Laplace} & \multicolumn{2}{c}{Allen--Cahn} & \multicolumn{2}{c}{hairpin}\\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}",
              r"$n$ & " + " & ".join(f"{n:,}".replace(",", "{,}") for _, n in COLS) + r"\\", r"\midrule"]
     best = {col: min(vals[(*col, m)] for m, _ in MODELS) for col in COLS}
     for m, name in (*MODELS, ("bayes", "Bayes")):
@@ -100,7 +83,7 @@ def table(vals: dict) -> str:
 
 
 def main() -> None:
-    vals = {**synthetic(), **hairpin(), **calcium()}
+    vals = {**synthetic(), **hairpin()}
     OUT.mkdir(parents=True, exist_ok=True)
     text = table(vals)
     (OUT / "tab_all_dsm.tex").write_text(text)
