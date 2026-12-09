@@ -185,6 +185,11 @@ SCRIPTS.update({d: "e107_order_ladder.py" for d in _E107_DIRS})
 OUTPUT_DIRS["E108"] = "hpc_E108"
 MAIN_CSV["hpc_E108"] = "arms.csv"
 SCRIPTS["hpc_E108"] = "e108_fgn_transformer.py"
+# E109 (9 Dec 2026): generation and length transfer with the paper's models; one directory per job.
+_E109_DIRS = {"hpc_E109_synth": "e109.csv", "hpc_E109_real": "e109.csv", "hpc_E109_ala": "e109.csv"}
+OUTPUT_DIRS["E109"] = "hpc_E109_synth"
+MAIN_CSV.update(_E109_DIRS)
+SCRIPTS.update({d: "e109_generation_paper.py" for d in _E109_DIRS})
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}

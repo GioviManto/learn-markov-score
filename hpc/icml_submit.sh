@@ -440,6 +440,10 @@ cmd_for() {
     e107-check)  echo "e107_order_ladder.py --only radius --set 'radii=(4,)' --set 'sizes_a=(2048,)' --set 'hurst=(0.8,)' --set 'seeds=(0, 1)' --output-dir {OUT}/E107_check";;
     # E108 (6 Dec 2026; registry E108.json): E03's transformer on E83's fGn (Figure 7), 48 cells, one 16-CPU job.
     e108)        echo "e108_fgn_transformer.py --only arms --output-dir {OUT}/E108";;
+    # E109 (9 Dec 2026; registry E109.json): generation + length transfer with the paper's models; one folder per job.
+    e109-synth)  echo "e109_generation_paper.py --set \"datasets=('laplace', 'field')\" --output-dir {OUT}/E109_synth";;
+    e109-real)   echo "e109_generation_paper.py --set \"datasets=('calcium', 'hairpin')\" --output-dir {OUT}/E109_real";;
+    e109-ala)    echo "e109_generation_paper.py --set \"datasets=('alanine',)\" --output-dir {OUT}/E109_ala";;
     # E106 (1 Dec 2026; registry E106.json): first-order chains as latent video. One output directory per job (N-27).
     # prep/kern/tfm on CPU partitions; unet-a/-b on a GPU (MSD_HPC_GRES=gpu:1, MSD_HPC_VENV=venv-cuda, MSD_HPC_WORKERS=8).
     e106-prep)    echo "e106_real_chains.py --only check,oracle,ref --set torch_threads=8 --output-dir {OUT}/E106_prep";;
