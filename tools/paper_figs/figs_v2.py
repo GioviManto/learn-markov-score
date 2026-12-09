@@ -67,7 +67,7 @@ FACTOR_GRAPH = r"""\begin{tikzpicture}[
   \node[var] (ak) at (2.3,0) {$a_k$};
   \node[var] (ak1) at (4.0,0) {$a_{k+1}$};
   \node (d2) at (5.15,0) {$\cdots$};
-  \node[var] (aL) at (6.3,0) {$a_L$};
+  \node[var] (aL) at (6.3,0) {$a_@LAST@$};
   \node[fac] (m0) at (-0.8,0) {};
   \draw (m0) -- (a1);
   \node[lab,above=0.8mm of m0] {$\mu$};
@@ -76,7 +76,7 @@ FACTOR_GRAPH = r"""\begin{tikzpicture}[
     \draw (\u) -- (\n) -- (\v);
   }
   \node[lab,above=0.8mm of kc] {$K$};
-  \foreach \i/\n in {a1/1,ak/k,ak1/{k+1},aL/L} {
+  \foreach \i/\n in {a1/1,ak/k,ak1/{k+1},aL/@LAST@} {
     \node[fac] (o\i) at ($(\i)+(0,-0.9)$) {};
     \node[obs] (x\i) at ($(\i)+(0,-1.8)$) {$x_{\n}$};
     \draw (\i) -- (o\i) -- (x\i);
@@ -126,7 +126,8 @@ ROUTES = r"""\begin{tikzpicture}[
 
 
 def fig_factor_graph(ctx) -> None:
-    ctx._tikz("fig_factor_graph", FACTOR_GRAPH)
+    last = "d" if ctx.NSYM == "n" else "L"        # n samples, d sites (the paper since draft3); L in the thesis
+    ctx._tikz("fig_factor_graph", FACTOR_GRAPH.replace("@LAST@", last))
 
 
 def fig_em_loop(ctx) -> None:
