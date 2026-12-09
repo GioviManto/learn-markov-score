@@ -80,9 +80,12 @@ class Attention(nn.Module):
 
 
 class UNetDDPM(nn.Module):
-    """(B, L) noisy sequences and (B,) levels t -> (B, L) predicted noise. L must be a multiple of 2**(len(mults) - 1)."""
+    """(B, L) noisy sequences and (B,) levels t -> (B, L) predicted noise. L must be a multiple of 2**(len(mults) - 1).
 
-    def __init__(self, base: int = 64, mults: tuple = (1, 2, 2), n_res: int = 2, groups: int = 8, heads: int = 4):
+    With ch > 1 (a vector state per site, E106) the input and output are (B, L, ch); ch = 1 is the original network."""
+
+    def __init__(self, base: int = 64, mults: tuple = (1, 2, 2), n_res: int = 2, groups: int = 8, heads: int = 4,
+                 ch: int = 1):
         super().__init__()
         if base % groups or (base * min(mults)) % heads:
             raise ValueError("channel counts must divide by the GroupNorm groups and the attention heads")
@@ -90,7 +93,8 @@ class UNetDDPM(nn.Module):
         self.base = base
         emb = 4 * base
         self.temb = nn.Sequential(nn.Linear(base, emb), nn.SiLU(), nn.Linear(emb, emb))
-        self.conv_in = nn.Conv1d(1, base, 3, padding=1)
+        self.ch = int(ch)
+        self.conv_in = nn.Conv1d(self.ch, base, 3, padding=1)
         coarsest = len(mults) - 1
         # encoder: a list of ("res", block) / ("attn", block) / ("down", conv); every res and down output is a skip
         self.enc = nn.ModuleList()
@@ -123,16 +127,18 @@ class UNetDDPM(nn.Module):
                 self.dec.append(nn.Conv1d(c, c, 3, padding=1)); self.dec_kind.append("up")
         assert not skips
         self.norm_out = nn.GroupNorm(groups, c)
-        self.conv_out = nn.Conv1d(c, 1, 3, padding=1)
+        self.conv_out = nn.Conv1d(c, self.ch, 3, padding=1)
         nn.init.zeros_(self.conv_out.weight)
         nn.init.zeros_(self.conv_out.bias)
         self.length_agnostic = True
 
     def forward(self, x, t):
-        if x.shape[-1] % self.factor:
-            raise ValueError(f"sequence length {x.shape[-1]} is not a multiple of {self.factor}")
+        vec = x.dim() == 3                       # (B, L, ch) for a vector state, (B, L) for a scalar one
+        L = x.shape[1]
+        if L % self.factor:
+            raise ValueError(f"sequence length {L} is not a multiple of {self.factor}")
         emb = self.temb(timestep_embedding(t, self.base))
-        h = self.conv_in(x[:, None, :])
+        h = self.conv_in(x.transpose(1, 2) if vec else x[:, None, :])
         hs = [h]
         for kind, layer in zip(self.enc_kind, self.enc):
             if kind == "res":
@@ -149,7 +155,8 @@ class UNetDDPM(nn.Module):
                 h = layer(h)
             else:
                 h = layer(F.interpolate(h, scale_factor=2, mode="nearest"))
-        return self.conv_out(F.silu(self.norm_out(h)))[:, 0, :]
+        out = self.conv_out(F.silu(self.norm_out(h)))
+        return out.transpose(1, 2) if vec else out[:, 0, :]
 
 
 def build(seed: int, **hp) -> UNetDDPM:
@@ -223,7 +230,8 @@ def train_dsm(model: nn.Module, A: np.ndarray, t_levels, cfg: DSMConfig, clock: 
             u = torch.rand((cfg.batch_size,), generator=gen, device=dev)
             t = torch.exp(math.log(cfg.t_range[0]) + u * (math.log(cfg.t_range[1]) - math.log(cfg.t_range[0])))
         eps = torch.randn(a.shape, generator=gen, device=dev)
-        x = torch.exp(-t)[:, None] * a + torch.sqrt(1.0 - torch.exp(-2.0 * t))[:, None] * eps
+        bc = (-1,) + (1,) * (a.dim() - 1)       # (B, 1) for scalar sites, (B, 1, 1) for vector states: the same arithmetic
+        x = torch.exp(-t).view(bc) * a + torch.sqrt(1.0 - torch.exp(-2.0 * t)).view(bc) * eps
         loss = ((fwd(x, t) - eps) ** 2).mean()
         for g in opt.param_groups:
             g["lr"] = cfg.lr * min(1.0, step / max(cfg.warmup, 1))

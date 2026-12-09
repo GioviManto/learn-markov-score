@@ -1,0 +1,120 @@
+{
+  "quick": false,
+  "parts": [
+    "kernels"
+  ],
+  "overrides": [
+    "datasets=('hairpin', 'colloid')"
+  ],
+  "data_dir": "/home/3164542/msd-icml/data",
+  "datasets": [
+    "hairpin",
+    "colloid"
+  ],
+  "d": 32,
+  "d_long": 96,
+  "pool_stride": 4,
+  "n_val": 128,
+  "n_test": 512,
+  "n_test_long": 128,
+  "rep_val": 1,
+  "rep_test": 2,
+  "sizes": [
+    4096,
+    1024,
+    256,
+    64,
+    16
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "arms": [
+    "ours",
+    "ours_noise"
+  ],
+  "noise_datasets": [
+    "hairpin",
+    "colloid"
+  ],
+  "nets": [
+    "unet",
+    "tfm_rel",
+    "tfm_abs"
+  ],
+  "grid1": 241,
+  "grid2": 48,
+  "grid1_check": 481,
+  "grid2_check": 64,
+  "grid_margin": 1.0,
+  "check_seed": 0,
+  "check_n": 256,
+  "check_rows": 128,
+  "hidden": 64,
+  "k_lr": 0.003,
+  "k_batch": 256,
+  "k_batch_noise": 32,
+  "k_ladder": [
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "bp_dtype": "float64",
+  "unet_base": 32,
+  "unet_lr": 0.0002,
+  "unet_batch": 128,
+  "unet_warmup": 1000,
+  "tfm_d": 32,
+  "tfm_heads": 4,
+  "tfm_layers": 2,
+  "tfm_lr": 0.003,
+  "tfm_batch": 64,
+  "net_ladder": [
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "device": "cpu",
+  "torch_threads": 1,
+  "compile": false,
+  "oracle_grid": 72,
+  "oracle_check_grid": 96,
+  "oracle_half": 5.0,
+  "oracle_check_rows": 64,
+  "synth_rho": 0.93,
+  "synth_theta": 0.35,
+  "synth_b": 0.25,
+  "synth_burn": 200,
+  "synth_frames": 300000,
+  "alanine_stride": 10,
+  "hairpin_step": 4,
+  "colloid_stride": 8,
+  "timestamp": "2026-12-01 18:42:06",
+  "git_commit": "3f972f5ebacb64f25bb207b40216f7671490c05d",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "3b296f007cfb81251866bdac5880170a13d92095554c115c6e3ef12cada1d9b8",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode05",
+  "slurm_job_id": "803360",
+  "slurm_array_task_id": "",
+  "cpu_count": "40",
+  "blas_threads": "1",
+  "resolved_config_hash": "ec7e7e6c98e8"
+}

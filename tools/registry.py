@@ -334,3 +334,9 @@ _E98_DIRS = {"hpc_E98_kern": "kernels.csv", "hpc_E98_nets": "nets.csv"}
 OUTPUT_DIRS["E98"] = "hpc_E98_kern"
 MAIN_CSV.update(_E98_DIRS)
 SCRIPTS.update({d: "e98_hairpin.py" for d in _E98_DIRS})
+# E106 (1 Dec 2026): first-order chains as latent video; one directory per job (N-27).
+_E106_DIRS = {"hpc_E106_prep": "oracle.csv", "hpc_E106_kern_1d": "kernels.csv", "hpc_E106_kern_2d": "kernels.csv",
+              "hpc_E106_tfm": "nets.csv", "hpc_E106_unet_a": "nets.csv", "hpc_E106_unet_b": "nets.csv"}
+OUTPUT_DIRS["E106"] = "hpc_E106_kern_1d"
+MAIN_CSV.update(_E106_DIRS)
+SCRIPTS.update({d: "e106_real_chains.py" for d in _E106_DIRS})

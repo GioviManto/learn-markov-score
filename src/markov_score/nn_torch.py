@@ -208,27 +208,46 @@ class RelPosAttention(nn.Module):
 
 
 class Transformer(nn.Module):
-    """Pre-LN encoder with relative-position attention; global receptive field."""
+    """Pre-LN encoder with relative-position attention; global receptive field.
 
-    def __init__(self, d: int = 64, heads: int = 4, layers: int = 2, n_freq: int = 4, max_dist: int = 32):
+    ch > 1: a vector state per site, input and output (B, L, ch) (E106). pos = "abs": absolute sinusoidal positions
+    added to the input embedding and no relative bias (max_dist 0 makes the bias one constant, which softmax ignores),
+    the fixed-length positional code of video diffusion transformers (E106's tfm_abs). Defaults give the original model."""
+
+    def __init__(self, d: int = 64, heads: int = 4, layers: int = 2, n_freq: int = 4, max_dist: int = 32, ch: int = 1,
+                 pos: str = "rel"):
         super().__init__()
+        if pos not in ("rel", "abs"):
+            raise ValueError(pos)
+        self.ch, self.pos, self.d = int(ch), pos, d
         self.tf = TimeFeatures(n_freq)
-        self.inp = nn.Linear(1 + self.tf.dim, d)
-        self.attn = nn.ModuleList([RelPosAttention(d, heads, max_dist) for _ in range(layers)])
+        self.inp = nn.Linear(self.ch + self.tf.dim, d)
+        md = max_dist if pos == "rel" else 0
+        self.attn = nn.ModuleList([RelPosAttention(d, heads, md) for _ in range(layers)])
         self.ff = nn.ModuleList([nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d)) for _ in range(layers)])
         self.ln1 = nn.ModuleList([nn.LayerNorm(d) for _ in range(layers)])
         self.ln2 = nn.ModuleList([nn.LayerNorm(d) for _ in range(layers)])
-        self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, 1))
-        self.length_agnostic = True
+        self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, self.ch))
+        self.length_agnostic = pos == "rel"
+
+    def _abs_pos(self, L: int, device) -> torch.Tensor:
+        half = self.d // 2
+        f = torch.exp(-math.log(10000.0) * torch.arange(half, device=device, dtype=torch.float32) / half)
+        p = torch.arange(L, device=device, dtype=torch.float32)[:, None] * f[None]
+        return torch.cat([p.sin(), p.cos()], dim=1)                       # (L, d)
 
     def forward(self, x, t):
-        B, L = x.shape
+        vec = x.dim() == 3
+        B, L = x.shape[0], x.shape[1]
         tfeat = self.tf(t)[:, None, :].expand(B, L, -1)
-        h = self.inp(torch.cat([x[:, :, None], tfeat], dim=2))
+        h = self.inp(torch.cat([x if vec else x[:, :, None], tfeat], dim=2))
+        if self.pos == "abs":
+            h = h + self._abs_pos(L, h.device)[None]
         for a, f, l1, l2 in zip(self.attn, self.ff, self.ln1, self.ln2):
             h = h + a(l1(h))
             h = h + f(l2(h))
-        return self.head(h)[:, :, 0]
+        out = self.head(h)
+        return out if vec else out[:, :, 0]
 
 
 class UNet1D(nn.Module):
@@ -377,8 +396,9 @@ def _draw_batch(A: np.ndarray, cfg: TrainConfig, rng: np.random.Generator):
     idx = rng.integers(0, len(A), size=min(cfg.batch_size, len(A)))
     a = torch.as_tensor(A[idx], dtype=torch.float32, device=dev)
     t = torch.as_tensor(rng.choice(cfg.t_levels, size=len(idx)), dtype=torch.float32, device=dev)
-    alpha = torch.exp(-t)[:, None]
-    delta = 1.0 - torch.exp(-2.0 * t)[:, None]
+    bc = (-1,) + (1,) * (a.dim() - 1)       # (B, 1), or (B, 1, 1) for vector states (E106): the same arithmetic
+    alpha = torch.exp(-t).view(bc)
+    delta = 1.0 - torch.exp(-2.0 * t).view(bc)
     z = torch.as_tensor(rng.standard_normal(a.shape), dtype=torch.float32, device=dev)
     x = alpha * a + torch.sqrt(delta) * z
     return a, x, z, t, alpha, delta
