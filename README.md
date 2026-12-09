@@ -1,14 +1,35 @@
 # Learning a Markov kernel through the noise
 
-Research code for the working paper on **belief propagation (BP) around a learned Markov kernel**:
-a diffusion process destroys the Markov structure of a sequence at intermediate noise levels, but the exact score is
-still computable by BP if the chain's kernel is known — and the kernel can be learned by EM from the *noisy* sequences
-alone. A kernel with a few parameters then beats a neural network trained on far more data, and on the stochastic
-Allen–Cahn (φ⁴) field its parameters read as physics (temperature, double-well potential).
+Research code for the paper on **belief propagation (BP) around a learned Markov kernel**. Diffusion noise hides the
+local dependencies of a first-order Markov chain, but the posterior of the clean sequence given the noisy one keeps a
+tree-shaped factor graph, so BP computes the exact, Bayes-optimal score for any transition kernel. With the messages on
+a grid, the denoiser needs only the kernel, which is learned from noisy sequences by expectation–maximisation, possibly
+as a small neural network. On Laplace chains and the stochastic Allen–Cahn field it needs one to two orders of
+magnitude fewer training sequences than standard deep denoisers, and it is applied to real recordings: a DNA hairpin
+in an optical trap, calcium imaging and alanine dipeptide.
 
-The paper itself is written by hand in a separate Overleaf-synced repository
+The paper is written by hand in a separate Overleaf-synced repository
 (`GioviManto/markov-score-diffusion-icml-paper`). This repository holds the code, the experiments and the frozen
 evidence behind every number in it.
+
+## Getting started
+
+```bash
+make install                         # .venv with the library and the test tools
+.venv/bin/pip install -e ".[nn]"     # PyTorch (CPU), for the networks and the neural kernel's training
+make test-fast                       # ~1 min
+make check                           # every frozen output still matches its registered SHA-256
+python tools/fetch_data.py           # the public real-data sets that are not in git (~50 MB) -> ../data-external
+make paper-figures                   # every figure and table of the paper -> reports/paper-figures/twocol/
+```
+
+[docs/PAPER_FIGURES.md](docs/PAPER_FIGURES.md) maps each figure and table of the paper to its code and data.
+`make paper-figures` reproduces the copies in the paper exactly (checked from a clean clone). TikZ figures need
+`tectonic`.
+
+To re-run or extend an experiment: each `experiments/eNN_*.py` takes `--quick` for a smoke pass; full runs go to the
+cluster ([hpc/README.md](hpc/README.md)); every experiment is registered in `experiments/registry/` before it runs
+([docs/EXPERIMENT_REGISTRY.md](docs/EXPERIMENT_REGISTRY.md)), and its reader is `tools/core/read_eNN.py`.
 
 ## Read the code in this order
 
@@ -19,8 +40,8 @@ evidence behind every number in it.
 | 3 | [noising.py](src/markov_score/noising.py), [priors.py](src/markov_score/priors.py) | the Ornstein–Uhlenbeck channel and the clean chains (Gaussian, Laplace, mixture) |
 | 4 | [bp_grid.py](src/markov_score/bp_grid.py) | production BP: messages as densities on a truncated grid |
 | 5 | [em.py](src/markov_score/em.py), [kernels.py](src/markov_score/kernels.py) | EM through BP: E-step statistics (Fisher's identity) and the kernel M-steps |
-| 6 | [pair_energy_kernel.py](src/markov_score/pair_energy_kernel.py), [field.py](src/markov_score/field.py) | the 5-parameter site-energy kernel and the φ⁴ chain |
-| 7 | [kernel_readings.py](src/markov_score/kernel_readings.py) | reading temperature and potential off any fitted kernel (two identities) |
+| 6 | [energy_kernel.py](src/markov_score/energy_kernel.py) | the paper's neural kernel: K(a′\|a) ∝ exp(−E_θ(a, a′)), normalised over the grid (a softmax) |
+| 7 | [field.py](src/markov_score/field.py), [pair_energy_kernel.py](src/markov_score/pair_energy_kernel.py) | the Allen–Cahn chain and its 5-parameter site-energy kernel |
 | 8 | [make_paper_figures.py](tools/paper_figs/make_paper_figures.py) | how each paper figure is produced from frozen outputs |
 
 [src/markov_score/README.md](src/markov_score/README.md) says what "exact" means here and what is only a quadrature.
@@ -33,23 +54,14 @@ src/markov_score/   the library (BP, EM, kernels, priors, field, baselines)
 experiments/        one script per registered experiment, frozen_config.py, registry/<id>.json (the ledger)
 outputs/            frozen/ (imported evidence) and <id>/ (registered runs, hash-pinned by the registry)
 tests/              the executable audit: identities, oracles, provenance, one test per claim that was once wrong
-tools/              freeze.py + registry.py (the evidence gates), paper_figs/ (the paper's figures), core/ (readers per experiment)
+tools/              freeze.py + registry.py (the evidence gates), paper_figs/ (the paper's figures), core/ (readers per
+                    experiment), fetch_data.py (the external data sets)
 hpc/                SLURM submit/deploy/fetch for the Bocconi cluster (cluster coordinates come from the environment)
 reports/            core/ (tables and figures of the paper's core), numbers/, paper-figures/ (generated PDFs)
 docs/               the ledgers: registry, contract, metrics, notation, theory notes, negative results, paper core
 examples/minimal/   the 10-minute demonstration
 archive/            everything not in the working paper (kept, restorable with one `git mv`; see archive/README.md)
 calls/              local only, gitignored: what Jérôme and Marc asked for
-```
-
-## Quick start
-
-```bash
-make install     # venv + editable install
-make test-fast   # ~1 min: identities, BP/EM correctness, theory checks
-make test        # ~10 min: the whole suite
-make check       # the evidence ledger: every frozen output still matches its SHA-256
-make figures     # regenerate the paper's figures from frozen outputs
 ```
 
 ## The rules that keep the evidence honest
@@ -63,9 +75,10 @@ make figures     # regenerate the paper's figures from frozen outputs
 
 ## What is where in the science
 
-[docs/PAPER_CORE_2026-10-20.md](docs/PAPER_CORE_2026-10-20.md) is the map from each paper result (B1–B7 body,
-A1–A12 appendix) to its experiment and frozen output. [experiments/README.md](experiments/README.md) lists every
-registered experiment with its role. [docs/THEORY_NOTES.md](docs/THEORY_NOTES.md) and
-[docs/NEGATIVE_RESULTS.md](docs/NEGATIVE_RESULTS.md) hold the derivations and the hypotheses that failed.
+[docs/PAPER_FIGURES.md](docs/PAPER_FIGURES.md) maps the paper's figures and tables to their experiments and frozen
+outputs. [docs/EXPERIMENT_REGISTRY.md](docs/EXPERIMENT_REGISTRY.md) lists every registered experiment with its status
+and verdicts; `experiments/registry/<id>.json` holds each one's hypothesis, predictions, outcome and file hashes.
+[docs/THEORY_NOTES.md](docs/THEORY_NOTES.md) and [docs/NEGATIVE_RESULTS.md](docs/NEGATIVE_RESULTS.md) hold the
+derivations and the hypotheses that failed.
 
 Licence: see [LICENSE-NOTE.md](LICENSE-NOTE.md).

@@ -9,7 +9,9 @@ From a clone to the paper's figures, on a laptop, with every step's expected out
   (`BP_DEVICE`, only for modules that import `markov_score.backend`).
 
 ```bash
-make install         # python3 -m venv .venv; pip install -e ".[dev]"
+make install                         # python3 -m venv .venv; pip install -e ".[dev]"
+.venv/bin/pip install -e ".[nn]"     # PyTorch (CPU)
+python tools/fetch_data.py           # the external real-data sets (~50 MB; --with-colloid for E106's colloid)
 ```
 
 ## Tests
@@ -22,7 +24,7 @@ make test            # ~10 min: 560 passed, 23 skipped (GPU parity and slow-mark
 ## The evidence ledger
 
 ```bash
-make check           # freeze.py --check (349 frozen files, 0 problems) and registry.py --check
+make check           # freeze.py --check (758 frozen files, 0 problems on 9 Dec 2026) and registry.py --check
 make status          # what is frozen and what is not
 ```
 
@@ -32,12 +34,14 @@ byte change. Run it before and after moving or deleting anything under `outputs/
 ## The paper's figures
 
 ```bash
-make figures         # tools/paper_figs/make_paper_figures.py --layout twocol --font times
+make paper-figures   # exactly the figures and tables of the paper, in its notation
 ```
 
-Writes `reports/paper-figures/twocol/*.pdf` from `outputs/` (frozen and registered runs) and the vendored thesis
-modules in `tools/paper_figs/thesis/`. `tools/overleaf_paper.sh figures` then sends them to the Overleaf-synced paper
-repository. The generator prints every number it draws; the paper's `% src:` comments cite those printouts.
+Writes `reports/paper-figures/twocol/` from `outputs/` (frozen and registered runs), the vendored thesis modules in
+`tools/paper_figs/thesis/`, and, for Fig. 8, the data that `tools/fetch_data.py` downloads. On 9 Dec 2026 a clean
+checkout reproduced the paper's copies exactly (pixel-identical PDFs, byte-identical tables). The map from each figure to
+its code and data is [PAPER_FIGURES.md](PAPER_FIGURES.md). `make figures` builds every figure the builder knows, in the
+thesis notation. The generators print every number they draw.
 
 ## Re-running an experiment
 
