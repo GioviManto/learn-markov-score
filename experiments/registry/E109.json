@@ -28,7 +28,23 @@
  "budget_rule": "Each source's ladders and selection rules as stated, E64's sampler and continuous-level network recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: e109-synth (laplace + field, 32 cells: EM refits about 13-37 min each, transformers about 5 min, generation about 15 min), e109-real (hairpin + calcium, 96 cells), e109-alanine (8 cells, refits about 1 h); 16 CPUs each, a few hours wall each.",
  "provenance_note": "Registered on 9 Dec 2026, before any E109 code was written and before any generated sample of these models was seen, after the user forwarded Jerome's email and said 'do whatever Jerome is asking'. Known when registering: the paper's denoising numbers (Table 1, E93/E98/E96/E106), E64 and E74 (generation on the Laplace chain and on E33/E61's chains with E58/E61 kernels: the clean-data neural kernel generated better than every network by SW2; the noisy-EM kernels of the paper were not run through a sampler on these data), E106 (alanine/hairpin denoising at d = 32 and 96: the kernel flat, the absolute-position transformer degrading), and E93's d = 128 rows.",
- "status": "REGISTERED 2026-12-09",
+ "status": "FROZEN hpc_E109_ala 2026-12-09T23:27:35Z; REGISTERED 2026-12-09",
  "registered": "2026-12-09",
- "post_submission_note_2026-12-09": "Deployed dee0875 (hpc/.deploy_dee0875.env); jobs 815662 e109-synth, 815663 e109-real, 815664 e109-ala on long_gpunew (12 CPUs, 48G, 12 h; defq/compute/medium_cpu were full); cluster output ~/msd-icml/outputs/dee0875-20261209T200508Z/E109_{synth,real,ala}. Cells take about 75 min each (12 workers), so e109-real needs about 10 h; the driver resumes from cells on disk if it is cut. Before submission, a laptop refit reproduced the frozen kernel DSM for laplace s0 n32 (0.2815839 against E93's 0.281584, checkpoint 20) and alanine s0 n16 (0.267417 against E106's 0.267439, relative 8e-5, checkpoint 1000). At 22:31 CET only G1 was looked at on the 13 cells then finished (laplace s0-s3 n32, s0/s2 n2048: relative 0; calcium k2/k3 n512: <= 1e-10); no generation metric of any cell was seen."
+ "post_submission_note_2026-12-09": "Deployed dee0875 (hpc/.deploy_dee0875.env); jobs 815662 e109-synth, 815663 e109-real, 815664 e109-ala on long_gpunew (12 CPUs, 48G, 12 h; defq/compute/medium_cpu were full); cluster output ~/msd-icml/outputs/dee0875-20261209T200508Z/E109_{synth,real,ala}. Cells take about 75 min each (12 workers), so e109-real needs about 10 h; the driver resumes from cells on disk if it is cut. Before submission, a laptop refit reproduced the frozen kernel DSM for laplace s0 n32 (0.2815839 against E93's 0.281584, checkpoint 20) and alanine s0 n16 (0.267417 against E106's 0.267439, relative 8e-5, checkpoint 1000). At 22:31 CET only G1 was looked at on the 13 cells then finished (laplace s0-s3 n32, s0/s2 n2048: relative 0; calcium k2/k3 n512: <= 1e-10); no generation metric of any cell was seen.",
+ "frozen_outputs": {
+  "outputs/hpc_E109_ala/e109.csv": "7ac9367d2f0fffdfff8311d2c86944f858b37178e41b9e35171f4edc3996b572",
+  "outputs/hpc_E109_ala/params_all.json": "d6c1d239f625287e14a361a516902468e13d7f18c2f8ffaff46fc3a429b7818c"
+ },
+ "frozen_at": {
+  "hpc_E109_ala": "2026-12-09T23:27:35Z"
+ },
+ "frozen_commit": {
+  "hpc_E109_ala": "90d36ec613f721b6f74cf100746b812c3a1011f6"
+ },
+ "frozen_run_commits": {
+  "hpc_E109_ala": [
+   "dee0875"
+  ]
+ },
+ "progress_note_2026-12-10": "10 Dec 00:40 CET. e109-ala (815664) COMPLETED exit 0 in 2:14; fetched (csv/json by icml_fetch.sh, then the whole folder by rsync for long/, samples/, models/, cells/), frozen (2 files), read with tools/core/read_e109.py on the alanine rows only: G1 8/8 PASS; P6 FALSIFIED (kernel pair_sw2 below the transformer's at L = 32 in 3/4 seeds at n = 16, 2/4 at n = 4096). Descriptive: at L = 128 the kernel's test DSM equals its L = 32 value (0.2637 vs 0.2680 at n = 16; 0.2545 vs 0.2565 at n = 4096) while the transformer's rises 8% and 15%; generated pair_sw2 at L = 128 kernel 0.256 vs transformer 0.493 (n = 4096); the transformer's L = 128 samples sit in the beta basin (psi < 60 deg in 1.1% of frames vs 46.8% in test windows, kernel 28.6%); no kernel sample visits phi > 0 (10.3% of test frames). All other verdicts wait for synth and real. e109-real was at 24/96 cells after 3.4 h, so it will hit the 12 h limit: resume job 815968 queued afterany:815663 (same deployment dee0875, long_gpunew, 12 CPUs, 48G); the driver skips cells on disk."
 }
