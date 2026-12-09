@@ -10,7 +10,10 @@ data (each experiment's own protocol):
   Laplace chain, Allen-Cahn field (Theta = 0.3)   E93, d = 32, n = 32 and 2048, medians over 8 seeds
   DNA hairpin                                      E98, d = 32, n = 16 and 256, medians over 8 seeds
 Calcium imaging (E96) left the table on 8 Dec 2026 (the user: only approximately first order, said in the text; every n
-in the appendix table, tab_real.py). The frames (E106) left the paper the same day. The lowest model of each column is
+in the appendix table, tab_real.py). Jerome asked on 9 Dec 2026 to put it back: `--with-calcium` adds it
+  calcium imaging                                  E96, d = 32, n = 16 and 512: per dataset the median over its 4 seeds,
+                                                   then the mean over the 10 Spikefinder datasets
+and writes tab_all_dsm_calcium.tex (the default output is unchanged). The frames (E106) left the paper the same day. The lowest model of each column is
 in bold. The table is narrow enough for one column (\footnotesize, 3.5 pt column separation).
 """
 from __future__ import annotations
@@ -19,10 +22,12 @@ import glob
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "core"))
+import read_e96 as r96  # noqa: E402
 import read_e98 as r98  # noqa: E402
 
 OUT = ROOT / "reports" / "paper-figures" / "twocol"
@@ -31,6 +36,8 @@ MODELS = (("nk", "neural kernel"), ("mlp", "global MLP"), ("window", "window CNN
 E93_ARM = {"nk": "kernel_em", "mlp": "mlp", "window": "window", "transformer": "transformer"}
 E9X_ARM = {"nk": "energy", "mlp": "mlp", "window": "window", "transformer": "transformer"}
 COLS = (("laplace", 32), ("laplace", 2048), ("field", 32), ("field", 2048), ("hairpin", 16), ("hairpin", 256))
+CALCIUM_COLS = (("calcium", 16), ("calcium", 512))
+HEADS = {"laplace": "Laplace", "field": "Allen--Cahn", "hairpin": "hairpin", "calcium": "calcium"}
 
 
 def synthetic() -> dict:
@@ -63,17 +70,33 @@ def hairpin() -> dict:
     return out
 
 
-def table(vals: dict) -> str:
-    lines = [r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
-             r" & \multicolumn{2}{c}{Laplace} & \multicolumn{2}{c}{Allen--Cahn} & \multicolumn{2}{c}{hairpin}\\",
-             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}",
-             r"$n$ & " + " & ".join(f"{n:,}".replace(",", "{,}") for _, n in COLS) + r"\\", r"\midrule"]
-    best = {col: min(vals[(*col, m)] for m, _ in MODELS) for col in COLS}
+def calcium() -> dict:
+    k, n, _ = r96.load()
+    t = r96.table(k, n)
+    out = {}
+    for _, s in CALCIUM_COLS:
+        for m, arm in E9X_ARM.items():
+            v = []
+            for ds in r96.DATASETS:
+                x = [t.value.get((ds, sd, s, arm), np.nan) for sd in r96.SEEDS]
+                assert np.all(np.isfinite(x)), (ds, s, arm)
+                v.append(float(np.median(x)))
+            out[("calcium", s, m)] = float(np.mean(v))
+    return out
+
+
+def table(vals: dict, cols=COLS) -> str:
+    groups = list(dict.fromkeys(c for c, _ in cols))
+    rules = "".join(rf"\cmidrule({'l' if i == len(groups) - 1 else 'lr'}){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(groups)))
+    lines = [r"\begin{tabular}{@{}l" + "c" * len(cols) + r"@{}}", r"\toprule",
+             " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{HEADS[g]}}}" for g in groups) + r"\\", rules,
+             r"$n$ & " + " & ".join(f"{n:,}".replace(",", "{,}") for _, n in cols) + r"\\", r"\midrule"]
+    best = {col: min(vals[(*col, m)] for m, _ in MODELS) for col in cols}
     for m, name in (*MODELS, ("bayes", "Bayes")):
         if m == "bayes":
             lines.append(r"\midrule")
         cells = []
-        for col in COLS:
+        for col in cols:
             v = vals.get((*col, m))
             s = "" if v is None else f"{v:.4f}"   # blank: the Bayes loss of real data is unknown
             cells.append(rf"\textbf{{{s}}}" if v is not None and m != "bayes" and v == best[col] else s)
@@ -84,11 +107,15 @@ def table(vals: dict) -> str:
 
 def main() -> None:
     vals = {**synthetic(), **hairpin()}
+    cols, name = COLS, "tab_all_dsm.tex"
+    if "--with-calcium" in sys.argv:
+        vals.update(calcium())
+        cols, name = COLS + CALCIUM_COLS, "tab_all_dsm_calcium.tex"
     OUT.mkdir(parents=True, exist_ok=True)
-    text = table(vals)
-    (OUT / "tab_all_dsm.tex").write_text(text)
-    print(f"== {OUT / 'tab_all_dsm.tex'}\n{text}")
-    for col in COLS:   # for the src comment: the neural kernel against the best network of each column
+    text = table(vals, cols)
+    (OUT / name).write_text(text)
+    print(f"== {OUT / name}\n{text}")
+    for col in cols:   # for the src comment: the neural kernel against the best network of each column
         nets = {m: vals[(*col, m)] for m in ("mlp", "window", "transformer")}
         bm = min(nets, key=nets.get)
         print(f"{col}: neural kernel / best network ({bm}) = {vals[(*col, 'nk')] / nets[bm]:.3f}")
