@@ -1,0 +1,28 @@
+{
+ "id": "E112",
+ "script": "experiments/e112_conditional_generation.py",
+ "hypothesis": "The user (10 Dec 2026): 'more into generation'. Every generation result so far (E64, E74, E109) is unconditional. In practice a sequence model is asked to fill a gap or to continue a recording. BP conditions on observed sites exactly: they enter as evidence, and the kernel's conditional law of the missing sites is computed, not approximated. An unconditional diffusion network has to be steered, for instance by the standard replacement method. Question: given the same learned models as E109 (the paper's kernel and transformer), how much better are the kernel's conditional samples for forecasting and gap-filling, and how close do they come to the exact conditional law (synthetic) or to the truth (real)?",
+ "design": "DATASETS and MODELS as E109, via e109.SETUP and e109.train_transformer (same kernels and transformers; the kernel is rebuilt from the selected theta in the setup's fit row): laplace and field (E93; n in (32, 2048); seeds 0-7), hairpin (E98; n in (16, 256); seeds 0-7), calcium (E96 dataset 7; n in (16, 512); seeds 0-3). TASKS on test windows of length 32 (the training length): forecast (sites 0-15 observed, 16-31 generated) and impute (sites 12-19 missing, the rest observed); and forecast_long on windows of 128 (sites 0-31 observed, 32-127 generated). Test cases: 128 windows per cell (synthetic: exact draws, tag e112-cases; real: the source's test windows, the first 128 in a fixed shuffle), S = 16 conditional samples each. Observed sites: the hidden state a on synthetic data (hard evidence, a tent on the two neighbouring grid points); the measured value y on hairpin and calcium (Gaussian evidence N(y; u, sigma^2), the generated values y = a + sigma z). ARMS: kernel_cond (E64's sampler, 400 levels, on the missing sites only, with the kernel's BP posterior mean given the noisy missing sites AND the observed sites as evidence: exact conditional denoising), kernel_exact (the learned kernel's conditional law sampled directly by forward filtering, backward sampling on the grid; no diffusion), kernel_replace and transformer_replace (the unconditional denoiser with replacement: at each level the observed sites are reset to alpha a_obs + sqrt(Delta) z; Song et al. 2021's method for inpainting with an unconditional score model), oracle (synthetic: the true kernel's exact conditional, FFBS). METRICS per case over the S samples, averaged over cases: CRPS at the missing sites (standardised units), energy score of the missing block, coverage of the central 90% interval, and on synthetic the excess over the oracle (CRPS - CRPS_oracle).",
+ "gates": {
+  "G1": "Same models as E109: the kernel's and the transformer's test DSM at L = 32 equal E109's frozen rows within E109's tolerances in at least 90% of cells.",
+  "G2": "Conditioning is exact: on synthetic data, kernel_exact with the TRUE kernel (the oracle) and kernel_cond with the true kernel give CRPS within 2% of each other (seed medians, every task), and the oracle's 90% coverage is within 0.85-0.95."
+ },
+ "predeclared_predictions": {
+  "P1": "Exact conditioning beats replacement with the same kernel: kernel_cond's CRPS is below kernel_replace's in at least 6 of 8 seeds on laplace, field and hairpin, for impute and forecast, at both n.",
+  "P2": "The kernel beats the transformer at conditional generation: kernel_cond's CRPS is below transformer_replace's in at least 6 of 8 seeds (3 of 4 on calcium) on every dataset, both tasks at L = 32, at the smallest n; and at the largest n on laplace, field and hairpin.",
+  "P3": "Close to the exact conditional: on laplace and field at n = 2048, kernel_cond's CRPS excess over the oracle is at most 2% of the oracle's CRPS (seed medians) for both tasks.",
+  "P4": "Long forecasts: on forecast_long at the largest n, kernel_cond's CRPS is below transformer_replace's in at least 6 of 8 seeds (3 of 4 on calcium) on every dataset.",
+  "P5": "Calibration: kernel_cond's 90% coverage is within 0.85-0.95 (seed medians) on every dataset, task and n; transformer_replace's falls outside that band in at least one task per dataset."
+ },
+ "descriptive": {
+  "D1": "Every metric for every arm, dataset, n and task; seed medians and seed-paired counts.",
+  "D2": "kernel_exact against kernel_cond (the cost of going through the sampler).",
+  "D3": "Seed 0 cases with their samples kept for a figure (observed context, truth, conditional samples of each arm)."
+ },
+ "predeclared_analysis": "tools/core/read_e112.py, written before any output: G1-G2, then P1-P5 as worded, seed-paired; a failed or missing cell counts against the prediction.",
+ "seeds": "laplace, field, hairpin: 0-7; calcium (dataset 7): 0-3",
+ "budget_rule": "E109's models and sampler; nothing is extended after the read.",
+ "resources": "Bocconi HPC, CPU: e112-synth (32 cells: EM refit ~30 min, transformer ~5 min, conditional sampling of 2048 sequences x 3 tasks x 4 arms), e112-real (hairpin 16 + calcium 8 cells); 12 CPUs each.",
+ "status": "REGISTERED 2026-12-10",
+ "registered": "2026-12-10"
+}
