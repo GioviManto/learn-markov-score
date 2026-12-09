@@ -457,6 +457,12 @@ cmd_for() {
     # E92 (20 Nov 2026): memorization in generation, one job per data set.
     e92-laplace) echo "e92_memorization.py --only gen --set \"data=('laplace',)\" --output-dir {OUT}/E92_laplace";;
     e92-field)   echo "e92_memorization.py --only gen --set \"data=('T0.3_h1_L32',)\" --output-dir {OUT}/E92_field";;
+    # E68 (7 Nov 2026, registry E68.json): one job per non-stationary cell, bundles cached in the job's own directory;
+    # the dev-seed timing apart (N-27).
+    e68-timing)  echo "e68_nonstationary.py --only timing --output-dir {OUT}/E68_timing";;
+    e68-stationary|e68-drift05|e68-drift10|e68-switch025|e68-switch05)
+      local cell=${1#e68-}
+      echo "e68_nonstationary.py --only bundles,arms --set \"cells=('$cell',)\" --output-dir {OUT}/E68_$cell";;
     e57-kern-*|e57-nets-*)
       local rest=${1#e57-}; local part=${rest%%-*}; local chain=${rest#*-}; local only=nets extra=""
       if [[ $part == kern ]]; then

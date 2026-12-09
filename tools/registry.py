@@ -230,6 +230,13 @@ SCRIPTS["hpc_E90_n8192"] = "e86_em_large_n.py"
 OUTPUT_DIRS["E91"] = "hpc_E91_r0"
 MAIN_CSV["hpc_E91_r0"] = "kernels.csv"
 SCRIPTS["hpc_E91_r0"] = "e58_clean_kernel.py"
+# E68 (7 Nov 2026): one directory per non-stationary cell, every arm of that cell in it (N-27).
+_E68_DIRS = {**{f"hpc_E68_{c}": "arms.csv" for c in ("stationary", "drift05", "drift10", "switch025", "switch05")},
+             "hpc_E68_timing": "timing.csv"}
+OUTPUT_DIRS["E68"] = "hpc_E68_stationary"
+MAIN_CSV.update(_E68_DIRS)
+SCRIPTS.update({d: "e68_nonstationary.py" for d in _E68_DIRS})
+
 
 def inspect(out_id: str) -> dict:
     """Provenance of one output directory; `dirty` lists only uncommitted files ON THE CODE PATH

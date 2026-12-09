@@ -1,0 +1,190 @@
+{
+  "id": "E68",
+  "script": "experiments/e68_nonstationary.py",
+  "hypothesis": "The user's ablation (7 Nov 2026): every chain so far is stationary, with one kernel for every link. What if the kernel changes along the sequence, so that a different kernel K_k has to be learned for each link k? (The site index k, not the diffusion time: the noise channel and the twelve levels are unchanged.) The draft says 'a site-dependent kernel changes the bookkeeping, not the method' (Sec. 2); that is true of BP (markov_score.site_bp: per-link kernels at the same cost) but not of learning: L - 1 independent kernels see N transitions each instead of N (L - 1). Three questions: (1) how much does wrongly assuming stationarity cost, and is the cost a floor? (2) do independent per-link kernels pay the data price (lose at small N, win at large N)? (3) does ONE neural kernel that also takes the site, E(a, a', k), get both: the sharing of a stationary kernel and the flexibility of per-link kernels? The networks are the comparison: a global MLP assumes nothing, a window CNN assumes translation invariance, a window CNN with position features does not.",
+  "design": "CHAINS (markov_score.nonstationary.NonstationaryLaplaceChain, d_rho = 0.1, d_logsd = 0.35): a_1 ~ N(0, s_1^2), a_{k+1} = alpha_k a_k + Laplace(0, b_k) with alpha_k = rho_k s_{k+1}/s_k, 2 b_k^2 = s_{k+1}^2 (1 - rho_k^2). Five cells: stationary (delta 0 = E03's chain, rho 0.85, s 1); drift05 and drift10 (rho_k linear from 0.85 - 0.1 delta to 0.85 + 0.1 delta over the links, log s_k linear from -0.35 delta to +0.35 delta over the sites, delta 0.5 and 1); switch025 and switch05 (first half (0.85 + 0.1 delta, s = e^{-0.35 delta}), second half (0.85 - 0.1 delta, s = e^{+0.35 delta}), delta 0.25 and 0.5; switch at delta 1 was dropped in calibration: its 201-point grid error is 0.9%). L = 32, E03's twelve levels, N in (32, 128, 512, 2048), seeds 0-7, 1024 validation and 2048 test chains per (cell, seed), tags e68-*. REFERENCE: per-link BP (markov_score.site_bp) with the true kernels and the true first-site law N(0, s_1^2) on 401 points over [-8, 8]. KERNEL ARMS (EM through per-link BP from one noisy view per training chain, the chains split evenly over the twelve levels as in E62; 201 points over [-8, 8]; every kernel arm also learns a Gaussian first-site law N(m, v) by its closed-form EM update, started at N(0, 1); checkpoint selected on the pooled validation risk against the reference): shared_mixture (the thesis mixture, C = 8, one kernel for all links, statistics summed over links; init rho 0.3, var 0.8; E56's ladder to 1200); persite_mixture (31 independent C = 8 mixtures, one per link, each M-step on its own link's statistics; same init; the ladder to 300); shared_energy (markov_score.energy_kernel.NeuralEnergyKernel, width 16, lr 1e-2, 10 inner Adam steps, fresh_on_reject; the ladder to 1200); site_energy (new: the same network with a third input, the link position s = 2k/(L - 2) - 1 in [-1, 1], width 16 (353 parameters), normalised per (link, a) on the grid, the same generalised M-step on Q = sum_k sum_ij xi_k log K_k / n_edges; the ladder to 600). EM stops early when the mean log-evidence per chain rises by less than 1e-9 in one iteration; later checkpoints then equal the final iterate. NETWORKS (E03's recipe on the clean chains, fresh noise per step, 32000 steps, E03's checkpoints, selected on the validation risk): mlp and window (E03's screened winners), window_pos (the window winner plus position features (s, sin(pi m s), cos(pi m s), m = 1..4) projected to the hidden width; not screened). lmmse: the exact covariance.",
+  "predeclared_predictions": {
+    "P1": "Stationarity is a structural cost: in drift10, switch025 and switch05 (calibrated shared floor >= 0.06), the seed mean of BOTH shared arms (shared_mixture, shared_energy) at N = 2048 is >= 0.8 x the cell's calibrated shared floor, and is not more than 10% below the same arm's seed mean at N = 512.",
+    "P2": "Independent per-link kernels pay in data: persite_mixture above shared_mixture at N = 32 in stationary and drift05 (>= 6/8 seeds each), and below shared_mixture at N = 2048 in drift10, switch025 and switch05 (>= 7/8 seeds each).",
+    "P3": "One site-conditioned kernel gets both: (a) site_energy below shared_energy at every N >= 128 in every non-stationary cell (>= 6/8 seeds each); (b) site_energy below persite_mixture at every N in drift05 and drift10 (>= 6/8 each); (c) in every cell and at every N, site_energy's seed mean below the best network's (the lowest seed mean of mlp, window, window_pos).",
+    "P4": "Networks: (a) window_pos below window at N = 2048 in every non-stationary cell (>= 6/8 seeds each); (b) window's seed mean at N = 2048 higher in drift10 than in stationary, and higher in switch05 than in stationary.",
+    "P5": "No price for flexibility when the chain is stationary: in the stationary cell, site_energy's seed mean at N = 2048 within +-15% of shared_energy's, and persite_mixture above shared_mixture at every N (>= 7/8 seeds each)."
+  },
+  "descriptive": {
+    "D1": "Seed-mean (and median) risk per cell x arm x N, with the calibrated shared floor and the linear floor drawn in.",
+    "D2": "persite_mixture's fitted (alpha_k, innovation sd) per link against the truth; site_energy's conditional mean slope and sd per link read off its kernel, against the truth.",
+    "D3": "The crossover N at which persite_mixture overtakes shared_mixture, per cell (log-linear interpolation of the seed means).",
+    "D4": "Wall time per EM iteration and per fit of each kernel arm; selected checkpoints; at_cap counts; failed fits."
+  },
+  "predeclared_analysis": "tools/core/read_e68.py. Gates: one row per (cell, seed, n_chains, arm, t); for every (cell, seed, n_chains) every arm is scored on the same test bundle (hash); the reference recomputed on one bundle per cell at 801 points agrees with the 401-point reference to 1e-4 relative. A failed or missing fit counts AGAINST every prediction it enters. Paired by seed; no bootstrap, no other selection.",
+  "seeds": "0-7",
+  "budget_rule": "shared_mixture and shared_energy: E56's ladder to 1200; site_energy: to 600; persite_mixture: to 300 (31 M-steps per iteration); networks: E03's 32000 steps. No extension.",
+  "calibration_2026-11-07": {
+    "script": "tools/core/calibrate_e68.py",
+    "note": "TRUE kernels only, on a calibration-only bundle (tag e68-calibration, 256 chains, the twelve levels), reference per-link BP at 401 points. shared_floor = BP with the pooled transition law (the clean-ML limit of one shared kernel) and the true first-site law; e03_kernel = BP with E03's stationary kernel and N(0, 1); grid_201 = relative change of the reference from 401 to 201 points.",
+    "per_cell": {
+      "drift05": {
+        "delta": 0.5,
+        "rho": [
+          0.8,
+          0.9
+        ],
+        "sd": [
+          0.839,
+          1.191
+        ],
+        "linear_floor": 0.16842,
+        "shared_floor": 0.03037,
+        "e03_kernel": 0.0418,
+        "grid_201": 0.00038
+      },
+      "drift10": {
+        "delta": 1.0,
+        "rho": [
+          0.75,
+          0.95
+        ],
+        "sd": [
+          0.705,
+          1.419
+        ],
+        "linear_floor": 0.15759,
+        "shared_floor": 0.06264,
+        "e03_kernel": 0.09147,
+        "grid_201": 0.00094
+      },
+      "switch025": {
+        "delta": 0.25,
+        "rho": [
+          0.825,
+          0.875
+        ],
+        "sd": [
+          0.916,
+          1.091
+        ],
+        "linear_floor": 0.16608,
+        "shared_floor": 0.094,
+        "e03_kernel": 0.09645,
+        "grid_201": 0.00043
+      },
+      "switch05": {
+        "delta": 0.5,
+        "rho": [
+          0.8,
+          0.9
+        ],
+        "sd": [
+          0.839,
+          1.191
+        ],
+        "linear_floor": 0.16491,
+        "shared_floor": 0.17421,
+        "e03_kernel": 0.19082,
+        "grid_201": 0.00134
+      },
+      "stationary": {
+        "delta": 0.0,
+        "rho": [
+          0.85,
+          0.85
+        ],
+        "sd": [
+          1.0,
+          1.0
+        ],
+        "linear_floor": 0.16641,
+        "shared_floor": 0.0,
+        "grid_201": 0.00016
+      }
+    }
+  },
+  "provenance_note": "Registered on 7 Nov 2026 after the user approved the design and the qualitative predictions ('Yes go on with the experiments', after the sketch with P1-P4), before any E68 driver code. The thresholds come from the calibration above, which reads only true kernels. markov_score.site_bp (tests/test_site_bp.py: = grid_bp_batch and em.e_step with one kernel, exact on a non-stationary Gaussian chain) and markov_score.nonstationary were written for the calibration, before this registration. Nothing is submitted before the user has seen these predictions.",
+  "resources": "Timed (timing_2026-11-07): at the ladder caps about 44 min per persite_mixture fit and 1.8 h per site_energy fit (M-step dominated, so nearly independent of N), 15 min per shared fit at N = 2048, 2 min per network; about 480 CPU-h in all. Five jobs, one per cell (e68-<cell>), 32 CPUs each on defq; plus e68-timing. Submitted only after the user has seen the predictions.",
+  "status": "FROZEN and READ 2026-11-10 (P1-P5 FALSIFIED as written; P3(b,c) and P4(a) confirmed; P1 and P5 narrow misses)",
+  "registered": "2026-11-07",
+  "amendments_2026-11-07": {
+    "note": "Both made on 7 Nov 2026 before any confirmatory run (only a quick smoke run, the dev-seed timing and a dev-seed pilot of the kernel arms on drift10 at N = 512 had run). No prediction changed.",
+    "1_early_stop": "The early stop (mean log-evidence per chain rising by less than 1e-9 in one iteration) applies to the two MIXTURE arms only. The energy arms run to their ladder cap: their generalised M-step keeps the parameters when no step raises Q, which leaves the evidence flat for one iteration without convergence.",
+    "2_reference_grid": "The reference is per-link BP on 601 points (not 401) and the gate recomputes it on 1201 points (not 801), tolerance unchanged at 1e-4. Measured before any run on 256 chains per cell against 1601 points: 401 points gives 1.2e-4 on drift10 (above the gate), 601 points 2.8e-5 (drift10), 3.5e-6 (switch05), 6.7e-7 (stationary)."
+  },
+  "timing_2026-11-07": {
+    "where": "laptop, one thread, dev seed 10000, drift10, N = 2048, 201 points (experiments/e68_nonstationary.py --only timing)",
+    "seconds_per_em_iteration": {
+      "persite_mixture": 8.8,
+      "site_energy": 10.8,
+      "shared_energy": 0.65,
+      "shared_mixture": 0.74
+    },
+    "seconds_per_1000_net_steps": {
+      "window_pos": 3.4,
+      "window": 2.2,
+      "mlp": 0.7
+    }
+  },
+  "deployment_2026-11-08": "252e4f4-20261108T233924Z (hpc/.deploy_252e4f4.env); submitted 2026-11-08 ~23:45 GMT: e68-timing 748220, e68-stationary 748221, e68-drift05 748222, e68-drift10 748223, e68-switch025 748224, e68-switch05 748225 (defq, 16 cpus, 23 h).",
+  "frozen_outputs": {
+    "outputs/hpc_E68_timing/timing.csv": "61690aa569daedf539990f6d7fa3d3d0ef1a1797808d9316fbc59acc7dfbfb77",
+    "outputs/hpc_E68_timing/params_timing.json": "0ae49236a48adfb4c2fe186e27efbd7e2dbd7f8a8ff883c6dd548ceea2277cc6",
+    "outputs/hpc_E68_stationary/arms.csv": "476baa5d939e297601a5682d22dec32ff47af8853142f72d62e5dcc1c9b31bfe",
+    "outputs/hpc_E68_stationary/bundles.csv": "a41642effdc0fb6393fe6ea1d41cdac2a69c7cc45b4577b1196d3a5468822f53",
+    "outputs/hpc_E68_stationary/params_bundles_arms.json": "b01dca13f0a1e90afccd9c20cbd01cd32b5f65e69119c61f34c610191ce732e9",
+    "outputs/hpc_E68_drift05/arms.csv": "b07a94663d1609a03ba3d428d595ebc5109a5eb74032926b1a3b1db547d9355e",
+    "outputs/hpc_E68_drift05/bundles.csv": "6eeccdfe2aa2d36ff53c0a1069e70474ae5daaab790de1e25c7f4165d066a3c8",
+    "outputs/hpc_E68_drift05/params_bundles_arms.json": "d5f6c91c94416ebea4664a33b5bb903f2fba2a187bcf6e3dccf572972e9475d4",
+    "outputs/hpc_E68_drift10/arms.csv": "3de05b42cb2ef65c6c4c2117f0e65ffc2bd4923130f4c9c394fb61eba10b7507",
+    "outputs/hpc_E68_drift10/bundles.csv": "3a30764af3983b1cd0fb10fadaf16eaf0d99ebc425a6c6acd057980338c8678a",
+    "outputs/hpc_E68_drift10/params_bundles_arms.json": "1685f18a3b5ae22c797899ac1b134a2b2b7dbb2dda85a53a746349cb747c40ba",
+    "outputs/hpc_E68_switch025/arms.csv": "59be484d23997e446a5649f8015c211a5516ad3bdd461e1f28fe428487578049",
+    "outputs/hpc_E68_switch025/bundles.csv": "a7f8c642f73d52941391a2d40296d792df64aa33ba9c06424953e439df062175",
+    "outputs/hpc_E68_switch025/params_bundles_arms.json": "7bf0a658807fece9ba005f1ac1003508710752eeb2bc7819546513e335ce1337",
+    "outputs/hpc_E68_switch05/arms.csv": "c72555b367ae61e09876c81a7917aefdb769797c696ed2228203e4513ff56a9c",
+    "outputs/hpc_E68_switch05/bundles.csv": "d68cae0998edcc4d9189168e6c31f0b63a2f848168c824eb4cadcdf25ad8706e",
+    "outputs/hpc_E68_switch05/params_bundles_arms.json": "a6fe8ff90a7bac5f03c09d1e4e467edec06813f61ccd3f9e06c19764974ca95e"
+  },
+  "frozen_at": {
+    "hpc_E68_timing": "2026-11-10T18:31:38Z",
+    "hpc_E68_stationary": "2026-11-10T18:31:39Z",
+    "hpc_E68_drift05": "2026-11-10T18:31:39Z",
+    "hpc_E68_drift10": "2026-11-10T18:31:39Z",
+    "hpc_E68_switch025": "2026-11-10T18:31:39Z",
+    "hpc_E68_switch05": "2026-11-10T18:31:39Z"
+  },
+  "frozen_commit": {
+    "hpc_E68_timing": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_stationary": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_drift05": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_drift10": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_switch025": "2bd9d9945c118a03c592d1c8fb9933def1012241",
+    "hpc_E68_switch05": "2bd9d9945c118a03c592d1c8fb9933def1012241"
+  },
+  "frozen_run_commits": {
+    "hpc_E68_timing": [
+      "252e4f4"
+    ],
+    "hpc_E68_stationary": [
+      "252e4f4"
+    ],
+    "hpc_E68_drift05": [
+      "252e4f4"
+    ],
+    "hpc_E68_drift10": [
+      "252e4f4"
+    ],
+    "hpc_E68_switch025": [
+      "252e4f4"
+    ],
+    "hpc_E68_switch05": [
+      "252e4f4"
+    ]
+  },
+  "outcome": {
+    "read": "2026-11-10, tools/core/read_e68.py on the frozen hpc_E68_{stationary,drift05,drift10,switch025,switch05,timing} (jobs 748220-748225, COMPLETED exit 0, empty .err); 1280 rows, 0 failed fits; reference check passed (<= 1e-4).",
+    "P1": "FALSIFIED by one clause: drift10 shared_mixture fell 10.7% from N = 512 to 2048 (0.0816 -> 0.0729; limit 10%). Every other clause holds: both shared arms >= 0.8 x the floor everywhere (drift10 0.071-0.073 vs floor 0.063; switch025 0.098 vs 0.094; switch05 0.180-0.185 vs 0.174), flat from 512 elsewhere.",
+    "P2": "FALSIFIED: the N = 32 half holds; at N = 2048 per-link mixtures beat the shared mixture in switch05 (8/8) but not in switch025 (5/8; 0.096 vs 0.098) nor drift10 (0/8; 0.098 vs 0.073). Each link sees only 2048 transitions: crossover ~1944 (switch025), ~317 (switch05), beyond 2048 for the drift cells (D3).",
+    "P3": "FALSIFIED in clause (a) only: site_energy below shared_energy fails at moderate N on the smooth cells (drift05 N=128 2/8, 512 5/8; drift10 N=128 3/8); it holds at 2048 everywhere (drift10 8/8, 0.033 vs 0.071; switch05 0.071 vs 0.180). Clauses (b) (below per-link mixtures, 8/8 at every N in both drift cells) and (c) (below the best network in every cell at every N) CONFIRMED.",
+    "P4": "FALSIFIED by clause (b) for drift10: the window CNN does not degrade with smooth drift (0.1135 vs stationary 0.1159); it does with the switch (0.2067). Clause (a) CONFIRMED: window_pos below window at N = 2048 in 8/8 in every non-stationary cell.",
+    "P5": "FALSIFIED narrowly: on the stationary chain site_energy is 18.6% above shared_energy at N = 2048 (0.0321 vs 0.0271; limit 15%); per-link mixtures above the shared mixture at every N (CONFIRMED).",
+    "summary": "Assuming stationarity costs a floor (shared arms stuck near the calibrated floor); per-link kernels are too data-hungry at N <= 2048 except for the large switch; one site-conditioned neural kernel is the best kernel at N = 2048 in every non-stationary cell (0.033-0.071), beats every network everywhere, and pays a small price when the chain is stationary (+19%) or nearly so at small N."
+  }
+}

@@ -1,0 +1,17 @@
+kind,cell,seed,bundle,ref_check_rel,seconds
+test,stationary,0,b2edec9a3cfd,6.422200987876499e-07,128.38804769096896
+val,stationary,0,0f620769eb51,nan,23.447946581989527
+test,stationary,1,d2e0ad58bd38,nan,36.13432881800691
+val,stationary,1,726290492a3c,nan,23.251350727048703
+test,stationary,2,1518b563f714,nan,42.586266516009346
+val,stationary,2,adbaf81319c2,nan,25.44812015100615
+test,stationary,3,b754ba6e017a,nan,42.84438860800583
+val,stationary,3,7e460a4b8b79,nan,25.136729761958122
+test,stationary,4,c103a0f5a239,nan,36.054953994986136
+val,stationary,4,499a7e8898fe,nan,25.27687123802025
+test,stationary,5,e730592a496e,nan,42.44416669604834
+val,stationary,5,4cf9d0d57fdf,nan,25.065709098009393
+test,stationary,6,e570cd62ac80,nan,36.4262722300482
+val,stationary,6,4a6503c71964,nan,25.348896495997906
+test,stationary,7,43acaa9b3c51,nan,42.61227411701111
+val,stationary,7,7ed0f96c9486,nan,23.892691444023512
