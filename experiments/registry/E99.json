@@ -38,19 +38,51 @@
   "outputs/hpc_E99_kern_R0/kernels.csv": "5d5e96344463f733be03676a6ab1664795e6fd9b7974edcca9e40f8f49849ffd",
   "outputs/hpc_E99_kern_R0/params_kernels.json": "9a951c44165c95a3ab13c885d7894a63f071d8801d58b549ede5376f899b5f0e",
   "outputs/hpc_E99_nets_R0/nets.csv": "73b9a264b72dcfa393108b38d1142794618bfd3f7e9f48b92ab5bc6ab774dacc",
-  "outputs/hpc_E99_nets_R0/params_nets.json": "5d74803c4a13efd42226e19e16cb2de2c941972f8dee0918cc19e9bdea18f47d"
+  "outputs/hpc_E99_nets_R0/params_nets.json": "5d74803c4a13efd42226e19e16cb2de2c941972f8dee0918cc19e9bdea18f47d",
+  "outputs/hpc_E99_kern_R1/kernels.csv": "bc8895833dd3d859d10948f3fbda37257583b3f1f32b96a8b9edf1488acf97d3",
+  "outputs/hpc_E99_kern_R1/params_kernels.json": "ac770ef92fb15dec5f62d06170371b9fad36b78ce0945cc1084642ea4e90df63",
+  "outputs/hpc_E99_kern_R2/kernels.csv": "b77bca3ba4b22c8059325223262ac3159a706d0cd5adca3c623fb5b22bf27471",
+  "outputs/hpc_E99_kern_R2/params_kernels.json": "3cf076c4d3a1121aab0c2cec035d9952fcad05083cb8bcdd63d3facfd6d0ee71",
+  "outputs/hpc_E99_kern_R4/kernels.csv": "5dac2628fe419a244356125f5a46674e1a0c0432e60c776a9b3a58dcba2ce636",
+  "outputs/hpc_E99_kern_R4/params_kernels.json": "581f956995e7014dc5e5ce4aba890a94cb250fcdfa23fbad71b10b6bce31f7f3",
+  "outputs/hpc_E99_kern_R5/kernels.csv": "509dd1472afc21fab37c8ac1ad414858556c30130f18fd3501305d26eae1b4c9",
+  "outputs/hpc_E99_kern_R5/params_kernels.json": "5c6edae78939fc0ea55ec074a9908e72ac9fca62a722fab46c55b1dcdb62ef65",
+  "outputs/hpc_E99_nets_R1/nets.csv": "1f5f87625e9b6a413bad995c530df032c0e60ddeeff02d8262c7edb6cdff956b",
+  "outputs/hpc_E99_nets_R1/params_nets.json": "e8630e6dc33b4720956eb552e30f3e53a880385eaf650d4c5d0c53d7efe635f2",
+  "outputs/hpc_E99_nets_R2/nets.csv": "a075fb4da52c6858c64f98c3fde3400f730bfbba7aeb34e0dc225615bc09a1fa",
+  "outputs/hpc_E99_nets_R2/params_nets.json": "91377172ad6346fec9c8951dc6681d50e1c130c15b118701e9ad5e80ee320d99",
+  "outputs/hpc_E99_nets_R4/nets.csv": "7b2805ee5869d7292feccf21b840090ca518dff03c9fff2108783ed14f72d658",
+  "outputs/hpc_E99_nets_R4/params_nets.json": "efc9b17a469335cca85f3d039c6ea7f28d8f8e3edcae3b645f31f23cbbc2b7bc",
+  "outputs/hpc_E99_nets_R5/nets.csv": "5313f8ed95b34734b3bacf3569bca3c6029206fbc9cb1aff4e018bb27b95f627",
+  "outputs/hpc_E99_nets_R5/params_nets.json": "9dc9bfe4334828293446e83dd3c3493e57195615d7c388989498b51e577ffad5"
  },
  "frozen_at": {
-  "hpc_E99_check": "2026-11-30T18:32:24Z",
-  "hpc_E99_oracle": "2026-11-30T18:32:25Z",
-  "hpc_E99_kern_R0": "2026-12-01T17:42:20Z",
-  "hpc_E99_nets_R0": "2026-12-01T17:42:20Z"
+  "hpc_E99_check": "2026-12-03T16:14:50Z",
+  "hpc_E99_oracle": "2026-12-03T16:14:50Z",
+  "hpc_E99_kern_R0": "2026-12-03T16:14:50Z",
+  "hpc_E99_nets_R0": "2026-12-03T16:14:51Z",
+  "hpc_E99_kern_R1": "2026-12-03T16:14:50Z",
+  "hpc_E99_kern_R2": "2026-12-03T16:14:50Z",
+  "hpc_E99_kern_R4": "2026-12-03T16:14:51Z",
+  "hpc_E99_kern_R5": "2026-12-03T16:14:51Z",
+  "hpc_E99_nets_R1": "2026-12-03T16:14:51Z",
+  "hpc_E99_nets_R2": "2026-12-03T16:14:51Z",
+  "hpc_E99_nets_R4": "2026-12-03T16:14:51Z",
+  "hpc_E99_nets_R5": "2026-12-03T16:14:52Z"
  },
  "frozen_commit": {
-  "hpc_E99_check": "8f6d7115368a47ba3baafbe9eaa9be5dbbad038d",
-  "hpc_E99_oracle": "8f6d7115368a47ba3baafbe9eaa9be5dbbad038d",
-  "hpc_E99_kern_R0": "3f9cf3d0926947afad8eae9b303e52627c17faf6",
-  "hpc_E99_nets_R0": "3f9cf3d0926947afad8eae9b303e52627c17faf6"
+  "hpc_E99_check": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_oracle": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_kern_R0": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_nets_R0": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_kern_R1": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_kern_R2": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_kern_R4": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_kern_R5": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_nets_R1": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_nets_R2": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_nets_R4": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5",
+  "hpc_E99_nets_R5": "f81a9c2a6fe971aa6010008f474eb2fc8553f2d5"
  },
  "frozen_run_commits": {
   "hpc_E99_check": [
@@ -63,6 +95,30 @@
    "8f6d711"
   ],
   "hpc_E99_nets_R0": [
+   "8f6d711"
+  ],
+  "hpc_E99_kern_R1": [
+   "8f6d711"
+  ],
+  "hpc_E99_kern_R2": [
+   "8f6d711"
+  ],
+  "hpc_E99_kern_R4": [
+   "8f6d711"
+  ],
+  "hpc_E99_kern_R5": [
+   "8f6d711"
+  ],
+  "hpc_E99_nets_R1": [
+   "8f6d711"
+  ],
+  "hpc_E99_nets_R2": [
+   "8f6d711"
+  ],
+  "hpc_E99_nets_R4": [
+   "8f6d711"
+  ],
+  "hpc_E99_nets_R5": [
    "8f6d711"
   ]
  }
