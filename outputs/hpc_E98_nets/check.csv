@@ -1,0 +1,2 @@
+gate,sha256,sha_ok,column,n_points,n_ok,sigma2,sigma_ok,mean_nm,sd_nm,clipped,pool,n_val,n_test,ok
+G1,4db83ce25b6c9b68b4fb2df284035f4ce3d3bd4b2e6ced8c4cb992a21e2c832f,1,8,12500,1,0.17048752478009757,1,519.5602152129334,9.82512740289524,0.0,934,39,117,1

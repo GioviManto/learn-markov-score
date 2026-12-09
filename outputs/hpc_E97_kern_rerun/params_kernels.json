@@ -1,0 +1,147 @@
+{
+  "quick": false,
+  "parts": [
+    "kernels"
+  ],
+  "overrides": [
+    "rerun=True"
+  ],
+  "data_dir": "/home/3164542/msd-icml/data/spikefinder/train/spikefinder.train",
+  "datasets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "sizes": [
+    512,
+    256,
+    128,
+    64,
+    32,
+    16
+  ],
+  "test_frac": 0.3,
+  "n_val": 512,
+  "n_test": 2048,
+  "half_width": 14.0,
+  "grid_size": 561,
+  "block": 4,
+  "base_win": 750,
+  "base_q": 10.0,
+  "sigma_clip": [
+    0.05,
+    0.95
+  ],
+  "arms": [
+    "pair",
+    "pair0"
+  ],
+  "nets": [
+    "bigru",
+    "window"
+  ],
+  "components": 8,
+  "mix_ladder": [
+    10,
+    20,
+    40,
+    80,
+    160,
+    300,
+    600,
+    900,
+    1200
+  ],
+  "energy_hidden": 16,
+  "energy_ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200,
+    1600,
+    2400
+  ],
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "gauss_ladder": [
+    10,
+    20,
+    40,
+    80,
+    160,
+    300
+  ],
+  "net_ladder": [
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "device": "cpu",
+  "em_init_rho": 0.9,
+  "em_init_var": 0.19,
+  "g2_traces": 64,
+  "g2_len": 3000,
+  "g2_sigma": 0.3,
+  "pair_grid": 141,
+  "check_grid": 201,
+  "check_windows": 256,
+  "check_seed": 0,
+  "check_n": 512,
+  "pair_ladder": [
+    10,
+    20,
+    40,
+    80,
+    120,
+    160,
+    220,
+    300
+  ],
+  "rerun": true,
+  "timestamp": "2026-11-30 14:33:58",
+  "git_commit": "92a0903e7e25d6043ed33a03e72399b93fb6f307",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "c420733feea3f4497ded798985878d2366092a17de1ee0c654a592756258f570",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "gnode06",
+  "slurm_job_id": "800800",
+  "slurm_array_task_id": "",
+  "cpu_count": "32",
+  "blas_threads": "1",
+  "resolved_config_hash": "2bfd865c6d35"
+}
