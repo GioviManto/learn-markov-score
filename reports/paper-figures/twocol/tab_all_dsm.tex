@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Laplace} & \multicolumn{2}{c}{Allen--Cahn} & \multicolumn{2}{c}{hairpin}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$n$ & 32 & 2{,}048 & 32 & 2{,}048 & 16 & 256\\
+\midrule
+neural kernel & \textbf{0.2782} & \textbf{0.2740} & \textbf{0.2714} & \textbf{0.2635} & \textbf{0.2518} & \textbf{0.2486}\\
+global MLP & 0.3852 & 0.2920 & 0.3920 & 0.2885 & 0.3911 & 0.3025\\
+window CNN & 0.2864 & 0.2793 & 0.2719 & 0.2664 & 0.2670 & 0.2578\\
+transformer & 0.2909 & 0.2759 & 0.2792 & 0.2645 & 0.2703 & 0.2523\\
+\midrule
+Bayes & 0.2737 & 0.2737 & 0.2632 & 0.2632 &  & \\
+\bottomrule
+\end{tabular}
