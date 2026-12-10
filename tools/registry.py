@@ -190,6 +190,15 @@ _E109_DIRS = {"hpc_E109_synth": "e109.csv", "hpc_E109_real": "e109.csv", "hpc_E1
 OUTPUT_DIRS["E109"] = "hpc_E109_synth"
 MAIN_CSV.update(_E109_DIRS)
 SCRIPTS.update({d: "e109_generation_paper.py" for d in _E109_DIRS})
+# E110-E112 (10 Dec 2026): one directory per job (E110 per dataset, E111 per chain, E112 synth/real).
+_E110_DIRS = {f"hpc_E110_{d}": "e110.csv" for d in ("laplace", "field", "hairpin", "calcium", "alanine")}
+_E111_DIRS = {f"hpc_E111_{c}": "e111.csv" for c in ("stationary", "drift10", "switch05", "periodic8", "periodic12")}
+_E112_DIRS = {f"hpc_E112_{p}": "e112.csv" for p in ("synth", "real")}
+OUTPUT_DIRS.update({"E110": "hpc_E110_laplace", "E111": "hpc_E111_stationary", "E112": "hpc_E112_synth"})
+for _dirs, _script in ((_E110_DIRS, "e110_long_sequences.py"), (_E111_DIRS, "e111_position_kernels.py"),
+                       (_E112_DIRS, "e112_conditional_generation.py")):
+    MAIN_CSV.update(_dirs)
+    SCRIPTS.update({d: _script for d in _dirs})
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}

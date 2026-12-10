@@ -23,8 +23,31 @@
  "seeds": "laplace, field, hairpin: 0-7; calcium (dataset 7): 0-3",
  "budget_rule": "E109's models and sampler; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e112-synth (32 cells: EM refit ~30 min, transformer ~5 min, conditional sampling of 2048 sequences x 3 tasks x 4 arms), e112-real (hairpin 16 + calcium 8 cells); 12 CPUs each.",
- "status": "REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); not read",
+ "status": "REGISTERED 2026-12-10; SUBMITTED 2026-12-10; FROZEN 2026-12-10 (hpc_E112_synth, hpc_E112_real); READ 2026-12-10 (G1 G2 PASS; P1 P2 P3 P4 CONFIRMED; P5 FALSIFIED)",
  "registered": "2026-12-10",
  "amendments_2026-12-10": "Before any run, while coding: (1) COVERAGE: with S = 16 samples an empirical 5-95% interval covers well under 90% even when calibrated, so coverage is the in-range coverage, the fraction of missing (case, site) truths strictly inside the range of the S samples, whose value under calibration is (S - 1)/(S + 1) = 15/17 = 0.882. The 0.85-0.95 band of G2 and P5 becomes 0.85-0.92 (around 0.882). (2) G1 as computed: E112 scores no DSM; the kernel is rebuilt from the theta of E109's setup (the same refit or frozen theta) and its unconditional posterior mean must equal the setup's denoiser within 1e-8 on a probe input (kernel_check; synthetic and hairpin; calcium's setup draws sigmas at random and is not probed), and the transformer's selected checkpoint and validation DSM must equal E109's transformer fit row (same tags; validation within 1e-3 relative), in at least 90% of cells. (3) Hairpin cases: the first 128 of a fixed shuffle of the 117 non-overlapping test windows of 32 (all 117) and of the 29 of 128 (all 29). Calcium: test neurons of dataset 7, first 128 of a fixed shuffle.",
- "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. e112-synth 816324 and e112-real 816325 (gpunew, moved from gpuh200 while pending). Fetch whole folders to outputs/hpc_E112_{synth,real}."
+ "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. e112-synth 816324 and e112-real 816325 (gpunew, moved from gpuh200 while pending). Fetch whole folders to outputs/hpc_E112_{synth,real}.",
+ "frozen_outputs": {
+  "outputs/hpc_E112_synth/e112.csv": "ab4064b405c2d0244290ff50212124232388a58d8829681150e9c7df51eb7561",
+  "outputs/hpc_E112_synth/params_all.json": "5e22ceb015ee61c5f5267d6766ce054efb19820933ced0ad3fb9b64fd549a99b",
+  "outputs/hpc_E112_real/e112.csv": "d232aacc3904a630a1a955bd0e183a6ea615bf5fc8b3293cda78ea0e5f6fa09a",
+  "outputs/hpc_E112_real/params_all.json": "93f407018cc526d24eb0fadb49e312a9b09418a90b85074e12b38874d1538e9b"
+ },
+ "frozen_at": {
+  "hpc_E112_synth": "2026-12-10T22:05:20Z",
+  "hpc_E112_real": "2026-12-10T22:05:20Z"
+ },
+ "frozen_commit": {
+  "hpc_E112_synth": "250ad062c676239fefefd7f4b112c2e1d740b156",
+  "hpc_E112_real": "250ad062c676239fefefd7f4b112c2e1d740b156"
+ },
+ "frozen_run_commits": {
+  "hpc_E112_synth": [
+   "8e94066"
+  ],
+  "hpc_E112_real": [
+   "8e94066"
+  ]
+ },
+ "outcome": "Read 10 Dec 2026 with tools/core/read_e112.py (written before the data). G1 PASS: 56/56 cells use E109's kernels (kernel_check <= 1e-8) and transformers (same checkpoint, validation within 1e-3). G2 PASS 12/12: with the true kernel the conditional sampler's CRPS is within 0.06-0.95% of exact FFBS draws and the oracle's in-range coverage is 0.878-0.891 (calibrated 0.882). P1 CONFIRMED: kernel_cond < kernel_replace in 8/8 seeds in all 12 (dataset, n, task) cases (laplace, field, hairpin; forecast and impute; both n) -- the replacement method costs the same kernel up to 14% CRPS on imputation (laplace n 32: 0.404 vs 0.462). P2 CONFIRMED: kernel_cond < transformer_replace in 8/8 everywhere on laplace, field, hairpin; calcium n 16: 3/4 forecast, 4/4 impute. P3 CONFIRMED: at n 2048 kernel_cond's CRPS is within -0.8% to +1.0% of the oracle's (exact draws from the true kernel). P4 CONFIRMED: forecast_long (32 observed, 96 generated, L 128), kernel_cond < transformer_replace at the largest n: 8/8 laplace, 8/8 field, 8/8 hairpin, 4/4 calcium; the transformer's CRPS there is 5-23% higher (field n 2048: 0.737 vs 0.599). P5 FALSIFIED: transformer_replace is outside the coverage band on every dataset (forecast_long coverage 0.57-0.76, overconfident), but kernel_cond is below the band on calcium n 16 (impute 0.849, forecast_long 0.836); elsewhere kernel_cond is within 0.850-0.881. Reading: exact conditioning by BP is the gain on the short tasks (kernel_replace ~ transformer_replace there); on the long forecast the transformer's length transfer adds to it. Calcium, which is not first-order, is where the kernel is least calibrated."
 }
