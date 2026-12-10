@@ -25,6 +25,7 @@
  "seeds": "0-7 (training chains, bundles and network initialisations); E68's tags on E68's chains",
  "budget_rule": "E68's EM ladders, grid and selection rule; E109's network recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: 5 chains x 2 n x 8 seeds = 80 cells per arm; site_rel and site_fourier fits ~2 h each at n = 2048 (E68 timing: 7.8 s per EM iteration), shared ~0.5 h, networks ~5 min each, generation ~10 min per arm and length; one job per chain, 12 CPUs, under a day each.",
- "status": "REGISTERED 2026-12-10",
- "registered": "2026-12-10"
+ "status": "REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); not read",
+ "registered": "2026-12-10",
+ "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. One job per chain: e111-stationary 816319 (long_gpunew), e111-drift10 816314 and e111-switch05 816315 (long_gpunew, moved from long_gpuh200 while pending), e111-periodic8 816316 and e111-periodic12 816317 (long_gpuh200). G1 note: a laptop refit of E68's shared_energy gives 0.054015 against E68's frozen 0.054105 (rel 1.7e-3), and so does E68's own code on the laptop, so the gap is laptop vs cluster numerics; G1 is judged on the cluster rows as registered. Pre-check of G3 at full settings started locally before submission."
 }
