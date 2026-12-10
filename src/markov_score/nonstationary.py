@@ -10,7 +10,10 @@ chain, `priors.LaplaceAR1(0.85)`):
     drift    rho_k moves linearly from 0.85 - d_rho delta to 0.85 + d_rho delta along the links, and log s_k linearly
              from -d_logsd delta to +d_logsd delta along the sites;
     switch   the first half of the chain has (0.85 + d_rho delta, s = e^{-d_logsd delta}), the second half
-             (0.85 - d_rho delta, s = e^{+d_logsd delta}); the link into site L/2 + 1 carries the change.
+             (0.85 - d_rho delta, s = e^{+d_logsd delta}); the link into site L/2 + 1 carries the change;
+    periodic (E111) rho_k = 0.85 + d_rho delta sin(2 pi k / P) for the link k -> k + 1 and log s_k =
+             d_logsd delta sin(2 pi k / P) for site k (k from 0), with period P = `period`: defined at any length,
+             so the same chain can be drawn at 32 sites and at 128.
 
 Every link is a Laplace shift kernel, so a per-link shift family is correctly specified; one kernel shared by all
 links is not (unless delta = 0).
@@ -26,14 +29,17 @@ RHO0 = 0.85
 
 @dataclass(frozen=True)
 class NonstationaryLaplaceChain:
-    schedule: str                    # "drift" or "switch" (any schedule at delta = 0 is E03's chain)
+    schedule: str                    # "drift", "switch" or "periodic" (any schedule at delta = 0 is E03's chain)
     delta: float
     n_sites: int = 32
     d_rho: float = 0.1
     d_logsd: float = 0.35
+    period: int = 8                  # "periodic" only
 
     @property
     def name(self) -> str:
+        if self.schedule == "periodic":
+            return f"periodic{self.period}_d{self.delta:g}"
         return f"{self.schedule}_d{self.delta:g}"
 
     def rho(self) -> np.ndarray:
@@ -44,6 +50,8 @@ class NonstationaryLaplaceChain:
         if self.schedule == "switch":
             first = np.arange(n) < self.n_sites // 2 - 1
             return np.where(first, RHO0 + self.d_rho * self.delta, RHO0 - self.d_rho * self.delta)
+        if self.schedule == "periodic":
+            return RHO0 + self.d_rho * self.delta * np.sin(2.0 * np.pi * np.arange(n) / self.period)
         raise ValueError(f"unknown schedule {self.schedule!r}")
 
     def sd(self) -> np.ndarray:
@@ -53,6 +61,8 @@ class NonstationaryLaplaceChain:
         if self.schedule == "switch":
             first = np.arange(self.n_sites) < self.n_sites // 2
             return np.exp(np.where(first, -1.0, 1.0) * self.d_logsd * self.delta)
+        if self.schedule == "periodic":
+            return np.exp(self.d_logsd * self.delta * np.sin(2.0 * np.pi * np.arange(self.n_sites) / self.period))
         raise ValueError(f"unknown schedule {self.schedule!r}")
 
     def alpha(self) -> np.ndarray:

@@ -24,5 +24,6 @@
  "budget_rule": "E109's models and sampler; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e112-synth (32 cells: EM refit ~30 min, transformer ~5 min, conditional sampling of 2048 sequences x 3 tasks x 4 arms), e112-real (hairpin 16 + calcium 8 cells); 12 CPUs each.",
  "status": "REGISTERED 2026-12-10",
- "registered": "2026-12-10"
+ "registered": "2026-12-10",
+ "amendments_2026-12-10": "Before any run, while coding: (1) COVERAGE: with S = 16 samples an empirical 5-95% interval covers well under 90% even when calibrated, so coverage is the in-range coverage, the fraction of missing (case, site) truths strictly inside the range of the S samples, whose value under calibration is (S - 1)/(S + 1) = 15/17 = 0.882. The 0.85-0.95 band of G2 and P5 becomes 0.85-0.92 (around 0.882). (2) G1 as computed: E112 scores no DSM; the kernel is rebuilt from the theta of E109's setup (the same refit or frozen theta) and its unconditional posterior mean must equal the setup's denoiser within 1e-8 on a probe input (kernel_check; synthetic and hairpin; calcium's setup draws sigmas at random and is not probed), and the transformer's selected checkpoint and validation DSM must equal E109's transformer fit row (same tags; validation within 1e-3 relative), in at least 90% of cells. (3) Hairpin cases: the first 128 of a fixed shuffle of the 117 non-overlapping test windows of 32 (all 117) and of the 29 of 128 (all 29). Calcium: test neurons of dataset 7, first 128 of a fixed shuffle."
 }

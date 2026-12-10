@@ -444,6 +444,16 @@ cmd_for() {
     e109-synth)  echo "e109_generation_paper.py --set \"datasets=('laplace', 'field')\" --output-dir {OUT}/E109_synth";;
     e109-real)   echo "e109_generation_paper.py --set \"datasets=('calcium', 'hairpin')\" --output-dir {OUT}/E109_real";;
     e109-ala)    echo "e109_generation_paper.py --set \"datasets=('alanine',)\" --output-dir {OUT}/E109_ala";;
+    # E110-E112 (10 Dec 2026; registries E110-E112.json): long sequences, position-dependent kernels, conditional
+    # generation. One output folder per job (N-27); the readers glob outputs/hpc_E11x_*.
+    e110-laplace|e110-field|e110-hairpin|e110-calcium|e110-alanine)
+      local ds=${1#e110-}
+      echo "e110_long_sequences.py --set \"datasets=('$ds',)\" --output-dir {OUT}/E110_$ds";;
+    e111-stationary|e111-drift10|e111-switch05|e111-periodic8|e111-periodic12)
+      local cell=${1#e111-}
+      echo "e111_position_kernels.py --only bundles,arms --set \"cells=('$cell',)\" --output-dir {OUT}/E111_$cell";;
+    e112-synth)  echo "e112_conditional_generation.py --set \"datasets=('laplace', 'field')\" --output-dir {OUT}/E112_synth";;
+    e112-real)   echo "e112_conditional_generation.py --set \"datasets=('hairpin', 'calcium')\" --output-dir {OUT}/E112_real";;
     # E106 (1 Dec 2026; registry E106.json): first-order chains as latent video. One output directory per job (N-27).
     # prep/kern/tfm on CPU partitions; unet-a/-b on a GPU (MSD_HPC_GRES=gpu:1, MSD_HPC_VENV=venv-cuda, MSD_HPC_WORKERS=8).
     e106-prep)    echo "e106_real_chains.py --only check,oracle,ref --set torch_threads=8 --output-dir {OUT}/E106_prep";;
