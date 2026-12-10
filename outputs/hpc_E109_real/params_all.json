@@ -1,0 +1,215 @@
+{
+  "quick": false,
+  "parts": [
+    "all"
+  ],
+  "overrides": [
+    "datasets=('calcium', 'hairpin')"
+  ],
+  "datasets": [
+    "calcium",
+    "hairpin"
+  ],
+  "sizes": {
+    "laplace": [
+      32,
+      2048
+    ],
+    "field": [
+      32,
+      2048
+    ],
+    "hairpin": [
+      16,
+      256
+    ],
+    "calcium": [
+      16,
+      512
+    ],
+    "alanine": [
+      16,
+      4096
+    ]
+  },
+  "seeds": {
+    "laplace": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "field": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "hairpin": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "calcium": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "alanine": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "calcium_sets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "lengths": [
+    32,
+    128
+  ],
+  "n_gen": {
+    "1": [
+      1024,
+      256
+    ],
+    "2": [
+      256,
+      64
+    ]
+  },
+  "gen_steps": 400,
+  "t_min": 0.005,
+  "t_max": 3.0,
+  "n_image": 64,
+  "n_image_long": 16,
+  "image_seed": 0,
+  "n_fig": 8,
+  "fig_len": {
+    "laplace": 200,
+    "field": 200,
+    "hairpin": 500,
+    "calcium": 750,
+    "alanine": 200
+  },
+  "fig_calcium_set": 7,
+  "tfm": {
+    "d": 32,
+    "heads": 4,
+    "layers": 2
+  },
+  "tfm_lr": 0.003,
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "ladders": {
+    "laplace": [
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "field": [
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "hairpin": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "calcium": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "alanine": [
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ]
+  },
+  "acf_lags": 16,
+  "n_proj": 128,
+  "energy_max": 1000,
+  "calcium_cap_long": 512,
+  "hairpin_reps_long": 8,
+  "e93": {
+    "half_width": 8.0,
+    "grid_size": 401,
+    "n_val": 256,
+    "n_test": 512,
+    "energy_lr": 0.01,
+    "energy_inner": 10,
+    "clean_top": 800,
+    "em_top": 800,
+    "torch_threads": 1,
+    "batch_size": 64,
+    "grad_clip": 1.0
+  },
+  "hairpin_dir": "/home/3164542/msd-icml/data/pymbar-hairpin-20R55_4T",
+  "spikefinder_dir": "/home/3164542/msd-icml/data/spikefinder/train/spikefinder.train",
+  "e106_dir": "/home/3164542/msd-icml/data",
+  "e106_overrides": {},
+  "timestamp": "2026-12-10 06:48:42",
+  "git_commit": "dee08756d316aa51a8103342f9852362c64ccb9d",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "9fd1ba83ba5d5f153f853e74b9ae58bc60a1215ab703fa9538f868ace04ba02f",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "gnode05",
+  "slurm_job_id": "815968",
+  "slurm_array_task_id": "",
+  "cpu_count": "32",
+  "blas_threads": "1",
+  "resolved_config_hash": "f961e8f93773"
+}

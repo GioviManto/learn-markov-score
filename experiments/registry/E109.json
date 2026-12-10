@@ -28,23 +28,50 @@
  "budget_rule": "Each source's ladders and selection rules as stated, E64's sampler and continuous-level network recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: e109-synth (laplace + field, 32 cells: EM refits about 13-37 min each, transformers about 5 min, generation about 15 min), e109-real (hairpin + calcium, 96 cells), e109-alanine (8 cells, refits about 1 h); 16 CPUs each, a few hours wall each.",
  "provenance_note": "Registered on 9 Dec 2026, before any E109 code was written and before any generated sample of these models was seen, after the user forwarded Jerome's email and said 'do whatever Jerome is asking'. Known when registering: the paper's denoising numbers (Table 1, E93/E98/E96/E106), E64 and E74 (generation on the Laplace chain and on E33/E61's chains with E58/E61 kernels: the clean-data neural kernel generated better than every network by SW2; the noisy-EM kernels of the paper were not run through a sampler on these data), E106 (alanine/hairpin denoising at d = 32 and 96: the kernel flat, the absolute-position transformer degrading), and E93's d = 128 rows.",
- "status": "FROZEN hpc_E109_ala 2026-12-09T23:27:35Z; REGISTERED 2026-12-09",
+ "status": "FROZEN hpc_E109_{synth,real,ala}; READ 2026-12-10 (G1 PASS; G2 FAILED on pair_sw2 -> synthetic generation verdicts provisional; P3 P4 CONFIRMED; P1 P2 P5 P6 FALSIFIED); REGISTERED 2026-12-09",
  "registered": "2026-12-09",
  "post_submission_note_2026-12-09": "Deployed dee0875 (hpc/.deploy_dee0875.env); jobs 815662 e109-synth, 815663 e109-real, 815664 e109-ala on long_gpunew (12 CPUs, 48G, 12 h; defq/compute/medium_cpu were full); cluster output ~/msd-icml/outputs/dee0875-20261209T200508Z/E109_{synth,real,ala}. Cells take about 75 min each (12 workers), so e109-real needs about 10 h; the driver resumes from cells on disk if it is cut. Before submission, a laptop refit reproduced the frozen kernel DSM for laplace s0 n32 (0.2815839 against E93's 0.281584, checkpoint 20) and alanine s0 n16 (0.267417 against E106's 0.267439, relative 8e-5, checkpoint 1000). At 22:31 CET only G1 was looked at on the 13 cells then finished (laplace s0-s3 n32, s0/s2 n2048: relative 0; calcium k2/k3 n512: <= 1e-10); no generation metric of any cell was seen.",
  "frozen_outputs": {
   "outputs/hpc_E109_ala/e109.csv": "7ac9367d2f0fffdfff8311d2c86944f858b37178e41b9e35171f4edc3996b572",
-  "outputs/hpc_E109_ala/params_all.json": "d6c1d239f625287e14a361a516902468e13d7f18c2f8ffaff46fc3a429b7818c"
+  "outputs/hpc_E109_ala/params_all.json": "d6c1d239f625287e14a361a516902468e13d7f18c2f8ffaff46fc3a429b7818c",
+  "outputs/hpc_E109_synth/e109.csv": "472982f6688fa18ddf129cfd89aad192ca1c8c3f5bbca538059d423bc90137a4",
+  "outputs/hpc_E109_synth/params_all.json": "85c403638a8c95fbc30d3698b2ec4478fae049ac54e87bc0f8e3db0eca05e90b",
+  "outputs/hpc_E109_real/e109.csv": "ae80c88ee720ba6578ed5a0243bc5978e233cd3ebbbd949ad46e6086541f8f51",
+  "outputs/hpc_E109_real/params_all.json": "e0d795a991a6a104c1dc8f12d783e4282703e3d134f244a832e2dbf98e235812"
  },
  "frozen_at": {
-  "hpc_E109_ala": "2026-12-09T23:27:35Z"
+  "hpc_E109_ala": "2026-12-09T23:27:35Z",
+  "hpc_E109_synth": "2026-12-10T07:44:31Z",
+  "hpc_E109_real": "2026-12-10T07:44:32Z"
  },
  "frozen_commit": {
-  "hpc_E109_ala": "90d36ec613f721b6f74cf100746b812c3a1011f6"
+  "hpc_E109_ala": "90d36ec613f721b6f74cf100746b812c3a1011f6",
+  "hpc_E109_synth": "63a606c00e676897d8410eee4626f6d7335a8a07",
+  "hpc_E109_real": "63a606c00e676897d8410eee4626f6d7335a8a07"
  },
  "frozen_run_commits": {
   "hpc_E109_ala": [
    "dee0875"
+  ],
+  "hpc_E109_synth": [
+   "dee0875"
+  ],
+  "hpc_E109_real": [
+   "dee0875"
   ]
  },
- "progress_note_2026-12-10": "10 Dec 00:40 CET. e109-ala (815664) COMPLETED exit 0 in 2:14; fetched (csv/json by icml_fetch.sh, then the whole folder by rsync for long/, samples/, models/, cells/), frozen (2 files), read with tools/core/read_e109.py on the alanine rows only: G1 8/8 PASS; P6 FALSIFIED (kernel pair_sw2 below the transformer's at L = 32 in 3/4 seeds at n = 16, 2/4 at n = 4096). Descriptive: at L = 128 the kernel's test DSM equals its L = 32 value (0.2637 vs 0.2680 at n = 16; 0.2545 vs 0.2565 at n = 4096) while the transformer's rises 8% and 15%; generated pair_sw2 at L = 128 kernel 0.256 vs transformer 0.493 (n = 4096); the transformer's L = 128 samples sit in the beta basin (psi < 60 deg in 1.1% of frames vs 46.8% in test windows, kernel 28.6%); no kernel sample visits phi > 0 (10.3% of test frames). All other verdicts wait for synth and real. e109-real was at 24/96 cells after 3.4 h, so it will hit the 12 h limit: resume job 815968 queued afterany:815663 (same deployment dee0875, long_gpunew, 12 CPUs, 48G); the driver skips cells on disk."
+ "progress_note_2026-12-10": "10 Dec 00:40 CET. e109-ala (815664) COMPLETED exit 0 in 2:14; fetched (csv/json by icml_fetch.sh, then the whole folder by rsync for long/, samples/, models/, cells/), frozen (2 files), read with tools/core/read_e109.py on the alanine rows only: G1 8/8 PASS; P6 FALSIFIED (kernel pair_sw2 below the transformer's at L = 32 in 3/4 seeds at n = 16, 2/4 at n = 4096). Descriptive: at L = 128 the kernel's test DSM equals its L = 32 value (0.2637 vs 0.2680 at n = 16; 0.2545 vs 0.2565 at n = 4096) while the transformer's rises 8% and 15%; generated pair_sw2 at L = 128 kernel 0.256 vs transformer 0.493 (n = 4096); the transformer's L = 128 samples sit in the beta basin (psi < 60 deg in 1.1% of frames vs 46.8% in test windows, kernel 28.6%); no kernel sample visits phi > 0 (10.3% of test frames). All other verdicts wait for synth and real. e109-real was at 24/96 cells after 3.4 h, so it will hit the 12 h limit: resume job 815968 queued afterany:815663 (same deployment dee0875, long_gpunew, 12 CPUs, 48G); the driver skips cells on disk.",
+ "outcome": {
+  "read": "2026-12-10 08:55 CET, tools/core/read_e109.py on the frozen hpc_E109_{synth,real,ala} (jobs 815662 COMPLETED 4:03, 815663 COMPLETED 9:40, 815664 COMPLETED 2:14, exit 0, no errors; resume job 815968 found 96/96 cells on disk and only rebuilt e109.csv and params_all.json, same deployment dee0875); 1864 rows, 136 cells, 0 failed.",
+  "G1": "PASS on every dataset: laplace 16/16, field 16/16 (relative 0), hairpin 16/16 (<= 4.5e-11), calcium 80/80 (<= 1.0e-9), alanine 8/8 (relative 0). The kernels are the paper's.",
+  "G2": "FAILED on pair_sw2 in three of four synthetic cells (oracle within 1.5x exact-vs-exact: laplace n=32 7/8 PASS; laplace n=2048 6/8, field n=32 3/8, field n=2048 5/8), PASS on sw2 everywhere (8/8). The sampler adds a small error of its own (field n=32: oracle 0.030 against exact 0.019), far below the arms' differences (kernel 0.117, transformer 0.245). As registered, the synthetic generation verdicts (P1, P3 on laplace/field) are PROVISIONAL.",
+  "P1": "FALSIFIED (provisional, G2): kernel pair_sw2 below the transformer's at L = 32 in 5/8 (laplace n=32), 7/8 (laplace 2048), 6/8 (field 32), 7/8 (field 2048). Seed medians favour the kernel in every cell (e.g. field n=2048: kernel 0.027, at the oracle's 0.028 and exact's 0.025; transformer 0.109).",
+  "P2": "FALSIFIED: hairpin at L = 32, 5/8 (n=16) and 6/8 (n=256); medians kernel 0.340 vs 0.481 and 0.205 vs 0.258.",
+  "P3": "CONFIRMED (laplace/field provisional, G2): at L = 128 and the largest n the kernel's pair_sw2 is below the transformer's in 8/8 seeds on laplace (0.035 vs 0.457), field (0.042 vs 0.300) and hairpin (0.168 vs 0.560).",
+  "P4": "CONFIRMED: (a) kernel DSM at L = 128 over L = 32 = 0.986 (laplace), 0.994 (field), 0.976 (hairpin), 0.950 (calcium, median over datasets); (b) the kernel trained at d = 32 scored on E93's d = 128 bundle is within 0.11% (laplace, 0.2701 vs 0.2698) and 0.04% (field, 0.2619 vs 0.2618) of E93's kernel trained at d = 128 (Bayes 0.2697, 0.2618).",
+  "P5": "FALSIFIED: calcium n = 16, L = 32: the kernel's pair_sw2 is lower in 3 of 10 datasets (medians over datasets kernel 0.674, transformer 0.447): at the training length the transformer generates calcium windows better, although the kernel denoises better at n = 16. At L = 128 the order reverses (0.543 vs 0.713).",
+  "P6": "FALSIFIED: alanine L = 32, 3/4 (n=16), 2/4 (n=4096).",
+  "descriptive": "D2: the continuous-level transformers match the paper's DSM at L = 32 within 0.1-2% (laplace 0.2909 = 0.2909; hairpin n=16 0.2765 vs 0.2703 the largest gap). Length (DSM): the transformer trained at 32 and scored at 128 rises by 8-15% (alanine), 27% (laplace n=2048), 38% (hairpin n=256), 75% (field n=2048) and about 2x (calcium); the kernel's falls slightly (fewer edge sites). Alanine at L = 128: the transformer's samples stay in the beta basin (psi < 60 deg in 1.1% of frames against 46.8% in test windows; kernel 28.6%); no kernel sample visits phi > 0 (10.3% of test frames).",
+  "summary": "At the training length the kernel and the transformer generate comparably (kernel lower on most seed medians, not in the registered 6/8 of seeds; the transformer is better on calcium). Past it the kernel's generation and denoising are unchanged while the transformer's collapse on every dataset (P3, P4 confirmed). Length transfer, not short-window generation, is the result to put forward."
+ }
 }

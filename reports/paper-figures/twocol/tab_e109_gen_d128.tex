@@ -1,0 +1,12 @@
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Laplace} & \multicolumn{2}{c}{Allen--Cahn} & \multicolumn{2}{c}{hairpin} & \multicolumn{2}{c}{calcium} & \multicolumn{2}{c}{alanine}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+$n$ & 32 & 2{,}048 & 32 & 2{,}048 & 16 & 256 & 16 & 512 & 16 & 4{,}096\\
+\midrule
+neural kernel & \textbf{0.146} & \textbf{0.035} & \textbf{0.123} & \textbf{0.042} & \textbf{0.280} & \textbf{0.168} & \textbf{0.543} & \textbf{0.307} & \textbf{0.345} & \textbf{0.256}\\
+transformer & 0.462 & 0.457 & 0.573 & 0.300 & 0.775 & 0.560 & 0.713 & 0.784 & 0.647 & 0.493\\
+\midrule
+floor & 0.027 & 0.029 & 0.019 & 0.021 & -- & -- & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
