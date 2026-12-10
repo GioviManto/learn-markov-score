@@ -51,5 +51,6 @@
   "hpc_E111_drift10": [
    "8e94066"
   ]
- }
+ },
+ "interim_read_2026-12-10": "Interim read 10 Dec 2026 23:30 CET at the user's request, on stationary and drift10 (switch05 running, periodic8 and periodic12 queued). The reader was run unchanged; verdicts are NOT final except P4, which needs only the stationary chain. Seen: G1 PASS 32/32 on stationary and drift10 (the cluster reproduces E68 exactly; the laptop gap was numerics); G2 PASS where present. P4 CONFIRMED (final): shared_energy excess L 128 / L 32 = 1.004, site_abs = 50.2. drift10 at n 2048: site_rel < shared_energy on link_sw2 in 8/8, < every network in 7/8 (the drift10 parts of P1 and P2). Descriptive: on the stationary chain at L 128 site_fourier extrapolates badly too (link_sw2 7.3 x floor, excess 0.048): its period-64 features reach positions 32-63 never seen in training."
 }
