@@ -25,8 +25,37 @@
  "seeds": "laplace, field, hairpin: 0-7; calcium (dataset 7), alanine: 0-3 (the source experiments' seeds)",
  "budget_rule": "E109's ladders, selection rules and sampler; the window and the long transformers by the same recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e110-synth (laplace/field x 2 n x 8 seeds = 32 cells: EM refit up to ~35 min, four networks ~5-20 min each, generation to L = 2048), e110-real (hairpin 16 cells + calcium 8 cells), e110-ala (8 cells, refit ~1 h, 2-D BP at L = 2048); 12 CPUs each, under a day each.",
- "status": "REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); not read",
+ "status": "FROZEN hpc_E110_alanine 2026-12-10T22:06:17Z; REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); not read",
  "registered": "2026-12-10",
  "amendments_2026-12-10": "Before any run, while coding: (1) the window CNN exists for 1-D states only (nn_torch.WindowHead; E106's networks on alanine were the U-Net and transformers), so the window arm and P2 cover the four 1-D datasets. (2) Synthetic test bundles at L = 32 and 128 are E93's own (via E109's setup; n_test 512); at L = 512 and 2048 e93.make_data's test bundle with n_test 128 and 32 (about 65k sites each). (3) Held-out windows exist only where the validation part holds a window of length L (hairpin: L <= 1024; calcium: L = 32, as in E109; alanine: every L). (4) The transformer and the kernel at L = 32 are E109's by construction (e109.train_transformer with E109's tags, e109.SETUP); G1 checks it.",
- "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. One job per dataset (packaging only; the design is unchanged; the reader globs outputs/hpc_E110_*): e110-laplace 816320 (compute), e110-field 816321 (compute), e110-hairpin 816322 and e110-calcium 816323 (gpunew, moved from gpuh200 while pending), e110-alanine 816318 (long_gpunew). Fetch each folder whole (rsync: icml_fetch.sh pulls only csv/json) to outputs/hpc_E110_<dataset>."
+ "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. One job per dataset (packaging only; the design is unchanged; the reader globs outputs/hpc_E110_*): e110-laplace 816320 (compute), e110-field 816321 (compute), e110-hairpin 816322 and e110-calcium 816323 (gpunew, moved from gpuh200 while pending), e110-alanine 816318 (long_gpunew). Fetch each folder whole (rsync: icml_fetch.sh pulls only csv/json) to outputs/hpc_E110_<dataset>.",
+ "frozen_outputs": {
+  "outputs/hpc_E110_alanine/e110.csv": "2c53cd88eee53d6bc2451de5527310c1cdd7b135f82a343ce8a621227b42aa5d",
+  "outputs/hpc_E110_alanine/params_all.json": "eddfc24c579a7a76867af1a667343db73112c9af3a7bcfe9188a7cf39a3af349",
+  "outputs/hpc_E110_calcium/e110.csv": "d2518fd936564bfd6a5192f2a8281f61a91ea11436e0d8a5d4fbfeb3ce573781",
+  "outputs/hpc_E110_calcium/params_all.json": "3835d27da910551b7a89cb78676ed982fd4ecefeefc575b0ad60308f6e66221e",
+  "outputs/hpc_E110_hairpin/e110.csv": "28fa8a8b750250263db91dfeffde4c507b307a8e6dbc30cb23f96c1ae8056cfd",
+  "outputs/hpc_E110_hairpin/params_all.json": "833fb6c766092485e32b490ce58afb5ff9c674091da05aaaa8f3e316be703581"
+ },
+ "frozen_at": {
+  "hpc_E110_alanine": "2026-12-10T22:06:17Z",
+  "hpc_E110_calcium": "2026-12-10T22:06:18Z",
+  "hpc_E110_hairpin": "2026-12-10T22:06:18Z"
+ },
+ "frozen_commit": {
+  "hpc_E110_alanine": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
+  "hpc_E110_calcium": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
+  "hpc_E110_hairpin": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707"
+ },
+ "frozen_run_commits": {
+  "hpc_E110_alanine": [
+   "8e94066"
+  ],
+  "hpc_E110_calcium": [
+   "8e94066"
+  ],
+  "hpc_E110_hairpin": [
+   "8e94066"
+  ]
+ }
 }
