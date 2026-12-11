@@ -34,21 +34,29 @@
   "outputs/hpc_E111_stationary/params_bundles_arms.json": "1b8544b2c10c802b1c6702918ddf555634674f206702e77667a8e70057f2134b",
   "outputs/hpc_E111_drift10/bundles.csv": "af14e362a42c232b8033569f7012e00949d602da0d5d3f49c347ac7626c04cff",
   "outputs/hpc_E111_drift10/e111.csv": "1d0146ae372d01f22302a1349f440fcd576274285c58ebbde0b0c1f94aa0e1f7",
-  "outputs/hpc_E111_drift10/params_bundles_arms.json": "cce30e73b178326c9b74f3729a13b9a7946c7ac74bd01c23c6bfd26ec27f8cd0"
+  "outputs/hpc_E111_drift10/params_bundles_arms.json": "cce30e73b178326c9b74f3729a13b9a7946c7ac74bd01c23c6bfd26ec27f8cd0",
+  "outputs/hpc_E111_switch05/bundles.csv": "f5886d7eab56e813d9b43ac1aad90227642beff2c493a074d51c4b2994143d84",
+  "outputs/hpc_E111_switch05/e111.csv": "89aa5587288d12e68b4036da7f3684d3002fe7579e328b30ca149fdb139c5f89",
+  "outputs/hpc_E111_switch05/params_bundles_arms.json": "5e8027c2f90e0f0416436df08ad202951bb5c3982076ce099247c14829010aed"
  },
  "frozen_at": {
   "hpc_E111_stationary": "2026-12-10T22:06:18Z",
-  "hpc_E111_drift10": "2026-12-10T22:06:18Z"
+  "hpc_E111_drift10": "2026-12-10T22:06:18Z",
+  "hpc_E111_switch05": "2026-12-11T07:35:30Z"
  },
  "frozen_commit": {
   "hpc_E111_stationary": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
-  "hpc_E111_drift10": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707"
+  "hpc_E111_drift10": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
+  "hpc_E111_switch05": "e134cdcf20492728248a07e4e3584985462e6a93"
  },
  "frozen_run_commits": {
   "hpc_E111_stationary": [
    "8e94066"
   ],
   "hpc_E111_drift10": [
+   "8e94066"
+  ],
+  "hpc_E111_switch05": [
    "8e94066"
   ]
  },

@@ -1,0 +1,249 @@
+{
+  "n_train": 32,
+  "t_schedule": [
+    0.05,
+    0.0725,
+    0.1053,
+    0.1527,
+    0.2216,
+    0.3215,
+    0.4665,
+    0.6769,
+    0.9821,
+    1.425,
+    2.0676,
+    3.0
+  ],
+  "quick": false,
+  "parts": [
+    "bundles",
+    "arms"
+  ],
+  "overrides": [
+    "cells=('switch05',)"
+  ],
+  "cells": [
+    "switch05"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "dev_seeds": [
+    10000
+  ],
+  "sizes": [
+    2048,
+    128
+  ],
+  "arms": [
+    "site_fourier",
+    "site_rel",
+    "shared_energy",
+    "transformer_abs",
+    "transformer",
+    "window_pos",
+    "window",
+    "oracle",
+    "exact"
+  ],
+  "d_rho": 0.1,
+  "d_logsd": 0.35,
+  "grid_size": 201,
+  "ref_grid": 601,
+  "check_grid": 1201,
+  "half_width": 8.0,
+  "n_val": 1024,
+  "n_test": 2048,
+  "components": 8,
+  "em_init_rho": 0.3,
+  "em_init_var": 0.8,
+  "em_tol": 1e-09,
+  "ladders": {
+    "shared_mixture": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200
+    ],
+    "persite_mixture": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300
+    ],
+    "shared_energy": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200
+    ],
+    "site_energy": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600
+    ],
+    "site_rel": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600
+    ],
+    "site_fourier": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600
+    ],
+    "nets": [
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ]
+  },
+  "energy_hidden": 16,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "nets": {
+    "mlp": {
+      "hp": {
+        "hidden": [
+          128,
+          128
+        ]
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "window": {
+      "hp": {
+        "radius": 4,
+        "width": 64
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "window_pos": {
+      "hp": {
+        "radius": 4,
+        "width": 64
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    }
+  },
+  "net_steps": 32000,
+  "net_checkpoints": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "timing_n": 2048,
+  "timing_iters": 3,
+  "timing_net_steps": 200,
+  "long_length": 128,
+  "n_freq": 8,
+  "n_gen": {
+    "32": 1024,
+    "128": 256
+  },
+  "gen_steps": 400,
+  "t_min": 0.005,
+  "t_max": 3.0,
+  "n_proj": 64,
+  "n_keep": 64,
+  "tfm": {
+    "d": 32,
+    "heads": 4,
+    "layers": 2
+  },
+  "tfm_lr": 0.003,
+  "window": {
+    "radius": 4,
+    "width": 64
+  },
+  "window_pos": {
+    "radius": 4,
+    "width": 64
+  },
+  "window_lr": 0.001,
+  "attn_budget": 16000000.0,
+  "timestamp": "2026-12-10 19:20:02",
+  "git_commit": "8e94066287fab7887e890512b43f52347af96060",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "059751c809d7a91781d4a4e1f0e8966751472d71d698ff39c73bcdf3cf95aee9",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "gnode05",
+  "slurm_job_id": "816315",
+  "slurm_array_task_id": "",
+  "cpu_count": "32",
+  "blas_threads": "1",
+  "resolved_config_hash": "1c380e0f7536"
+}
