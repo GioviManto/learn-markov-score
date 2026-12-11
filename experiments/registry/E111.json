@@ -1,81 +1,82 @@
 {
- "id": "E111",
- "script": "experiments/e111_position_kernels.py",
- "hypothesis": "Jerome (9 Dec 2026): reusing the learned kernel for longer sequences 'does depend at how positionally dependent the kernel is'; the user (10 Dec): 'kernels ... position dependent and position independent ones, more into generation'. E68 measured denoising on chains whose kernel drifts or switches along the sequence. E111 asks, for generation and for length extrapolation: (1) does a position-aware kernel generate the position-dependent law (per-link pairs, per-site variances) where a shared kernel cannot, and better than networks with position inputs? (2) When the chain is periodic, does a kernel with a periodic position encoding extrapolate to four times the training length, while a relative (stretched) or an absolute (continued) encoding does not? (3) On a stationary chain, what does a position input cost beyond the training range?",
- "design": "CHAINS (markov_score.nonstationary.NonstationaryLaplaceChain, E68's d_rho = 0.1, d_logsd = 0.35): stationary, drift10, switch05 (E68's), and two new periodic schedules, periodic8 and periodic12: rho_k = rho_0 + d_rho sin(2 pi k / P) for the link k -> k + 1, sd_k = exp(d_logsd sin(2 pi k / P)) for site k, defined at any length. Training length 32 (FROZEN.n_sites); n in (128, 2048) chains; seeds 0-7; training chains, validation and test bundles with E68's RNG tags on E68's chains (so the E68 arms reproduce) and e111 tags on the periodic ones; reference = per-link BP with the true kernels on 601 points (E68). KERNEL ARMS by E68's EM through per-link BP (201 points, one noisy view per chain over the twelve levels, Gaussian first-site law, checkpoint with the lowest validation risk; markov_score.site_energy_kernel): shared_energy (one kernel, E68's, ladder to 1200), site_rel (E68's site_energy: position s_k = 2k/(L-2) - 1, ladder to 600), site_fourier (the same network with the position as sin/cos(2 pi m k / 64), m = 1..8, instead of s_k; ladder to 600; RNG tag e111-energy-init). At L = 32 an absolute encoding s_k = 2k/30 - 1 is the relative one, so site_rel is ONE fit read two ways at longer L: site_rel (stretched: s over [-1, 1] at any L) and site_abs (continued: s_k = 2k/30 - 1 beyond 1). NETWORKS by E109's recipe (DSM, t log-uniform in [0.005, 3], E93's ladder 500 ... 32000, the lowest validation DSM on the twelve levels; e111 tags): window (WindowHead r 4, w 64, lr 1e-3; translation invariant), window_pos (E68's WindowPosHead, relative position features), transformer (the paper's, relative-position bias), transformer_abs (the same with absolute sinusoidal positions). Also oracle (the true per-link kernels inside BP in the sampler) and exact (true draws). TASKS. (a) Denoising at L = 32 on every chain: excess DSM over Bayes per entry, alpha^2/Delta mean (m - m_ref)^2, averaged over the twelve levels, and E68's risk_pooled. (b) Generation at L = 32: E64's sampler (400 levels, 3 -> 0.005, the same noise for every arm), 1024 samples against 1024 exact draws: pair_sw2 (pooled), link_sw2 (mean over links k of the sliced W2 between the 2-D clouds (x_k, x_k+1) of G and R, 64 projections), var_err (mean over sites of |log var_G - log var_R|), corr_err (mean over links of |corr_G - corr_R|); each also divided by the exact-vs-exact value of a second independent draw (ratio to floor). (c) Extrapolation to L = 128 on stationary, periodic8, periodic12 (the only chains defined beyond 32): denoising and generation (256 samples vs 256 exact draws of the chain at L = 128) with the same metrics, the kernels evaluated at 127 links (site_rel stretched, site_abs continued, site_fourier continued, shared unchanged), the networks run at L = 128.",
- "gates": {
-  "G1": "E68 reproduces: on stationary, drift10 and switch05, shared_energy's and site_rel's risk_pooled at L = 32 equal E68's frozen rows (same cell, seed, n) within 1e-4 relative in at least 90% of the cells. If not, the kernels are E111's own and the comparison with E68 is not made.",
-  "G2": "Sampler sanity: the oracle's link_sw2 is within 1.5 x the exact-vs-exact value in at least 7 of 8 seeds, at L = 32 on every chain and at L = 128 on the three extrapolated chains.",
-  "G3": "Reference accuracy on the new chains: the per-link BP reference on 601 points is within 1e-4 (E68's ref_check_rel) of the reference on 1201 points, seed 0, periodic8 and periodic12, at L = 32 and 128."
- },
- "predeclared_predictions": {
-  "P1": "Position matters in generation: at n = 2048, on drift10, switch05 and periodic8, the position-aware kernel (site_rel on drift10 and switch05, site_fourier on periodic8) has a lower link_sw2 than shared_energy in at least 7 of 8 seeds.",
-  "P2": "The position-aware kernel generates better than the networks: at n = 2048 on drift10, switch05 and periodic8, that kernel's link_sw2 is below every network's in at least 6 of 8 seeds.",
-  "P3": "Extrapolation needs the right encoding: on periodic8 at n = 2048, site_fourier's denoising excess at L = 128 is at most 1.25 x its excess at L = 32 in at least 6 of 8 seeds, while site_rel (stretched) and site_abs (continued) each have at least 2 x their L = 32 excess in at least 6 of 8 seeds.",
-  "P4": "On a stationary chain a position input costs beyond the training range: at n = 2048, shared_energy's seed-median excess at L = 128 is at most 1.05 x its L = 32 value, and site_abs's is at least 1.5 x its L = 32 value.",
-  "P5": "A period outside the basis is still captured: on periodic12 at n = 2048 and L = 32, site_fourier's excess is below shared_energy's in at least 6 of 8 seeds.",
-  "P6": "Absolute positions in a network do not extrapolate: on periodic8 at n = 2048, transformer_abs's seed-median link_sw2 ratio to floor at L = 128 is at least 1.5 x its ratio at L = 32."
- },
- "descriptive": {
-  "D1": "Every metric for every arm, chain, n and L; seed medians; seed-paired counts.",
-  "D2": "The learned rho_k and sd_k profiles along the chain (from each kernel's per-link moments on the grid) against the truth, at L = 32 and 128; seed 0 kept for figures.",
-  "D3": "Samples of seed 0 at n = 2048 kept (per-site variance and per-link correlation profiles of data and each arm)."
- },
- "predeclared_analysis": "tools/core/read_e111.py, written before any output: G1-G3, then P1-P6 as worded, seed-paired; a failed or missing cell counts against the prediction.",
- "seeds": "0-7 (training chains, bundles and network initialisations); E68's tags on E68's chains",
- "budget_rule": "E68's EM ladders, grid and selection rule; E109's network recipe; nothing is extended after the read.",
- "resources": "Bocconi HPC, CPU: 5 chains x 2 n x 8 seeds = 80 cells per arm; site_rel and site_fourier fits ~2 h each at n = 2048 (E68 timing: 7.8 s per EM iteration), shared ~0.5 h, networks ~5 min each, generation ~10 min per arm and length; one job per chain, 12 CPUs, under a day each.",
- "status": "FROZEN hpc_E111_stationary 2026-12-10T22:06:18Z; REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); not read",
- "registered": "2026-12-10",
- "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. One job per chain: e111-stationary 816319 (long_gpunew), e111-drift10 816314 and e111-switch05 816315 (long_gpunew, moved from long_gpuh200 while pending), e111-periodic8 816316 and e111-periodic12 816317 (long_gpuh200). G1 note: a laptop refit of E68's shared_energy gives 0.054015 against E68's frozen 0.054105 (rel 1.7e-3), and so does E68's own code on the laptop, so the gap is laptop vs cluster numerics; G1 is judged on the cluster rows as registered. Pre-check of G3 at full settings started locally before submission.",
- "frozen_outputs": {
-  "outputs/hpc_E111_stationary/bundles.csv": "d0d63ffd6a6edfd7c882e3e5d2700cdb56165ee3b98b725b220522ea391445dc",
-  "outputs/hpc_E111_stationary/e111.csv": "e2606b8c3c4456f65087a2ab0b2f187c2c109fc7c11c91185e65d9ce8881b5b8",
-  "outputs/hpc_E111_stationary/params_bundles_arms.json": "1b8544b2c10c802b1c6702918ddf555634674f206702e77667a8e70057f2134b",
-  "outputs/hpc_E111_drift10/bundles.csv": "af14e362a42c232b8033569f7012e00949d602da0d5d3f49c347ac7626c04cff",
-  "outputs/hpc_E111_drift10/e111.csv": "1d0146ae372d01f22302a1349f440fcd576274285c58ebbde0b0c1f94aa0e1f7",
-  "outputs/hpc_E111_drift10/params_bundles_arms.json": "cce30e73b178326c9b74f3729a13b9a7946c7ac74bd01c23c6bfd26ec27f8cd0",
-  "outputs/hpc_E111_switch05/bundles.csv": "f5886d7eab56e813d9b43ac1aad90227642beff2c493a074d51c4b2994143d84",
-  "outputs/hpc_E111_switch05/e111.csv": "89aa5587288d12e68b4036da7f3684d3002fe7579e328b30ca149fdb139c5f89",
-  "outputs/hpc_E111_switch05/params_bundles_arms.json": "5e8027c2f90e0f0416436df08ad202951bb5c3982076ce099247c14829010aed",
-  "outputs/hpc_E111_periodic8/bundles.csv": "c098d87e02c2aa2f12094f01adac301467645160a1625d5cda3e5f8cf853fefa",
-  "outputs/hpc_E111_periodic8/e111.csv": "2d1bf3daf754993495c1a7acbadff63eb385afa6af048f6d15f972aa6d2f6ff1",
-  "outputs/hpc_E111_periodic8/params_bundles_arms.json": "9acfeee8a24581b32c82cabbe7c5e3ef78470762c5c9a14c5ab3eebc2d9ae8c3",
-  "outputs/hpc_E111_periodic12/bundles.csv": "8affdf15fec6402f74141a27b2ccf90f379e47d01c9eed6e1892813548f1e9bd",
-  "outputs/hpc_E111_periodic12/e111.csv": "d31fec505ff2ef99062f97460e1e496c3e6d2c52a88439e9a6a785eff0b6889e",
-  "outputs/hpc_E111_periodic12/params_bundles_arms.json": "6f72cb380c511435b292cf1cad866ab43d1172e31e6ac60707eb97357f16ae28"
- },
- "frozen_at": {
-  "hpc_E111_stationary": "2026-12-10T22:06:18Z",
-  "hpc_E111_drift10": "2026-12-10T22:06:18Z",
-  "hpc_E111_switch05": "2026-12-11T07:35:30Z",
-  "hpc_E111_periodic8": "2026-12-11T22:09:18Z",
-  "hpc_E111_periodic12": "2026-12-11T22:09:18Z"
- },
- "frozen_commit": {
-  "hpc_E111_stationary": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
-  "hpc_E111_drift10": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
-  "hpc_E111_switch05": "e134cdcf20492728248a07e4e3584985462e6a93",
-  "hpc_E111_periodic8": "7575a164f6e226e4c82a4724790ada4b1a77f55b",
-  "hpc_E111_periodic12": "7575a164f6e226e4c82a4724790ada4b1a77f55b"
- },
- "frozen_run_commits": {
-  "hpc_E111_stationary": [
-   "8e94066"
-  ],
-  "hpc_E111_drift10": [
-   "8e94066"
-  ],
-  "hpc_E111_switch05": [
-   "8e94066"
-  ],
-  "hpc_E111_periodic8": [
-   "8e94066"
-  ],
-  "hpc_E111_periodic12": [
-   "8e94066"
-  ]
- },
- "interim_read_2026-12-10": "Interim read 10 Dec 2026 23:30 CET at the user's request, on stationary and drift10 (switch05 running, periodic8 and periodic12 queued). The reader was run unchanged; verdicts are NOT final except P4, which needs only the stationary chain. Seen: G1 PASS 32/32 on stationary and drift10 (the cluster reproduces E68 exactly; the laptop gap was numerics); G2 PASS where present. P4 CONFIRMED (final): shared_energy excess L 128 / L 32 = 1.004, site_abs = 50.2. drift10 at n 2048: site_rel < shared_energy on link_sw2 in 8/8, < every network in 7/8 (the drift10 parts of P1 and P2). Descriptive: on the stationary chain at L 128 site_fourier extrapolates badly too (link_sw2 7.3 x floor, excess 0.048): its period-64 features reach positions 32-63 never seen in training.",
- "interim_read_2026-12-11": "Interim read 11 Dec 2026 08:40 CET with switch05 added (periodic8 running, periodic12 queued). Final now: G1 PASS (stationary, drift10, switch05 each 32/32 against E68's frozen risk_pooled) and P2 FALSIFIED: on switch05 at n 2048 site_rel's link_sw2 is below every network's in 5/8 seeds (needs 6/8), though its seed median is the lowest of all learned arms (1.18 x floor; best network window_pos 1.69 x). switch05 part of P1: site_rel < shared_energy 8/8. P1 still waits for periodic8."
+  "id": "E111",
+  "script": "experiments/e111_position_kernels.py",
+  "hypothesis": "Jerome (9 Dec 2026): reusing the learned kernel for longer sequences 'does depend at how positionally dependent the kernel is'; the user (10 Dec): 'kernels ... position dependent and position independent ones, more into generation'. E68 measured denoising on chains whose kernel drifts or switches along the sequence. E111 asks, for generation and for length extrapolation: (1) does a position-aware kernel generate the position-dependent law (per-link pairs, per-site variances) where a shared kernel cannot, and better than networks with position inputs? (2) When the chain is periodic, does a kernel with a periodic position encoding extrapolate to four times the training length, while a relative (stretched) or an absolute (continued) encoding does not? (3) On a stationary chain, what does a position input cost beyond the training range?",
+  "design": "CHAINS (markov_score.nonstationary.NonstationaryLaplaceChain, E68's d_rho = 0.1, d_logsd = 0.35): stationary, drift10, switch05 (E68's), and two new periodic schedules, periodic8 and periodic12: rho_k = rho_0 + d_rho sin(2 pi k / P) for the link k -> k + 1, sd_k = exp(d_logsd sin(2 pi k / P)) for site k, defined at any length. Training length 32 (FROZEN.n_sites); n in (128, 2048) chains; seeds 0-7; training chains, validation and test bundles with E68's RNG tags on E68's chains (so the E68 arms reproduce) and e111 tags on the periodic ones; reference = per-link BP with the true kernels on 601 points (E68). KERNEL ARMS by E68's EM through per-link BP (201 points, one noisy view per chain over the twelve levels, Gaussian first-site law, checkpoint with the lowest validation risk; markov_score.site_energy_kernel): shared_energy (one kernel, E68's, ladder to 1200), site_rel (E68's site_energy: position s_k = 2k/(L-2) - 1, ladder to 600), site_fourier (the same network with the position as sin/cos(2 pi m k / 64), m = 1..8, instead of s_k; ladder to 600; RNG tag e111-energy-init). At L = 32 an absolute encoding s_k = 2k/30 - 1 is the relative one, so site_rel is ONE fit read two ways at longer L: site_rel (stretched: s over [-1, 1] at any L) and site_abs (continued: s_k = 2k/30 - 1 beyond 1). NETWORKS by E109's recipe (DSM, t log-uniform in [0.005, 3], E93's ladder 500 ... 32000, the lowest validation DSM on the twelve levels; e111 tags): window (WindowHead r 4, w 64, lr 1e-3; translation invariant), window_pos (E68's WindowPosHead, relative position features), transformer (the paper's, relative-position bias), transformer_abs (the same with absolute sinusoidal positions). Also oracle (the true per-link kernels inside BP in the sampler) and exact (true draws). TASKS. (a) Denoising at L = 32 on every chain: excess DSM over Bayes per entry, alpha^2/Delta mean (m - m_ref)^2, averaged over the twelve levels, and E68's risk_pooled. (b) Generation at L = 32: E64's sampler (400 levels, 3 -> 0.005, the same noise for every arm), 1024 samples against 1024 exact draws: pair_sw2 (pooled), link_sw2 (mean over links k of the sliced W2 between the 2-D clouds (x_k, x_k+1) of G and R, 64 projections), var_err (mean over sites of |log var_G - log var_R|), corr_err (mean over links of |corr_G - corr_R|); each also divided by the exact-vs-exact value of a second independent draw (ratio to floor). (c) Extrapolation to L = 128 on stationary, periodic8, periodic12 (the only chains defined beyond 32): denoising and generation (256 samples vs 256 exact draws of the chain at L = 128) with the same metrics, the kernels evaluated at 127 links (site_rel stretched, site_abs continued, site_fourier continued, shared unchanged), the networks run at L = 128.",
+  "gates": {
+    "G1": "E68 reproduces: on stationary, drift10 and switch05, shared_energy's and site_rel's risk_pooled at L = 32 equal E68's frozen rows (same cell, seed, n) within 1e-4 relative in at least 90% of the cells. If not, the kernels are E111's own and the comparison with E68 is not made.",
+    "G2": "Sampler sanity: the oracle's link_sw2 is within 1.5 x the exact-vs-exact value in at least 7 of 8 seeds, at L = 32 on every chain and at L = 128 on the three extrapolated chains.",
+    "G3": "Reference accuracy on the new chains: the per-link BP reference on 601 points is within 1e-4 (E68's ref_check_rel) of the reference on 1201 points, seed 0, periodic8 and periodic12, at L = 32 and 128."
+  },
+  "predeclared_predictions": {
+    "P1": "Position matters in generation: at n = 2048, on drift10, switch05 and periodic8, the position-aware kernel (site_rel on drift10 and switch05, site_fourier on periodic8) has a lower link_sw2 than shared_energy in at least 7 of 8 seeds.",
+    "P2": "The position-aware kernel generates better than the networks: at n = 2048 on drift10, switch05 and periodic8, that kernel's link_sw2 is below every network's in at least 6 of 8 seeds.",
+    "P3": "Extrapolation needs the right encoding: on periodic8 at n = 2048, site_fourier's denoising excess at L = 128 is at most 1.25 x its excess at L = 32 in at least 6 of 8 seeds, while site_rel (stretched) and site_abs (continued) each have at least 2 x their L = 32 excess in at least 6 of 8 seeds.",
+    "P4": "On a stationary chain a position input costs beyond the training range: at n = 2048, shared_energy's seed-median excess at L = 128 is at most 1.05 x its L = 32 value, and site_abs's is at least 1.5 x its L = 32 value.",
+    "P5": "A period outside the basis is still captured: on periodic12 at n = 2048 and L = 32, site_fourier's excess is below shared_energy's in at least 6 of 8 seeds.",
+    "P6": "Absolute positions in a network do not extrapolate: on periodic8 at n = 2048, transformer_abs's seed-median link_sw2 ratio to floor at L = 128 is at least 1.5 x its ratio at L = 32."
+  },
+  "descriptive": {
+    "D1": "Every metric for every arm, chain, n and L; seed medians; seed-paired counts.",
+    "D2": "The learned rho_k and sd_k profiles along the chain (from each kernel's per-link moments on the grid) against the truth, at L = 32 and 128; seed 0 kept for figures.",
+    "D3": "Samples of seed 0 at n = 2048 kept (per-site variance and per-link correlation profiles of data and each arm)."
+  },
+  "predeclared_analysis": "tools/core/read_e111.py, written before any output: G1-G3, then P1-P6 as worded, seed-paired; a failed or missing cell counts against the prediction.",
+  "seeds": "0-7 (training chains, bundles and network initialisations); E68's tags on E68's chains",
+  "budget_rule": "E68's EM ladders, grid and selection rule; E109's network recipe; nothing is extended after the read.",
+  "resources": "Bocconi HPC, CPU: 5 chains x 2 n x 8 seeds = 80 cells per arm; site_rel and site_fourier fits ~2 h each at n = 2048 (E68 timing: 7.8 s per EM iteration), shared ~0.5 h, networks ~5 min each, generation ~10 min per arm and length; one job per chain, 12 CPUs, under a day each.",
+  "status": "REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); FROZEN 2026-12-10/11 (hpc_E111_stationary, drift10, switch05, periodic8, periodic12); READ 2026-12-11 (G1 G2 G3 PASS; P1 P4 P5 P6 CONFIRMED; P2 P3 FALSIFIED)",
+  "registered": "2026-12-10",
+  "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. One job per chain: e111-stationary 816319 (long_gpunew), e111-drift10 816314 and e111-switch05 816315 (long_gpunew, moved from long_gpuh200 while pending), e111-periodic8 816316 and e111-periodic12 816317 (long_gpuh200). G1 note: a laptop refit of E68's shared_energy gives 0.054015 against E68's frozen 0.054105 (rel 1.7e-3), and so does E68's own code on the laptop, so the gap is laptop vs cluster numerics; G1 is judged on the cluster rows as registered. Pre-check of G3 at full settings started locally before submission.",
+  "frozen_outputs": {
+    "outputs/hpc_E111_stationary/bundles.csv": "d0d63ffd6a6edfd7c882e3e5d2700cdb56165ee3b98b725b220522ea391445dc",
+    "outputs/hpc_E111_stationary/e111.csv": "e2606b8c3c4456f65087a2ab0b2f187c2c109fc7c11c91185e65d9ce8881b5b8",
+    "outputs/hpc_E111_stationary/params_bundles_arms.json": "1b8544b2c10c802b1c6702918ddf555634674f206702e77667a8e70057f2134b",
+    "outputs/hpc_E111_drift10/bundles.csv": "af14e362a42c232b8033569f7012e00949d602da0d5d3f49c347ac7626c04cff",
+    "outputs/hpc_E111_drift10/e111.csv": "1d0146ae372d01f22302a1349f440fcd576274285c58ebbde0b0c1f94aa0e1f7",
+    "outputs/hpc_E111_drift10/params_bundles_arms.json": "cce30e73b178326c9b74f3729a13b9a7946c7ac74bd01c23c6bfd26ec27f8cd0",
+    "outputs/hpc_E111_switch05/bundles.csv": "f5886d7eab56e813d9b43ac1aad90227642beff2c493a074d51c4b2994143d84",
+    "outputs/hpc_E111_switch05/e111.csv": "89aa5587288d12e68b4036da7f3684d3002fe7579e328b30ca149fdb139c5f89",
+    "outputs/hpc_E111_switch05/params_bundles_arms.json": "5e8027c2f90e0f0416436df08ad202951bb5c3982076ce099247c14829010aed",
+    "outputs/hpc_E111_periodic8/bundles.csv": "c098d87e02c2aa2f12094f01adac301467645160a1625d5cda3e5f8cf853fefa",
+    "outputs/hpc_E111_periodic8/e111.csv": "2d1bf3daf754993495c1a7acbadff63eb385afa6af048f6d15f972aa6d2f6ff1",
+    "outputs/hpc_E111_periodic8/params_bundles_arms.json": "9acfeee8a24581b32c82cabbe7c5e3ef78470762c5c9a14c5ab3eebc2d9ae8c3",
+    "outputs/hpc_E111_periodic12/bundles.csv": "8affdf15fec6402f74141a27b2ccf90f379e47d01c9eed6e1892813548f1e9bd",
+    "outputs/hpc_E111_periodic12/e111.csv": "d31fec505ff2ef99062f97460e1e496c3e6d2c52a88439e9a6a785eff0b6889e",
+    "outputs/hpc_E111_periodic12/params_bundles_arms.json": "6f72cb380c511435b292cf1cad866ab43d1172e31e6ac60707eb97357f16ae28"
+  },
+  "frozen_at": {
+    "hpc_E111_stationary": "2026-12-10T22:06:18Z",
+    "hpc_E111_drift10": "2026-12-10T22:06:18Z",
+    "hpc_E111_switch05": "2026-12-11T07:35:30Z",
+    "hpc_E111_periodic8": "2026-12-11T22:09:18Z",
+    "hpc_E111_periodic12": "2026-12-11T22:09:18Z"
+  },
+  "frozen_commit": {
+    "hpc_E111_stationary": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
+    "hpc_E111_drift10": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
+    "hpc_E111_switch05": "e134cdcf20492728248a07e4e3584985462e6a93",
+    "hpc_E111_periodic8": "7575a164f6e226e4c82a4724790ada4b1a77f55b",
+    "hpc_E111_periodic12": "7575a164f6e226e4c82a4724790ada4b1a77f55b"
+  },
+  "frozen_run_commits": {
+    "hpc_E111_stationary": [
+      "8e94066"
+    ],
+    "hpc_E111_drift10": [
+      "8e94066"
+    ],
+    "hpc_E111_switch05": [
+      "8e94066"
+    ],
+    "hpc_E111_periodic8": [
+      "8e94066"
+    ],
+    "hpc_E111_periodic12": [
+      "8e94066"
+    ]
+  },
+  "interim_read_2026-12-10": "Interim read 10 Dec 2026 23:30 CET at the user's request, on stationary and drift10 (switch05 running, periodic8 and periodic12 queued). The reader was run unchanged; verdicts are NOT final except P4, which needs only the stationary chain. Seen: G1 PASS 32/32 on stationary and drift10 (the cluster reproduces E68 exactly; the laptop gap was numerics); G2 PASS where present. P4 CONFIRMED (final): shared_energy excess L 128 / L 32 = 1.004, site_abs = 50.2. drift10 at n 2048: site_rel < shared_energy on link_sw2 in 8/8, < every network in 7/8 (the drift10 parts of P1 and P2). Descriptive: on the stationary chain at L 128 site_fourier extrapolates badly too (link_sw2 7.3 x floor, excess 0.048): its period-64 features reach positions 32-63 never seen in training.",
+  "interim_read_2026-12-11": "Interim read 11 Dec 2026 08:40 CET with switch05 added (periodic8 running, periodic12 queued). Final now: G1 PASS (stationary, drift10, switch05 each 32/32 against E68's frozen risk_pooled) and P2 FALSIFIED: on switch05 at n 2048 site_rel's link_sw2 is below every network's in 5/8 seeds (needs 6/8), though its seed median is the lowest of all learned arms (1.18 x floor; best network window_pos 1.69 x). switch05 part of P1: site_rel < shared_energy 8/8. P1 still waits for periodic8.",
+  "outcome": "Read 11 Dec 2026 with tools/core/read_e111.py (written before the data), all five chains. G1 PASS: 32/32 E68 rows reproduced within 1e-4 on stationary, drift10 and switch05 (cluster rows). G2 PASS: oracle link_sw2 within 1.5x of exact in 8/8 seeds in all 8 (chain, L) cases. G3 PASS: reference grids 601 vs 1201 points agree to 4.97e-5 to 6.80e-5 (limit 1e-4). P1 CONFIRMED: the position-aware kernel beats the shared kernel in generation in 8/8 seeds on drift10, switch05 (site_rel) and periodic8 (site_fourier); at n 2048, L 32 the median link_sw2 ratio to the floor is 1.04 (site_rel) vs 2.06 (shared) on drift10 and 1.18 vs 2.43 on switch05. P2 FALSIFIED: the position-aware kernel generates better than every network in 7/8 seeds on drift10, 5/8 on switch05 and 8/8 on periodic8; the rule needed 6/8 on each. P3 FALSIFIED: on periodic8 at n 2048, site_fourier's denoising excess grows a median 52.9x from L 32 to L 128 (rule: at most 1.25x), site_rel 1.26x (rule: at least 2x; 2/8 seeds), site_abs 5.8x (8/8 at least 2x). Post-hoc reading, not tested: the Fourier features are sin/cos(2 pi m k / 64) of the absolute link index, m = 1..8; 31 training links cover less than half the m = 1 cycle, so past site 32 the network sees feature values it never trained on, as with absolute positions. A base period no longer than the training window would be the encoding that P3 meant; that is a new experiment, not a re-read. P4 CONFIRMED: on the stationary chain shared_energy's excess at L 128 is 1.004x its L 32 value, site_abs's 50.2x. P5 CONFIRMED: on periodic12 (period outside the basis) site_fourier's excess at L 32 is below shared_energy's in 8/8 seeds. P6 CONFIRMED: on periodic8 transformer_abs's ratio to the floor goes from 2.0 at L 32 to 5.8 at L 128. Stretched positions (site_rel) transfer on the stationary chain (excess 2.66e-4 at L 32, 2.61e-4 at L 128); site_fourier fails there too (59.5x), consistent with the post-hoc reading above."
 }
