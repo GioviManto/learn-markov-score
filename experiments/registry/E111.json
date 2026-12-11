@@ -37,17 +37,27 @@
   "outputs/hpc_E111_drift10/params_bundles_arms.json": "cce30e73b178326c9b74f3729a13b9a7946c7ac74bd01c23c6bfd26ec27f8cd0",
   "outputs/hpc_E111_switch05/bundles.csv": "f5886d7eab56e813d9b43ac1aad90227642beff2c493a074d51c4b2994143d84",
   "outputs/hpc_E111_switch05/e111.csv": "89aa5587288d12e68b4036da7f3684d3002fe7579e328b30ca149fdb139c5f89",
-  "outputs/hpc_E111_switch05/params_bundles_arms.json": "5e8027c2f90e0f0416436df08ad202951bb5c3982076ce099247c14829010aed"
+  "outputs/hpc_E111_switch05/params_bundles_arms.json": "5e8027c2f90e0f0416436df08ad202951bb5c3982076ce099247c14829010aed",
+  "outputs/hpc_E111_periodic8/bundles.csv": "c098d87e02c2aa2f12094f01adac301467645160a1625d5cda3e5f8cf853fefa",
+  "outputs/hpc_E111_periodic8/e111.csv": "2d1bf3daf754993495c1a7acbadff63eb385afa6af048f6d15f972aa6d2f6ff1",
+  "outputs/hpc_E111_periodic8/params_bundles_arms.json": "9acfeee8a24581b32c82cabbe7c5e3ef78470762c5c9a14c5ab3eebc2d9ae8c3",
+  "outputs/hpc_E111_periodic12/bundles.csv": "8affdf15fec6402f74141a27b2ccf90f379e47d01c9eed6e1892813548f1e9bd",
+  "outputs/hpc_E111_periodic12/e111.csv": "d31fec505ff2ef99062f97460e1e496c3e6d2c52a88439e9a6a785eff0b6889e",
+  "outputs/hpc_E111_periodic12/params_bundles_arms.json": "6f72cb380c511435b292cf1cad866ab43d1172e31e6ac60707eb97357f16ae28"
  },
  "frozen_at": {
   "hpc_E111_stationary": "2026-12-10T22:06:18Z",
   "hpc_E111_drift10": "2026-12-10T22:06:18Z",
-  "hpc_E111_switch05": "2026-12-11T07:35:30Z"
+  "hpc_E111_switch05": "2026-12-11T07:35:30Z",
+  "hpc_E111_periodic8": "2026-12-11T22:09:18Z",
+  "hpc_E111_periodic12": "2026-12-11T22:09:18Z"
  },
  "frozen_commit": {
   "hpc_E111_stationary": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
   "hpc_E111_drift10": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
-  "hpc_E111_switch05": "e134cdcf20492728248a07e4e3584985462e6a93"
+  "hpc_E111_switch05": "e134cdcf20492728248a07e4e3584985462e6a93",
+  "hpc_E111_periodic8": "7575a164f6e226e4c82a4724790ada4b1a77f55b",
+  "hpc_E111_periodic12": "7575a164f6e226e4c82a4724790ada4b1a77f55b"
  },
  "frozen_run_commits": {
   "hpc_E111_stationary": [
@@ -57,6 +67,12 @@
    "8e94066"
   ],
   "hpc_E111_switch05": [
+   "8e94066"
+  ],
+  "hpc_E111_periodic8": [
+   "8e94066"
+  ],
+  "hpc_E111_periodic12": [
    "8e94066"
   ]
  },

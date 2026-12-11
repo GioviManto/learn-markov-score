@@ -35,17 +35,21 @@
   "outputs/hpc_E110_calcium/e110.csv": "d2518fd936564bfd6a5192f2a8281f61a91ea11436e0d8a5d4fbfeb3ce573781",
   "outputs/hpc_E110_calcium/params_all.json": "3835d27da910551b7a89cb78676ed982fd4ecefeefc575b0ad60308f6e66221e",
   "outputs/hpc_E110_hairpin/e110.csv": "28fa8a8b750250263db91dfeffde4c507b307a8e6dbc30cb23f96c1ae8056cfd",
-  "outputs/hpc_E110_hairpin/params_all.json": "833fb6c766092485e32b490ce58afb5ff9c674091da05aaaa8f3e316be703581"
+  "outputs/hpc_E110_hairpin/params_all.json": "833fb6c766092485e32b490ce58afb5ff9c674091da05aaaa8f3e316be703581",
+  "outputs/hpc_E110_laplace/e110.csv": "1af581f3610515cbee1161becfc097bb6bd44051bed1ec82363967035f839856",
+  "outputs/hpc_E110_laplace/params_all.json": "173dd6568ab9028f281bc8be53ee8dc2761b2730c9e0e07d88fd20c56d8cf364"
  },
  "frozen_at": {
   "hpc_E110_alanine": "2026-12-10T22:06:17Z",
   "hpc_E110_calcium": "2026-12-10T22:06:18Z",
-  "hpc_E110_hairpin": "2026-12-10T22:06:18Z"
+  "hpc_E110_hairpin": "2026-12-10T22:06:18Z",
+  "hpc_E110_laplace": "2026-12-11T22:09:18Z"
  },
  "frozen_commit": {
   "hpc_E110_alanine": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
   "hpc_E110_calcium": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
-  "hpc_E110_hairpin": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707"
+  "hpc_E110_hairpin": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
+  "hpc_E110_laplace": "7575a164f6e226e4c82a4724790ada4b1a77f55b"
  },
  "frozen_run_commits": {
   "hpc_E110_alanine": [
@@ -55,6 +59,9 @@
    "8e94066"
   ],
   "hpc_E110_hairpin": [
+   "8e94066"
+  ],
+  "hpc_E110_laplace": [
    "8e94066"
   ]
  },
