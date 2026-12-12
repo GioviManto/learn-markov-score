@@ -203,6 +203,10 @@ for _dirs, _script in ((_E110_DIRS, "e110_long_sequences.py"), (_E111_DIRS, "e11
 OUTPUT_DIRS["E113"] = "hpc_E113"
 MAIN_CSV["hpc_E113"] = "kernels.csv"
 SCRIPTS["hpc_E113"] = "e113_kernel_shapes.py"
+# E114 (12 Dec 2026): memorization on every dataset and proper floors; run locally into outputs/hpc_E114.
+OUTPUT_DIRS["E114"] = "hpc_E114"
+MAIN_CSV["hpc_E114"] = "e114.csv"
+SCRIPTS["hpc_E114"] = "e114_memorization_all.py"
 # E115 (12 Dec 2026): the MDN with C chosen on validation data; one directory per job.
 _E115_DIRS = {"hpc_E115_laplace": "laplace.csv", "hpc_E115_hairpin": "hairpin.csv", "hpc_E115_calcium": "calcium.csv"}
 OUTPUT_DIRS["E115"] = "hpc_E115_laplace"

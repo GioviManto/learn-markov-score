@@ -1,0 +1,26 @@
+{
+  "id": "E114",
+  "script": "experiments/e114_memorization_all.py",
+  "hypothesis": "The user (12 Dec 2026): a memorization check on every dataset for the appendix, and a proper floor for the generation metrics. E92 checked memorization on synthetic data only (every kernel and every validation-selected network copied 0%); nothing checks the real data (hairpin, calcium, alanine) or long generated sequences, and E110's real-data 'held-out' floor compares the validation block with the test block (different time blocks, few windows), so a model can sit below it (the hairpin window CNN: pair distance 0.156 against 0.162) without that meaning overfitting. Expectation: no model copies its training windows on any dataset, the kernels never, and the generated sequences are as far from the training windows as from new real windows.",
+  "design": "CELLS: E110's (dataset, k, seed, n): laplace (k 0, seeds 0-7, n 32 and 2048), field (k 0, seeds 0-7, n 32), hairpin (k 0, seeds 0-7, n 16 and 256), calcium (k 7, seeds 0-3, n 16 and 512), alanine (k 0, seeds 0-3, n 16 and 4096): 56 cells. MODELS: E110's own: kernel and kernel_chain from E109's setups (hairpin/calcium: the frozen kernels; laplace/field: E110's recorded theta, no refit; alanine: E109's deterministic refit), transformer and window (1-D data) loaded from outputs/hpc_E110_<ds>/models. GENERATION at L = 32 exactly as E110 (E64's sampler, E110's ladder, n_gen 1024, 256 on alanine, noise tag e110-gen-noise, reference tag e110-ref), so the samples are E110's samples. MEMORIZATION (E92's metrics, Yoon et al. 2023 / Gu et al. 2023): per generated window, d1 and d2 = distances to the nearest and second-nearest training window (the model's own training windows A, flattened); frac_mem = share with d1 < d2 / 3; med_ratio = median d1 to a size-matched subset of A / median d1 to an equally large set of NEW real windows (synthetic: fresh draws; real: the test windows), 1 without copying, -> 0 with copying. CONTROL per cell: real windows the model never saw treated as if generated (real data: the validation windows; synthetic: fresh draws), i.e. the chance level. LONG SEQUENCES: E110's saved seed-0 sequences at L = 2048 (kernel, kernel_chain, transformer, window and the real reference as control), every 32-long stretch at stride 1, the same metrics against seed 0's training windows. FLOORS (seed 0, smallest n): pair distance and autocorrelation error (E109's gen_metrics) between the two time-ordered halves of the test windows, and between the validation and test windows, at L = 32 and 128 (synthetic: two fresh sets of 128).",
+  "gates": {
+    "G1": "Reproduction: the regenerated L = 32 samples are E110's. For every (cell, arm) in kernel, kernel_chain, transformer, window, E109's pair_sw2 against E110's reference is within relative 1e-6 of E110's own gen row. A (cell, arm) that does not reproduce is reported and excluded from P1-P3; G1 passes if at least 95% reproduce.",
+    "G2": "Completeness: all 56 cells with every arm (alanine: no window) and the control; the long-sequence sets for every saved seed-0 file; the floors for every dataset."
+  },
+  "predeclared_predictions": {
+    "P1": "The kernels never copy: frac_mem = 0 for kernel and kernel_chain in every cell at L = 32 and in every long-sequence set.",
+    "P2": "The validation-selected networks copy no more than chance: for transformer and window, frac_mem pooled over seeds at each (dataset, n) is at most the control's pooled frac_mem + 0.02.",
+    "P3": "Generated windows are as far from the training windows as from new real windows: the median over seeds of med_ratio is at least 0.8 for every arm at every (dataset, n)."
+  },
+  "descriptive": {
+    "D1": "frac_mem and med_ratio per (dataset, n, arm), with the control, at L = 32 and for the long stretches.",
+    "D2": "The floors (test halves; validation vs test) beside E110's generated values of pair_sw2 and acf_err at L = 32 and 128, with the numbers of windows on each side; in particular where the hairpin window CNN sits.",
+    "D3": "The 5% quantile of d1 / d2 per arm: how close the closest generated windows come to a copy."
+  },
+  "predeclared_analysis": "tools/core/read_e114.py, written before any output: G1-G2, then P1-P3 as worded on the reproducing (cell, arm) pairs; a missing cell counts against P1-P3.",
+  "seeds": "E110's: laplace, field, hairpin 0-7; calcium, alanine 0-3",
+  "budget_rule": "E110's sampler and sample counts exactly; nothing is extended after the read.",
+  "resources": "Local (8-core laptop), 6 workers: about 20 CPU-hours (the kernel sampler at 1024 samples, 4-25 min per cell; alanine's kernel refit, 35-65 min per cell).",
+  "status": "REGISTERED 2026-12-12",
+  "registered": "2026-12-12"
+}
