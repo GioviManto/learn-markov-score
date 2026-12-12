@@ -454,6 +454,8 @@ cmd_for() {
       echo "e111_position_kernels.py --only bundles,arms --set \"cells=('$cell',)\" --output-dir {OUT}/E111_$cell";;
     e112-synth)  echo "e112_conditional_generation.py --set \"datasets=('laplace', 'field')\" --output-dir {OUT}/E112_synth";;
     e112-real)   echo "e112_conditional_generation.py --set \"datasets=('hairpin', 'calcium')\" --output-dir {OUT}/E112_real";;
+    # E113 (12 Dec 2026; registry E113.json): E30's mixture and MDN refitted with their kernels kept (the families figure).
+    e113)        echo "e113_kernel_shapes.py --only fit,densities --output-dir {OUT}/E113";;
     # E106 (1 Dec 2026; registry E106.json): first-order chains as latent video. One output directory per job (N-27).
     # prep/kern/tfm on CPU partitions; unet-a/-b on a GPU (MSD_HPC_GRES=gpu:1, MSD_HPC_VENV=venv-cuda, MSD_HPC_WORKERS=8).
     e106-prep)    echo "e106_real_chains.py --only check,oracle,ref --set torch_threads=8 --output-dir {OUT}/E106_prep";;

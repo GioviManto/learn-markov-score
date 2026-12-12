@@ -199,6 +199,10 @@ for _dirs, _script in ((_E110_DIRS, "e110_long_sequences.py"), (_E111_DIRS, "e11
                        (_E112_DIRS, "e112_conditional_generation.py")):
     MAIN_CSV.update(_dirs)
     SCRIPTS.update({d: _script for d in _dirs})
+# E113 (12 Dec 2026): E30's mixture and MDN refitted with their kernels kept, one job.
+OUTPUT_DIRS["E113"] = "hpc_E113"
+MAIN_CSV["hpc_E113"] = "kernels.csv"
+SCRIPTS["hpc_E113"] = "e113_kernel_shapes.py"
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}
