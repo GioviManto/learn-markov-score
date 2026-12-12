@@ -456,6 +456,11 @@ cmd_for() {
     e112-real)   echo "e112_conditional_generation.py --set \"datasets=('hairpin', 'calcium')\" --output-dir {OUT}/E112_real";;
     # E113 (12 Dec 2026; registry E113.json): E30's mixture and MDN refitted with their kernels kept (the families figure).
     e113)        echo "e113_kernel_shapes.py --only fit,densities --output-dir {OUT}/E113";;
+    # E115 (12 Dec 2026; registry E115.json): the MDN with C chosen on validation. One output directory per job (N-27).
+    # hairpin and calcium cells take 1-3 h each: MSD_HPC_PARTITION=compute MSD_HPC_TIME=3-00:00:00.
+    e115-laplace) echo "e115_mdn_components.py --only laplace --output-dir {OUT}/E115_laplace";;
+    e115-hairpin) echo "e115_mdn_components.py --only hairpin --output-dir {OUT}/E115_hairpin";;
+    e115-calcium) echo "e115_mdn_components.py --only calcium --output-dir {OUT}/E115_calcium";;
     # E106 (1 Dec 2026; registry E106.json): first-order chains as latent video. One output directory per job (N-27).
     # prep/kern/tfm on CPU partitions; unet-a/-b on a GPU (MSD_HPC_GRES=gpu:1, MSD_HPC_VENV=venv-cuda, MSD_HPC_WORKERS=8).
     e106-prep)    echo "e106_real_chains.py --only check,oracle,ref --set torch_threads=8 --output-dir {OUT}/E106_prep";;

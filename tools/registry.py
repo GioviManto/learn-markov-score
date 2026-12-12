@@ -203,6 +203,11 @@ for _dirs, _script in ((_E110_DIRS, "e110_long_sequences.py"), (_E111_DIRS, "e11
 OUTPUT_DIRS["E113"] = "hpc_E113"
 MAIN_CSV["hpc_E113"] = "kernels.csv"
 SCRIPTS["hpc_E113"] = "e113_kernel_shapes.py"
+# E115 (12 Dec 2026): the MDN with C chosen on validation data; one directory per job.
+_E115_DIRS = {"hpc_E115_laplace": "laplace.csv", "hpc_E115_hairpin": "hairpin.csv", "hpc_E115_calcium": "calcium.csv"}
+OUTPUT_DIRS["E115"] = "hpc_E115_laplace"
+MAIN_CSV.update(_E115_DIRS)
+SCRIPTS.update({d: "e115_mdn_components.py" for d in _E115_DIRS})
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}
