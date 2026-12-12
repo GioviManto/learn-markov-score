@@ -16,6 +16,9 @@ from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tex_bold import bold_column_min
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "reports" / "paper-figures" / "twocol"
 ROWS = (("energy_clean", "neural kernel"), ("bigru", "BiGRU"), ("transformer", "transformer"), ("unet", "U-Net"),
@@ -46,10 +49,11 @@ def table(d: pd.DataFrame) -> str:
     med = d.groupby(["arm", "n_chains"]).excess.median() * 1e3
     lines = [r"\begin{tabular}{@{}l" + "c" * len(NS) + "@{}}", r"\toprule",
              r"$n$ & " + " & ".join(f"{n:,}".replace(",", "{,}") for n in NS) + r"\\", r"\midrule"]
-    for i, (arm, name) in enumerate(ROWS):
+    cells = bold_column_min([[_fmt(med[(arm, n)]) for n in NS] for arm, _ in ROWS])   # lowest in bold (12 Dec)
+    for i, ((arm, name), row) in enumerate(zip(ROWS, cells)):
         if i == 1:
             lines.append(r"\midrule")
-        lines.append(f"{name} & " + " & ".join(_fmt(med[(arm, n)]) for n in NS) + r"\\")
+        lines.append(f"{name} & " + " & ".join(row) + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 

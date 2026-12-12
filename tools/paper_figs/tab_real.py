@@ -20,8 +20,11 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "core"))
-import read_e96 as r96  # noqa: E402
-import read_e98 as r98  # noqa: E402
+import read_e96 as r96
+import read_e98 as r98
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tex_bold import bold_column_min
 
 OUT = ROOT / "reports" / "paper-figures" / "twocol"
 # 6 Dec 2026 (the user): no free mixture, DSM loss itself (calcium: mean over the datasets of the seed means, as tab:all).
@@ -37,18 +40,26 @@ def _head(sizes):
             r"$n$ & " + " & ".join(f"{n:,}".replace(",", "{,}") for n in sizes) + r"\\", r"\midrule"]
 
 
+def _body(cells: dict) -> list[str]:
+    """The model rows in ROWS order, the lowest printed entry of each column in bold (12 Dec 2026)."""
+    arms = [r[0] for r in ROWS if r is not None]
+    bold = dict(zip(arms, bold_column_min([cells[a] for a in arms])))
+    out = []
+    for r in ROWS:
+        if r is None:
+            out.append(r"\midrule")
+            continue
+        out.append(f"{r[1]} & " + " & ".join(bold[r[0]]) + r"\\")
+    return out
+
+
 def hairpin() -> str:
     k, n, ref, _ = r98.load()
     t = r98.table(k, n)
     t = t[t.level == -1]
     med = t.groupby(["arm", "n_req"]).value.median()
     sizes = sorted(t.n_req.unique())
-    lines = _head(sizes)
-    for r in ROWS:
-        if r is None:
-            lines.append(r"\midrule"); continue
-        arm, name, p = r
-        lines.append(f"{name} & " + " & ".join(f"{med[(arm, s)]:.4f}" for s in sizes) + r"\\")
+    lines = _head(sizes) + _body({arm: [f"{med[(arm, s)]:.4f}" for s in sizes] for arm, *_ in filter(None, ROWS)})
     lm = float(ref[(ref.metric == "dsm") & (ref.level == -1)].drop_duplicates(["seed"], keep="last").value.median())
     lines += [r"\midrule", rf"linear & \multicolumn{{{len(sizes)}}}{{c}}{{{lm:.4f}}}\\", r"\bottomrule",
               r"\end{tabular}"]
@@ -75,12 +86,8 @@ def calcium() -> str:
     d1 = pd.DataFrame({(s, a): [r96.seed_mean(t, ds, s, a) for ds in r96.DATASETS] for s in sizes for a in r96.ARMS},
                       index=pd.Index(r96.DATASETS, name="dataset"))
     ratio = {(a, s): float(np.nanmedian(d1[(s, a)].values / ref.values)) for a in r96.ARMS for s in sizes}
-    lines = _head(sizes)
-    for row in ROWS:
-        if row is None:
-            lines.append(r"\midrule"); continue
-        arm, name, p = row
-        lines.append(f"{name} & " + " & ".join(f"{np.nanmean(d1[(s, arm)].values):.4f}" for s in sizes) + r"\\")
+    lines = _head(sizes) + _body({arm: [f"{np.nanmean(d1[(s, arm)].values):.4f}" for s in sizes]
+                                  for arm, *_ in filter(None, ROWS)})
     kern_low = []
     for s in sizes:
         best = d1[s].dropna(how="all").idxmin(axis=1)
