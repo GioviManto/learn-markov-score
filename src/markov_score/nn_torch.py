@@ -217,6 +217,7 @@ class RelPosAttention(nn.Module):
         self.qkv = nn.Linear(d, 3 * d)
         self.out = nn.Linear(d, d)
         self.bias = nn.Parameter(torch.zeros(heads, 2 * max_dist + 1))
+        self.mask_radius = None             # E119's diagnostic (sliding.with_local_attention); None = no mask
 
     def forward(self, h):
         B, L, d = h.shape
@@ -224,9 +225,12 @@ class RelPosAttention(nn.Module):
         q = q.view(B, L, self.h, d // self.h).transpose(1, 2)
         k = k.view(B, L, self.h, d // self.h).transpose(1, 2)
         v = v.view(B, L, self.h, d // self.h).transpose(1, 2)
-        rel = torch.arange(L, device=h.device)[:, None] - torch.arange(L, device=h.device)[None, :]
-        rel = rel.clamp(-self.max_dist, self.max_dist) + self.max_dist
+        dist = torch.arange(L, device=h.device)[:, None] - torch.arange(L, device=h.device)[None, :]
+        rel = dist.clamp(-self.max_dist, self.max_dist) + self.max_dist
         att = (q @ k.transpose(-1, -2)) / math.sqrt(d // self.h) + self.bias[:, rel][None]
+        radius = getattr(self, "mask_radius", None)
+        if radius is not None:
+            att = att.masked_fill(dist.abs() > int(radius), float("-inf"))
         att = att.softmax(dim=-1)
         o = (att @ v).transpose(1, 2).reshape(B, L, d)
         return self.out(o)

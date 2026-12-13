@@ -1,0 +1,261 @@
+{
+ "note": "Verbatim copies of E110's saved networks (13 Dec 2026) for E119: the deploy archive leaves out outputs/hpc_*. field n 2048 from hpc_E110_field_n2048 (job 820396, which produced its frozen rows); field n 32 from hpc_E110_field.",
+ "files": {
+  "laplace_k0_s0_n2048.pt": {
+   "sha256": "0f7ebd5babfc4ec5dbf6f9d038978d40a0d2470cea7082ccdc0ecdfaa397d737",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s0_n2048.pt"
+  },
+  "laplace_k0_s0_n32.pt": {
+   "sha256": "d712d67669480471a2a12678038faf5504950ede4ac168a13b91bd7cc8b00d81",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s0_n32.pt"
+  },
+  "laplace_k0_s1_n2048.pt": {
+   "sha256": "955e3b08fe969d1894198331141ab267c65f076a16cf670ebec04a9fcafe83ac",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s1_n2048.pt"
+  },
+  "laplace_k0_s1_n32.pt": {
+   "sha256": "c792f62d11b5f7ad5b84b1e800f17d29b73dd89c269ab596f36004dd1e6c5bc9",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s1_n32.pt"
+  },
+  "laplace_k0_s2_n2048.pt": {
+   "sha256": "646ee8415adf78b022ed236a2ae7b13af84c76143fa7971a5ceca15af368d145",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s2_n2048.pt"
+  },
+  "laplace_k0_s2_n32.pt": {
+   "sha256": "bc36c41c21ccff84d42858753c077b8d89db14ad32d7a69a5658bd0ba34f030f",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s2_n32.pt"
+  },
+  "laplace_k0_s3_n2048.pt": {
+   "sha256": "fcc1932db9f5bd35752a14b701449f830cf3701a1867054e2bff07a7f6bb307a",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s3_n2048.pt"
+  },
+  "laplace_k0_s3_n32.pt": {
+   "sha256": "7341c006109f33d14ba473a816eade4656fd8ea31e83c6dc5fb96e0919fcbf36",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s3_n32.pt"
+  },
+  "laplace_k0_s4_n2048.pt": {
+   "sha256": "985558fdadee866a05374afbcea9b1f9529a1745a8c79ba68c2e5445b1383f06",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s4_n2048.pt"
+  },
+  "laplace_k0_s4_n32.pt": {
+   "sha256": "4748279836789d877c62e5f07eae52b38d620ddf423c4ac3d0cd2d7de482c24c",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s4_n32.pt"
+  },
+  "laplace_k0_s5_n2048.pt": {
+   "sha256": "b529bf37d08f52a84dc1bda233a80b22c227effc7224a68eefd244da407e91dd",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s5_n2048.pt"
+  },
+  "laplace_k0_s5_n32.pt": {
+   "sha256": "d46658d4f45d9b919f42cb4e8a5eaf0e7330febe01b4a8fc4a87dc3daf3922b4",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s5_n32.pt"
+  },
+  "laplace_k0_s6_n2048.pt": {
+   "sha256": "fad48cccf3a739efd98d0f08a453fa9be20bff19ff6a45bd983ba486c6c194b8",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s6_n2048.pt"
+  },
+  "laplace_k0_s6_n32.pt": {
+   "sha256": "7b29baddda8eea68eae2670770db443bc80d799e92d2169ede9329f698a684d3",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s6_n32.pt"
+  },
+  "laplace_k0_s7_n2048.pt": {
+   "sha256": "86a48ebf1ca078730607e02a5543d47965e421d5c88aef09cfdf0ab3b319e8b0",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s7_n2048.pt"
+  },
+  "laplace_k0_s7_n32.pt": {
+   "sha256": "a69c0c379fc14eec44c0df4b5d11668733b2b0d91bcb561dab2777ee9850ec57",
+   "source": "outputs/hpc_E110_laplace/models/laplace_k0_s7_n32.pt"
+  },
+  "hairpin_k0_s0_n16.pt": {
+   "sha256": "f7e5906c40670ac5514c68e7ced1f34ea12f62b08c5d91e7cc651d83ed9ebc69",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s0_n16.pt"
+  },
+  "hairpin_k0_s0_n256.pt": {
+   "sha256": "5452c7d89e4d26a05afadab1bccb2f150e5e061afe87846e75c0bec7a125e7f5",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s0_n256.pt"
+  },
+  "hairpin_k0_s1_n16.pt": {
+   "sha256": "bb4ead2a698d42729f35fbb7b38404c6f09cef62c22207bcd9cd0b214550ec20",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s1_n16.pt"
+  },
+  "hairpin_k0_s1_n256.pt": {
+   "sha256": "3b233d98c6dbb4e90a5527040fef9d52123b4b2e459cb630400c555d5ff5e5a9",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s1_n256.pt"
+  },
+  "hairpin_k0_s2_n16.pt": {
+   "sha256": "4d85dd93fcecf583ba32723c36bacc3e610069bba3b2f2ed6be02e19776c7e16",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s2_n16.pt"
+  },
+  "hairpin_k0_s2_n256.pt": {
+   "sha256": "26e2e1bf1389c11e41a569f1d64bab9f3988c036308a0fee4b13fcf466b3a59e",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s2_n256.pt"
+  },
+  "hairpin_k0_s3_n16.pt": {
+   "sha256": "a5af9ed738ec66789a0ff326a29d02e8beda8c5e7cac7e049fc1391efdebf678",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s3_n16.pt"
+  },
+  "hairpin_k0_s3_n256.pt": {
+   "sha256": "de0d6299b28b7c36b843e7c54a9592aafed868ddb522a0534799ee96c16cbca9",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s3_n256.pt"
+  },
+  "hairpin_k0_s4_n16.pt": {
+   "sha256": "f317ca46717f45e7a2dfe1069f5771e5bfa467d79065b45a04a51b8e206adcdd",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s4_n16.pt"
+  },
+  "hairpin_k0_s4_n256.pt": {
+   "sha256": "af86be9626676a3236b73d93d4253545744135115d70bf4af202e087657cd48b",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s4_n256.pt"
+  },
+  "hairpin_k0_s5_n16.pt": {
+   "sha256": "fde173d05099a0e344ddf6491d56df521b6232e41594cae779e420388877ac69",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s5_n16.pt"
+  },
+  "hairpin_k0_s5_n256.pt": {
+   "sha256": "21e6cd28542e767149bc354394428aa2005972f385d1f52a209bfa23ea437618",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s5_n256.pt"
+  },
+  "hairpin_k0_s6_n16.pt": {
+   "sha256": "74218a68a6b997c1357db390267e80d9e4f6997d5754f0fb9be30fe5f3aae8ed",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s6_n16.pt"
+  },
+  "hairpin_k0_s6_n256.pt": {
+   "sha256": "c2ae27a6dd75c047b0a33eb3044ed512a3d1dee0eaecd3a9a453f0f6618f0380",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s6_n256.pt"
+  },
+  "hairpin_k0_s7_n16.pt": {
+   "sha256": "9ea96f91c6629b226962af3b1ae1885ce79954579fa889575af83aa05159d208",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s7_n16.pt"
+  },
+  "hairpin_k0_s7_n256.pt": {
+   "sha256": "4e42dd2febc064b8cd8a61bf88a19a44228b5e33708546ac8aa7bd37d7648990",
+   "source": "outputs/hpc_E110_hairpin/models/hairpin_k0_s7_n256.pt"
+  },
+  "calcium_k7_s0_n16.pt": {
+   "sha256": "e87073fe960e7ccd7fc49b4ee328571457a7a3b1929203428b10901440e92212",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s0_n16.pt"
+  },
+  "calcium_k7_s0_n512.pt": {
+   "sha256": "f2da76b12fe3036c3b9aee8454c3f23de1d1bb07337f62f86ef853c1e0b7b237",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s0_n512.pt"
+  },
+  "calcium_k7_s1_n16.pt": {
+   "sha256": "2e08be91a2f144420defa0deea6c993ec0914cb2ed832a0c399cf33d30677552",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s1_n16.pt"
+  },
+  "calcium_k7_s1_n512.pt": {
+   "sha256": "416f133b17305a254109f9739beac69c8eaf3519d1355a7536220f5cbf78d70c",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s1_n512.pt"
+  },
+  "calcium_k7_s2_n16.pt": {
+   "sha256": "f2818af131df5e3c4c70ec129f33c16bd5fffb6e6bff44a22791fb64bb3c27a7",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s2_n16.pt"
+  },
+  "calcium_k7_s2_n512.pt": {
+   "sha256": "a29534afd9c3f546c92ae65a74e8e9d1636d9a0ab100d055ac267530a02496d8",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s2_n512.pt"
+  },
+  "calcium_k7_s3_n16.pt": {
+   "sha256": "70f5e8ad9826c70071c1a9d6f3e6bb7324e76efe2b8fe1469378ed3beb78b376",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s3_n16.pt"
+  },
+  "calcium_k7_s3_n512.pt": {
+   "sha256": "59665be72f2063d21c1fcdc41cef29850d3dbc9595ed03f8966efc3e600c2de9",
+   "source": "outputs/hpc_E110_calcium/models/calcium_k7_s3_n512.pt"
+  },
+  "alanine_k0_s0_n16.pt": {
+   "sha256": "f4382990cfd63ad988ea5bf6730b60267b0f500bdbfd33324f4469f29eb86379",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s0_n16.pt"
+  },
+  "alanine_k0_s0_n4096.pt": {
+   "sha256": "8b30bf42339b161c48479a55ca0dc0cbc730db4f0b8f3822c07074ef53323078",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s0_n4096.pt"
+  },
+  "alanine_k0_s1_n16.pt": {
+   "sha256": "5bae82c264c885cdce2b8702ca0e5273472cf7a66e3c0e4f9e2c9b4dc8bd544b",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s1_n16.pt"
+  },
+  "alanine_k0_s1_n4096.pt": {
+   "sha256": "1bda29bb7f6d9f83c5f96e2c78b7abfc67cc0f1e4088052dcb9dca62d1c60e35",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s1_n4096.pt"
+  },
+  "alanine_k0_s2_n16.pt": {
+   "sha256": "7dce14bc28b711a600875098493432f111ba5122bf7cde79f38aac782d77260e",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s2_n16.pt"
+  },
+  "alanine_k0_s2_n4096.pt": {
+   "sha256": "59a5b8c646885e08c65cec41755acf8c5a4d144a0730d49a4aae56f15ba848eb",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s2_n4096.pt"
+  },
+  "alanine_k0_s3_n16.pt": {
+   "sha256": "f31895fe452ff946a462824c86cfd8d0fd4b18ac4f8c0dc0c01a49cb6d32e4c3",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s3_n16.pt"
+  },
+  "alanine_k0_s3_n4096.pt": {
+   "sha256": "371cc599afefeedcbc1e168c35a100652fc68d4f7de2f02477df77897d680b01",
+   "source": "outputs/hpc_E110_alanine/models/alanine_k0_s3_n4096.pt"
+  },
+  "field_k0_s0_n32.pt": {
+   "sha256": "dc2cbce65c26b38ce7afbf679ced054f611b647e99b997771be8e401379908bd",
+   "source": "outputs/hpc_E110_field/models/field_k0_s0_n32.pt"
+  },
+  "field_k0_s1_n32.pt": {
+   "sha256": "173d332de28b7c875e54e6d4ff09bfce0017e8a8509799e5fadd708986bd0191",
+   "source": "outputs/hpc_E110_field/models/field_k0_s1_n32.pt"
+  },
+  "field_k0_s2_n32.pt": {
+   "sha256": "0cbc71620c7d08f73302fdd67e0b9f0e836b482f206042b64ef3d1d83802be75",
+   "source": "outputs/hpc_E110_field/models/field_k0_s2_n32.pt"
+  },
+  "field_k0_s3_n32.pt": {
+   "sha256": "58cf7d1a911cb6e2558d09132796821124bf9f858e0147a05d85586afa27aeaf",
+   "source": "outputs/hpc_E110_field/models/field_k0_s3_n32.pt"
+  },
+  "field_k0_s4_n32.pt": {
+   "sha256": "e9188f632df0b44be83345267ca9e4aeee82760ddd98b4f42da006c7278045fa",
+   "source": "outputs/hpc_E110_field/models/field_k0_s4_n32.pt"
+  },
+  "field_k0_s5_n32.pt": {
+   "sha256": "04a5971596f309db4a69e3c0defc92a5cc57c69683bc9d14e1867725471d3ddc",
+   "source": "outputs/hpc_E110_field/models/field_k0_s5_n32.pt"
+  },
+  "field_k0_s6_n32.pt": {
+   "sha256": "e00893c394ba45cf47c76afe3be8041395aee85a25556910d75784b85a19eec5",
+   "source": "outputs/hpc_E110_field/models/field_k0_s6_n32.pt"
+  },
+  "field_k0_s7_n32.pt": {
+   "sha256": "6b7e90210b443d90b2a78e44576454f2c5b73929659b85d9cd56c23afe9a6d75",
+   "source": "outputs/hpc_E110_field/models/field_k0_s7_n32.pt"
+  },
+  "field_k0_s0_n2048.pt": {
+   "sha256": "e15c4499c76b69ddfce9511a4073dd342a95431cc75adb625013d1472d0df146",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s0_n2048.pt"
+  },
+  "field_k0_s1_n2048.pt": {
+   "sha256": "4a8d335b7dfef6b6c776a31946e9f9540a448d286608004ebb61b44807a1aff5",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s1_n2048.pt"
+  },
+  "field_k0_s2_n2048.pt": {
+   "sha256": "958f463d46f5e93dc79df5f7b4dd41bf4f110d7d0df88c1f4c99b09dbb38c227",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s2_n2048.pt"
+  },
+  "field_k0_s3_n2048.pt": {
+   "sha256": "009d46e2664de31edcc7113a0bab7ce90deb2fd3e0df1e3a2df59fc946ffdcd7",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s3_n2048.pt"
+  },
+  "field_k0_s4_n2048.pt": {
+   "sha256": "b14bccd41068542a83063cbe394aca50a4339d881dd55aa8ff744c24f5f16c07",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s4_n2048.pt"
+  },
+  "field_k0_s5_n2048.pt": {
+   "sha256": "db942af1840924f95d74afd080e604e4efe13db784493ce557441b99e77bddb3",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s5_n2048.pt"
+  },
+  "field_k0_s6_n2048.pt": {
+   "sha256": "50ff31264f367357eab77e77a611b4cc2e8f9e540aaa00a112d5ed83a1e4afdc",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s6_n2048.pt"
+  },
+  "field_k0_s7_n2048.pt": {
+   "sha256": "bfe6b9284ef67f71875b4d91dc86e8d2a6b0f7f73216bbc4aab8fd584d27286c",
+   "source": "outputs/hpc_E110_field_n2048/models/field_k0_s7_n2048.pt"
+  }
+ }
+}

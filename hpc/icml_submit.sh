@@ -461,6 +461,16 @@ cmd_for() {
     e115-laplace) echo "e115_mdn_components.py --only laplace --output-dir {OUT}/E115_laplace";;
     e115-hairpin) echo "e115_mdn_components.py --only hairpin --output-dir {OUT}/E115_hairpin";;
     e115-calcium) echo "e115_mdn_components.py --only calcium --output-dir {OUT}/E115_calcium";;
+    # E117-E119 (13 Dec 2026; registries E117-E119.json): memorization over training time, Table 1 at d = 128, the
+    # fair length test. One output directory per job (N-27). E118 calcium: MSD_HPC_PARTITION=compute MSD_HPC_TIME=3-00:00:00.
+    e117-laplace) echo "e117_memorization_dynamics.py --only laplace --output-dir {OUT}/E117_laplace";;
+    e117-hairpin) echo "e117_memorization_dynamics.py --only hairpin --output-dir {OUT}/E117_hairpin";;
+    e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
+    e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
+    e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;
+    e118-calcium-b) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(6, 7, 8, 9, 10)\" --output-dir {OUT}/E118_calcium_b";;
+    e119-synth)   echo "e119_fair_length.py --set \"datasets=('laplace', 'field')\" --output-dir {OUT}/E119_synth";;
+    e119-real)    echo "e119_fair_length.py --set \"datasets=('hairpin', 'calcium', 'alanine')\" --output-dir {OUT}/E119_real";;
     # E106 (1 Dec 2026; registry E106.json): first-order chains as latent video. One output directory per job (N-27).
     # prep/kern/tfm on CPU partitions; unet-a/-b on a GPU (MSD_HPC_GRES=gpu:1, MSD_HPC_VENV=venv-cuda, MSD_HPC_WORKERS=8).
     e106-prep)    echo "e106_real_chains.py --only check,oracle,ref --set torch_threads=8 --output-dir {OUT}/E106_prep";;

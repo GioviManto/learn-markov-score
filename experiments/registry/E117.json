@@ -1,0 +1,31 @@
+{
+ "id": "E117",
+ "script": "experiments/e117_memorization_dynamics.py",
+ "hypothesis": "The user (13 Dec 2026) asked that memorization be judged with the metrics Mezard and Jerome use. Bonnaire, Urfin, Biroli and Mezard (NeurIPS 2025) follow the training and test losses and the fraction of copies f_mem (nearest training sample closer than a third of the second nearest) over training time for several n: generalization comes first, memorization only after a time tau_mem that grows with n. Garnier-Brun et al. (2026, 'Biased generalization') measure an anomalous closeness to the training set before any copy appears: the distribution of generated samples' nearest-training distances against that of held-out data. E114 found no copies at Table 1's selected checkpoints. E117 asks, in Table 1's protocol: do the networks memorize if trained longer, at which training time, does that time grow with n, does Table 1's selection stop before it, and does a 25-parameter kernel ever memorize?",
+ "design": "DATASETS: laplace (E93's data at d = 32, n in (32, 128, 512, 2048)) and hairpin (E98's data, n in (16, 64, 256)); seeds 0-3. ARMS: the global MLP, window CNN and transformer by the source's recipe (12 levels, eps; laplace: E93's arm_net with its RNG tags, so the first 32,000 steps are E93's networks exactly, Adam at a constant rate; hairpin: E98's recipe and training seeds, construction seeded with tags e117-net-init since E98's is not reproducible cell by cell, see E118 G1), trained to 128,000 steps (4 x the sources' budget) with checkpoints (250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000) (laplace: E93's 500-32000 plus 64000, 128000); the kernel (laplace: E93's kernel_em, EM ladder 10 ... 2560, 4 x E93's 640; hairpin: E98's energy kernel, E56's ladder extended to 9600). AT EVERY CHECKPOINT: the DSM loss (mean over the twelve levels of (xi - xi_hat)^2, fixed noise) on the training windows (tiled or subsampled to 1024 rows) and on 1024 test windows (laplace: fresh chains, tag e117-test; hairpin: E98's test blocks tiled), the gap test - train and its ratio to test; the source's validation criterion. SELECTED checkpoint: the source's rule on the source's ladder (Table 1's networks and kernels; laplace: E93's frozen rows reproduced, gate G1). GENERATION at the selected and at the last checkpoint: 256 windows of 32 by E64's sampler (400 levels); against the n training windows: Bonnaire et al.'s f_mem (d1 / d2 < 1/3) and the median nearest-training distance; against held-out windows (laplace 256 fresh chains, hairpin E98's test blocks): Garnier-Brun et al.'s nearest-neighbour divergence, the KL divergence between the histograms (10 bins at the pooled quantiles of log d1, counts + 0.5) of the generated windows' and the held-out windows' nearest-training distances, and the ratio of their medians.",
+ "gates": {
+  "G1": "Table 1's models: on laplace, the selected checkpoint's test DSM on E93's test bundle equals E93's frozen d = 32 row within 1e-3 relative for every network and the kernel, in at least 90% of the (n, seed) cells of n in (32, 2048); on hairpin, the energy kernel's equals E98's frozen row within 1e-6 in at least 90% of the cells with n in (16, 64, 256), and the networks' seed median (seeds 0-3) is within 3% of E98's over the same seeds.",
+  "G2": "The memorization metrics see copies: generated sets made of training windows plus small noise (sd 0.01) give f_mem > 0.9 and a divergence above 1, and held-out windows give f_mem < 0.05 and a divergence below 0.1 (unit-tested before the run)."
+ },
+ "predeclared_predictions": {
+  "P1": "Networks overfit if trained long at small n: at the smallest n, the relative gap (test - train) / test at 128,000 steps exceeds 5% for the MLP and the transformer in at least 3 of 4 seeds, on both datasets.",
+  "P2": "The onset moves later with n (Bonnaire et al.'s tau_mem growing with n): for each network, the first checkpoint at which the relative gap exceeds 5% (never = beyond 128,000) is non-decreasing in n in the seed medians, and at the largest n it is beyond 32,000 steps, on both datasets.",
+  "P3": "The kernel does not overfit: its relative gap stays below 1% at every checkpoint, n and seed, on both datasets.",
+  "P4": "Table 1's selection stops before the onset: for every network, the selected checkpoint is no later than the onset in at least 75% of the (n, seed) cells, on both datasets.",
+  "P5": "No copies at the selected checkpoints (E114 in this protocol): f_mem <= 1% for every arm at its selected checkpoint in every cell, on both datasets.",
+  "P6": "Copies appear with long training at small n: at the smallest n and 128,000 steps, at least one network has f_mem >= 10% in at least 3 of 4 seeds, on each dataset.",
+  "P7": "The divergence rises with training before or with the copies: at the smallest n, the nearest-neighbour divergence at 128,000 steps exceeds the one at the selected checkpoint for every network in at least 3 of 4 seeds, on both datasets."
+ },
+ "descriptive": {
+  "D1": "Train, test and validation DSM against training steps (EM iterations) per arm, n and seed; seed medians.",
+  "D2": "The onset per arm and n; the selected checkpoint beside it.",
+  "D3": "f_mem, the median nearest-training distance, the divergence and the median ratio at both checkpoints.",
+  "D4": "Walls."
+ },
+ "predeclared_analysis": "tools/core/read_e117.py, written before any output: G1, then P1-P7 as worded; a failed or missing cell counts against the prediction. G2 is a unit test (tests/test_e117_metrics.py). E93's and E98's frozen rows are read from outputs/hpc_E93_*_d32 and outputs/hpc_E98_*.",
+ "seeds": "0-3 on both datasets",
+ "budget_rule": "Fixed: 128,000 steps for the networks, 4 x the sources' EM ladders for the kernels; nothing is extended after the read.",
+ "resources": "Bocconi HPC, CPU: e117-laplace (64 tasks) and e117-hairpin (48 tasks), 16 CPUs and 64G each; the transformer at 128,000 steps takes about 40 min, the kernels' longer ladders up to ~2 h.",
+ "status": "REGISTERED 2026-12-13",
+ "registered": "2026-12-13"
+}

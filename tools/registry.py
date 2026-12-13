@@ -212,6 +212,17 @@ _E115_DIRS = {"hpc_E115_laplace": "laplace.csv", "hpc_E115_hairpin": "hairpin.cs
 OUTPUT_DIRS["E115"] = "hpc_E115_laplace"
 MAIN_CSV.update(_E115_DIRS)
 SCRIPTS.update({d: "e115_mdn_components.py" for d in _E115_DIRS})
+# E117-E119 (13 Dec 2026): memorization over training time, Table 1 at d = 128, the fair length test. One directory
+# per job (N-27).
+_E117_DIRS = {"hpc_E117_laplace": "laplace.csv", "hpc_E117_hairpin": "hairpin.csv"}
+_E118_DIRS = {"hpc_E118_synth": "synth.csv", "hpc_E118_hairpin": "hairpin.csv",
+              "hpc_E118_calcium_a": "calcium.csv", "hpc_E118_calcium_b": "calcium.csv"}
+_E119_DIRS = {"hpc_E119_synth": "e119.csv", "hpc_E119_real": "e119.csv"}
+OUTPUT_DIRS.update({"E117": "hpc_E117_laplace", "E118": "hpc_E118_synth", "E119": "hpc_E119_synth"})
+for _dirs, _script in ((_E117_DIRS, "e117_memorization_dynamics.py"), (_E118_DIRS, "e118_table1_d128.py"),
+                       (_E119_DIRS, "e119_fair_length.py")):
+    MAIN_CSV.update(_dirs)
+    SCRIPTS.update({d: _script for d in _dirs})
 _E84_DIRS = {"hpc_E84_check": "check.csv", "hpc_E84_kern_a": "kernels.csv", "hpc_E84_kern_b": "kernels.csv",
              "hpc_E84_nets": "nets.csv",
              "hpc_E84_kern_a_small": "kernels.csv", "hpc_E84_kern_b_small": "kernels.csv"}
