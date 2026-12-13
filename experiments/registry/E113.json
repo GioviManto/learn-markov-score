@@ -22,7 +22,24 @@
  "seeds": "0-15",
  "budget_rule": "E30's settings exactly (checkpoints to 1200); nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: 128 cells (16 seeds x 4 n x 2 arms), E30's cost (up to 1200 EM iterations; n = 2048 cells about 1-3 h); one job, 32 workers, 1 CPU each.",
- "status": "REGISTERED 2026-12-12",
+ "status": "READ 2026-12-13 (G1 G2 PASS; P1-P4 CONFIRMED); FROZEN hpc_E113 2026-12-13T12:07:49Z; REGISTERED 2026-12-12",
  "registered": "2026-12-12",
- "partition_move_2026-12-13": "Job 822052 sat PENDING (Priority) on defq from 12 Dec 17:12 with no start estimate (priority 1800 against 3000-4600 for the jobs ahead). Moved in place at 13 Dec 04:15 GMT with `scontrol update jobid=822052 partition=stata`: same job id, script, deployment and output dir; time limit 23:50 unchanged. stata is cnode08, the same 2x20-core, 500 GB node type as the compute nodes; a 12-CPU test job was estimated to start there at 06:35. G1's tolerances (sq_ref relative 1e-12, data-derived; risk within 2%) are not sensitive to the node change."
+ "partition_move_2026-12-13": "Job 822052 sat PENDING (Priority) on defq from 12 Dec 17:12 with no start estimate (priority 1800 against 3000-4600 for the jobs ahead). Moved in place at 13 Dec 04:15 GMT with `scontrol update jobid=822052 partition=stata`: same job id, script, deployment and output dir; time limit 23:50 unchanged. stata is cnode08, the same 2x20-core, 500 GB node type as the compute nodes; a 12-CPU test job was estimated to start there at 06:35. G1's tolerances (sq_ref relative 1e-12, data-derived; risk within 2%) are not sensitive to the node change.",
+ "frozen_outputs": {
+  "outputs/hpc_E113/densities.csv": "d7a25085ed75dcad9f3a2f12dc584c56851f21dcc00f864582a308f03abfc004",
+  "outputs/hpc_E113/kernels.csv": "c2657796743d8980ea5953a21227b4bde30f6159351e93e6f8d8958568f555ff",
+  "outputs/hpc_E113/params_fit_densities.json": "f43d669094cf2505c39c63d79fa69800fdcd97221c43e6b7f0ecd60e28e697ad"
+ },
+ "frozen_at": {
+  "hpc_E113": "2026-12-13T12:07:49Z"
+ },
+ "frozen_commit": {
+  "hpc_E113": "e717177eff3cf20d3c2b79063eb224fef37e6785"
+ },
+ "frozen_run_commits": {
+  "hpc_E113": [
+   "26b35de"
+  ]
+ },
+ "outcome": "Read 13 Dec 2026 with tools/core/read_e113.py (written before the data); job 822052 COMPLETED in 7 h 17 min (stata), fetched whole to outputs/hpc_E113 and frozen. `--only verify`: E30's bundles identical (1536 rows, max rel diff 0). G1 PASS (risk within 2% of E30 in 128/128 cells, median rel diff 0); G2 PASS (128/128 finite kernel errors). P1 CONFIRMED (neural kernel closer than the MDN in 16/16 seeds at n 512 and 16/16 at n 2048); P2 CONFIRMED (MDN / neural kernel at n 2048 = 1.87); P3 CONFIRMED (mixture / neural kernel at n 2048 = 1.03); P4 CONFIRMED (em_bp 0.066 -> 0.043, mdn 0.120 -> 0.077 from n 128 to 2048). D1 medians (stationary-weighted Hellinger), n 32/128/512/2048: em_bp 0.079/0.066/0.049/0.043, energy 0.092/0.062/0.050/0.041, mdn 0.151/0.120/0.089/0.077, spline 0.079/0.070/0.059/0.048. Reading: the mixture is the closest at n 32 and ties the neural kernel at n 512; the neural kernel is closest at n 128 and 2048, by 3% at 2048. The figure text must not call the neural kernel best at every n."
 }
