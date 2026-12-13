@@ -25,7 +25,7 @@
  "seeds": "laplace, field, hairpin: 0-7; calcium (dataset 7), alanine: 0-3 (the source experiments' seeds)",
  "budget_rule": "E109's ladders, selection rules and sampler; the window and the long transformers by the same recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e110-synth (laplace/field x 2 n x 8 seeds = 32 cells: EM refit up to ~35 min, four networks ~5-20 min each, generation to L = 2048), e110-real (hairpin 16 cells + calcium 8 cells), e110-ala (8 cells, refit ~1 h, 2-D BP at L = 2048); 12 CPUs each, under a day each.",
- "status": "FROZEN hpc_E110_alanine 2026-12-10T22:06:17Z; REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); not read",
+ "status": "REGISTERED 2026-12-10; SUBMITTED 2026-12-10 (see deployment_2026-12-10); FROZEN 2026-12-10/13 (hpc_E110_alanine, calcium, hairpin, laplace, field, field_n2048); READ 2026-12-13 (G1 PASS; G2 FAIL on laplace and field; P1-P6 CONFIRMED, generation verdicts at L 2048 provisional under G2)",
  "registered": "2026-12-10",
  "amendments_2026-12-10": "Before any run, while coding: (1) the window CNN exists for 1-D states only (nn_torch.WindowHead; E106's networks on alanine were the U-Net and transformers), so the window arm and P2 cover the four 1-D datasets. (2) Synthetic test bundles at L = 32 and 128 are E93's own (via E109's setup; n_test 512); at L = 512 and 2048 e93.make_data's test bundle with n_test 128 and 32 (about 65k sites each). (3) Held-out windows exist only where the validation part holds a window of length L (hairpin: L <= 1024; calcium: L = 32, as in E109; alanine: every L). (4) The transformer and the kernel at L = 32 are E109's by construction (e109.train_transformer with E109's tags, e109.SETUP); G1 checks it.",
  "deployment_2026-12-10": "Deployed 10 Dec 2026 as 8e94066-20261210T082916Z (commit 8e94066, pushed); env hpc/.deploy_8e94066.env; cluster outputs ~/msd-icml/outputs/8e94066-20261210T082916Z/<folder>; 12 CPUs, 64G each. One job per dataset (packaging only; the design is unchanged; the reader globs outputs/hpc_E110_*): e110-laplace 816320 (compute), e110-field 816321 (compute), e110-hairpin 816322 and e110-calcium 816323 (gpunew, moved from gpuh200 while pending), e110-alanine 816318 (long_gpunew). Fetch each folder whole (rsync: icml_fetch.sh pulls only csv/json) to outputs/hpc_E110_<dataset>.",
@@ -39,21 +39,25 @@
   "outputs/hpc_E110_laplace/e110.csv": "1af581f3610515cbee1161becfc097bb6bd44051bed1ec82363967035f839856",
   "outputs/hpc_E110_laplace/params_all.json": "173dd6568ab9028f281bc8be53ee8dc2761b2730c9e0e07d88fd20c56d8cf364",
   "outputs/hpc_E110_field/e110.csv": "df3cd1c842d2d682627de689d9a4e371d621471a263ea3ccfe062f4125bb4c0e",
-  "outputs/hpc_E110_field/params_all.json": "66abeedd5c219349ae51cada6244731cc854dcad028401d9b64e7fbe56499e95"
+  "outputs/hpc_E110_field/params_all.json": "66abeedd5c219349ae51cada6244731cc854dcad028401d9b64e7fbe56499e95",
+  "outputs/hpc_E110_field_n2048/e110.csv": "b32378ee677822b8e32b84b58ad465ca52e71cb797263aaa72d157107b6cce3f",
+  "outputs/hpc_E110_field_n2048/params_all.json": "d59a54c95e116eb11d7baabaa0a81b14cfd2e7af40eb3a2a76296cc727719936"
  },
  "frozen_at": {
   "hpc_E110_alanine": "2026-12-10T22:06:17Z",
   "hpc_E110_calcium": "2026-12-10T22:06:18Z",
   "hpc_E110_hairpin": "2026-12-10T22:06:18Z",
   "hpc_E110_laplace": "2026-12-11T22:09:18Z",
-  "hpc_E110_field": "2026-12-12T10:52:01Z"
+  "hpc_E110_field": "2026-12-12T10:52:01Z",
+  "hpc_E110_field_n2048": "2026-12-13T02:46:56Z"
  },
  "frozen_commit": {
   "hpc_E110_alanine": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
   "hpc_E110_calcium": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
   "hpc_E110_hairpin": "bff14bd601fa171fa6300e37e4b5b5a4ff56c707",
   "hpc_E110_laplace": "7575a164f6e226e4c82a4724790ada4b1a77f55b",
-  "hpc_E110_field": "4b6088a6fd4ae45f60633fb85a67e326c4170a89"
+  "hpc_E110_field": "4b6088a6fd4ae45f60633fb85a67e326c4170a89",
+  "hpc_E110_field_n2048": "8034555b7239b2dbec3ec4774188fc6cb6281be8"
  },
  "frozen_run_commits": {
   "hpc_E110_alanine": [
@@ -70,8 +74,12 @@
   ],
   "hpc_E110_field": [
    "8e94066"
+  ],
+  "hpc_E110_field_n2048": [
+   "8e94066"
   ]
  },
  "interim_read_2026-12-10": "Interim read 10 Dec 2026 23:30 CET at the user's request, on the three finished folders (hairpin, calcium, alanine; laplace and field still running). The reader was run unchanged; verdicts are NOT final and P1, P2, P4, P5, P6 and G2 wait for laplace and field. Seen: G1 PASS on hairpin 32/32, calcium 16/16, alanine 16/16 (exact). Kernel DSM at L 512/2048 is 0.93-0.99 x its L 32 value; window 0.96-0.99 x; transformer 1.55 x (alanine), 1.79 x (hairpin), 2.27 x (calcium) at 2048, which already settles P3 (CONFIRMED: >= 3 datasets above 1.03 x). Generation at 2048: kernel pair_sw2 < transformer in 8/8 hairpin, 4/4 calcium, 4/4 alanine; dwell_w1 kernel < transformer 7/8 hairpin, 4/4 alanine. Descriptive: the window CNN has the lowest pair_sw2 at 2048 on hairpin and calcium (hairpin n 256: 0.088 vs kernel 0.217) but the worst long-lag ACF of the non-transformer arms (0.43-0.48 vs 0.27-0.39) and dwell ratios 0.67-0.84 (switches too often); its sub-floor pair_sw2 at L 32 is not memorization (it persists at L 2048, beyond any training window).",
- "interim_read_2026-12-11": "tools/core/read_e110.py with laplace in (field still running; it counts against every verdict). G1 laplace 32/32 PASS. G2 laplace FAILS as registered: the oracle's pair_sw2 at L 2048 is within 1.5x the exact-vs-exact value in 6/8 seeds at n 32 and 5/8 at n 2048 (rule 7/8). The ratio runs from 0.65 to 2.68 with a median near 1.0, and the exact-vs-exact value itself ranges 0.020-0.053 between seeds, so the reference distance is noisy at this sample size (post-hoc reading, not tested). Generation verdicts at L 2048 are therefore provisional; the DSM verdicts (P1, P2, P3, P6) do not use the sampler. Without field: P1 holds on every dataset in (kernel DSM at L 512/2048 over L 32: laplace 0.980/0.979, hairpin 0.973/0.979, calcium 0.936/0.930, alanine 0.995/0.991); P2 holds (window 0.973 laplace, 0.988 hairpin, 0.957 calcium); P3 CONFIRMED final (transformer 2.01 laplace, 1.79 hairpin, 2.27 calcium, 1.55 alanine); P4 CONFIRMED final (4 datasets pass); P5 holds so far (hairpin 7/8, alanine 4/4); P6 laplace 8/8. Field job 817826 (stata, 1-day limit) finished its 8 n 32 cells in 7.5 h; its n 2048 cells project to about 25-27 h, past the limit, which users cannot raise. Copy 820396 (compute, 3 days, 8 CPUs) runs only the n 2048 cells into E110_field_n2048, a separate folder; read the n 32 cells from E110_field and the n 2048 cells from whichever job completes them."
+ "interim_read_2026-12-11": "tools/core/read_e110.py with laplace in (field still running; it counts against every verdict). G1 laplace 32/32 PASS. G2 laplace FAILS as registered: the oracle's pair_sw2 at L 2048 is within 1.5x the exact-vs-exact value in 6/8 seeds at n 32 and 5/8 at n 2048 (rule 7/8). The ratio runs from 0.65 to 2.68 with a median near 1.0, and the exact-vs-exact value itself ranges 0.020-0.053 between seeds, so the reference distance is noisy at this sample size (post-hoc reading, not tested). Generation verdicts at L 2048 are therefore provisional; the DSM verdicts (P1, P2, P3, P6) do not use the sampler. Without field: P1 holds on every dataset in (kernel DSM at L 512/2048 over L 32: laplace 0.980/0.979, hairpin 0.973/0.979, calcium 0.936/0.930, alanine 0.995/0.991); P2 holds (window 0.973 laplace, 0.988 hairpin, 0.957 calcium); P3 CONFIRMED final (transformer 2.01 laplace, 1.79 hairpin, 2.27 calcium, 1.55 alanine); P4 CONFIRMED final (4 datasets pass); P5 holds so far (hairpin 7/8, alanine 4/4); P6 laplace 8/8. Field job 817826 (stata, 1-day limit) finished its 8 n 32 cells in 7.5 h; its n 2048 cells project to about 25-27 h, past the limit, which users cannot raise. Copy 820396 (compute, 3 days, 8 CPUs) runs only the n 2048 cells into E110_field_n2048, a separate folder; read the n 32 cells from E110_field and the n 2048 cells from whichever job completes them.",
+ "outcome": "Read 13 Dec 2026 with tools/core/read_e110.py (written before the data), all five datasets; the field's n 2048 cells come from job 820396 (outputs/hpc_E110_field_n2048, COMPLETED in 26 h), its n 32 cells from 817826. G1 PASS on every dataset (worst deviation 0). G2 FAILS as registered on laplace (6/8 at n 32, 5/8 at n 2048) and field (6/8, 5/8): the oracle's pair_sw2 at L 2048 is within 1.5x the exact-vs-exact value in fewer than 7/8 seeds; the exact-vs-exact reference itself varies between seeds at this sample size (interim read of 11 Dec), so the generation verdicts at L 2048 (P4, P5) are provisional. The DSM verdicts do not use the sampler. P1 CONFIRMED: kernel DSM at L 512/2048 over L 32, laplace 0.980/0.979, field 0.990/0.989, hairpin 0.973/0.979, calcium 0.936/0.930, alanine 0.995/0.991. P2 CONFIRMED: window at 2048 over 32, laplace 0.973, field 0.988, hairpin 0.988, calcium 0.957. P3 CONFIRMED: transformer at 2048 over 32, laplace 2.01, field 3.00, hairpin 1.79, calcium 2.27, alanine 1.55 (5/5 above 1.03). P4 CONFIRMED (provisional): the kernel's pair_sw2 below the transformer's in 8/8 or 4/4 seeds on all five datasets. P5 CONFIRMED (provisional): dwell_w1 below the transformer's in 7/8 hairpin, 8/8 field, 4/4 alanine. P6 CONFIRMED: tfm_d512's excess at L 512 at least 2x the kernel's in 8/8 seeds on laplace and field. Field at n 2048, test DSM at L 32 -> 2048: kernel 0.2635 -> 0.2606, window 0.2663 -> 0.2631, transformer 0.2648 -> 0.7944."
 }
