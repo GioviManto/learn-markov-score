@@ -1,27 +1,28 @@
 {
-  "id": "E113",
-  "script": "experiments/e113_kernel_shapes.py",
-  "hypothesis": "The user (12 Dec 2026), after Jerome's question on why the kernel has the Gibbs form and whether an MDN would do: put the MDN in the kernel-families figure, and make that figure better. The figure shows what kernels learn on the Laplace chain, but no learned MDN kernel was ever kept: E30 fitted the mixture (C = 8, em_bp) and the MDN (C = 4, hidden 32, 1,516 parameters) by EM through exact grid BP on E03's bundles and kept only their risks; E56 kept the learned kernels of its six families (incl. Fourier and the neural energy kernel) on the same bundles; the figure's mixture panel comes from the thesis (exp_18), another protocol. E113 refits E30's two arms exactly as E30 did and keeps their kernels, so every panel of the figure (mixture, Fourier, MDN, neural kernel) and a kernel-error panel come from one protocol: E03's bundles, the same 16 seeds, validation-selected checkpoints. Expectation: the MDN, which can make the law depend on a, learns a kernel further from the true one than the neural kernel, consistent with its 16/16 higher DSM loss in E56 D4; the mixture, a shift kernel, is close to the neural kernel.",
-  "design": "DATA: E03's Laplace bundles (rho 0.85, d = 32), imported exactly as E30 and E56 import them (e03._cell_common, e03._one_view_groups, e03._risk). SEEDS 0-15 (PROTOCOL.seeds), n in (32, 128, 512, 2048). ARMS: em_bp (MixtureInnovationKernel, C = 8, init rho 0.3, var 0.8, rng tag e30-em-init) and mdn (MDNKernel, C = 4, hidden 32, rng tag e30-mdn-init), each fitted by e30._fit_and_select with E30's SETTINGS (checkpoints 10..1200, selection on the validation bundle's BP risk). KEPT per (seed, n, arm): the test risk rows (E30's columns), E56's kernel_hellinger (stationary-weighted Hellinger between learned and true conditional laws on the 401-point grid), theta, and the normalised learned log K(. | a) at a in {-1, 0, 1} on the grid. Densities for n in (128, 512, 2048) go to densities.csv in E56's format. Nothing else changes from E30.",
-  "gates": {
-    "G1": "Reproduction: the refit is E30's fit. sq_ref equals E30's within relative 1e-12 on every overlapping (seed, n, arm, t) row (same bundles; the verify part exits 1 otherwise), and the refitted pooled risk is within 2% of E30's in at least 90% of (seed, n, arm) cells. If G1 fails the kernels are still shown but the figure cannot claim they are the kernels whose losses the paper reports.",
-    "G2": "Completeness: all 128 (seed, n, arm) cells present, none failed, kernel_hellinger finite."
-  },
-  "predeclared_predictions": {
-    "P1": "The neural kernel (E56 'energy') is closer to the true kernel than the MDN: E56's energy kernel_hellinger below E113's mdn kernel_hellinger in at least 12 of 16 seeds at each of n = 512 and 2048.",
-    "P2": "The MDN's kernel error is materially larger: at n = 2048 its median kernel_hellinger is at least 1.2 times the neural kernel's.",
-    "P3": "The mixture is close to the neural kernel: at n = 2048 the mixture's median kernel_hellinger is within a factor 1.3 (either way) of the neural kernel's.",
-    "P4": "Both refitted arms learn with n: the median kernel_hellinger at n = 2048 is below that at n = 128 for em_bp and for mdn."
-  },
-  "descriptive": {
-    "D1": "Median kernel_hellinger per (arm, n) for em_bp and mdn beside E56's six arms.",
-    "D2": "The learned laws K(. | a) at a = -1, 0, 1 (seed 0) for the figure; whether the MDN's law changes with a where the true one does not.",
-    "D3": "E113 against E30: pooled-risk differences per cell."
-  },
-  "predeclared_analysis": "tools/core/read_e113.py, written before any output: G1-G2, then P1-P4 as worded, seed-paired against outputs/hpc_E56_s*/kernels.csv; a failed or missing cell counts against the prediction.",
-  "seeds": "0-15",
-  "budget_rule": "E30's settings exactly (checkpoints to 1200); nothing is extended after the read.",
-  "resources": "Bocconi HPC, CPU: 128 cells (16 seeds x 4 n x 2 arms), E30's cost (up to 1200 EM iterations; n = 2048 cells about 1-3 h); one job, 32 workers, 1 CPU each.",
-  "status": "REGISTERED 2026-12-12",
-  "registered": "2026-12-12"
+ "id": "E113",
+ "script": "experiments/e113_kernel_shapes.py",
+ "hypothesis": "The user (12 Dec 2026), after Jerome's question on why the kernel has the Gibbs form and whether an MDN would do: put the MDN in the kernel-families figure, and make that figure better. The figure shows what kernels learn on the Laplace chain, but no learned MDN kernel was ever kept: E30 fitted the mixture (C = 8, em_bp) and the MDN (C = 4, hidden 32, 1,516 parameters) by EM through exact grid BP on E03's bundles and kept only their risks; E56 kept the learned kernels of its six families (incl. Fourier and the neural energy kernel) on the same bundles; the figure's mixture panel comes from the thesis (exp_18), another protocol. E113 refits E30's two arms exactly as E30 did and keeps their kernels, so every panel of the figure (mixture, Fourier, MDN, neural kernel) and a kernel-error panel come from one protocol: E03's bundles, the same 16 seeds, validation-selected checkpoints. Expectation: the MDN, which can make the law depend on a, learns a kernel further from the true one than the neural kernel, consistent with its 16/16 higher DSM loss in E56 D4; the mixture, a shift kernel, is close to the neural kernel.",
+ "design": "DATA: E03's Laplace bundles (rho 0.85, d = 32), imported exactly as E30 and E56 import them (e03._cell_common, e03._one_view_groups, e03._risk). SEEDS 0-15 (PROTOCOL.seeds), n in (32, 128, 512, 2048). ARMS: em_bp (MixtureInnovationKernel, C = 8, init rho 0.3, var 0.8, rng tag e30-em-init) and mdn (MDNKernel, C = 4, hidden 32, rng tag e30-mdn-init), each fitted by e30._fit_and_select with E30's SETTINGS (checkpoints 10..1200, selection on the validation bundle's BP risk). KEPT per (seed, n, arm): the test risk rows (E30's columns), E56's kernel_hellinger (stationary-weighted Hellinger between learned and true conditional laws on the 401-point grid), theta, and the normalised learned log K(. | a) at a in {-1, 0, 1} on the grid. Densities for n in (128, 512, 2048) go to densities.csv in E56's format. Nothing else changes from E30.",
+ "gates": {
+  "G1": "Reproduction: the refit is E30's fit. sq_ref equals E30's within relative 1e-12 on every overlapping (seed, n, arm, t) row (same bundles; the verify part exits 1 otherwise), and the refitted pooled risk is within 2% of E30's in at least 90% of (seed, n, arm) cells. If G1 fails the kernels are still shown but the figure cannot claim they are the kernels whose losses the paper reports.",
+  "G2": "Completeness: all 128 (seed, n, arm) cells present, none failed, kernel_hellinger finite."
+ },
+ "predeclared_predictions": {
+  "P1": "The neural kernel (E56 'energy') is closer to the true kernel than the MDN: E56's energy kernel_hellinger below E113's mdn kernel_hellinger in at least 12 of 16 seeds at each of n = 512 and 2048.",
+  "P2": "The MDN's kernel error is materially larger: at n = 2048 its median kernel_hellinger is at least 1.2 times the neural kernel's.",
+  "P3": "The mixture is close to the neural kernel: at n = 2048 the mixture's median kernel_hellinger is within a factor 1.3 (either way) of the neural kernel's.",
+  "P4": "Both refitted arms learn with n: the median kernel_hellinger at n = 2048 is below that at n = 128 for em_bp and for mdn."
+ },
+ "descriptive": {
+  "D1": "Median kernel_hellinger per (arm, n) for em_bp and mdn beside E56's six arms.",
+  "D2": "The learned laws K(. | a) at a = -1, 0, 1 (seed 0) for the figure; whether the MDN's law changes with a where the true one does not.",
+  "D3": "E113 against E30: pooled-risk differences per cell."
+ },
+ "predeclared_analysis": "tools/core/read_e113.py, written before any output: G1-G2, then P1-P4 as worded, seed-paired against outputs/hpc_E56_s*/kernels.csv; a failed or missing cell counts against the prediction.",
+ "seeds": "0-15",
+ "budget_rule": "E30's settings exactly (checkpoints to 1200); nothing is extended after the read.",
+ "resources": "Bocconi HPC, CPU: 128 cells (16 seeds x 4 n x 2 arms), E30's cost (up to 1200 EM iterations; n = 2048 cells about 1-3 h); one job, 32 workers, 1 CPU each.",
+ "status": "REGISTERED 2026-12-12",
+ "registered": "2026-12-12",
+ "partition_move_2026-12-13": "Job 822052 sat PENDING (Priority) on defq from 12 Dec 17:12 with no start estimate (priority 1800 against 3000-4600 for the jobs ahead). Moved in place at 13 Dec 04:15 GMT with `scontrol update jobid=822052 partition=stata`: same job id, script, deployment and output dir; time limit 23:50 unchanged. stata is cnode08, the same 2x20-core, 500 GB node type as the compute nodes; a 12-CPU test job was estimated to start there at 06:35. G1's tolerances (sq_ref relative 1e-12, data-derived; risk within 2%) are not sensitive to the node change."
 }
