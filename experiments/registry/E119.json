@@ -29,6 +29,7 @@
  "seeds": "E110's: laplace, field, hairpin 0-7; calcium (dataset 7), alanine 0-3",
  "budget_rule": "No network is retrained except the MLP, by E110's recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e119-synth (laplace, field: 32 cells) and e119-real (hairpin, calcium, alanine: 32 cells), 16 CPUs and 64G each; about 15-40 min per cell (no kernel fit; the full-attention arms at L = 2048 dominate).",
- "status": "REGISTERED 2026-12-13",
- "registered": "2026-12-13"
+ "status": "REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13)",
+ "registered": "2026-12-13",
+ "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e119-synth 826385 and e119-real 826388 (gpunew, 16 CPUs, 64G, 1 day; CPU only). The 64 E110 model files in outputs/E119_inputs were checked on the cluster against the sha256 manifest (64/64)."
 }

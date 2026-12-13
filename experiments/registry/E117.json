@@ -26,6 +26,7 @@
  "seeds": "0-3 on both datasets",
  "budget_rule": "Fixed: 128,000 steps for the networks, 4 x the sources' EM ladders for the kernels; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e117-laplace (64 tasks) and e117-hairpin (48 tasks), 16 CPUs and 64G each; the transformer at 128,000 steps takes about 40 min, the kernels' longer ladders up to ~2 h.",
- "status": "REGISTERED 2026-12-13",
- "registered": "2026-12-13"
+ "status": "REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13)",
+ "registered": "2026-12-13",
+ "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e117-laplace 826383 (gpunew, 16 CPUs, 64G, 1 day; CPU only), e117-hairpin 826401 (stata = cnode08, 16 CPUs, 64G, 3 days: E98's energy-kernel job, the reference of G1's 1e-6 hairpin kernel check, ran on cnode08). Full-settings pre-checks before submission: laplace n 32 seed 0, mlp and window to 32,000 steps, select E93's checkpoints (500, 2000) and reproduce E93's test DSM to 2.9e-8 and 1.0e-10 relative; hairpin n 16 seed 0, the energy kernel's validation DSM at EM iterations 10/20/40 equals E98's val_curve to its 6 printed digits."
 }
