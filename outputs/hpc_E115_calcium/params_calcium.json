@@ -1,0 +1,92 @@
+{
+  "quick": false,
+  "parts": [
+    "calcium"
+  ],
+  "overrides": [],
+  "components": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "mdn_hidden": 32,
+  "laplace_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "laplace_sizes": [
+    32,
+    128,
+    512,
+    2048
+  ],
+  "slice_a": [
+    -1.0,
+    0.0,
+    1.0
+  ],
+  "hairpin_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "hairpin_sizes": [
+    256,
+    64,
+    16
+  ],
+  "calcium_dataset": 7,
+  "calcium_seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "calcium_sizes": [
+    512,
+    128,
+    16
+  ],
+  "repro": [
+    0,
+    16
+  ],
+  "_quick": false,
+  "timestamp": "2026-12-13 08:35:54",
+  "git_commit": "fcdf6cecb1d8bb0fb818b43b82cdb26707cc0955",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "68ef2ea2844abf57d9f41660186866d89da3daa9f238484eff71af6d452e3a7f",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "gnode05",
+  "slurm_job_id": "822458",
+  "slurm_array_task_id": "",
+  "cpu_count": "32",
+  "blas_threads": "1",
+  "resolved_config_hash": "cf4f686827c2"
+}

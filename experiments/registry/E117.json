@@ -26,7 +26,30 @@
  "seeds": "0-3 on both datasets",
  "budget_rule": "Fixed: 128,000 steps for the networks, 4 x the sources' EM ladders for the kernels; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e117-laplace (64 tasks) and e117-hairpin (48 tasks), 16 CPUs and 64G each; the transformer at 128,000 steps takes about 40 min, the kernels' longer ladders up to ~2 h.",
- "status": "REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13)",
+ "status": "FROZEN hpc_E117_laplace 2026-12-13T22:18:56Z; REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13); FROZEN hpc_E117_hairpin 2026-12-13; READ 2026-12-13 (G1 PASS; P1 P5 CONFIRMED, P2 P3 P4 P6 P7 FALSIFIED)",
  "registered": "2026-12-13",
- "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e117-laplace 826383 (gpunew, 16 CPUs, 64G, 1 day; CPU only), e117-hairpin 826401 (stata = cnode08, 16 CPUs, 64G, 3 days: E98's energy-kernel job, the reference of G1's 1e-6 hairpin kernel check, ran on cnode08). Full-settings pre-checks before submission: laplace n 32 seed 0, mlp and window to 32,000 steps, select E93's checkpoints (500, 2000) and reproduce E93's test DSM to 2.9e-8 and 1.0e-10 relative; hairpin n 16 seed 0, the energy kernel's validation DSM at EM iterations 10/20/40 equals E98's val_curve to its 6 printed digits."
+ "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e117-laplace 826383 (gpunew, 16 CPUs, 64G, 1 day; CPU only), e117-hairpin 826401 (stata = cnode08, 16 CPUs, 64G, 3 days: E98's energy-kernel job, the reference of G1's 1e-6 hairpin kernel check, ran on cnode08). Full-settings pre-checks before submission: laplace n 32 seed 0, mlp and window to 32,000 steps, select E93's checkpoints (500, 2000) and reproduce E93's test DSM to 2.9e-8 and 1.0e-10 relative; hairpin n 16 seed 0, the energy kernel's validation DSM at EM iterations 10/20/40 equals E98's val_curve to its 6 printed digits.",
+ "frozen_outputs": {
+  "outputs/hpc_E117_laplace/laplace.csv": "338fe68af6f0e5e8658b5dede1570ed9f280ec07301f2a9a76643d44f74b0f5a",
+  "outputs/hpc_E117_laplace/params_laplace.json": "64521d9c07135a3a14100731856b398e5fc0b39ceb35d3063cec7c0b0d6472dd",
+  "outputs/hpc_E117_hairpin/hairpin.csv": "e6ffd388bef65d1a45f15497c02a7a0e7d1acd073f2113f3a8e0b8f4cab2aa7d",
+  "outputs/hpc_E117_hairpin/params_hairpin.json": "21f8cddbe5b2372d98c32a704c4ce900d04b13e78c0e21da5b2492553dbbe3b4"
+ },
+ "frozen_at": {
+  "hpc_E117_laplace": "2026-12-13T22:18:56Z",
+  "hpc_E117_hairpin": "2026-12-13T22:18:56Z"
+ },
+ "frozen_commit": {
+  "hpc_E117_laplace": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea",
+  "hpc_E117_hairpin": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea"
+ },
+ "frozen_run_commits": {
+  "hpc_E117_laplace": [
+   "4a6ada1"
+  ],
+  "hpc_E117_hairpin": [
+   "4a6ada1"
+  ]
+ },
+ "outcome": "Read 13 Dec 2026 (23:30 CET) with tools/core/read_e117.py, written before the data; laplace job 826383 (gpunew, 2.2 h) and hairpin 826401 (stata, 5.3 h), both exit 0. G1 PASS on every arm (laplace 8/8 within 1e-3; hairpin kernel 12/12 within 1e-6, networks at ratio 0.991-1.003). P1 CONFIRMED: at the smallest n the MLP and the transformer overfit when trained to 128,000 steps (4/4 seeds, both datasets). P2 FALSIFIED on the hairpin only: on laplace the onset of a 5% gap moves later with n and is beyond 32,000 steps at n 2048 for every network; on the hairpin (largest n 256) the MLP's onset stays at 250 steps and the transformer's reaches 16,000. P3 FALSIFIED: the kernel's relative gap passes 1% (max 10.9% on laplace, n 32 seed 0, growing with EM iterations to 3,200; max 9.0% on the hairpin, n 16 seed 1). Median kernel gap by n: laplace 1.7%/0.8%/0.4%/0.6%, hairpin 4.3%/1.8%/1.9%; the hairpin gap includes the drift between the training and the later test stretch (see the watch note at registration). P4 FALSIFIED: the selected checkpoint comes after the 5% onset in many cells (laplace MLP 8/16 before, hairpin MLP 1/12, hairpin transformer 8/12); selection by validation loss runs past the onset of a gap but not into copying (P5). P5 CONFIRMED: f_mem at the selected checkpoint is at most 1% in 112/112 cells (0 in every cell): Table 1's networks do not copy. P6 FALSIFIED on laplace only: copies at 128,000 steps reach 10% in 1/4 seeds for the MLP at n 32 (median f_mem 9.2%), 0/4 for the window CNN and the transformer; on the hairpin the MLP copies in 4/4 seeds at n 16 (median f_mem 27%). P7 FALSIFIED by the window CNN only: the nearest-neighbour divergence at 128,000 steps exceeds the selected one for the MLP and the transformer in 4/4 seeds on both datasets, for the window CNN in 1/4 (laplace) and 2/4 (hairpin). The kernel never copies (f_mem 0 at every checkpoint read). Note: the hairpin job logged E98's known RuntimeWarning (invariant law of energy_net_H16 unavailable, standard normal start) in 3 cells; hairpin n 64 seed 0 has nn_kl 3.2 at both checkpoints, an outlier the seed medians do not use. Correction 14 Dec 2026: the outlier note is incomplete. In five of the 56 kernel memorization cells the kernel's samples lie far from all data (med_d_train 37-39 against 3-4 elsewhere, med_ratio 8.7-12.8): laplace n 32 and n 128 seed 2 at the last checkpoint, hairpin n 64 seed 0 at both checkpoints and hairpin n 16 seed 1 at the selected one; the three hairpin cells are likely those that logged the standard-normal start. None copies (f_mem 0), and the seed medians read above do not depend on them. nn_kl takes the same values (4.55, 3.20) in several unrelated cells, so it saturates there."
 }

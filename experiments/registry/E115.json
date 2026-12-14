@@ -24,22 +24,37 @@
  "seeds": "Laplace 0-15; hairpin 0-7; calcium 0-3 (the seeds of E30, E98 and E96)",
  "budget_rule": "Each pipeline's own ladder (E30: 1200; E98/E96: e56.LADDER to 2400). Nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU, three jobs with separate output directories (E115_laplace, E115_hairpin, E115_calcium), 12 workers each, resumable cell files. Estimated from E113 and E98/E96 walls: Laplace ~130 CPU-h, hairpin ~180 CPU-h, calcium ~150 CPU-h.",
- "status": "FROZEN hpc_E115_hairpin 2026-12-13T12:07:49Z; REGISTERED 2026-12-12",
+ "status": "FROZEN hpc_E115_hairpin 2026-12-13T12:07:49Z; REGISTERED 2026-12-12; FROZEN hpc_E115_laplace, hpc_E115_calcium 2026-12-13; READ 2026-12-13 (G1 G1b G2 PASS; P1 P2 P3 P5 CONFIRMED, P4 FALSIFIED)",
  "registered": "2026-12-12",
  "partition_move_2026-12-13": "Jobs 822457 (e115-hairpin) and 822458 (e115-calcium) sat PENDING on compute since 12 Dec 18:46 with a start estimate of 15 Dec 01:32. Moved in place at 13 Dec 05:20 GMT with `scontrol update jobid=<id> partition=...` (same job ids, scripts, deployment fcdf6ce, output dirs and 3-day limits). Hairpin -> stata (cnode08): E98's kernel job 793982, the reference of gate G1b on the hairpin, ran on cnode08 itself (medium_cpu). Calcium -> long_gpunew (gnode05/06, CPU only): E96's kern_b job 791438, G1b's calcium reference, ran on gnode07 (gpunew), the same 2x16-core, 1 TB node type. Test jobs of the same size were estimated to start at 10:58 (stata) and 08:12 (long_gpunew) on 13 Dec. e115-laplace (822456) keeps running on compute (cnode07).",
  "frozen_outputs": {
   "outputs/hpc_E115_hairpin/hairpin.csv": "8bc604d670e96cad3c56dd71e6dd7ac0eafb6190a2ab929c90df817028d1dcf8",
-  "outputs/hpc_E115_hairpin/params_hairpin.json": "a66f44973952f7bb54d341949325bded7ad48f736bee2d99d99edcffe32a9526"
+  "outputs/hpc_E115_hairpin/params_hairpin.json": "a66f44973952f7bb54d341949325bded7ad48f736bee2d99d99edcffe32a9526",
+  "outputs/hpc_E115_laplace/laplace.csv": "49f8be2e826861849bb38c7d83f5c26f7c1caf4d2682dc3c90cfff7db22e1c59",
+  "outputs/hpc_E115_laplace/params_laplace.json": "b7f19cca7a15ffecabe2b80c7d59188b2ef32dfb91973ceb73e333a69bd8b495",
+  "outputs/hpc_E115_calcium/calcium.csv": "f4519903eb7d50bba1604bda46b86550a1a1ef3ad1f69544acf7c031bdec9c3a",
+  "outputs/hpc_E115_calcium/params_calcium.json": "7ae0da1dc202a648ddeced36f40faf5ac422b50c0456f5da565fa51d38ee160a"
  },
  "frozen_at": {
-  "hpc_E115_hairpin": "2026-12-13T12:07:49Z"
+  "hpc_E115_hairpin": "2026-12-13T12:07:49Z",
+  "hpc_E115_laplace": "2026-12-13T22:18:55Z",
+  "hpc_E115_calcium": "2026-12-13T22:18:55Z"
  },
  "frozen_commit": {
-  "hpc_E115_hairpin": "e717177eff3cf20d3c2b79063eb224fef37e6785"
+  "hpc_E115_hairpin": "e717177eff3cf20d3c2b79063eb224fef37e6785",
+  "hpc_E115_laplace": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea",
+  "hpc_E115_calcium": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea"
  },
  "frozen_run_commits": {
   "hpc_E115_hairpin": [
    "fcdf6ce"
+  ],
+  "hpc_E115_laplace": [
+   "fcdf6ce"
+  ],
+  "hpc_E115_calcium": [
+   "fcdf6ce"
   ]
- }
+ },
+ "outcome": "Read 13 Dec 2026 (23:30 CET) with tools/core/read_e115.py, written before the data; laplace job 822456 (compute, 11 h) and calcium 822458 (long_gpunew, 4.8 h) fetched and frozen, hairpin frozen earlier. G1 PASS (C=4 reproduces E30 exactly, 64/64 cells), G1b PASS (free4 equal to 0), G2 PASS (every cell and a chosen C everywhere). P1 CONFIRMED: median chosen C 2 at n 32, 4 at n 2048. P2 CONFIRMED: the neural kernel is closer to the true kernel than the chosen MDN in 15/16 (n 512) and 16/16 (n 2048) seeds. P3 CONFIRMED: choosing C lowers the median kernel error at n 2048 by about 7% against C=4 (ratio 0.934). P4 FALSIFIED: on the hairpin the energy kernel is below the chosen MDN in only 3/8 seeds at each n; the two are tied, median paired difference +0.26% (n 16), +0.08% (n 64), +0.09% (n 256) of the MDN's test DSM. P5 CONFIRMED: on calcium (dataset 7) the energy kernel is below the chosen MDN in 4/4, 3/4, 3/4 seeds."
 }

@@ -1,0 +1,357 @@
+{
+  "quick": false,
+  "parts": [
+    "calcium"
+  ],
+  "overrides": [
+    "calcium_sets=(6, 7, 8, 9, 10)"
+  ],
+  "sizes": {
+    "laplace": [
+      32,
+      2048
+    ],
+    "field": [
+      32,
+      2048
+    ],
+    "hairpin": [
+      16,
+      256
+    ],
+    "calcium": [
+      16,
+      512
+    ]
+  },
+  "seeds": {
+    "laplace": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "field": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "hairpin": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "calcium": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "synth": [
+    "laplace",
+    "field"
+  ],
+  "calcium_sets": [
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "d_short": 32,
+  "d_long": 128,
+  "nets": [
+    "transformer",
+    "mlp",
+    "window"
+  ],
+  "e93": {
+    "half_width": 8.0,
+    "grid_size": 401,
+    "n_val": 256,
+    "n_test": 512,
+    "energy_lr": 0.01,
+    "energy_inner": 10,
+    "clean_top": 800,
+    "em_top": 800,
+    "torch_threads": 1,
+    "batch_size": 64,
+    "grad_clip": 1.0,
+    "net_checkpoints": [
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ]
+  },
+  "hairpin": {
+    "data_dir": "/home/3164542/msd-icml/data/pymbar-hairpin-20R55_4T",
+    "force": 13.24,
+    "step": 4,
+    "frac_train": 0.6,
+    "frac_val": 0.1,
+    "stride": 8,
+    "n_rep_val": 8,
+    "n_rep_test": 8,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "sizes": [
+      256,
+      128,
+      64,
+      32,
+      16
+    ],
+    "arms": [
+      "energy",
+      "free4"
+    ],
+    "nets": [
+      "mlp",
+      "window",
+      "transformer",
+      "bigru"
+    ],
+    "half_width": 8.0,
+    "grid_size": 401,
+    "check_grid": 801,
+    "check_rows": 256,
+    "check_seed": 0,
+    "check_n": 256,
+    "energy_hidden": 16,
+    "energy_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "energy_lr": 0.01,
+    "energy_inner": 10,
+    "free_components": 4,
+    "free_lr": 0.01,
+    "free_inner": 10,
+    "free_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "net_ladder": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "batch_size": 64,
+    "grad_clip": 1.0,
+    "torch_threads": 1,
+    "device": "cpu",
+    "em_init_rho": 0.9,
+    "em_init_var": 0.19,
+    "sigma2_range": [
+      0.05,
+      0.5
+    ],
+    "n_points": 12500
+  },
+  "calcium": {
+    "data_dir": "/home/3164542/msd-icml/data/spikefinder/train/spikefinder.train",
+    "datasets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "sizes": [
+      512,
+      256,
+      128,
+      64,
+      32,
+      16
+    ],
+    "test_frac": 0.3,
+    "n_val": 512,
+    "n_test": 2048,
+    "half_width": 14.0,
+    "grid_size": 561,
+    "block": 4,
+    "base_win": 750,
+    "base_q": 10.0,
+    "sigma_clip": [
+      0.05,
+      0.95
+    ],
+    "arms": [
+      "energy",
+      "free4"
+    ],
+    "nets": [
+      "transformer",
+      "bigru",
+      "mlp",
+      "window"
+    ],
+    "components": 8,
+    "mix_ladder": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      300,
+      600,
+      900,
+      1200
+    ],
+    "energy_hidden": 16,
+    "energy_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "energy_lr": 0.01,
+    "energy_inner": 10,
+    "gauss_ladder": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      300
+    ],
+    "net_ladder": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "batch_size": 64,
+    "grad_clip": 1.0,
+    "torch_threads": 1,
+    "device": "cpu",
+    "em_init_rho": 0.9,
+    "em_init_var": 0.19,
+    "g2_traces": 64,
+    "g2_len": 3000,
+    "g2_sigma": 0.3,
+    "free_components": 4,
+    "free_lr": 0.01,
+    "free_inner": 10,
+    "free_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ]
+  },
+  "hairpin_reps_long": 8,
+  "calcium_cap_long": 512,
+  "timestamp": "2026-12-14 03:02:38",
+  "git_commit": "4a6ada16b04d13be3f613e0f9b9aabb3d26a2ceb",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "cd9c2128aeb895d8f5f28edaa29e4d75c953c224fa0ac901f4427ce314d59645",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "gnode06",
+  "slurm_job_id": "826397",
+  "slurm_array_task_id": "",
+  "cpu_count": "32",
+  "blas_threads": "1",
+  "resolved_config_hash": "27ada71cddd7"
+}

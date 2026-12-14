@@ -29,7 +29,30 @@
  "seeds": "E110's: laplace, field, hairpin 0-7; calcium (dataset 7), alanine 0-3",
  "budget_rule": "No network is retrained except the MLP, by E110's recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e119-synth (laplace, field: 32 cells) and e119-real (hairpin, calcium, alanine: 32 cells), 16 CPUs and 64G each; about 15-40 min per cell (no kernel fit; the full-attention arms at L = 2048 dominate).",
- "status": "REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13)",
+ "status": "FROZEN hpc_E119_synth 2026-12-13T22:18:57Z; REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13); FROZEN hpc_E119_real 2026-12-13; READ 2026-12-13 (G1-G5 PASS; P1-P7 CONFIRMED)",
  "registered": "2026-12-13",
- "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e119-synth 826385 and e119-real 826388 (gpunew, 16 CPUs, 64G, 1 day; CPU only). The 64 E110 model files in outputs/E119_inputs were checked on the cluster against the sha256 manifest (64/64)."
+ "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e119-synth 826385 and e119-real 826388 (gpunew, 16 CPUs, 64G, 1 day; CPU only). The 64 E110 model files in outputs/E119_inputs were checked on the cluster against the sha256 manifest (64/64).",
+ "frozen_outputs": {
+  "outputs/hpc_E119_synth/e119.csv": "03b8523f3763454976ba05814a6171e3366f0f4531f099e5837c99b27734083f",
+  "outputs/hpc_E119_synth/params_all.json": "a83403afe020f8552bcff2be8942153f0cb86bb895988a96d3b24a9a1c841852",
+  "outputs/hpc_E119_real/e119.csv": "ac779989ae8985da025817bc4e96bc14084dc4c5c06fa2f26e7b4303591040d0",
+  "outputs/hpc_E119_real/params_all.json": "83868323683da41c01bf63a363eb1c7af195776f5246f13493a7709df72a9b31"
+ },
+ "frozen_at": {
+  "hpc_E119_synth": "2026-12-13T22:18:57Z",
+  "hpc_E119_real": "2026-12-13T22:18:57Z"
+ },
+ "frozen_commit": {
+  "hpc_E119_synth": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea",
+  "hpc_E119_real": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea"
+ },
+ "frozen_run_commits": {
+  "hpc_E119_synth": [
+   "4a6ada1"
+  ],
+  "hpc_E119_real": [
+   "4a6ada1"
+  ]
+ },
+ "outcome": "Read 13 Dec 2026 (23:30 CET) with tools/core/read_e119.py, written before the data; synth job 826385 (1.4 h) and real 826388 (1.1 h), both gpunew, exit 0. All gates PASS (G1, G3 64/64 or 32/32 within 1e-3; G2 184/184 identical at L 32; G4 64/64 far entries exactly 0; G5 within 1e-3). P1 CONFIRMED: run with a sliding window, the transformer's test DSM at L 512 / 2048 is 0.977-0.994 times its value at L 32 at the largest n on all five datasets. P2 CONFIRMED: the sliding MLP likewise (0.969-1.000). P3 CONFIRMED: no collapse in generation (8/8 on the synthetic sets and the hairpin, 3/4 on calcium and alanine). P4 CONFIRMED: two causes; fixing the untrained far-distance bias recovers most of the loss at L 128 (r 0.72-0.89) and less than half at L 2048 on four of five datasets (r 0.28-0.41; calcium 0.63), so the rest is attention over distances never seen in training. P5 CONFIRMED: masking beyond the trained distances matches sliding (ratio 0.988-1.014). P6 CONFIRMED: the sign of (network - kernel) at L 2048 equals its sign at L 32 in 18/18 triples; the kernel stays below the fair transformer at every length except calcium n 512, where the transformer was already below the kernel at L 32. P7 CONFIRMED: the fair transformer's long-forecast CRPS is at most E112's transformer's in 8/8 seeds on laplace, field and hairpin, and in 1/4 (n 16) and 3/4 (n 512) on calcium. The long-length collapse reported from E109/E110 was an artefact of the experiment, not of the transformer."
 }

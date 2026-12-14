@@ -24,8 +24,46 @@
  "seeds": "laplace, field, hairpin: 0-7; calcium: 0-3 on each of the 10 datasets (the sources' seeds)",
  "budget_rule": "The sources' ladders, selection rules and hyperparameters at both lengths; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU: e118-synth (32 cells, three networks at 32 each), e118-hairpin (16 cells), e118-calcium-a (datasets 1-5) and e118-calcium-b (6-10), 40 cells each (the energy kernel at 128 takes ~2-4 h per cell, as E96's at 32); 20 CPUs and 64G each, compute partition (3-day limit).",
- "status": "REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13)",
+ "status": "FROZEN hpc_E118_synth 2026-12-13T22:18:56Z; REGISTERED 2026-12-13; SUBMITTED 2026-12-13 (see deployment_2026-12-13); FROZEN hpc_E118_synth, hpc_E118_hairpin 2026-12-13; calcium-b 826397 moved to gpunew (see partition_move_2026-12-13); FROZEN hpc_E118_calcium_a, hpc_E118_calcium_b 2026-12-14; READ 2026-12-14 (G1 G2 G3 PASS; P1-P5 CONFIRMED)",
  "registered": "2026-12-13",
  "amendments_2026-12-13": "Before any E118 output, while testing the reader on frozen rows: (1) P5 first compared the kernel trained at 32 with networks at their better training length, i.e. against networks trained on 4x the sites; the frozen synthetic values already decided it (laplace n 32: kernel 32->128 0.2750 vs window CNN trained at 128 0.2745, E110/E93). Reworded so that every model, the kernel included, is taken at its better training length. (2) Seen at the same time, so not a prediction any more on the synthetic columns: P3's synthetic ratios are fixed by frozen rows (laplace 1.001, field 1.000 at n 2048); P3 is decided by the real columns. (3) G1 for the real-data networks: see its wording (seeded construction, seed-median check), set before any code ran.",
- "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e118-synth 826390 and e118-hairpin 826391 (gpunew, 20 CPUs, 64G, 1 day; CPU only), e118-calcium-a 826394 and e118-calcium-b 826397 (long_gpunew, 20 CPUs, 64G, 3 days; CPU only). The registered compute partition was estimated to start 14 Dec 22:50; the GPU partitions' nodes carry the same CPU code path (E96's kern_b ran on gpunew). None of E118's gates needs a node type: G2/G3 score frozen kernels (7e-12 locally), G1 is 1e-3 / 2%."
+ "deployment_2026-12-13": "Deployed 13 Dec 2026 as 4a6ada1-20261213T115737Z (commit 4a6ada1, local, not pushed: the research repo is public); env hpc/.deploy_4a6ada1.env; cluster outputs ~/msd-icml/outputs/4a6ada1-20261213T115737Z/<folder>; one output folder per job (N-27). e118-synth 826390 and e118-hairpin 826391 (gpunew, 20 CPUs, 64G, 1 day; CPU only), e118-calcium-a 826394 and e118-calcium-b 826397 (long_gpunew, 20 CPUs, 64G, 3 days; CPU only). The registered compute partition was estimated to start 14 Dec 22:50; the GPU partitions' nodes carry the same CPU code path (E96's kern_b ran on gpunew). None of E118's gates needs a node type: G2/G3 score frozen kernels (7e-12 locally), G1 is 1e-3 / 2%.",
+ "frozen_outputs": {
+  "outputs/hpc_E118_synth/synth.csv": "be0e8c5c5c3f2c91cd538b985e46d2ea3a625481ecd05553b60dadbe9017a456",
+  "outputs/hpc_E118_synth/params_synth.json": "1846ccda66a184453172e85c15c9fee2863eb2dfcd6d590d0281229ba1500230",
+  "outputs/hpc_E118_hairpin/hairpin.csv": "eb0611467097a2dd452acfbc6298b3a5a518760bac2dc02589a2745495a0aef1",
+  "outputs/hpc_E118_hairpin/params_hairpin.json": "2dc85f6df25ee7b23797208a342630d570041936c7f85ba717aaa0acfacce185",
+  "outputs/hpc_E118_calcium_a/calcium.csv": "9c55fc429b500486288a4e5887e46d05b3499803f94dcd5902be8c39f1b7a996",
+  "outputs/hpc_E118_calcium_a/params_calcium.json": "c054a92c7a61f7d9c17bd0d117b03a02f29c850a999dcc16edaa0639cf676f5c",
+  "outputs/hpc_E118_calcium_b/calcium.csv": "c14f95655b08b7b7b968be9ee26d68e1a2680adf28e6af4ffbd030287c1348d0",
+  "outputs/hpc_E118_calcium_b/params_calcium.json": "19ce3b6981991d9b638984d151320af47646e015388b4b0bc56fc9031d97a482"
+ },
+ "frozen_at": {
+  "hpc_E118_synth": "2026-12-13T22:18:56Z",
+  "hpc_E118_hairpin": "2026-12-13T22:18:56Z",
+  "hpc_E118_calcium_a": "2026-12-14T09:41:56Z",
+  "hpc_E118_calcium_b": "2026-12-14T11:11:25Z"
+ },
+ "frozen_commit": {
+  "hpc_E118_synth": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea",
+  "hpc_E118_hairpin": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea",
+  "hpc_E118_calcium_a": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea",
+  "hpc_E118_calcium_b": "5cf354c9cb94cc16bc784032c4bf01ec21df4fea"
+ },
+ "frozen_run_commits": {
+  "hpc_E118_synth": [
+   "4a6ada1"
+  ],
+  "hpc_E118_hairpin": [
+   "4a6ada1"
+  ],
+  "hpc_E118_calcium_a": [
+   "4a6ada1"
+  ],
+  "hpc_E118_calcium_b": [
+   "4a6ada1"
+  ]
+ },
+ "partition_move_2026-12-13": "Job 826397 (e118-calcium-b) sat PENDING on long_gpunew with no start estimate (gnode05 reserved for a higher-priority partition, gnode06 full). At 13 Dec 23:20 CET a test job of the same size was estimated to start at 14 Dec 00:16 on gpunew, 15 Dec 10:58 on compute and 16 Dec 05:16 on long_gpuh200. Moved in place with `scontrol update jobid=826397 partition=gpunew timelimit=1-00:00:00` (same job id, script, deployment 4a6ada1 and output dir; gpunew allows at most 1 day). gpunew's gnode05-08 are the same node type as long_gpunew's gnode05/06, where calcium-a (826394) runs. calcium-a's slowest kernel cells took 2.4-6.1 h (calcium1 n 512 still running at 7.1 h); if calcium-b times out, a resubmission skips the finished cells.",
+ "outcome": "Read 14 Dec 2026 (12:15 CET) with tools/core/read_e118.py, written before the data; jobs 826390 (synth), 826391 (hairpin), 826394 (calcium-a, datasets 1-5) and 826397 (calcium-b, datasets 6-10, on gpunew, done 11:51 CET), all exit 0, no failed cells. G1 PASS (synthetic networks 16/16 cells within 1e-3 of E93 for each network; real-data seed medians within 2% of the sources, e.g. hairpin transformer n 16 0.2703 vs 0.2703, calcium MLP n 512 0.1601 vs 0.1603). G2 PASS (hairpin 16/16, calcium 80/80 within 1e-6). G3 PASS (24/24 within 1e-6). P1 CONFIRMED: trained at 32 and scored at 128, the slid transformer beats the transformer as is in 8/8 seeds at both n on laplace, field and hairpin and in 40/40 calcium pairs at both n. P2 CONFIRMED: at the smallest n the MLP trained at 32 and slid beats the MLP trained at 128 (8/8, 8/8, 8/8, 40/40). P3 CONFIRMED: at the largest n the kernel trained at 32 is within 1% of the kernel trained at 128 (ratios 1.0011 laplace, 1.0004 field, 0.9995 hairpin, 1.0014 calcium). P4 CONFIRMED: the window CNN likewise (1.0048, 1.0018, 1.0044, 1.0056). P5 CONFIRMED: at the smallest n, each model at its better training length, the kernel is lowest on laplace (0.2720; window 0.2745, transformer 0.2774, MLP 0.3786), field (0.2649; 0.2655, 0.2676, 0.3858) and hairpin (0.2431; 0.2562, 0.2546, 0.3780); on calcium the transformer trained at 128 is lower (0.1488 against the kernel's 0.1534), as at d = 32. Descriptive: at the smallest n, training at 128 lowers the kernel's loss by 1.1-1.5% and the window CNN's by 1.8-6.1% (each training sequence holds four times as many sites); the transformer trained at 128 beats the slid one by 2.8-8.4% at the smallest n and 0.2-4.0% at the largest. Watch: on calcium at n 512 some datasets hold fewer than 512 windows of 128 (n_train down to 149), and the networks trained at 128 stop at the step cap in many cells (MLP and window CNN 85%, transformer 50%; kernel 35%), so a longer budget might help them at d = 128. Figure: scratch round 18, fig_d128 (paper-results-2026-12-11/proposal-2026-12-14/round18)."
 }
