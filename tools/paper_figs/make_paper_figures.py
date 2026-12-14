@@ -695,6 +695,21 @@ def _app(name: str):
 
 ALL.update({n: _app(n) for n in figs_app.NAMES})
 
+import figs_v6  # 14 Dec 2026: the results as figures instead of tables (box axes, seed bands)
+import figs_v6_gen  # 14 Dec 2026: generation, gap-filling and forecasting, memorization
+
+
+def _from(module, name: str):
+    """A figure of `module`, run against this module's layout, style and save gate."""
+    def run() -> None:
+        getattr(module, name)(sys.modules[__name__])
+    run.__name__ = name
+    return run
+
+
+for _m in (figs_v6, figs_v6_gen):
+    ALL.update({n: _from(_m, n) for n in _m.NAMES})
+
 
 def main() -> int:
     global OUT, FONT

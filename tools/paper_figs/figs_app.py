@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-NAMES = ("fig_applications", "fig_applications_v2")
+NAMES = ("fig_applications", "fig_applications_v2", "fig_applications_v4")
 
 KYMO = dict(L=200, T=300.0, dt=0.01, every=100, theta=0.3, seed=3)
 HAIRPIN_SLICE = (2000, 2500)        # points of the training block at 0.4 ms (200 ms)
@@ -324,3 +324,107 @@ def fig_applications_v2(ctx) -> None:
     print(f"fig_applications_v2: generated lengths field {gF['kernel'].shape[1]}, hairpin {gH['kernel'].shape[1]}, "
           f"calcium {gC['kernel'].shape[1]}, alanine {gA['kernel'].shape[1]}; psi range {psi.min():.0f} to {psi.max():.0f} deg")
     ctx.save(fig, "fig_applications_v2")
+
+
+# ------------------------------------------------------------------------- v4: data, kernel, transformer (Fig. 6)
+# 13 Dec 2026, the figure in draft.tex: three rows of sequences on one time (or site) axis -- the data, one sequence the
+# neural kernel generates (E109's long/ files, as in v2) and one the transformer generates by sliding its 32-site window
+# along the sequence (E119's tfm_slide samples: seed 0 at the largest n, cut to the kernel's length; none picked by
+# eye) -- then what the kernel learns (as in v1).
+E119_PARTS = {"field": "synth", "hairpin": "real", "calcium": "real", "alanine": "real"}
+E119_N = {"field": 2048, "hairpin": 256, "calcium": 512, "alanine": 4096}       # the largest n of each data set
+E119_CROP = {"field": 512, "hairpin": 512, "calcium": 2048, "alanine": 512}     # a generated length >= the kernel's
+
+
+def _long_slid(ctx, ds: str, k: int = 0) -> dict:
+    """E109's long sequences, with the transformer row from E119's sliding window."""
+    d = _long(ctx, ds, k)
+    n = E119_N[ds]
+    z = np.load(ctx.REPO / "outputs" / f"hpc_E119_{E119_PARTS[ds]}" / "samples" / f"{ds}_k{k}_s0_n{n}.npz")
+    f110 = sorted((ctx.REPO / "outputs").glob(f"hpc_E110_*/samples/{ds}_k{k}_s0_n{n}.npz"))
+    assert len(f110) == 1, f110
+    assert np.allclose(z["reference_L32"], np.load(f110[0])["reference_L32"])   # E119 reuses E110's references
+    T = d["kernel"].shape[1]
+    d["transformer"] = z[f"tfm_slide_L{E119_CROP[ds]}"][:, :T]
+    print(f"fig_applications_v4: {ds} transformer row = E119 tfm_slide_L{E119_CROP[ds]}[0][:{T}]")
+    return d
+
+
+def fig_applications_v4(ctx) -> None:
+    sys.path.insert(0, str(ctx.REPO / "experiments"))
+    ink, band = ctx.INK, "0.85"
+    nk, tfm = ctx.fs.CAT[6], "#3b3b3b"
+    AC, H, Ca, Al = _field(ctx), _hairpin(ctx), _calcium(ctx), _alanine(ctx)
+    g = {ds: _long_slid(ctx, ds, CALCIUM_DS if ds == "calcium" else 0) for ds in ("field", "hairpin", "calcium", "alanine")}
+    fig = ctx.plt.figure(figsize=(ctx.W["full"], 5.0))
+    gs = fig.add_gridspec(5, 4, width_ratios=[1, 1.25, 1.25, 1.0], height_ratios=[1, 1, 1, 0.42, 1.55],
+                          wspace=0.45, hspace=0.12, left=0.065, right=0.99, top=0.955, bottom=0.075)
+    ts = [[fig.add_subplot(gs[r, c]) for c in range(4)] for r in range(3)]
+    kr = [fig.add_subplot(gs[4, c]) for c in range(4)]
+    cols = (ink, nk, tfm)
+    out = []
+
+    def series(c, xs_ys, xlab, ylab, ylim, yt=None):
+        for r, (x, y) in enumerate(xs_ys):
+            ax = ts[r][c]
+            ax.plot(x, y, color=cols[r], lw=0.5)
+            ax.set_xlim(0, xs_ys[0][0][-1]); ax.set_ylim(*ylim)
+            if yt is not None:
+                ax.set_yticks(yt)
+            ax.minorticks_off()
+            if r < 2:
+                ax.tick_params(labelbottom=False)
+            if r > 0:
+                out.append(float(np.mean((y < ylim[0]) | (y > ylim[1]))))
+        ts[2][c].set_xlabel(xlab, labelpad=1)
+        ts[1][c].set_ylabel(ylab, labelpad=1)
+
+    # (a) field, 200 sites
+    gF = g["field"]; x = np.arange(gF["data"].shape[1])
+    series(0, [(x, gF["data"][0]), (x, gF["kernel"][0]), (x, gF["transformer"][0])], r"site $k$", r"$a_k$", (-2.6, 2.6),
+           [-2, 0, 2])
+    ts[0][0].axvspan(80, 112, color=band, lw=0, zorder=0)
+    _kernel(kr[0], AC, "joint", ink, true=AC["true"], ticks=[-2, 0, 2])
+    # (b) hairpin, 500 points at 0.4 ms
+    gH = g["hairpin"]; m, s = float(gH["meta_mean_nm"]), float(gH["meta_sd_nm"])
+    gt = np.arange(gH["kernel"].shape[1]) * 0.4
+    lim = (H["y"].min() - 2, H["y"].max() + 2)
+    series(1, [(H["t"], H["y"]), (gt, m + s * gH["kernel"][0]), (gt, m + s * gH["transformer"][0])], "time (ms)",
+           "extension (nm)", lim)
+    ts[0][1].axvspan(80, 80 + 32 * 0.4, color=band, lw=0, zorder=0)
+    _kernel(kr[1], H, "joint", ink)
+    # (c) calcium, 750 points at 25 Hz
+    gC = g["calcium"]; tc = np.arange(gC["kernel"].shape[1]) / 25.0
+    lo = Ca["F"].min() - 0.9
+    series(2, [(Ca["t"], Ca["F"]), (tc, gC["kernel"][0]), (tc, gC["transformer"][0])], "time (s)", "fluorescence",
+           (lo - 0.2, Ca["F"].max() + 0.4))
+    sp = np.flatnonzero(Ca["S"] > 0)
+    ts[0][2].vlines(Ca["t"][sp], lo, lo + 0.6, color=ink, lw=0.6)
+    ts[0][2].axvspan(10, 10 + 32 / 25, color=band, lw=0, zorder=0)
+    _kernel(kr[2], Ca, "cond", ink, ticks=[0, 2, 4, 6])
+    # (d) alanine psi, 200 frames at 10 ps
+    gA = g["alanine"]; R = Al["R"]
+
+    def deg(z):
+        return np.degrees(z[:, 1] * float(gA["meta_sd"][1]) + float(gA["meta_mean"][1]))
+    ta = np.arange(200) * 0.01
+    series(3, [(ta, Al["clip"][:, 1]), (ta, deg(gA["kernel"][0])), (ta, deg(gA["transformer"][0]))], "time (ns)",
+           r"$\psi$ (deg)", R[1], [-90, 0, 90, 180])
+    ts[0][3].axvspan(0.5, 0.82, color=band, lw=0, zorder=0)
+    a = Al["all"]
+    Hh, _, _ = np.histogram2d(a[:, 0], a[:, 1], bins=90, range=R)
+    kr[3].imshow(np.log(Hh.T + 1), origin="lower", extent=(*R[0], *R[1]), cmap="Blues", aspect="auto",
+                 interpolation="nearest")
+    kr[3].set_xticks([-180, -90, 0, 90]); kr[3].set_yticks([-90, 0, 90, 180]); kr[3].minorticks_off()
+    kr[3].set_xlabel(r"$\phi$ (deg)", labelpad=1); kr[3].set_ylabel(r"$\psi$ (deg)", labelpad=1)
+
+    for c, t in enumerate(("(a) Allen–Cahn field", "(b) DNA hairpin", "(c) calcium imaging", "(d) alanine dipeptide")):
+        _title(ts[0][c], t)
+    for r, lab in ((0, "data"), (1, "neural kernel"), (2, "transformer")):
+        ts[r][0].text(0.015, 0.97, lab, transform=ts[r][0].transAxes, ha="left", va="top", fontsize=7, color=cols[r],
+                      bbox={"fc": "white", "ec": "none", "pad": 0.6, "alpha": 0.85})
+    for ax in kr:
+        ax.yaxis.labelpad = 3.5
+    ctx.save(fig, "fig_applications_v4")
+    print("fig_applications_v4: fraction of generated values outside the drawn range (kernel, transformer by column):",
+          np.round(out, 3).tolist())
