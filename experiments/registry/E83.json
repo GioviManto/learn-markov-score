@@ -74,7 +74,7 @@
  "budget_rule": "Ladders as stated; E03's recipe for the networks; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, three jobs of 16 CPUs (two H values each), about 60 CPU-hours.",
  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "FROZEN hpc_E83_h1 2026-11-19T14:46:35Z; REGISTERED 2026-11-19 (before any E83 code); code and tests written 19 Nov",
+ "status": "READ 2026-11-19 (G1 G2 PASS; P1 P2 P4 CONFIRMED; P3 FALSIFIED); FROZEN hpc_E83_h1 2026-11-19T14:46:35Z; REGISTERED 2026-11-19 (before any E83 code); code and tests written 19 Nov",
  "registered": "2026-11-19",
  "seen_before_run_2026-11-19": "Before submission only the --quick smoke run was seen (n = 32, ladders of 2-4 iterations, 32 test chains, seed 0, H in (0.5, 0.8)): every arm ran; floor1/floor2 matched the closed form within the 32-chain sampling error. No prediction changed.",
  "frozen_outputs": {
@@ -105,5 +105,6 @@
   "hpc_E83_h3": [
    "80bb2e6"
   ]
- }
+ },
+ "outcome": "First read on 19 Nov 2026 (commit ca51676), but that reading was never written into this entry. Recorded on 14 Dec 2026 by re-running tools/core/read_e83.py (unchanged since 80bb2e6) on the frozen outputs; its gate and prediction lines: G1/G2 H=0.3: floor1 0.1269 vs closed form 0.1268 ok | G1/G2 H=0.3: floor2 0.0910 vs closed form 0.0909 ok | G1/G2 H=0.5: floor1 0.0000 vs closed form 0.0000 ok | G1/G2 H=0.5: floor2 0.0000 vs closed form 0.0000 ok | G1/G2 H=0.6: floor1 0.0540 vs closed form 0.0541 ok | G1/G2 H=0.6: floor2 0.0397 vs closed form 0.0397 ok | G1/G2 H=0.7: floor1 0.0987 vs closed form 0.0989 ok | G1/G2 H=0.7: floor2 0.0735 vs closed form 0.0736 ok | G1/G2 H=0.8: floor1 0.1332 vs closed form 0.1332 ok | G1/G2 H=0.8: floor2 0.1014 vs closed form 0.1014 ok | G1/G2 H=0.9: floor1 0.1554 vs closed form 0.1554 ok | G1/G2 H=0.9: floor2 0.1223 vs closed form 0.1222 ok | P1: CONFIRMED H=0.5: first beats mlp 8/8, window 8/8 | P2: CONFIRMED first / floor1: H=0.3 1.011, H=0.7 1.025, H=0.8 1.012, H=0.9 1.030 | P3: FALSIFIED window/first H=0.6 0.874 > H=0.9 0.881; window beats first at H=0.9 8/8 | P4: CONFIRMED H=0.3 pair<first 8/8; H=0.6 pair<first 8/8; H=0.7 pair<first 8/8; H=0.8 pair<first 8/8; H=0.9 pair<first 8/8; H=0.7 pair/floor2 1.044; H=0.8 pair/floor2 1.066; H=0.9 pair/floor2 1.194"
 }

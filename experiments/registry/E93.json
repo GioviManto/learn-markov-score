@@ -21,7 +21,7 @@
  "budget_rule": "E03's recipe for the networks and E56's ladder for the kernels; nothing is extended after the read. The pilot may change the grid or the cost, never the predictions.",
  "resources": "Bocconi HPC: one job per (chain, d) of 8 CPUs, one process per seed, on gpunew/long_gpunew (CPU only); the d = 32, n = 32768 cells as two further jobs.",
  "provenance_note": "Registered on 22 Nov 2026 after the discussion of Jerome's remark on alpha = n/d and the user's choices (both chains, kernel fitted both from clean and from noisy sequences, d in (16, 32, 64, 128), n in (32 ... 8192), laptop pilot first). The hyperparameters of the networks are E03's, tuned at d = 32 and not retuned with d: a limit of the experiment, to be stated if a network fails at large d.",
- "status": "FROZEN hpc_E93_field_d32 2026-11-23T15:20:17Z; REGISTERED 2026-11-22 (before any E93 code and before any number of it was computed); AMENDED 2026-11-22 (design only, see 'design')",
+ "status": "READ 2026-11-24 (P1-P5 CONFIRMED on laplace and field); FROZEN hpc_E93_field_d32 2026-11-23T15:20:17Z; REGISTERED 2026-11-22 (before any E93 code and before any number of it was computed); AMENDED 2026-11-22 (design only, see 'design')",
  "registered": "2026-11-22",
  "seen_before_run_2026-11-22": "Before the amendment, a probe at d = 32 and d = 128, n = 512, seed 0 (clean kernel, EM kernel, MLP, window CNN, best linear; the transformer at d = 32) and a laptop pilot of 26 arm-fits (seed 0, n = 128 and 2,048) were seen. No prediction changed.",
  "frozen_outputs": {
@@ -101,5 +101,6 @@
   "hpc_E93_laplace_d32_n32768": [
    "67c449c"
   ]
- }
+ },
+ "outcome": "First read on 24 Nov 2026 (commit e359539), but that reading was never written into this entry. Recorded on 14 Dec 2026 by re-running tools/core/read_e93.py (unchanged since baf60a1) on the frozen outputs; its gate and prediction lines: P1 laplace: CONFIRMED | P2 laplace: CONFIRMED | P3 laplace: CONFIRMED | P4 laplace: CONFIRMED | P5 laplace: CONFIRMED | P1 field: CONFIRMED | P2 field: CONFIRMED | P3 field: CONFIRMED | P4 field: CONFIRMED | P5 field: CONFIRMED"
 }

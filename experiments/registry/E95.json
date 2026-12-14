@@ -18,7 +18,7 @@
  "budget_rule": "The ladder and network budget above; nothing is extended after the read.",
  "resources": "Bocconi HPC, one job per temperature (8 CPUs, one process per seed), about 6-8 h each, CPU only.",
  "provenance_note": "Registered on 22 Nov 2026 after the user asked for clean experiments with the same configuration for every arm and for every figure and table in the DSM loss. Registered before any code of this experiment.",
- "status": "FROZEN hpc_E95_T0.3_h1_L32 2026-11-24T10:43:51Z; REGISTERED 2026-11-22 (before any E95 code and before any number of it was computed)",
+ "status": "READ 2026-11-24 (P1-P4 CONFIRMED); FROZEN hpc_E95_T0.3_h1_L32 2026-11-24T10:43:51Z; REGISTERED 2026-11-22 (before any E95 code and before any number of it was computed)",
  "registered": "2026-11-22",
  "frozen_outputs": {
   "outputs/hpc_E95_T0.3_h1_L32/rows.csv": "b5c0c4e9d6407781cc3d94d907bab8f1ea989d24aeb1dbb8d61253e651ae53f8",
@@ -55,5 +55,6 @@
   "hpc_E95_T2_iso_L32": [
    "06fb819"
   ]
- }
+ },
+ "outcome": "First read on 24 Nov 2026 (commit e359539), but that reading was never written into this entry. Recorded on 14 Dec 2026 by re-running tools/core/read_e95.py (unchanged since 8c82b88) on the frozen outputs; its gate and prediction lines: P1 lowest arm per cell: T0.3_h1_L32: site_energy, T0.5_iso_L32: site_energy, T1_iso_L32: site_energy, T2_iso_L32: site_energy | P2 worst case (largest kernel median / smallest network median) per cell: T0.3_h1_L32: 0.501, T0.5_iso_L32: 0.446, T1_iso_L32: 0.252, T2_iso_L32: 0.311 | P3 shift_mixture / lmmse per cell: T0.3_h1_L32: 1.007, T0.5_iso_L32: 1.001, T1_iso_L32: 1.007, T2_iso_L32: 1.020 | P4 neural_kernel below window, seeds of 8: T0.3_h1_L32: 8, T0.5_iso_L32: 7, T1_iso_L32: 8, T2_iso_L32: 8 | {'P1': 'CONFIRMED', 'P2': 'CONFIRMED', 'P3': 'CONFIRMED', 'P4': 'CONFIRMED'}"
 }

@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-125 entries: 5 registered, 46 frozen, 74 read.
+125 entries: 5 registered, 26 frozen, 94 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -98,35 +98,35 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E72](../experiments/registry/E72.json) | `experiments/e72_small_t_field.py` | read | P1-P4 CONFIRMED |
 | [E73](../experiments/registry/E73.json) | `experiments/e73_real_and_hidden.py` | read | P1, P2, P4, P6, P7 CONFIRMED; P3, P5 FALSIFIED |
 | [E74](../experiments/registry/E74.json) | `experiments/e74_generation_hard.py` | read | P1, P2, P4 CONFIRMED; P3 FALSIFIED at N = 128 |
-| [E75](../experiments/registry/E75.json) | `experiments/e75_grid_ablation.py` | frozen |  |
-| [E80](../experiments/registry/E80.json) | `experiments/e80_nets_at_best.py` | frozen |  |
-| [E81](../experiments/registry/E81.json) | `experiments/e81_bp_residual.py` | frozen |  |
-| [E82](../experiments/registry/E82.json) | `experiments/e82_tree.py` | frozen |  |
-| [E83](../experiments/registry/E83.json) | `experiments/e83_fgn.py` | frozen |  |
-| [E84](../experiments/registry/E84.json) | `experiments/e84_calcium.py` | frozen |  |
-| [E85](../experiments/registry/E85.json) | `experiments/e85_field_nets.py` | frozen |  |
+| [E75](../experiments/registry/E75.json) | `experiments/e75_grid_ablation.py` | read | P1 P2 P5 P6 CONFIRMED; P3 P4 FALSIFIED |
+| [E80](../experiments/registry/E80.json) | `experiments/e80_nets_at_best.py` | read | G1 G2 PASS; P1-P4 P6 CONFIRMED; P5 FALSIFIED |
+| [E81](../experiments/registry/E81.json) | `experiments/e81_bp_residual.py` | read | G1 G2 PASS; P1-P5 CONFIRMED |
+| [E82](../experiments/registry/E82.json) | `experiments/e82_tree.py` | read | G1-G3 PASS; P1-P5 CONFIRMED |
+| [E83](../experiments/registry/E83.json) | `experiments/e83_fgn.py` | read | G1 G2 PASS; P1 P2 P4 CONFIRMED; P3 FALSIFIED |
+| [E84](../experiments/registry/E84.json) | `experiments/e84_calcium.py` | read | G1 PASS; P1-P5 CONFIRMED |
+| [E85](../experiments/registry/E85.json) | `experiments/e85_field_nets.py` | read | P2 P3 CONFIRMED; P1 FALSIFIED |
 | [E86](../experiments/registry/E86.json) | `experiments/e86_em_large_n.py` | read |  |
-| [E87](../experiments/registry/E87.json) | `experiments/e87_net_losses.py` | frozen |  |
-| [E88](../experiments/registry/E88.json) | `experiments/e88_spikefinder.py` | frozen |  |
+| [E87](../experiments/registry/E87.json) | `experiments/e87_net_losses.py` | read | G1 PASS; P1-P4 CONFIRMED |
+| [E88](../experiments/registry/E88.json) | `experiments/e88_spikefinder.py` | read | G1-G3 PASS; P5 CONFIRMED; P1-P4 FALSIFIED |
 | [E89](../experiments/registry/E89.json) | `tools/core/e89_dsm_rescore.py` | read | G2 failed as worded, see read |
-| [E90](../experiments/registry/E90.json) | `experiments/e86_em_large_n.py` | frozen |  |
+| [E90](../experiments/registry/E90.json) | `experiments/e86_em_large_n.py` | read | G1 PASS; P2 P3 CONFIRMED; P1 FALSIFIED |
 | [E91](../experiments/registry/E91.json) | `experiments/e58_clean_kernel.py` | read |  |
 | [E92](../experiments/registry/E92.json) | `experiments/e92_memorization.py` | read |  |
-| [E93](../experiments/registry/E93.json) | `experiments/e93_alpha_scaling.py` | frozen |  |
-| [E94](../experiments/registry/E94.json) | `experiments/e94_dsm_curves.py` | frozen |  |
-| [E95](../experiments/registry/E95.json) | `experiments/e95_field_table.py` | frozen |  |
-| [E96](../experiments/registry/E96.json) | `experiments/e96_spikefinder_arms.py` | frozen |  |
-| [E97](../experiments/registry/E97.json) | `experiments/e97_spikefinder_pair.py` | frozen |  |
-| [E98](../experiments/registry/E98.json) | `experiments/e98_hairpin.py` | frozen |  |
-| [E99](../experiments/registry/E99.json) | `experiments/e99_calcium_ladder.py` | frozen |  |
+| [E93](../experiments/registry/E93.json) | `experiments/e93_alpha_scaling.py` | read | P1-P5 CONFIRMED on laplace and field |
+| [E94](../experiments/registry/E94.json) | `experiments/e94_dsm_curves.py` | read | P1-P4 CONFIRMED |
+| [E95](../experiments/registry/E95.json) | `experiments/e95_field_table.py` | read | P1-P4 CONFIRMED |
+| [E96](../experiments/registry/E96.json) | `experiments/e96_spikefinder_arms.py` | read | G1 PASS; G2 INCOMPLETE (1 of 1440 cells failed, counted against); P2 P3 CONFIRMED; P1 P4 FALSIFIED |
+| [E97](../experiments/registry/E97.json) | `experiments/e97_spikefinder_pair.py` | read | G1 G2 PASS; G3 INCOMPLETE (478 of 480 cells present, 36 failed rows, counted against); P1-P4 FALSIFIED |
+| [E98](../experiments/registry/E98.json) | `experiments/e98_hairpin.py` | read | G1-G3 PASS; P1-P3 CONFIRMED; P4 FALSIFIED |
+| [E99](../experiments/registry/E99.json) | `experiments/e99_calcium_ladder.py` | read | G1 G3 PASS; G2 FAIL (R0 differs from E84 by 6-11%, limit 5%), so the verdicts are provisional; P1-P3 CONFIRMED; P4 P5 FALSIFIED |
 | [E100](../experiments/registry/E100.json) | `experiments/e100_calcium_residual.py` | registered |  |
 | [E101](../experiments/registry/E101.json) | `experiments/e101_latent_two_state.py` | registered |  |
 | [E102](../experiments/registry/E102.json) | `experiments/e102_order_scaling.py` | registered |  |
 | [E103](../experiments/registry/E103.json) | `experiments/e103_dim_scaling.py` | registered |  |
 | [E104](../experiments/registry/E104.json) | `experiments/e104_sigma_estimator.py` | registered |  |
-| [E105](../experiments/registry/E105.json) | `experiments/e105_fgn_kernels.py` | frozen |  |
-| [E106](../experiments/registry/E106.json) | `experiments/e106_real_chains.py` | frozen |  |
-| [E107](../experiments/registry/E107.json) | `experiments/e107_order_ladder.py` | frozen |  |
+| [E105](../experiments/registry/E105.json) | `experiments/e105_fgn_kernels.py` | read | G1 G2 G4 PASS; G3 coverage complete (0 of 864 cells failed or missing); P1-P3 P5-P8 CONFIRMED; P4 FALSIFIED |
+| [E106](../experiments/registry/E106.json) | `experiments/e106_real_chains.py` | read | G1-G4 PASS; P1 P3 P4 CONFIRMED; P2 FALSIFIED |
+| [E107](../experiments/registry/E107.json) | `experiments/e107_order_ladder.py` | read | part A: G1-G3 PASS; P2-P6 CONFIRMED; P1 FALSIFIED; part B (G4, P7, P8) not run |
 | [E108](../experiments/registry/E108.json) | `experiments/e108_fgn_transformer.py` | read | P1-P5 CONFIRMED |
 | [E109](../experiments/registry/E109.json) | `experiments/e109_generation_paper.py` | read | G1 PASS; G2 FAILED on pair_sw2 -> synthetic generation verdicts provisional; P3 P4 CONFIRMED; P1 P2 P5 P6 FALSIFIED |
 | [E110](../experiments/registry/E110.json) | `experiments/e110_long_sequences.py` | read | G1 PASS; G2 FAIL on laplace and field; P1-P6 CONFIRMED, generation verdicts at L 2048 provisional under G2 |

@@ -17,7 +17,7 @@
  "budget_rule": "E03's recipe; nothing is extended after the read.",
  "resources": "Bocconi HPC defq, one job of 24 CPUs, about 40 CPU-hours.",
  "provenance_note": "Registered on 19 Nov 2026 after Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch); the user asked the same night: 'Go send the new experiments'. Registered before any code of this experiment and before any number of it was computed.",
- "status": "FROZEN hpc_E85 2026-11-19T14:46:36Z; REGISTERED 2026-11-19 (before any E85 code); code and tests written 19 Nov",
+ "status": "READ 2026-11-19 (P2 P3 CONFIRMED; P1 FALSIFIED); FROZEN hpc_E85 2026-11-19T14:46:36Z; REGISTERED 2026-11-19 (before any E85 code); code and tests written 19 Nov",
  "registered": "2026-11-19",
  "seen_before_run_2026-11-19": "Before submission only the --quick smoke run (n = 32, seed 0, 100-step ladder) was seen. No prediction changed.",
  "frozen_outputs": {
@@ -34,5 +34,6 @@
   "hpc_E85": [
    "80bb2e6"
   ]
- }
+ },
+ "outcome": "First read on 19 Nov 2026 (commit ca51676), but that reading was never written into this entry. Recorded on 14 Dec 2026 by re-running tools/core/read_e85.py (unchanged since 80bb2e6) on the frozen outputs; its gate and prediction lines: P1: FALSIFIED n=32 8/8; n=128 8/8; n=512 6/8; n=2048 8/8; n=8192 7/8; n=32768 8/8 | P2: CONFIRMED E55 EM kernel < transformer at n=2048 8/8 | P3: CONFIRMED transformer < window at n=32768 8/8"
 }

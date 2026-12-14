@@ -22,7 +22,7 @@
  "budget_rule": "learned: the ladder to 1000 M-steps; no extension.",
  "provenance_note": "Registered on 10 Nov 2026 after the user approved the design ('Yes go with it'), before any E75 code and before any E75 number was computed. No calibration: the oracle error IS part of what is predicted. Notebook 2's laptop numbers (Laplace refinement 8e-3 / 3e-4 / 1e-5 / 3e-7 at 101 / 201 / 401 / 801, t = 0.05, half-width 8, against 1601) and E47's oracle numbers on the field were known when P1-P3 were written.",
  "resources": "Estimate: oracle and halfwidth ~30 CPU-min (the 2401-point reference dominates; G1's 4801-point check ~10 min); learned ~6 CPU-h (up to 12 min per fit at 401 points, 96 fits); timing ~5 min. The laptop runs oracle, halfwidth and learned; the citable timing needs one exclusive node.",
- "status": "FROZEN E75 2026-11-13T11:18:38Z; REGISTERED 2026-11-10 (not run)",
+ "status": "READ 2026-12-14 (P1 P2 P5 P6 CONFIRMED; P3 P4 FALSIFIED); FROZEN E75 2026-11-13T11:18:38Z; REGISTERED 2026-11-10 (not run)",
  "registered": "2026-11-10",
  "amendment_2026-11-10": "Before any reading: on the first laptop run the oracle cells uniform_s0 and uniform_s1 raised FloatingPointError ('belief lost mass') inside grid BP: with two jumps, a coarse grid can see none of a kernel column's support where an observation lands. Such a (grid, level) is now a FAILED row (risk NaN, failed = 1) instead of a crashed cell, and counts AGAINST every prediction it enters, as the analysis already states. No prediction changed; the completed cells were kept (bundles, gauss, bimodal, student, laplace_s0) and the run resumed.",
  "frozen_outputs": {
@@ -48,5 +48,6 @@
   "hpc_E75_timing": [
    "80bb2e6"
   ]
- }
+ },
+ "outcome": "Recorded on 14 Dec 2026 by re-running tools/core/read_e75.py (unchanged since f6e3309) on the frozen outputs; its gate and prediction lines: P1: CONFIRMED -- n* at t = 0.05 (1e-3): {'gauss': 51, 'bimodal': 51, 'laplace': 201, 'uniform': 601, 'spiky': 201} | P2: CONFIRMED -- N_g = 101: worst smooth error {'gauss': 1.5741425114953893e-13, 'bimodal': 7.803431218882084e-14}; rough error at t = 0.05 {'laplace': 0.008065216211013825, 'uniform': 0.054969936496626445} | P3: FALSIFIED -- n*(0.005), n*(0.05): {'bimodal': (151, 51), 'gauss': (151, 51), 'laplace': (401, 201), 'spiky': (301, 201), 'student': (inf, inf), 'uniform': (inf, 601)}; FAILS for ['laplace', 'spiky', 'student'] | P4: FALSIFIED -- learned error ratio N_g 101 / 401: gauss 2.273, bimodal 2.348, student 1.042, laplace 1.565, spiky 1.542 | P5: CONFIRMED -- ms per sequence (12 levels): N_g 101 1.463, 401 9.284, ratio 6.35 | P6: CONFIRMED -- half-width 4 (spacing 0.04), pooled: student 2.24e-01, gauss 1.50e-02 | G1: {'gauss': np.float64(0.0), 'bimodal': np.float64(0.0), 'student': np.float64(0.0), 'laplace': np.float64(3.291e-07), 'uniform': np.float64(0.0005098569), 'spiky': np.float64(0.0)}"
 }

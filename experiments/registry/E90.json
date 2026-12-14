@@ -20,7 +20,7 @@
  "budget_rule": "The ladders above; nothing is extended after the read.",
  "resources": "Bocconi HPC compute partition (3-day limit), 16 CPUs.",
  "provenance_note": "Registered on 19-20 Nov 2026 after the user's go-ahead ('Yes do all of that yourself'), following Jerome Garnier-Brun's review of the 10 Nov draft (Overleaf notes, email of 17 Nov, pen notes at the 18 Nov lunch). Registered before any code of this experiment and before any number of it was computed.",
- "status": "FROZEN hpc_E90_n8192 2026-11-24T14:29:31Z; REGISTERED 2026-11-20 (before any E90 code)",
+ "status": "READ 2026-12-14 (G1 PASS; P2 P3 CONFIRMED; P1 FALSIFIED); FROZEN hpc_E90_n8192 2026-11-24T14:29:31Z; REGISTERED 2026-11-20 (before any E90 code)",
  "registered": "2026-11-20",
  "seen_before_read_2026-11-21": "While checking job states on 21 Nov ~12:10 a tail of the running job's log (777481) was printed by mistake; it showed four finished fits: '[E56] seed=4 n=8192 energy pooled=0.0160 ck=600 at_cap=0 converged', 'seed=3 pooled=0.0247 ck=3006 at_cap=1 converged', 'seed=0 pooled=0.0148 ck=1600 at_cap=0 converged', 'seed=1 pooled=0.0163 ck=400 at_cap=0 converged'. Nothing else of E90 has been seen; the reader is not yet written and will follow the registered wording unchanged.",
  "frozen_outputs": {
@@ -38,5 +38,6 @@
   "hpc_E90_n8192": [
    "6a2e28a"
   ]
- }
+ },
+ "outcome": "Recorded on 14 Dec 2026 by re-running tools/core/read_e90.py (unchanged since c61063a) on the frozen outputs; its gate and prediction lines: G1 E90 curve = E86 curve up to E86's caps: worst |diff| 0.0e+00, missing checkpoints 0 -> ok | P1: FALSIFIED mixture 8192 < E02a 2048: relative error 5/8, excess DSM 5/8 | P2: CONFIRMED selected checkpoint = new cap: mixture 1/8 (<= 3), neural kernel 0/8 (<= 2) | P3: CONFIRMED neural kernel seed median, relative error: 8192 0.0171 vs E56 2048 0.0222"
 }
