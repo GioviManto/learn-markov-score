@@ -1,5 +1,7 @@
 # Learning a Markov kernel through the noise
 
+[![ci](https://github.com/GioviManto/learn-markov-score/actions/workflows/ci.yml/badge.svg)](https://github.com/GioviManto/learn-markov-score/actions/workflows/ci.yml)
+
 Research code for the paper on **belief propagation (BP) around a learned Markov kernel**. Diffusion noise hides the
 local dependencies of a first-order Markov chain, but the posterior of the clean sequence given the noisy one keeps a
 tree-shaped factor graph, so BP computes the exact, Bayes-optimal score for any transition kernel. With the messages on
@@ -9,8 +11,8 @@ magnitude fewer training sequences than standard deep denoisers, and it is appli
 in an optical trap, calcium imaging and alanine dipeptide.
 
 The paper is written by hand in a separate Overleaf-synced repository
-(`GioviManto/markov-score-diffusion-icml-paper`). This repository holds the code, the experiments and the frozen
-evidence behind every number in it.
+([GioviManto/learn-markov-score-paper](https://github.com/GioviManto/learn-markov-score-paper)). This repository holds
+the code, the experiments and the frozen evidence behind every number in it.
 
 ## Getting started
 
@@ -20,16 +22,16 @@ make install                         # .venv with the library and the test tools
 make test-fast                       # ~1 min
 make check                           # every frozen output still matches its registered SHA-256
 python tools/fetch_data.py           # the public real-data sets that are not in git (~50 MB) -> ../data-external
-make paper-figures                   # every figure and table of the paper -> reports/paper-figures/twocol/
+make paper-figures                   # every figure of the paper -> reports/paper-figures/twocol/
 ```
 
-[docs/PAPER_FIGURES.md](docs/PAPER_FIGURES.md) maps each figure and table of the paper to its code and data.
-`make paper-figures` reproduces the copies in the paper exactly (checked from a clean clone). TikZ figures need
-`tectonic`.
+[docs/PAPER_FIGURES.md](docs/PAPER_FIGURES.md) maps each figure of the paper to its code and data.
+`make paper-figures` reproduces the copies in the paper exactly (checked from a clean checkout on 14 Dec 2026). TikZ
+figures need `tectonic`.
 
 To re-run or extend an experiment: each `experiments/eNN_*.py` takes `--quick` for a smoke pass; full runs go to the
 cluster ([hpc/README.md](hpc/README.md)); every experiment is registered in `experiments/registry/` before it runs
-([docs/EXPERIMENT_REGISTRY.md](docs/EXPERIMENT_REGISTRY.md)), and its reader is `tools/core/read_eNN.py`.
+([docs/REGISTRY_INDEX.md](docs/REGISTRY_INDEX.md)), and its reader is `tools/core/read_eNN.py`.
 
 ## Read the code in this order
 
@@ -75,9 +77,10 @@ calls/              local only, gitignored: what Jérôme and Marc asked for
 
 ## What is where in the science
 
-[docs/PAPER_FIGURES.md](docs/PAPER_FIGURES.md) maps the paper's figures and tables to their experiments and frozen
-outputs. [docs/EXPERIMENT_REGISTRY.md](docs/EXPERIMENT_REGISTRY.md) lists every registered experiment with its status
-and verdicts; `experiments/registry/<id>.json` holds each one's hypothesis, predictions, outcome and file hashes.
+[docs/PAPER_FIGURES.md](docs/PAPER_FIGURES.md) maps the paper's figures to their experiments and frozen outputs.
+[docs/REGISTRY_INDEX.md](docs/REGISTRY_INDEX.md) lists every registered experiment with its stage and verdict,
+generated from `experiments/registry/<id>.json`, which holds each one's hypothesis, predictions, outcome and file
+hashes.
 [docs/THEORY_NOTES.md](docs/THEORY_NOTES.md) and [docs/NEGATIVE_RESULTS.md](docs/NEGATIVE_RESULTS.md) hold the
 derivations and the hypotheses that failed.
 

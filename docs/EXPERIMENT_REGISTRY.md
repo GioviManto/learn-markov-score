@@ -1,5 +1,9 @@
 # Experiment registry
 
+The current stage and verdict of every entry is in [REGISTRY_INDEX.md](REGISTRY_INDEX.md), generated from
+`experiments/registry/`. The table below is the log kept at registration; its status column can lag behind the
+entries.
+
 One row per registered run. A run is registered when its config is frozen
 (`experiments/registry/<id>.json`, SHA-256 of the config recorded), and it becomes
 citable when its output directory carries a params file with the commit, an empty
