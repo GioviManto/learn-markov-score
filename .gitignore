@@ -20,6 +20,12 @@ archive/paper-icml-2026-10/build/
 # Scratch outputs: only registered experiment outputs are tracked (see outputs/README.md)
 outputs/scratch/
 outputs/_determinism/
+# Local runs that are never registered: an experiment's --quick smoke run, a reader's working folder, local checks
+outputs/E*_quick/
+outputs/E*_read/
+outputs/E*_check/
+outputs/E*_local*/
+outputs/E*_pilot/
 # OS
 .DS_Store
 .claude/
