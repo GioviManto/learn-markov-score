@@ -17,7 +17,7 @@ test-fast:       ## the subset CI runs on every push (~1 min)
 	  tests/test_gaussian_bp_equivalence.py tests/test_gaussian_precision_score.py \
 	  tests/test_message_normalization.py tests/test_recursion_agreement.py \
 	  tests/test_score_mean_error_identity.py tests/test_shape_kernel.py tests/test_stationary.py \
-	  tests/test_protocols.py tests/test_frozen_config_is_read.py tests/test_audit_fixes.py \
+	  tests/test_protocols.py tests/test_frozen_config_is_read.py tests/test_audit_fixes.py tests/test_registry_index.py \
 	  tests/test_theory_hermite.py tests/test_oracles.py
 
 check:           ## the evidence ledger: every frozen output matches its hash, every registry entry is consistent

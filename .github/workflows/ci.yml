@@ -23,7 +23,7 @@ jobs:
                tests/test_gaussian_bp_equivalence.py tests/test_gaussian_precision_score.py
                tests/test_message_normalization.py tests/test_recursion_agreement.py
                tests/test_score_mean_error_identity.py tests/test_shape_kernel.py tests/test_stationary.py
-               tests/test_protocols.py tests/test_frozen_config_is_read.py
+               tests/test_protocols.py tests/test_frozen_config_is_read.py tests/test_registry_index.py
       - name: theory regression tests (Hermite attenuation, oracle ladder)
         run: OMP_NUM_THREADS=2 python -m pytest -q -p no:cacheprovider tests/test_theory_hermite.py tests/test_oracles.py
 

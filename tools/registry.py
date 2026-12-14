@@ -307,9 +307,152 @@ def inspect(out_id: str) -> dict:
     return rec
 
 
+# ------------------------------------------------------------------------------------------------ the index
+INDEX = ROOT / "docs" / "REGISTRY_INDEX.md"
+_DATE = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2} [A-Z][a-z]{2} \d{4})"
+_READ_EVENT = re.compile(rf"\bREAD\b|\bread (?:{_DATE}|the same)")      # "before E56 was read" is not a read of this entry
+_READ_UP = re.compile(rf"\bREAD\b(?: {_DATE})?")
+_READ_LOW = re.compile(rf"\bread (?:{_DATE}|the same \w+)(?: \([^()]*\))?:")
+_BRACKET = re.compile(r"\s*\(((?:[^()]|\([^()]*\))*)\)")
+_OUTCOME_KEY = re.compile(r"(?:outcome|read|reading)(?:_|$)")      # outcome, outcome_fixed_h, read_2026-11-21, reading_x
+_LABEL = re.compile(r"[PGR]\d")                                      # a prediction, a gate or a registered result
+_VERDICT = re.compile(r"(?:CONFIRMED|FALSIFIED|PASSED|PASS|FAILED|FAIL|VOID|PARTLY|MIXED|UNRESOLVED|INCONCLUSIVE|HALF|NOT"
+                      r"|confirmed|falsified)\b(?:,? [A-Z][A-Z-]+\b)*")
+
+
+def id_key(eid: str) -> tuple:
+    """E2 < E20 < E100; suffixes (E02a_v1, E13x) after their number."""
+    m = re.match(r"E(\d+)(.*)", eid)
+    return (int(m.group(1)), m.group(2)) if m else (10 ** 9, eid)
+
+
+def _outcomes(entry: dict) -> list:
+    """The fields an entry gains when it is read, in order: outcome, outcome_<part>, read_<date>, reading_<part>."""
+    return [v for k, v in entry.items() if _OUTCOME_KEY.match(k)]
+
+
+def stage(entry: dict) -> str:
+    """The furthest step an entry records: registered, run, frozen, read (or withdrawn)."""
+    s = str(entry.get("status", ""))
+    if re.search(r"\bWITHDRAWN\b", s):
+        return "withdrawn"
+    if _READ_EVENT.search(s) or _outcomes(entry):
+        return "read"
+    if re.search(r"\bFROZEN\b", s) or entry.get("frozen_outputs"):
+        return "frozen"
+    if re.search(r"\b(?:SUBMITTED|RESUBMITTED|RUN|RUNNING)\b", s):
+        return "run"
+    return "registered"
+
+
+def _clauses(text: str) -> str:
+    """The first clause, then every following clause that names a prediction or a gate (P1, G2, ...), to the end of
+    the sentence."""
+    out = []
+    for c in (x.strip() for x in text.split(";")):
+        if out and not re.search(r"\b[PG]\d", c):
+            break
+        head, *rest = re.split(r"(?<=[^\s.])\.\s+(?=[A-Z])", c, maxsplit=1)
+        if head:
+            out.append(head)
+        if rest:
+            break
+    return "; ".join(out)
+
+
+def verdict(status: str) -> str:
+    """The verdict a status records when the experiment was read: the bracket after READ <date>, or the clauses after
+    its colon (also for the older form 'read <date>: ...'); empty if the status records none."""
+    m = _READ_UP.search(status)
+    if m:
+        rest = status[m.end():]
+        b = _BRACKET.match(rest)
+        if b:
+            return b.group(1).strip()
+        if rest.startswith(":"):
+            return _clauses(rest[1:])
+    m = _READ_LOW.search(status)
+    return _clauses(status[m.end():]) if m else ""
+
+
+def _span(labels: list) -> str:
+    """P1 P2 P3 P5 -> P1-P3 P5: three or more consecutive labels of one kind become a range."""
+    out: list = []
+    for lab in labels:
+        m = re.fullmatch(r"([PGR])(\d+)", lab)
+        run = out[-1] if out and isinstance(out[-1], list) else None
+        if m and run and run[-1][0] == m.group(1) and run[-1][1] + 1 == int(m.group(2)):
+            run.append((m.group(1), int(m.group(2))))
+        else:
+            out.append([(m.group(1), int(m.group(2)))] if m else lab)
+    words = []
+    for o in out:
+        if isinstance(o, str):
+            words.append(o)
+        elif len(o) >= 3:
+            words.append(f"{o[0][0]}{o[0][1]}-{o[-1][0]}{o[-1][1]}")
+        else:
+            words.extend(f"{k}{n}" for k, n in o)
+    return " ".join(words)
+
+
+def outcome_verdict(entry: dict) -> str:
+    """The verdict an entry's outcome fields record: the capitalised verdict each prediction (P1), gate (G1, gate) or
+    registered result (R1) starts with, quoted, grouped by verdict. Empty unless it reads off unambiguously: no label read
+    twice or split into parts, and a verdict word at the start of at least one."""
+    found: dict = {}
+    for field in _outcomes(entry):
+        if not isinstance(field, dict):
+            continue
+        nested = field.get("verdicts") if isinstance(field.get("verdicts"), dict) else {}
+        for label, text in [*field.items(), *nested.items()]:
+            if label != "gate" and not _LABEL.match(label):
+                continue
+            if label in found or not (label == "gate" or re.fullmatch(r"[PGR]\d+[a-z]?", label)):
+                return ""
+            m = _VERDICT.match(text.strip()) if isinstance(text, str) else None
+            found[label] = m.group(0).upper() if m else ""
+    if not found:
+        o = entry.get("outcome")
+        m = _VERDICT.match(o.strip()) if isinstance(o, str) else None
+        return m.group(0).upper() if m else ""
+    groups: dict = {}
+    for label, v in found.items():
+        if v:
+            groups.setdefault(v, []).append(label)
+    return "; ".join(f"{_span(labels)} {v}" for v, labels in groups.items())
+
+
+def index_row(eid: str, entry: dict) -> str:
+    script = re.split(r"[\s,]", str(entry.get("script", "")).strip())[0]
+    v = (verdict(str(entry.get("status", ""))) or outcome_verdict(entry)).replace("|", r"\|")
+    return f"| [{eid}](../experiments/registry/{eid}.json) | `{script}` | {stage(entry)} | {v} |"
+
+
+def index_markdown() -> str:
+    entries = [(p.stem, json.loads(p.read_text())) for p in sorted(REG.glob("E*.json"), key=lambda p: id_key(p.stem))]
+    counts = {s: sum(stage(e) == s for _, e in entries) for s in ("registered", "run", "frozen", "read", "withdrawn")}
+    head = ["# Every registered experiment", "",
+            "Generated by `python tools/registry.py --index` from `experiments/registry/*.json`; do not edit by hand. Each",
+            "entry there holds the hypothesis, the predictions written before the run, the hashes of the frozen outputs and",
+            "the outcome.", "",
+            "Stage is the furthest step an entry records: `registered` (written, not yet run), `run`, `frozen` (outputs",
+            "hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is quoted from the entry: its",
+            "status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty",
+            "verdict does not read off cleanly; the entry has the full outcome.", "",
+            f"{len(entries)} entries: " + ", ".join(f"{n} {s}" for s, n in counts.items() if n) + ".", "",
+            "| id | script | stage | verdict |", "|---|---|---|---|"]
+    return "\n".join(head + [index_row(eid, e) for eid, e in entries]) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--sync", action="store_true"); ap.add_argument("--check", action="store_true")
+    ap.add_argument("--index", action="store_true", help=f"write {INDEX.relative_to(ROOT)} and stop")
     args = ap.parse_args()
+    if args.index:
+        INDEX.write_text(index_markdown())
+        print(f"wrote {INDEX.relative_to(ROOT)}")
+        return 0
     ids = sorted(p.stem for p in REG.glob("*.json"))
     report = {}
     for i in ids:
@@ -340,8 +483,6 @@ def main() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
 # E93-E95 (22 Nov 2026): standalone drivers, one folder per seed merged by tools/core/merge_seed_dirs.py into rows.csv.
 _E93_DIRS = {f"hpc_E93_{c}_d{d}": "rows.csv" for c in ("field", "laplace") for d in (16, 32, 64, 128)}
 _E93_DIRS.update({"hpc_E93_field_d32_n32768": "rows.csv", "hpc_E93_laplace_d32_n32768": "rows.csv"})
@@ -385,3 +526,7 @@ _E106_DIRS = {"hpc_E106_prep": "oracle.csv", "hpc_E106_kern_1d": "kernels.csv", 
 OUTPUT_DIRS["E106"] = "hpc_E106_kern_1d"
 MAIN_CSV.update(_E106_DIRS)
 SCRIPTS.update({d: "e106_real_chains.py" for d in _E106_DIRS})
+
+
+if __name__ == "__main__":
+    sys.exit(main())
