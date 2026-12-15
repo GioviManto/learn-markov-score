@@ -237,6 +237,11 @@ _E122_DIRS = {"hpc_E122_laplace_k": "laplace.csv", "hpc_E122_laplace_nets": "lap
 OUTPUT_DIRS["E122"] = "hpc_E122_laplace_k"
 MAIN_CSV.update(_E122_DIRS)
 SCRIPTS.update({d: "e122_sample_split.py" for d in _E122_DIRS})
+# E123 (16 Dec 2026): single-molecule FRET of Hsp90 (Zenodo 7273266); one directory per job.
+_E123_DIRS = {"hpc_E123_kern": "kernels.csv", "hpc_E123_nets": "nets.csv"}
+OUTPUT_DIRS["E123"] = "hpc_E123_kern"
+MAIN_CSV.update(_E123_DIRS)
+SCRIPTS.update({d: "e123_smfret.py" for d in _E123_DIRS})
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
