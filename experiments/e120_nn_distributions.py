@@ -15,19 +15,30 @@ for each checkpoint (selected, last):
 
 in arrays/<cell>.npz. The rows are E117's, so G1 (registry E120.json) checks them against E117's frozen rows.
 
+Part `dynamics` (amendment of 15 Dec, the user's request to follow Garnier-Brun et al.'s App. B.4 exactly): the same
+cells, but 256 windows are generated at EVERY checkpoint of E117's ladder, so the nearest-neighbour divergence becomes a
+curve over training (their Fig. 4a). The selected and the last checkpoint keep E117's generation tags, so their rows
+must equal part `<dataset>`'s (G3). On laplace it also scores a perfect generator: 256 fresh windows of the true chain
+against the same held-out windows (4 draws per seed; rows kind "floor", not "null", which pandas reads as missing), the
+divergence's floor at this sample size. Its arrays go to arrays_dyn/.
+
     python experiments/e120_nn_distributions.py --quick --output-dir outputs/E120_quick --workers 2
 """
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e117_memorization_dynamics as e117  # noqa: E402
+import e109_generation_paper as e109  # noqa: E402
 from common import apply_overrides, experiment_parser, provenance, run_cells, select_parts  # noqa: E402
-from markov_score.utils import ensure_dir, write_csv, write_json  # noqa: E402
+from frozen_config import FROZEN  # noqa: E402
+from markov_score.priors import LaplaceAR1  # noqa: E402
+from markov_score.utils import ensure_dir, rng_for, write_csv, write_json  # noqa: E402
 
 SETTINGS = dict(e117.SETTINGS, sizes={"laplace": (32,), "hairpin": (16,)})
 QUICK = dict(e117.QUICK)
@@ -65,6 +76,76 @@ def _task(args):
     return rows
 
 
+def _tag(ck, sel, last) -> str:
+    return "selected" if ck == sel else ("last" if ck == last else f"ck{ck}")
+
+
+def _task_dyn(args):
+    """E117's task with generation at every checkpoint (E117's own functions; the selection rule is E117's)."""
+    cfg, ds, n, seed, arm, out = args
+    t0 = time.time()
+    base = dict(dataset=ds, n=n, seed=seed, arm=arm)
+    D = e117.data_of(cfg, ds, seed, n)
+    try:
+        cands, src_top = (e117.fit_kernel(cfg, ds, D, seed, n) if arm == "kernel"
+                          else e117.train_net(cfg, ds, D, seed, n, arm))
+    except FloatingPointError as e:
+        return [dict(**base, kind="fit", failed=1, error=str(e))]
+    fit_wall = time.time() - t0
+    rows = []
+    for ck, make in cands.items():
+        try:
+            tr, te, val, src = e117._scores(cfg, ds, D, arm, make())
+        except FloatingPointError:
+            tr = te = val = src = np.nan
+        rows.append(dict(**base, kind="curve", step=ck, train_dsm=tr, test_dsm=te, gap=te - tr, rel_gap=(te - tr) / te,
+                         val=val, source_test_dsm=src, failed=0))
+    src_rows = [r for r in rows if r["step"] <= src_top and np.isfinite(r["val"])]
+    sel = min(src_rows, key=lambda r: r["val"])["step"] if src_rows else None
+    last = max(cands)
+    ladder = np.geomspace(cfg["t_max"], cfg["t_min"], int(cfg["gen_steps"]) + 1)
+    m = int(cfg["n_gen"])
+    todo = [(ck, _tag(ck, sel, last)) for ck in sorted(cands)]
+    if sel == last:
+        todo.append((last, "last"))
+    arrays = {}
+    for ck, which in todo:
+        try:                                     # reload the checkpoint: the networks share one module object
+            G = e109.generate(e117.sampler_pm(ds, arm, cands[ck]())(m), (m, 32), ladder,
+                              rng_for("e117-gen", ds, seed, n, arm, which))
+        except FloatingPointError as e:
+            rows.append(dict(**base, kind="mem", which=which, step=ck, failed=1, error=str(e)))
+            continue
+        a = nn_arrays(G, D["A"], D["H"])
+        keep = ("d1", "d2", "h1") + (("G", "i1", "N1") if which in ("selected", "last") else ())
+        arrays.update({f"{which}_{k}": a[k] for k in keep})
+        arrays[f"{which}_step"] = np.array(ck)
+        rows.append(dict(**base, kind="mem", which=which, step=ck, **_E117_METRICS(G, D["A"], D["H"], cfg["hist_bins"]),
+                         failed=0))
+    if ds == "laplace" and arm == "kernel":       # the perfect generator: fresh windows of the true chain
+        prior = LaplaceAR1(FROZEN.rho)
+        for k in range(4):
+            r = rng_for("e120-floor", seed, n, k)
+            Gn = np.stack([prior.sample(r, 32) for _ in range(m)])
+            a = nn_arrays(Gn, D["A"], D["H"])
+            arrays.update({f"floor{k}_d1": a["d1"], f"floor{k}_h1": a["h1"]})
+            rows.append(dict(**base, kind="floor", which=f"floor{k}", **_E117_METRICS(Gn, D["A"], D["H"], cfg["hist_bins"]),
+                             failed=0))
+    np.savez_compressed(ensure_dir(Path(out) / "arrays_dyn") / f"{ds}_n{n}_s{seed}_{arm}.npz", **arrays)
+    rows.append(dict(**base, kind="fit", selected=sel, last=last, source_top=src_top, fit_wall=fit_wall,
+                     wall=time.time() - t0, failed=0))
+    print(f"  [E120 dyn] {ds} n={n} s={seed} {arm:11s} selected {sel}, {len(todo)} checkpoints generated: "
+          + " ".join(f"{r['step']}:{r.get('nn_kl', np.nan):.2f}" for r in rows if r["kind"] == "mem")
+          + f" ({time.time() - t0:.0f} s)", flush=True)
+    return rows
+
+
+def part_dyn(cfg, out, workers, ds):
+    tasks = [(cfg, ds, n, s, a, str(out)) for (_, _, n, s, a) in e117._tasks(cfg, ds)]
+    rows = run_cells(tasks, _task_dyn, workers, out, f"{ds}_dyn.csv", key=lambda c: f"{c[1]}_n{c[2]}_s{c[3]}_{c[4]}")
+    write_csv(Path(out) / f"{ds}_dyn.csv", rows)
+
+
 def part(cfg, out, workers, ds):
     tasks = [(cfg, ds, n, s, a, str(out)) for (_, _, n, s, a) in e117._tasks(cfg, ds)]
     rows = run_cells(tasks, _task, workers, out, f"{ds}.csv", key=lambda c: f"{c[1]}_n{c[2]}_s{c[3]}_{c[4]}")
@@ -82,6 +163,8 @@ def main() -> None:
     w = args.workers
     parts = {ds: (f"{ds}: E117 cells with nearest-neighbour arrays", lambda c, o, ds=ds: part(c, o, w, ds))
              for ds in ("laplace", "hairpin")}
+    parts.update({f"{ds}_dyn": (f"{ds}: generation at every checkpoint (B.4)", lambda c, o, ds=ds: part_dyn(c, o, w, ds))
+                  for ds in ("laplace", "hairpin")})
     if args.list_parts:
         print("\n".join(parts))
         return

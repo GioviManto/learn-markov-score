@@ -224,7 +224,8 @@ for _dirs, _script in ((_E117_DIRS, "e117_memorization_dynamics.py"), (_E118_DIR
     MAIN_CSV.update(_dirs)
     SCRIPTS.update({d: _script for d in _dirs})
 # E120 (15 Dec 2026): E117's memorization cells again, keeping the nearest-neighbour arrays (Jerome's request).
-_E120_DIRS = {"hpc_E120_laplace": "laplace.csv", "hpc_E120_hairpin": "hairpin.csv"}
+_E120_DIRS = {"hpc_E120_laplace": "laplace.csv", "hpc_E120_hairpin": "hairpin.csv",
+              "hpc_E120_dyn_laplace": "laplace_dyn.csv", "hpc_E120_dyn_hairpin": "hairpin_dyn.csv"}
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
