@@ -465,6 +465,8 @@ cmd_for() {
     # fair length test. One output directory per job (N-27). E118 calcium: MSD_HPC_PARTITION=compute MSD_HPC_TIME=3-00:00:00.
     e117-laplace) echo "e117_memorization_dynamics.py --only laplace --output-dir {OUT}/E117_laplace";;
     e117-hairpin) echo "e117_memorization_dynamics.py --only hairpin --output-dir {OUT}/E117_hairpin";;
+    e120-laplace) echo "e120_nn_distributions.py --only laplace --output-dir {OUT}/E120_laplace";;
+    e120-hairpin) echo "e120_nn_distributions.py --only hairpin --output-dir {OUT}/E120_hairpin";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;
