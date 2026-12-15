@@ -6,6 +6,7 @@
     fig_generation       App.  fig:generation          sequences of 512 sites: hairpin traces, correlation at distance r
     fig_forecast_v7      App.  fig:forecast            filling a gap and continuing a sequence: one case, then CRPS
     fig_memorization_v5  App.  fig:memorization-time   training far past the selected checkpoint (E117)
+    fig_memorization_v6  App.  fig:memorization-time   the same, with the nearest-neighbour distributions (E120)
 
 Generation is compared at 512 sites: the hairpin's held-out data hold seven stretches of 512 sites but a single one of
 2,048, and the spread of the correlation over those stretches (a bootstrap) is drawn as a grey band. Every model was
@@ -24,7 +25,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import AutoMinorLocator, NullLocator
 
-NAMES = ("fig_generation", "fig_forecast_v7", "fig_memorization_v5")
+NAMES = ("fig_generation", "fig_forecast_v7", "fig_memorization_v5", "fig_memorization_v6")
 GREY = "#d4d4d4"
 LG = 512                                   # generation is compared on sequences of this many sites
 LAGS = np.array([1, 2, 4, 8, 16, 32, 64])  # longer lags: too few independent stretches in 16 sequences
@@ -317,3 +318,99 @@ def fig_memorization_v5(ctx) -> None:
     axr.set_ylabel("distance to training windows\n(new data $=1$)", fontsize=8.5)
     axr.set_title("(f) closeness to the training windows after long training", loc="left", pad=3)
     ctx.save(fig, "fig_memorization_v5")
+
+
+# ------------------------------------------------------------------------------------------------ memorization, v6
+MEM_ARMS = (("kernel", "nk", "neural kernel"), ("window", "cnn", "window CNN"), ("transformer", "tfm", "transformer"),
+            ("mlp", "mlp", "global MLP"))
+
+
+def _nn_pooled(ctx, ds: str, n: int, arm: str) -> dict:
+    """E120's nearest-training distances per site (d1 / sqrt(32)), the 4 seeds pooled: generated windows at the selected
+    and the last checkpoint, and the held-out windows."""
+    out = {"selected": [], "last": [], "held": []}
+    for seed in (0, 1, 2, 3):
+        f = ctx.REPO / f"outputs/hpc_E120_{ds}/arrays/{ds}_n{n}_s{seed}_{arm}.npz"
+        if not f.exists():
+            print(f"  MISSING {f.name}: the panel is incomplete")
+            continue
+        z = np.load(f)
+        for w in ("selected", "last"):
+            out[w].append(z[f"{w}_d1"] / np.sqrt(32))
+        out["held"].append(z["selected_h1"] / np.sqrt(32))
+    return {k: np.concatenate(v) for k, v in out.items()} if out["held"] else None
+
+
+def _log_density(x, grid) -> np.ndarray:
+    """Gaussian kernel density of log10 x on grid (Scott's bandwidth)."""
+    from scipy.stats import gaussian_kde
+    return gaussian_kde(np.log10(x))(grid)
+
+
+@boxed
+def fig_memorization_v6(ctx) -> None:
+    """E117 + E120: (a-d) train and test DSM loss over training on the hairpin (n = 16), as in v5; (e-l) the distance
+    from a generated window to its nearest training window, per site, at the selected checkpoint and after long
+    training, against the same distance for held-out windows (Garnier-Brun et al. 2026), the 4 seeds pooled: (e-h)
+    Laplace chain, n = 32; (i-l) DNA hairpin, n = 16."""
+    plt = ctx.plt
+    D = pd.read_csv(ctx.REPO / "outputs/hpc_E117_hairpin/hairpin.csv", low_memory=False)
+    fig = plt.figure(figsize=(ctx.W["full"], 5.7))
+    g1 = fig.add_gridspec(1, 4, left=0.075, right=0.995, top=0.905, bottom=0.735, wspace=0.3)
+    cur, fit = D[(D.kind == "curve") & (D.n == 16)], D[(D.kind == "fit") & (D.n == 16)]
+    for i, (a, key, name) in enumerate(MEM_ARMS):
+        ax = fig.add_subplot(g1[i])
+        s = cur[cur.arm == a]
+        cnt = s.groupby("step").seed.nunique()
+        s = s[s.step.isin(cnt[cnt == cnt.max()].index)]
+        col = STY[key][1]
+        for v, ls in (("test_dsm", "-"), ("train_dsm", (0, (3, 1.6)))):
+            g = s.groupby("step")[v]
+            ax.fill_between(g.median().index, g.quantile(0.25).values, g.quantile(0.75).values, color=col, alpha=0.16, lw=0)
+            ax.plot(g.median().index, g.median().values, color=col, lw=1.0, ls=ls)
+        ax.axvline(float(fit[fit.arm == a].selected.median()), color="0.45", lw=0.7, ls=":", zorder=0)
+        logx(ax)
+        ax.set_ylim(0, 0.7)
+        ax.yaxis.set_minor_locator(AutoMinorLocator(2))
+        ax.set_title(f"({'abcd'[i]}) hairpin, {name}", loc="left", pad=3)
+        ax.set_xlabel("EM iterations" if a == "kernel" else "training steps", labelpad=1)
+        if i == 0:
+            ax.set_ylabel("DSM loss")
+    hd = [Line2D([], [], color="0.25", lw=1.0, label="test windows"),
+          Line2D([], [], color="0.25", lw=1.0, ls=(0, (3, 1.6)), label="training windows"),
+          Line2D([], [], color="0.45", lw=0.7, ls=":", label="checkpoint selected on validation")]
+    fig.legend(handles=hd, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.945), fontsize=8,
+               handlelength=2.2, columnspacing=1.6)
+    rows = (("laplace", 32, "Laplace", 0.58, 0.405, "efgh"), ("hairpin", 16, "hairpin", 0.32, 0.075, "ijkl"))
+    grid = np.linspace(np.log10(0.05), np.log10(25.0), 400)
+    for ds, n, short, top, bot, letters in rows:
+        gs = fig.add_gridspec(1, 4, left=0.075, right=0.995, top=top, bottom=bot, wspace=0.3)
+        for i, (a, key, name) in enumerate(MEM_ARMS):
+            ax = fig.add_subplot(gs[i])
+            P = _nn_pooled(ctx, ds, n, a)
+            col = STY[key][1]
+            if P is None:
+                ax.set_title(f"({letters[i]}) {short}, {name}", loc="left", pad=3)
+                continue
+            ax.fill_between(10 ** grid, _log_density(P["held"], grid), color=GREY, lw=0, zorder=0)
+            ax.plot(10 ** grid, _log_density(P["selected"], grid), color=col, lw=1.1, ls=(0, (1, 1.2)), zorder=3)
+            ax.plot(10 ** grid, _log_density(P["last"], grid), color=col, lw=1.2, zorder=4)
+            med = {k: float(np.median(v)) for k, v in P.items()}
+            print(f"  {ds} n={n} {name}: median distance per site, new data {med['held']:.3f}, selected "
+                  f"{med['selected']:.3f}, after long training {med['last']:.3f}; pooled windows "
+                  f"{len(P['selected'])}/{len(P['held'])}")
+            logx(ax, [0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"])
+            ax.set_xlim(10 ** grid[0], 10 ** grid[-1])
+            ax.set_ylim(bottom=0)
+            ax.yaxis.set_minor_locator(AutoMinorLocator(2))
+            ax.set_title(f"({letters[i]}) {short}, {name}", loc="left", pad=3)
+            if i == 0:
+                ax.set_ylabel("density")
+            if ds == "hairpin":
+                ax.set_xlabel("distance to nearest training window", labelpad=1)
+    hd2 = [Patch(color=GREY, lw=0, label="new data"),
+           Line2D([], [], color="0.25", lw=1.1, ls=(0, (1, 1.2)), label="generated, selected checkpoint"),
+           Line2D([], [], color="0.25", lw=1.2, label="generated, after long training")]
+    fig.legend(handles=hd2, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.615), fontsize=8,
+               handlelength=2.2, columnspacing=1.6)
+    ctx.save(fig, "fig_memorization_v6")
