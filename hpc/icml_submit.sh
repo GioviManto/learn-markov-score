@@ -469,6 +469,8 @@ cmd_for() {
     e120-hairpin) echo "e120_nn_distributions.py --only hairpin --output-dir {OUT}/E120_hairpin";;
     e120-dyn-laplace) echo "e120_nn_distributions.py --only laplace_dyn --output-dir {OUT}/E120_dyn_laplace";;
     e120-dyn-hairpin) echo "e120_nn_distributions.py --only hairpin_dyn --output-dir {OUT}/E120_dyn_hairpin";;
+    e120-dyn-hairpin-k) echo "e120_nn_distributions.py --only hairpin_dyn --set \"arms=('kernel',)\" --output-dir {OUT}/E120_dyn_hairpin_k";;
+    e120-dyn-hairpin-nets) echo "e120_nn_distributions.py --only hairpin_dyn --set \"arms=('transformer', 'window', 'mlp')\" --output-dir {OUT}/E120_dyn_hairpin_nets";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;
