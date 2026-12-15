@@ -1,0 +1,24 @@
+{
+  "id": "E121",
+  "script": "experiments/e120_nn_distributions.py",
+  "hypothesis": "Bonnaire, Urfin, Biroli and Mezard (NeurIPS 2025) find that memorization sets in at a training time that grows with n, while generalization does not; Garnier-Brun et al. (2026, App. B.4) track it with the nearest-neighbour divergence at every checkpoint. E120 part dyn measures that curve at the smallest n; E121 runs the same part at every other n of E117, to see whether the networks' divergence minimum (the onset of bias towards the training windows) moves later with n, and whether the kernel ever drifts.",
+  "design": "E120 part <dataset>_dyn unchanged (E117's task, generation of 256 windows at every checkpoint, E117's tags at the selected and last checkpoints), with sizes laplace (128, 512, 2048) and hairpin (64, 256); seeds 0-3; arms transformer, window, mlp, kernel. The laplace part also scores the perfect generator at each n.",
+  "gates": {
+    "G1": "Reproduction: the selected and last mem rows equal E117's frozen rows (outputs/hpc_E117_*) within 1e-6 absolute in f_mem, med_ratio and nn_kl in at least 90% of the (n, seed, arm) cells."
+  },
+  "predeclared_predictions": {
+    "P1": "Bonnaire et al.: on laplace, for the global MLP and for the transformer, the training step at which the seed-median NN divergence is lowest is non-decreasing in n over n = 32 (E120), 128, 512, 2048.",
+    "P2": "The kernel does not drift towards its training windows: at every (dataset, n), its seed-median NN divergence at the last checkpoint is at most twice that at the selected checkpoint plus 0.05.",
+    "P3": "At the largest n of each dataset, the seed-median NN divergence of the kernel at the selected checkpoint is the lowest of the four arms or within 0.02 of the lowest."
+  },
+  "descriptive": {
+    "D1": "NN divergence against training steps per arm and n, seed medians, with the perfect generator's floor (laplace).",
+    "D2": "The step of minimal divergence against n per arm, beside E117's loss-based onset."
+  },
+  "predeclared_analysis": "tools/core/read_e121.py, written before any output is read: G1 then P1-P3 as worded; a missing cell counts against a prediction.",
+  "seeds": "0-3",
+  "budget_rule": "E117's ladders; nothing extended after the read.",
+  "resources": "Bocconi HPC, CPU: e121-laplace (48 tasks, 16 CPUs), e121-hairpin-k (8 kernel tasks, about 5.5 h each), e121-hairpin-nets (24 tasks).",
+  "status": "REGISTERED 2026-12-16",
+  "registered": "2026-12-16"
+}

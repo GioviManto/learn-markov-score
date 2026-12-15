@@ -227,6 +227,11 @@ for _dirs, _script in ((_E117_DIRS, "e117_memorization_dynamics.py"), (_E118_DIR
 _E120_DIRS = {"hpc_E120_laplace": "laplace.csv", "hpc_E120_hairpin": "hairpin.csv",
               "hpc_E120_dyn_laplace": "laplace_dyn.csv", "hpc_E120_dyn_hairpin_k": "hairpin_dyn.csv",
               "hpc_E120_dyn_hairpin_nets": "hairpin_dyn.csv"}
+_E121_DIRS = {"hpc_E121_laplace": "laplace_dyn.csv", "hpc_E121_hairpin_k": "hairpin_dyn.csv",
+              "hpc_E121_hairpin_nets": "hairpin_dyn.csv"}
+OUTPUT_DIRS["E121"] = "hpc_E121_laplace"
+MAIN_CSV.update(_E121_DIRS)
+SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E121_DIRS})
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
