@@ -232,6 +232,11 @@ _E121_DIRS = {"hpc_E121_laplace": "laplace_dyn.csv", "hpc_E121_hairpin_k": "hair
 OUTPUT_DIRS["E121"] = "hpc_E121_laplace"
 MAIN_CSV.update(_E121_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E121_DIRS})
+_E122_DIRS = {"hpc_E122_laplace_k": "laplace.csv", "hpc_E122_laplace_nets": "laplace.csv",
+              "hpc_E122_hairpin_k": "hairpin.csv", "hpc_E122_hairpin_nets": "hairpin.csv"}
+OUTPUT_DIRS["E122"] = "hpc_E122_laplace_k"
+MAIN_CSV.update(_E122_DIRS)
+SCRIPTS.update({d: "e122_sample_split.py" for d in _E122_DIRS})
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})

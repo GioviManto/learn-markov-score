@@ -474,6 +474,11 @@ cmd_for() {
     e121-laplace) echo "e120_nn_distributions.py --only laplace_dyn --set \"sizes={'laplace': (128, 512, 2048), 'hairpin': (64, 256)}\" --output-dir {OUT}/E121_laplace";;
     e121-hairpin-k) echo "e120_nn_distributions.py --only hairpin_dyn --set \"sizes={'laplace': (128, 512, 2048), 'hairpin': (64, 256)}\" --set \"arms=('kernel',)\" --output-dir {OUT}/E121_hairpin_k";;
     e121-hairpin-nets) echo "e120_nn_distributions.py --only hairpin_dyn --set \"sizes={'laplace': (128, 512, 2048), 'hairpin': (64, 256)}\" --set \"arms=('transformer', 'window', 'mlp')\" --output-dir {OUT}/E121_hairpin_nets";;
+    # E122 (16 Dec 2026; registry E122.json): sample-split and U-turn tests. hairpin kernels ~19 h: MSD_HPC_PARTITION=compute.
+    e122-laplace-k) echo "e122_sample_split.py --only laplace --set \"arms=('kernel',)\" --output-dir {OUT}/E122_laplace_k";;
+    e122-laplace-nets) echo "e122_sample_split.py --only laplace --set \"arms=('transformer', 'window', 'mlp')\" --output-dir {OUT}/E122_laplace_nets";;
+    e122-hairpin-k) echo "e122_sample_split.py --only hairpin --set \"arms=('kernel',)\" --output-dir {OUT}/E122_hairpin_k";;
+    e122-hairpin-nets) echo "e122_sample_split.py --only hairpin --set \"arms=('transformer', 'window', 'mlp')\" --output-dir {OUT}/E122_hairpin_nets";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;
