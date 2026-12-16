@@ -257,16 +257,14 @@ SCRIPTS.update({d: "e127_fgn_near_half.py" for d in _E127_DIRS})
 OUTPUT_DIRS["E126"] = "hpc_E126"
 MAIN_CSV["hpc_E126"] = "e126.csv"
 SCRIPTS["hpc_E126"] = "e126_generation_seeds.py"
-# E125 (16 Dec 2026): Marc's experiment (diffusion vs direct fit), one directory per job.
-_E125_DIRS = {f"hpc_E125_{k}": "e125.csv" for k in ("check", "real_256", "real_934", "twin_256", "twin_934",
-                                                     "real01_256", "real01_934", "knob000", "knob015", "knob030",
-                                                     "knob060")}
-OUTPUT_DIRS["E125"] = "hpc_E125_real_934"
+# E125 (16 Dec 2026): Marc's experiment (diffusion vs direct fit), one job and one directory.
+_E125_DIRS = {"hpc_E125": "e125.csv"}
+OUTPUT_DIRS["E125"] = "hpc_E125"
 MAIN_CSV.update(_E125_DIRS)
 SCRIPTS.update({d: "e125_marc_hairpin.py" for d in _E125_DIRS})
-# E128 (16 Dec 2026): the hairpin at 16 forces, one directory per job of four forces.
-_E128_DIRS = {f"hpc_E128_{k}": "e128.csv" for k in ("check", "fa", "fb", "fc", "fd")}
-OUTPUT_DIRS["E128"] = "hpc_E128_fa"
+# E128 (16 Dec 2026): the hairpin at 16 forces: a check job and one job for every cell.
+_E128_DIRS = {"hpc_E128_check": "check.csv", "hpc_E128": "e128.csv"}
+OUTPUT_DIRS["E128"] = "hpc_E128"
 MAIN_CSV.update(_E128_DIRS)
 SCRIPTS.update({d: "e128_hairpin_forces.py" for d in _E128_DIRS})
 # E100 (amended 16 Dec 2026): kernel plus residual network, one directory per job.

@@ -34,5 +34,6 @@
   "not_yet_registered": "Both parts that waited on Giovanni (the memory-knob hairpin and the 0.1 ms recording) were approved on 16 Dec 2026 ('Both') and are registered above, before any E125 code. Nothing else from the design file is pending.",
   "resources": "Bocconi HPC, CPU only: one check job (4-8 CPUs); cell jobs of 16 CPUs on defq for real and twin at n = 256 and 934 and one per knob value (16 fits each); real01 at n = 256 and 934 on 'compute' (3-day limit; 128-site windows cost about 4x per EM iteration). About 1 h per fit at n = 256, 2 h at n = 934 (32 sites), 4-7 h at 128 sites; about 400 CPU-hours in all.",
   "status": "REGISTERED 2026-12-16 (before any E125 code; the knob and 0.1 ms parts added the same day at Giovanni's yes, still before any code)",
-  "registered": "2026-12-16"
+  "registered": "2026-12-16",
+  "job_note_2026-12-16": "Job grouping changed before any E125 job was submitted, at Giovanni's request ('Dont split jobs'): one job runs the check part and then every (dataset, n, fit, seed) cell, writing to one output folder (hpc_E125); E98's refit for G5 is one of the cells. No change to the protocol, gates or predictions."
 }

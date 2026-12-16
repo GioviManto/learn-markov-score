@@ -25,5 +25,6 @@
   "resources": "Bocconi HPC, CPU only: four jobs of four forces each (16 CPUs, defq) and a check job; about 30 CPU-hours per force (kernel fits about 0.8 h at n = 32, 0.9 h at 128, 1.6 h at 934; networks 1-10 min each); about 500 CPU-hours in all.",
   "provenance_note": "Proposed and registered on 16 Dec 2026 at Giovanni's request ('submit other jobs on scarce data applications ... look for clean experiments easy to understand'), after a data-only screen of the 16 forces' training blocks (autocorrelation ratios, sigma, two-threshold dwell counts), which is quoted in the hypothesis. No model was fitted to any force other than 13.24 pN before this registration.",
   "status": "REGISTERED 2026-12-16 (before any E128 code)",
-  "registered": "2026-12-16"
+  "registered": "2026-12-16",
+  "job_note_2026-12-16": "Job grouping changed before any cell ran, at Giovanni's request ('Dont split jobs'): the check part ran as job 837940 (deploy 4fb8f13); the four jobs of four forces (837949-837954, never started) were cancelled and replaced by one job over all 16 forces (hpc_E128). No change to the protocol, gates or predictions."
 }

@@ -16,9 +16,9 @@ Markov at knob 0, over-dispersed dwells as the knob grows).
 
 Parts
 -----
-check   G1 (E110's sequences), G2 (dwell code), G4 (post-processing, twin sigma), G5 (E98's cell refit), G6 (knob
-        truth), the data and truth statistics of every dataset -> check.csv, check_g1.npz
-cells   (fit, seed) cells of one dataset and n (--set dataset=... sizes=(n,)) -> e125.csv, samples/*.npz
+check   G1 (E110's sequences), G2 (dwell code), G4 (post-processing, twin sigma), G6 (knob truth), the data and
+        truth statistics of every dataset -> check.csv, check_g1.npz
+cells   every (dataset, n, fit, seed) cell, and G5's refit -> e125.csv, samples/*.npz
 
 PREDECLARED in experiments/registry/E125.json (G1-G6, P1-P6, R1-R2, D1-D3) before this file was written.
 """
@@ -51,7 +51,9 @@ ARM = {("diffusion", "diffusion"): "D", ("direct", "chain"): "A", ("direct", "di
        ("diffusion", "chain"): "X"}
 
 SETTINGS = dict(
-    e98.SETTINGS, dataset="real", sizes=(934, 256), seeds=tuple(range(8)), fits=FITS,
+    e98.SETTINGS, datasets=DATASETS, sizes={"real": (934, 256), "real01": (934, 256), "twin": (934, 256),
+                                            "knob000": (934,), "knob015": (934,), "knob030": (934,), "knob060": (934,)},
+    seeds=tuple(range(8)), fits=FITS,
     L=32, stride=8, seq_len=2048, acf_lags=256, n_seq=32, kde_bw=0.2, q_pairs=((0.3, 0.7), (0.2, 0.8), (0.4, 0.6)),
     gen_steps=400, t_min=0.005, t_max=3.0, boot_draws=2000,
     real01=dict(step=1, L=128, stride=32, seq_len=8192, acf_lags=1024),
@@ -59,7 +61,9 @@ SETTINGS = dict(
     knob=dict(B=4.0, dt=0.01, sub=40, tau_h=2000.0, noise=0.4, n_points=12500, burn=5000),
     g1=dict(m=16, L=2048), g2=dict(p_lo=1 / 60, p_hi=1 / 75, noise=0.2, steps=1_000_000, tol=0.03),
     check_datasets=DATASETS, g5=True)
-QUICK = dict(e98.QUICK, sizes=(32,), seeds=(0,), seq_len=128, acf_lags=16, n_seq=4, gen_steps=20, boot_draws=20,
+SLOW_FIRST = ("real01", "real", "twin") + tuple(KNOBS)
+QUICK = dict(e98.QUICK, datasets=("real", "real01", "knob060"), sizes={"real": (32,), "real01": (32,), "knob060": (32,)},
+             seeds=(0,), seq_len=128, acf_lags=16, n_seq=4, gen_steps=20, boot_draws=20,
              real01=dict(step=1, L=64, stride=32, seq_len=256, acf_lags=32), truth_m=4, truth_len=512,
              knob=dict(B=4.0, dt=0.01, sub=40, tau_h=2000.0, noise=0.4, n_points=12500, burn=500),
              g1=dict(m=2, L=64), g2=dict(p_lo=1 / 60, p_hi=1 / 75, noise=0.2, steps=200_000, tol=0.08),
@@ -244,7 +248,7 @@ def fit(cfg, D, fit_kind, seed, n):
 
 
 def kernel_for(cfg, D, fit_kind, seed, n):
-    if D["name"] == "real" and fit_kind == "direct" and n == 256 and int(cfg["L"]) == 32:
+    if D["name"] == "real" and fit_kind == "direct" and n == 256 and D["L"] == 32:
         kern, r = direct_kernel_frozen(seed, n)                         # E98's frozen fit of this very cell
         return kern, dict(checkpoint=int(r["checkpoint"]), at_cap=int(r["at_cap"]), n_train=n, fit_wall=0.0,
                           val_dsm=np.nan, val_curve="", theta=r["theta"], source=f"frozen {r['source']}")
@@ -272,8 +276,20 @@ def sample(cfg, D, log_k, grid, w, log_mu, sampler, rng, m, L) -> np.ndarray:
 
 # ============================================================================================ cells
 
+def _g5_cell(cfg):
+    """G5: E98's cell (real, n = 256, seed 0) refitted by this driver; the reader compares with E98's frozen row."""
+    D = dataset(cfg, "real")
+    kb, info = fit(cfg, D, "direct", 0, 256)
+    grid, w = make_grid(cfg["half_width"], int(cfg["grid_size"]))
+    return [dict(dataset="real", n=256, seed=0, fit="g5", kind="G5", failed=0, checkpoint=info["checkpoint"],
+                 test_dsm=test_dsm(cfg, D, kb.log_transition_matrix(grid), grid, w, 0), theta=info["theta"],
+                 fit_wall=info["fit_wall"])]
+
+
 def _cell(args):
     cfg, name, n, seed, fit_kind, out = args
+    if fit_kind == "g5":
+        return _g5_cell(cfg)
     D = dataset(cfg, name)
     base = dict(dataset=name, n=n, seed=seed, fit=fit_kind, sigma=D["sigma"], L_window=D["L"])
     try:
@@ -301,10 +317,13 @@ def _cell(args):
 
 
 def part_cells(cfg, out, workers):
-    name = cfg["dataset"]
-    cells = [(cfg, name, int(n), s, f, str(out)) for n in sorted(cfg["sizes"], reverse=True) for f in cfg["fits"]
-             for s in cfg["seeds"]]
-    print(f"  {name}: {len(cells)} cells", flush=True)
+    """Every dataset in one run (Giovanni, 16 Dec: one job per experiment), slowest cells first; G5's refit is a cell."""
+    names = [d for d in SLOW_FIRST if d in cfg["datasets"]]
+    cells = [(cfg, name, int(n), s, f, str(out)) for name in names for n in sorted(cfg["sizes"][name], reverse=True)
+             for f in cfg["fits"] for s in cfg["seeds"]]
+    if cfg["g5"] and "real" in names:
+        cells.insert(len([c for c in cells if c[1] == "real01"]), (cfg, "real", 256, 0, "g5", str(out)))
+    print(f"  {', '.join(names)}: {len(cells)} cells", flush=True)
     write_csv(Path(out) / "e125.csv", run_cells(cells, _cell, workers, out, "e125.csv",
                                                 key=lambda c: f"{c[1]}_n{c[2]}_s{c[3]}_{c[4]}"))
 
@@ -373,12 +392,6 @@ def part_check(cfg, out, workers=1):
                 rows.append({**base, "kind": "truth_hidden", "part": "truth",
                              "acf": ";".join(f"{x:.6f}" for x in ds.acf(D["truth_hidden"], 16))})
         print(f"  [E125 check] {name}: sigma={D['sigma']:.4f} sigma_gen={D.get('sigma_gen', np.nan):.4f}", flush=True)
-    if cfg["g5"]:
-        D = dataset(cfg, "real")
-        kb, info = fit(cfg, D, "direct", 0, 256)
-        grid, w = make_grid(cfg["half_width"], int(cfg["grid_size"]))
-        rows.append(dict(kind="G5", checkpoint=info["checkpoint"], test_dsm=test_dsm(cfg, D, kb.log_transition_matrix(grid),
-                                                                                    grid, w, 0), theta=info["theta"]))
     write_csv(out / "check.csv", rows)
 
 
@@ -390,8 +403,6 @@ def main() -> None:
     if args.quick:
         cfg.update(QUICK)
     cfg = apply_overrides(cfg, args.set)
-    if cfg["dataset"] == "real01":
-        cfg["L"] = int(cfg["real01"]["L"])                                # read by kernel_for's frozen-kernel test
     w = args.workers
     parts = {"check": ("gates and reference statistics", lambda c, o: part_check(c, o, w)),
              "cells": ("fits and samplers of one dataset", lambda c, o: part_cells(c, o, w))}
