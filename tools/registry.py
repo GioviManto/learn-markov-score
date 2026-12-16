@@ -248,6 +248,15 @@ MAIN_CSV["hpc_E124"] = "laplace.csv"
 SCRIPTS["hpc_E124"] = "e124_end_prior.py"
 MAIN_CSV["hpc_E124_hairpin"] = "hairpin.csv"
 SCRIPTS["hpc_E124_hairpin"] = "e124_end_prior.py"
+# E127 (16 Dec 2026): fGn near H = 1/2, one directory per job.
+_E127_DIRS = {f"hpc_E127_{k}": "arms.csv" for k in ("h035", "h040", "h045", "h055", "h065", "check")}
+OUTPUT_DIRS["E127"] = "hpc_E127_h035"
+MAIN_CSV.update(_E127_DIRS)
+SCRIPTS.update({d: "e127_fgn_near_half.py" for d in _E127_DIRS})
+# E126 (16 Dec 2026): Figure 17 for every seed, from E110/E119's saved models.
+OUTPUT_DIRS["E126"] = "hpc_E126"
+MAIN_CSV["hpc_E126"] = "e126.csv"
+SCRIPTS["hpc_E126"] = "e126_generation_seeds.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})

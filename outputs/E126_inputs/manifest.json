@@ -1,0 +1,157 @@
+{
+ "note": "built by tools/core/e126_inputs.py from frozen outputs",
+ "files": {
+  "source:hpc_E110_laplace/e110.csv": {
+   "sha256": "1af581f3610515cbee1161becfc097bb6bd44051bed1ec82363967035f839856"
+  },
+  "source:hpc_E110_field/e110.csv": {
+   "sha256": "df3cd1c842d2d682627de689d9a4e371d621471a263ea3ccfe062f4125bb4c0e"
+  },
+  "source:hpc_E110_field_n2048/e110.csv": {
+   "sha256": "b32378ee677822b8e32b84b58ad465ca52e71cb797263aaa72d157107b6cce3f"
+  },
+  "kernels.csv": {
+   "sha256": "036318f6a644eb07c483167ea3f6f0e9b3261c866dd8b8070aa070bd71278fac"
+  },
+  "mlp/field_k0_s0_n2048.pt": {
+   "sha256": "063e828598e0f6bdd4887e6b55901c97632ef55abc17a08f7b4c558a41a6fe6f",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s0_n2048.pt",
+   "source_sha256": "063e828598e0f6bdd4887e6b55901c97632ef55abc17a08f7b4c558a41a6fe6f"
+  },
+  "mlp/field_k0_s1_n2048.pt": {
+   "sha256": "1372f0398fec3a4ce5573cc07a17c33504bf10e3a3066ea74af112cd03fe796d",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s1_n2048.pt",
+   "source_sha256": "1372f0398fec3a4ce5573cc07a17c33504bf10e3a3066ea74af112cd03fe796d"
+  },
+  "mlp/field_k0_s2_n2048.pt": {
+   "sha256": "d71a5a49382906e2b710fb159d6fb0808e76f375cb1bc9f908849e7605658a4d",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s2_n2048.pt",
+   "source_sha256": "d71a5a49382906e2b710fb159d6fb0808e76f375cb1bc9f908849e7605658a4d"
+  },
+  "mlp/field_k0_s3_n2048.pt": {
+   "sha256": "c34a28118ee96d3608070bd86f792672a9d7b26f8b519da2c218883571c31de6",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s3_n2048.pt",
+   "source_sha256": "c34a28118ee96d3608070bd86f792672a9d7b26f8b519da2c218883571c31de6"
+  },
+  "mlp/field_k0_s4_n2048.pt": {
+   "sha256": "749de8c4a9969a8eccd8399614ea8d9e38c3a508461f216426fc5bbe4d4d5285",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s4_n2048.pt",
+   "source_sha256": "749de8c4a9969a8eccd8399614ea8d9e38c3a508461f216426fc5bbe4d4d5285"
+  },
+  "mlp/field_k0_s5_n2048.pt": {
+   "sha256": "e46ac91c19471e8413214f2dc5e7c10c211ed1d0f85173d90eb7c1b93ff9ee84",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s5_n2048.pt",
+   "source_sha256": "e46ac91c19471e8413214f2dc5e7c10c211ed1d0f85173d90eb7c1b93ff9ee84"
+  },
+  "mlp/field_k0_s6_n2048.pt": {
+   "sha256": "25f8e4bd13f34c974a8dd75a79a5fe33ed1b146d27eb22049156c3dd9d25154f",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s6_n2048.pt",
+   "source_sha256": "25f8e4bd13f34c974a8dd75a79a5fe33ed1b146d27eb22049156c3dd9d25154f"
+  },
+  "mlp/field_k0_s7_n2048.pt": {
+   "sha256": "9817895afbdd130fd4683134772ebd124de46c26e830f17cd79c1d8b9beb09cd",
+   "source": "outputs/hpc_E119_synth/models/field_k0_s7_n2048.pt",
+   "source_sha256": "9817895afbdd130fd4683134772ebd124de46c26e830f17cd79c1d8b9beb09cd"
+  },
+  "mlp/laplace_k0_s0_n2048.pt": {
+   "sha256": "2b7d5d1bc8005b9a81de85d5d1f5a36644c5db7548d37bd55924775eda8de59b",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s0_n2048.pt",
+   "source_sha256": "2b7d5d1bc8005b9a81de85d5d1f5a36644c5db7548d37bd55924775eda8de59b"
+  },
+  "mlp/laplace_k0_s1_n2048.pt": {
+   "sha256": "c4bda3aa5cfcf58278546502ec7189bfbc348d275f663e39c821512e0ceca854",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s1_n2048.pt",
+   "source_sha256": "c4bda3aa5cfcf58278546502ec7189bfbc348d275f663e39c821512e0ceca854"
+  },
+  "mlp/laplace_k0_s2_n2048.pt": {
+   "sha256": "8a8aae496a8b7d62728223d9a8e4ce143f68c41bef5c69d7f900cdc693b68f9b",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s2_n2048.pt",
+   "source_sha256": "8a8aae496a8b7d62728223d9a8e4ce143f68c41bef5c69d7f900cdc693b68f9b"
+  },
+  "mlp/laplace_k0_s3_n2048.pt": {
+   "sha256": "a40decb78a90bdff99977a07a9b6f20597361cc1f9c04c48501ef94f8f29e977",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s3_n2048.pt",
+   "source_sha256": "a40decb78a90bdff99977a07a9b6f20597361cc1f9c04c48501ef94f8f29e977"
+  },
+  "mlp/laplace_k0_s4_n2048.pt": {
+   "sha256": "3883879411b62174ab8850cf81441e6283f945c8f5012830a4e1da734e90410a",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s4_n2048.pt",
+   "source_sha256": "3883879411b62174ab8850cf81441e6283f945c8f5012830a4e1da734e90410a"
+  },
+  "mlp/laplace_k0_s5_n2048.pt": {
+   "sha256": "e39cbfdd20315c6e9d39cf6f7854a6be541fe400d821b04e4d604029c35454b7",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s5_n2048.pt",
+   "source_sha256": "e39cbfdd20315c6e9d39cf6f7854a6be541fe400d821b04e4d604029c35454b7"
+  },
+  "mlp/laplace_k0_s6_n2048.pt": {
+   "sha256": "495ca5bf196e8ca94748416da66491f54a6b8e76a90a042df09d8fd80499db80",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s6_n2048.pt",
+   "source_sha256": "495ca5bf196e8ca94748416da66491f54a6b8e76a90a042df09d8fd80499db80"
+  },
+  "mlp/laplace_k0_s7_n2048.pt": {
+   "sha256": "f215101430f4ae6901032eb51075eb8d8c403b74ddb5a0af060cf89436410c29",
+   "source": "outputs/hpc_E119_synth/models/laplace_k0_s7_n2048.pt",
+   "source_sha256": "f215101430f4ae6901032eb51075eb8d8c403b74ddb5a0af060cf89436410c29"
+  },
+  "mlp/calcium_k7_s0_n512.pt": {
+   "sha256": "e7f4db5c5a0e96a2034f75d824cc1ad3332ad6eed733becbea6bdc61216ddc2c",
+   "source": "outputs/hpc_E119_real/models/calcium_k7_s0_n512.pt",
+   "source_sha256": "e7f4db5c5a0e96a2034f75d824cc1ad3332ad6eed733becbea6bdc61216ddc2c"
+  },
+  "mlp/calcium_k7_s1_n512.pt": {
+   "sha256": "5558173bbb39aa6fa6ca19b7c1dff0c9488139948bd270d20cabc4e8ece2a7c1",
+   "source": "outputs/hpc_E119_real/models/calcium_k7_s1_n512.pt",
+   "source_sha256": "5558173bbb39aa6fa6ca19b7c1dff0c9488139948bd270d20cabc4e8ece2a7c1"
+  },
+  "mlp/calcium_k7_s2_n512.pt": {
+   "sha256": "1de9adcabc1f2b94a82374235860aa41cdff151379ddd5a24f8f8c16acf356b6",
+   "source": "outputs/hpc_E119_real/models/calcium_k7_s2_n512.pt",
+   "source_sha256": "1de9adcabc1f2b94a82374235860aa41cdff151379ddd5a24f8f8c16acf356b6"
+  },
+  "mlp/calcium_k7_s3_n512.pt": {
+   "sha256": "668629f4cd89df76d605b664daa83d6398ff2eb28b29a8585053dafa73f9521b",
+   "source": "outputs/hpc_E119_real/models/calcium_k7_s3_n512.pt",
+   "source_sha256": "668629f4cd89df76d605b664daa83d6398ff2eb28b29a8585053dafa73f9521b"
+  },
+  "mlp/hairpin_k0_s0_n256.pt": {
+   "sha256": "e8572bf92e1d9a60a38aa94a6c8d4fb6f654fc11f8d4ff5814f0ffd92f4c275b",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s0_n256.pt",
+   "source_sha256": "e8572bf92e1d9a60a38aa94a6c8d4fb6f654fc11f8d4ff5814f0ffd92f4c275b"
+  },
+  "mlp/hairpin_k0_s1_n256.pt": {
+   "sha256": "3a11d1b7f941ab622fea858cfb9bf780620ab81fd38798cbe48749c48a27d819",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s1_n256.pt",
+   "source_sha256": "3a11d1b7f941ab622fea858cfb9bf780620ab81fd38798cbe48749c48a27d819"
+  },
+  "mlp/hairpin_k0_s2_n256.pt": {
+   "sha256": "1a0084f480eafa21937f2a7cbb3fc3818a9c1007a768ee623a07641c0ed82245",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s2_n256.pt",
+   "source_sha256": "1a0084f480eafa21937f2a7cbb3fc3818a9c1007a768ee623a07641c0ed82245"
+  },
+  "mlp/hairpin_k0_s3_n256.pt": {
+   "sha256": "8e74c43e8c6bb7b36949fca22ef287d81ecaa8f6912a03262e05c29e9e2d9c5e",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s3_n256.pt",
+   "source_sha256": "8e74c43e8c6bb7b36949fca22ef287d81ecaa8f6912a03262e05c29e9e2d9c5e"
+  },
+  "mlp/hairpin_k0_s4_n256.pt": {
+   "sha256": "4f5150e422882373f7366f7e96f5cfa42bda6152843851e46297f044ec311064",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s4_n256.pt",
+   "source_sha256": "4f5150e422882373f7366f7e96f5cfa42bda6152843851e46297f044ec311064"
+  },
+  "mlp/hairpin_k0_s5_n256.pt": {
+   "sha256": "5dbcc56e5335a95fc07c924584d6259f3776590be9d03017c775407066ec0f55",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s5_n256.pt",
+   "source_sha256": "5dbcc56e5335a95fc07c924584d6259f3776590be9d03017c775407066ec0f55"
+  },
+  "mlp/hairpin_k0_s6_n256.pt": {
+   "sha256": "f072eac5784595161b0ba599cddaa250325be098e99cb89f8180feea46ec6f7b",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s6_n256.pt",
+   "source_sha256": "f072eac5784595161b0ba599cddaa250325be098e99cb89f8180feea46ec6f7b"
+  },
+  "mlp/hairpin_k0_s7_n256.pt": {
+   "sha256": "ee168412730d91f4c2df3bcad7b27ba2e67cfaa6c0819b96e290e290ae71dede",
+   "source": "outputs/hpc_E119_real/models/hairpin_k0_s7_n256.pt",
+   "source_sha256": "ee168412730d91f4c2df3bcad7b27ba2e67cfaa6c0819b96e290e290ae71dede"
+  }
+ }
+}

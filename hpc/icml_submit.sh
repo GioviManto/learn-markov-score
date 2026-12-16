@@ -484,6 +484,15 @@ cmd_for() {
     e123-nets)   echo "e123_smfret.py --only check,ref,nets --output-dir {OUT}/E123_nets";;
     e124)        echo "e124_end_prior.py --only laplace --output-dir {OUT}/E124";;
     e124-hairpin) echo "e124_end_prior.py --only hairpin --output-dir {OUT}/E124_hairpin";;
+    # E127 (16 Dec 2026; registry E127.json): fGn near H = 1/2, one job per H and one check job (N-27).
+    e127-h035)    echo "e127_fgn_near_half.py --only arms --set \"hurst=(0.35,)\" --output-dir {OUT}/E127_h035";;
+    e127-h040)    echo "e127_fgn_near_half.py --only arms --set \"hurst=(0.4,)\" --output-dir {OUT}/E127_h040";;
+    e127-h045)    echo "e127_fgn_near_half.py --only arms --set \"hurst=(0.45,)\" --output-dir {OUT}/E127_h045";;
+    e127-h055)    echo "e127_fgn_near_half.py --only arms --set \"hurst=(0.55,)\" --output-dir {OUT}/E127_h055";;
+    e127-h065)    echo "e127_fgn_near_half.py --only arms --set \"hurst=(0.65,)\" --output-dir {OUT}/E127_h065";;
+    e127-check)   echo "e127_fgn_near_half.py --only check --output-dir {OUT}/E127_check";;
+    # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
+    e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;
