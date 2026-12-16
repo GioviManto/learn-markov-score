@@ -27,15 +27,23 @@
   "outputs/hpc_E122_hairpin_nets/hairpin.csv": "1ef2ad14b719e3ec26a01617cb32f55c098e2db32530fd127baf7d1e3e153572",
   "outputs/hpc_E122_hairpin_nets/params_hairpin.json": "14542b39d4156ec44e1699a2b9e918534ba492a00e8e3dffab2397dcdc575d86",
   "outputs/hpc_E122_laplace_nets/laplace.csv": "c842e89807c215eb651a1264f9d5a117df6a1061d66625f545414c807bce335c",
-  "outputs/hpc_E122_laplace_nets/params_laplace.json": "c58c66ef5a5f74f8548d04ebf5d344861657249561ef414a83a7b05942917f88"
+  "outputs/hpc_E122_laplace_nets/params_laplace.json": "c58c66ef5a5f74f8548d04ebf5d344861657249561ef414a83a7b05942917f88",
+  "outputs/hpc_E122_laplace_k/laplace.csv": "d5709b358c9f33316d9206cdf830bacf9ed95068695858b346b9e3289b2bf673",
+  "outputs/hpc_E122_laplace_k/params_laplace.json": "e7b24f3476b1d682b559bf86f8638c8e755e96762980ac00489b526e319cbffa",
+  "outputs/hpc_E122_hairpin_k/hairpin.csv": "2d4f6dc8efb71fbcdea246732becbf01e01b557489a87b95159d8d6cbb104756",
+  "outputs/hpc_E122_hairpin_k/params_hairpin.json": "304348d73518f00beefe2aa6d8d381653df5b293a6cc6818bbb340a98201086c"
  },
  "frozen_at": {
   "hpc_E122_hairpin_nets": "2026-12-16T02:06:41Z",
-  "hpc_E122_laplace_nets": "2026-12-16T07:23:12Z"
+  "hpc_E122_laplace_nets": "2026-12-16T07:23:12Z",
+  "hpc_E122_laplace_k": "2026-12-16T18:32:05Z",
+  "hpc_E122_hairpin_k": "2026-12-16T18:32:05Z"
  },
  "frozen_commit": {
   "hpc_E122_hairpin_nets": "83f229cbb4c958fe456687944095cb64a2e33b53",
-  "hpc_E122_laplace_nets": "1beadddb8234078d506ec37c904a2b0f5ab289a0"
+  "hpc_E122_laplace_nets": "1beadddb8234078d506ec37c904a2b0f5ab289a0",
+  "hpc_E122_laplace_k": "bc927effa36176cab24534eca2d5d8f508a0ec08",
+  "hpc_E122_hairpin_k": "bc927effa36176cab24534eca2d5d8f508a0ec08"
  },
  "frozen_run_commits": {
   "hpc_E122_hairpin_nets": [
@@ -43,6 +51,13 @@
   ],
   "hpc_E122_laplace_nets": [
    "b208f41"
+  ],
+  "hpc_E122_laplace_k": [
+   "b208f41"
+  ],
+  "hpc_E122_hairpin_k": [
+   "b208f41"
   ]
- }
+ },
+ "outcome": "Read 16 Dec 2026 with tools/core/read_e122.py (written before the data); jobs 836308, 836309, 836311, 836312, all COMPLETED. G1 PASS (96/96 cells reproduce E117). G2 PASS (exact-sampler U-turn train/held-out ratio in [0.8, 1.25] in 48/48). P1 CONFIRMED (laplace n = 32, last, sample cs_ab: kernel 0.808, MLP 0.429, transformer 0.601). P2 FALSIFIED at n = 32 only (kernel's minimum seed-median cs_ab from the selected checkpoint on: 0.808; 0.939, 0.994, 0.999 at n = 128, 512, 2048). P3 CONFIRMED (last cs_ab n = 32 -> 2048: MLP 0.429 -> 0.954, transformer 0.601 -> 0.996). P4 CONFIRMED (t/T 0.25, n = 32, last, train/held-out: MLP 0.630, kernel 0.997). D2 (laplace n = 32, U-turn distance over the exact sampler's, seed medians, training / held-out windows, t/T 0.1): after long training MLP 0.35 / 1.48, transformer 0.47 / 1.29, window CNN 0.93 / 1.00, kernel 1.05 / 1.09; at the selected checkpoint MLP 0.78 / 1.04, transformer 0.93 / 0.96, window 0.98 / 1.01, kernel 0.99 / 0.99. Kernel seed 2 at its last checkpoint (3200 EM iterations), t/T 0.5: 4.8 / 3.7, the first-site edge collapse of E124. D1 hairpin, last sample cs_ab: kernel 0.40 (n 16) and 0.49 (n 64), below the networks (window 0.87/0.92); not interpreted."
 }
