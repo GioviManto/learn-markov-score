@@ -53,6 +53,10 @@ EXTRA_OWNERS = {"hpc_E33o": "E33", "hpc_E33n": "E33", "E34_learned": "E34", "E34
                 "hpc_E43a_s0": "E43", "hpc_E43a_s4": "E43", "hpc_E43a_s8": "E43", "hpc_E43a_s12": "E43", "hpc_E43b_s0": "E43", "hpc_E43b_s4": "E43"}
 from registry import _E55_DIRS  # noqa: E402
 EXTRA_OWNERS.update({d: "E55" for d in _E55_DIRS})   # E55's part/shard directories
+# E120 and E121 run the same driver (e120_nn_distributions.py), so the script lookup below is ambiguous for them.
+from registry import _E120_DIRS, _E121_DIRS  # noqa: E402
+EXTRA_OWNERS.update({d: "E120" for d in _E120_DIRS})
+EXTRA_OWNERS.update({d: "E121" for d in _E121_DIRS})
 
 
 def _registry_file(out_id: str) -> Path:

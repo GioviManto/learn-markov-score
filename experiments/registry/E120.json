@@ -25,17 +25,24 @@
  "amendment_2026-12-15_dynamics": "Added before any E120 output was read, at the user's request to follow Garnier-Brun et al.'s App. B.4 exactly: B.4 generates at EVERY training checkpoint and plots the KL between the generated and the held-out nearest-neighbour distributions as a curve over training (their Fig. 4a, Figs. 9-10), whereas E117 generated only at the selected and the last checkpoint. Part <dataset>_dyn generates 256 windows at every checkpoint of E117's ladders (networks 9-10, laplace kernel 10, hairpin kernel 19 checkpoints) with E117's sampler; the selected and last checkpoints keep E117's generation tags. On laplace it also scores a perfect generator (256 fresh windows of the true chain against the same held-out windows, 4 draws per seed): the divergence's floor at this sample size. Departures from B.4, stated: Euclidean distance on real values instead of the overlap of discrete symbols (a monotone change of variable, which leaves a KL on quantile bins unchanged); N_eval 256 per seed and 4 seeds instead of 50,000 and 15 models; on the hairpin the reference is the 117 test windows (a later block of the recording), not fresh draws. Outputs: E120_dyn_{laplace,hairpin}, {dataset}_dyn.csv and arrays_dyn/.",
  "frozen_outputs": {
   "outputs/hpc_E120_laplace/laplace.csv": "be66498ddb67179de6435ed1668c01ad0e7446e6e2f70debe466780b56bcab6f",
-  "outputs/hpc_E120_laplace/params_laplace.json": "5d213d8243a837f106a656d216d42c5c07d759b7368139061dab491bb285f119"
+  "outputs/hpc_E120_laplace/params_laplace.json": "5d213d8243a837f106a656d216d42c5c07d759b7368139061dab491bb285f119",
+  "outputs/hpc_E120_dyn_hairpin_nets/hairpin_dyn.csv": "627ed57701251c06290b542042f8d4b201bb58b5a31c030f0a5d14fd99ffc0db",
+  "outputs/hpc_E120_dyn_hairpin_nets/params_hairpin_dyn.json": "b42ff7b4bfafb60e71fd0aab059005954a73263f2734070145c0e0fae3855aa0"
  },
  "frozen_at": {
-  "hpc_E120_laplace": "2026-12-16T00:04:53Z"
+  "hpc_E120_laplace": "2026-12-16T00:04:53Z",
+  "hpc_E120_dyn_hairpin_nets": "2026-12-16T00:07:06Z"
  },
  "frozen_commit": {
-  "hpc_E120_laplace": "df049d00e0e97c658b035575f31fd4a55f11e2d1"
+  "hpc_E120_laplace": "df049d00e0e97c658b035575f31fd4a55f11e2d1",
+  "hpc_E120_dyn_hairpin_nets": "1a1871a4f914f05efc4835e1ae36341ffb830eee"
  },
  "frozen_run_commits": {
   "hpc_E120_laplace": [
    "c397f42"
+  ],
+  "hpc_E120_dyn_hairpin_nets": [
+   "31cd55c"
   ]
  }
 }
