@@ -1,27 +1,44 @@
 {
-  "id": "E123",
-  "script": "experiments/e123_smfret.py",
-  "hypothesis": "The user's note in the paper: the architecture should do well on scarce real data that look like a first-order chain. Single-molecule FRET is such a case: each molecule gives a short trace before photobleaching, and the FRET efficiency of yeast Hsp90 with AMP-PNP hops between an open and a closed conformation, seen through camera and shot noise. A data-only screen (16 Dec 2026, all molecules, no model fitted) found, after cropping at acceptor bleaching and donor blinks: 53 usable molecules, 9,918 frames, 283 non-overlapping windows of 32 frames; autocovariances geometric from lag 1 (C2/C1 0.97, C3/C2 0.90, C4/C3 0.91) with white noise about 60% of the variance: a slow first-order chain plus white noise, E98's model, with fewer data than the hairpin. If the kernel's advantage on the hairpin comes from the first-order structure, it should hold here.",
-  "data": "Zenodo record 7273266 (CC-BY 4.0), yHsp90_AMP-PNP_trace files.zip, 58 traces (columns r_r, o_g, r_g), sha256 1611ea25eef56a71b6bc01613f7cf137aa188ae6c112e5cbe429505a715c1122. Not in git: MSD_SMFRET_DIR or ~/msd-icml/data/zenodo-7273266-hsp90-smfret.",
-  "design": "Per molecule: kept only if the acceptor is active (median r_r of the first 20 frames >= 40); cut 10 frames before the first frame where the 10-frame mean of r_r falls below 0.3 of that median, then at the first run of 5 frames with o_g + r_g below 0.4 of its median; FRET E = r_g / (o_g + r_g) clipped to [-0.25, 1.25]; kept if >= 32 frames. Molecules split once (rng e123-molecule-split) into train/val/test 0.6/0.15/0.25; E standardised on the training frames; sigma from the training molecules' pooled autocovariances, each molecule centred: sigma^2 = C0 - C1^2/C2 (E88's estimator). Training pool: windows of 32 frames, stride 8, inside molecules; validation and test: non-overlapping windows inside molecules, 8 noise repetitions. E98's cells imported unchanged: energy kernel and free4 by EM through grid BP (401 points on [-8, 8]), mlp, window CNN and transformer by DSM, selection on validation, the lmmse reference. Sizes 16, 64, 256; seeds 0-3.",
-  "gates": {
-    "G1": "Data: the zip has the registered sha256, 58 traces, 53 usable molecules and 9,918 frames after the cropping rule, and the training sigma^2 (standardised units) lies in [0.2, 0.9].",
-    "G2": "Grid: seed 0, n = 256, the selected energy kernel rescored on 801 points over the first 256 test rows changes the level-mean test DSM loss by at most a relative 1e-2 (E98's grid_check).",
-    "G3": "Coverage: every (seed, n, arm) cell has a row; a cell whose BP loses all mass is FAILED and counts against every prediction it enters."
-  },
-  "predeclared_predictions": {
-    "P1": "Small n: at n = 16 and at n = 64 the energy kernel's test DSM loss is below each of the window CNN, the global MLP and the transformer in at least 3 of the 4 seeds (paired by seed).",
-    "P2": "Largest n: at n = 256 the energy kernel is below each of the three networks in at least 3 of the 4 seeds.",
-    "P3": "At every n the energy kernel's seed-median test DSM loss is below the lmmse reference's.",
-    "P4": "At n = 256 the energy kernel and free4 are within 1% of each other (seed medians), as on the hairpin (E98 P4)."
-  },
-  "descriptive": {
-    "D1": "Test DSM per level and arm against n; the selected checkpoints; sigma."
-  },
-  "predeclared_analysis": "tools/core/read_e123.py, written before any output exists: G1-G3 then P1-P4 as worded.",
-  "seeds": "0-3",
-  "budget_rule": "E98's ladders; nothing extended after the read.",
-  "resources": "Bocconi HPC, CPU: e123-kern (24 cells), e123-nets (36 cells + reference).",
-  "status": "REGISTERED 2026-12-16 (before any E123 code)",
-  "registered": "2026-12-16"
+ "id": "E123",
+ "script": "experiments/e123_smfret.py",
+ "hypothesis": "The user's note in the paper: the architecture should do well on scarce real data that look like a first-order chain. Single-molecule FRET is such a case: each molecule gives a short trace before photobleaching, and the FRET efficiency of yeast Hsp90 with AMP-PNP hops between an open and a closed conformation, seen through camera and shot noise. A data-only screen (16 Dec 2026, all molecules, no model fitted) found, after cropping at acceptor bleaching and donor blinks: 53 usable molecules, 9,918 frames, 283 non-overlapping windows of 32 frames; autocovariances geometric from lag 1 (C2/C1 0.97, C3/C2 0.90, C4/C3 0.91) with white noise about 60% of the variance: a slow first-order chain plus white noise, E98's model, with fewer data than the hairpin. If the kernel's advantage on the hairpin comes from the first-order structure, it should hold here.",
+ "data": "Zenodo record 7273266 (CC-BY 4.0), yHsp90_AMP-PNP_trace files.zip, 58 traces (columns r_r, o_g, r_g), sha256 1611ea25eef56a71b6bc01613f7cf137aa188ae6c112e5cbe429505a715c1122. Not in git: MSD_SMFRET_DIR or ~/msd-icml/data/zenodo-7273266-hsp90-smfret.",
+ "design": "Per molecule: kept only if the acceptor is active (median r_r of the first 20 frames >= 40); cut 10 frames before the first frame where the 10-frame mean of r_r falls below 0.3 of that median, then at the first run of 5 frames with o_g + r_g below 0.4 of its median; FRET E = r_g / (o_g + r_g) clipped to [-0.25, 1.25]; kept if >= 32 frames. Molecules split once (rng e123-molecule-split) into train/val/test 0.6/0.15/0.25; E standardised on the training frames; sigma from the training molecules' pooled autocovariances, each molecule centred: sigma^2 = C0 - C1^2/C2 (E88's estimator). Training pool: windows of 32 frames, stride 8, inside molecules; validation and test: non-overlapping windows inside molecules, 8 noise repetitions. E98's cells imported unchanged: energy kernel and free4 by EM through grid BP (401 points on [-8, 8]), mlp, window CNN and transformer by DSM, selection on validation, the lmmse reference. Sizes 16, 64, 256; seeds 0-3.",
+ "gates": {
+  "G1": "Data: the zip has the registered sha256, 58 traces, 53 usable molecules and 9,918 frames after the cropping rule, and the training sigma^2 (standardised units) lies in [0.2, 0.9].",
+  "G2": "Grid: seed 0, n = 256, the selected energy kernel rescored on 801 points over the first 256 test rows changes the level-mean test DSM loss by at most a relative 1e-2 (E98's grid_check).",
+  "G3": "Coverage: every (seed, n, arm) cell has a row; a cell whose BP loses all mass is FAILED and counts against every prediction it enters."
+ },
+ "predeclared_predictions": {
+  "P1": "Small n: at n = 16 and at n = 64 the energy kernel's test DSM loss is below each of the window CNN, the global MLP and the transformer in at least 3 of the 4 seeds (paired by seed).",
+  "P2": "Largest n: at n = 256 the energy kernel is below each of the three networks in at least 3 of the 4 seeds.",
+  "P3": "At every n the energy kernel's seed-median test DSM loss is below the lmmse reference's.",
+  "P4": "At n = 256 the energy kernel and free4 are within 1% of each other (seed medians), as on the hairpin (E98 P4)."
+ },
+ "descriptive": {
+  "D1": "Test DSM per level and arm against n; the selected checkpoints; sigma."
+ },
+ "predeclared_analysis": "tools/core/read_e123.py, written before any output exists: G1-G3 then P1-P4 as worded.",
+ "seeds": "0-3",
+ "budget_rule": "E98's ladders; nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU: e123-kern (24 cells), e123-nets (36 cells + reference).",
+ "status": "FROZEN hpc_E123_nets 2026-12-16T02:06:41Z; REGISTERED 2026-12-16 (before any E123 code)",
+ "registered": "2026-12-16",
+ "frozen_outputs": {
+  "outputs/hpc_E123_nets/check.csv": "d1c38f971f87ccbfe71884f750b0c31b96bcffa2a694f7425b3a5567c81a5d4a",
+  "outputs/hpc_E123_nets/nets.csv": "8e2f0f62243ae344f3a8cbe7e2da847ca0fc7c6c44407d87697a069881679c59",
+  "outputs/hpc_E123_nets/ref.csv": "4eb618e76387ff300b368f67d2098824c1bca8fd15a06955dbf9c1f9b3537f0b",
+  "outputs/hpc_E123_nets/params_check_ref_nets.json": "c858a095ba3e559b4fd6734533c62905b7598df280fece9ce054f18661f6448e"
+ },
+ "frozen_at": {
+  "hpc_E123_nets": "2026-12-16T02:06:41Z"
+ },
+ "frozen_commit": {
+  "hpc_E123_nets": "83f229cbb4c958fe456687944095cb64a2e33b53"
+ },
+ "frozen_run_commits": {
+  "hpc_E123_nets": [
+   "8a5ee6d"
+  ]
+ }
 }

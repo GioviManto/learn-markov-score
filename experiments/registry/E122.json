@@ -1,26 +1,41 @@
 {
-  "id": "E122",
-  "script": "experiments/e122_sample_split.py",
-  "hypothesis": "Garnier-Brun et al. (2026, App. A.2-A.3, B.4; after Kadkhodaie et al. 2024) diagnose memorization without the exact score by training two models on disjoint data: a model that generalizes produces nearly the same score and, from the same noise, nearly the same sample whatever its training set; a model that memorizes does not. Their U-turns (noise a sample part-way, run the reverse process back) recover training samples better than new ones once a model is biased towards its training set. If the neural kernel generalizes from few windows because of its structure, both tests should say so at every training time, while the global MLP and the transformer drift apart at small n.",
-  "design": "Model A = E117's model (its windows, recipe, seeds; imported). Model B = same recipe, same initialisation and minibatch seeds, trained on as many windows disjoint from A's (laplace: fresh chains, rng e122-B; hairpin: windows of the training recording sharing no site with A's). Sizes laplace (32, 128, 512, 2048), hairpin (16, 64); seeds 0-3; arms transformer, window, mlp, kernel; E117's checkpoint ladders. At every checkpoint (for a converged EM run, its last saved iteration): score level, cosine similarity of the two models' noise predictions on the same noisy inputs (256 windows each from A's training set, B's and held-out data; t/T = 0.1, 0.15, 0.3; laplace also against the exact noise prediction); sample level, 256 windows from each model from the same starting and reverse-process noise (one rng tag per (dataset, n, seed), shared by every arm and checkpoint), mean cosine similarity of paired samples, per-site RMS distance, and a shuffled pairing as the independent baseline; laplace also against the exact sampler from the same noise. U-turns at model A's selected and last checkpoints: min(n, 64) training and 64 held-out windows, noised to t/T = 0.1, 0.25, 0.5 eight times each, back to t = 0.005; per window the mean squared per-site distance to the clean window; on laplace the exact sampler makes the same U-turns from the same noise (rows arm oracle). The sampler's posterior mean (E117's sampler_pm) is used for scores and samples.",
-  "gates": {
-    "G1": "Model A is E117's: its curve rows (test_dsm) equal E117's frozen rows within 1e-6 relative in at least 90% of the (dataset, n, seed, arm) cells.",
-    "G2": "Machinery: on laplace, the exact sampler's U-turn distance on the training windows over that on the held-out windows lies in [0.8, 1.25] for every (n, seed, t) (the training windows are draws of the same chain)."
-  },
-  "predeclared_predictions": {
-    "P1": "Laplace n = 32, last checkpoint: the seed-median sample-level cosine similarity of A and B is higher for the kernel than for the global MLP and higher than for the transformer.",
-    "P2": "Kernel, laplace: the seed-median sample-level cosine similarity of A and B is at least 0.9 at every n and every checkpoint from the selected one on.",
-    "P3": "Laplace, global MLP and transformer, last checkpoint: the seed-median sample-level cosine similarity of A and B is higher at n = 2048 than at n = 32.",
-    "P4": "U-turns, laplace n = 32, last checkpoint, t/T = 0.25: the global MLP's seed-median ratio (training-window distance / held-out distance) is below 0.8, the kernel's is in [0.8, 1.25]."
-  },
-  "descriptive": {
-    "D1": "Sample-level and score-level cosine similarity of A and B against training steps per arm and n (their Fig. 1a and 2), with the shuffled baseline and, on laplace, each model against the exact sampler.",
-    "D2": "U-turn distances, training and held-out windows, per arm, checkpoint and t; on laplace the ratio to the exact sampler per window (their B.4), averaged over windows."
-  },
-  "predeclared_analysis": "tools/core/read_e122.py, written before any output exists: G1, G2, then P1-P4 as worded; a missing cell counts against a prediction.",
-  "seeds": "0-3 (four disjoint pairs per cell; they average 105 pairs of 15 models)",
-  "budget_rule": "E117's ladders; nothing extended after the read.",
-  "resources": "Bocconi HPC, CPU: e122-laplace-k (16 kernel tasks, about 5 h each), e122-laplace-nets (48 tasks), e122-hairpin-k (8 kernel tasks, about 19 h each), e122-hairpin-nets (24 tasks).",
-  "status": "REGISTERED 2026-12-16",
-  "registered": "2026-12-16"
+ "id": "E122",
+ "script": "experiments/e122_sample_split.py",
+ "hypothesis": "Garnier-Brun et al. (2026, App. A.2-A.3, B.4; after Kadkhodaie et al. 2024) diagnose memorization without the exact score by training two models on disjoint data: a model that generalizes produces nearly the same score and, from the same noise, nearly the same sample whatever its training set; a model that memorizes does not. Their U-turns (noise a sample part-way, run the reverse process back) recover training samples better than new ones once a model is biased towards its training set. If the neural kernel generalizes from few windows because of its structure, both tests should say so at every training time, while the global MLP and the transformer drift apart at small n.",
+ "design": "Model A = E117's model (its windows, recipe, seeds; imported). Model B = same recipe, same initialisation and minibatch seeds, trained on as many windows disjoint from A's (laplace: fresh chains, rng e122-B; hairpin: windows of the training recording sharing no site with A's). Sizes laplace (32, 128, 512, 2048), hairpin (16, 64); seeds 0-3; arms transformer, window, mlp, kernel; E117's checkpoint ladders. At every checkpoint (for a converged EM run, its last saved iteration): score level, cosine similarity of the two models' noise predictions on the same noisy inputs (256 windows each from A's training set, B's and held-out data; t/T = 0.1, 0.15, 0.3; laplace also against the exact noise prediction); sample level, 256 windows from each model from the same starting and reverse-process noise (one rng tag per (dataset, n, seed), shared by every arm and checkpoint), mean cosine similarity of paired samples, per-site RMS distance, and a shuffled pairing as the independent baseline; laplace also against the exact sampler from the same noise. U-turns at model A's selected and last checkpoints: min(n, 64) training and 64 held-out windows, noised to t/T = 0.1, 0.25, 0.5 eight times each, back to t = 0.005; per window the mean squared per-site distance to the clean window; on laplace the exact sampler makes the same U-turns from the same noise (rows arm oracle). The sampler's posterior mean (E117's sampler_pm) is used for scores and samples.",
+ "gates": {
+  "G1": "Model A is E117's: its curve rows (test_dsm) equal E117's frozen rows within 1e-6 relative in at least 90% of the (dataset, n, seed, arm) cells.",
+  "G2": "Machinery: on laplace, the exact sampler's U-turn distance on the training windows over that on the held-out windows lies in [0.8, 1.25] for every (n, seed, t) (the training windows are draws of the same chain)."
+ },
+ "predeclared_predictions": {
+  "P1": "Laplace n = 32, last checkpoint: the seed-median sample-level cosine similarity of A and B is higher for the kernel than for the global MLP and higher than for the transformer.",
+  "P2": "Kernel, laplace: the seed-median sample-level cosine similarity of A and B is at least 0.9 at every n and every checkpoint from the selected one on.",
+  "P3": "Laplace, global MLP and transformer, last checkpoint: the seed-median sample-level cosine similarity of A and B is higher at n = 2048 than at n = 32.",
+  "P4": "U-turns, laplace n = 32, last checkpoint, t/T = 0.25: the global MLP's seed-median ratio (training-window distance / held-out distance) is below 0.8, the kernel's is in [0.8, 1.25]."
+ },
+ "descriptive": {
+  "D1": "Sample-level and score-level cosine similarity of A and B against training steps per arm and n (their Fig. 1a and 2), with the shuffled baseline and, on laplace, each model against the exact sampler.",
+  "D2": "U-turn distances, training and held-out windows, per arm, checkpoint and t; on laplace the ratio to the exact sampler per window (their B.4), averaged over windows."
+ },
+ "predeclared_analysis": "tools/core/read_e122.py, written before any output exists: G1, G2, then P1-P4 as worded; a missing cell counts against a prediction.",
+ "seeds": "0-3 (four disjoint pairs per cell; they average 105 pairs of 15 models)",
+ "budget_rule": "E117's ladders; nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU: e122-laplace-k (16 kernel tasks, about 5 h each), e122-laplace-nets (48 tasks), e122-hairpin-k (8 kernel tasks, about 19 h each), e122-hairpin-nets (24 tasks).",
+ "status": "FROZEN hpc_E122_hairpin_nets 2026-12-16T02:06:41Z; REGISTERED 2026-12-16",
+ "registered": "2026-12-16",
+ "frozen_outputs": {
+  "outputs/hpc_E122_hairpin_nets/hairpin.csv": "1ef2ad14b719e3ec26a01617cb32f55c098e2db32530fd127baf7d1e3e153572",
+  "outputs/hpc_E122_hairpin_nets/params_hairpin.json": "14542b39d4156ec44e1699a2b9e918534ba492a00e8e3dffab2397dcdc575d86"
+ },
+ "frozen_at": {
+  "hpc_E122_hairpin_nets": "2026-12-16T02:06:41Z"
+ },
+ "frozen_commit": {
+  "hpc_E122_hairpin_nets": "83f229cbb4c958fe456687944095cb64a2e33b53"
+ },
+ "frozen_run_commits": {
+  "hpc_E122_hairpin_nets": [
+   "b208f41"
+  ]
+ }
 }
