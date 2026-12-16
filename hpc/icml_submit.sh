@@ -495,10 +495,22 @@ cmd_for() {
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, four forces per job.
     e128-check)   echo "e128_hairpin_forces.py --only check --set \"forces=(12.35, 12.55, 12.59, 12.77, 12.81, 13.02, 13.03, 13.2, 13.24, 13.25, 13.43, 13.44, 13.69, 13.94, 14.19, 14.41)\" --output-dir {OUT}/E128_check";;
-    e128-fa)      echo "e128_hairpin_forces.py --only cells --set group=fa --output-dir {OUT}/E128_fa";;
-    e128-fb)      echo "e128_hairpin_forces.py --only cells --set group=fb --output-dir {OUT}/E128_fb";;
-    e128-fc)      echo "e128_hairpin_forces.py --only cells --set group=fc --output-dir {OUT}/E128_fc";;
-    e128-fd)      echo "e128_hairpin_forces.py --only cells --set group=fd --output-dir {OUT}/E128_fd";;
+    e128-fa)      echo "e128_hairpin_forces.py --only cells --set \"group='fa'\" --output-dir {OUT}/E128_fa";;
+    e128-fb)      echo "e128_hairpin_forces.py --only cells --set \"group='fb'\" --output-dir {OUT}/E128_fb";;
+    e128-fc)      echo "e128_hairpin_forces.py --only cells --set \"group='fc'\" --output-dir {OUT}/E128_fc";;
+    e128-fd)      echo "e128_hairpin_forces.py --only cells --set \"group='fd'\" --output-dir {OUT}/E128_fd";;
+    # E125 (16 Dec 2026; registry E125.json): Marc's experiment, one job per dataset and n (real01: compute partition).
+    e125-check)      echo "e125_marc_hairpin.py --only check --output-dir {OUT}/E125_check";;
+    e125-real-256)   echo "e125_marc_hairpin.py --only cells --set \"dataset='real'\" --set \"sizes=(256,)\" --output-dir {OUT}/E125_real_256";;
+    e125-real-934)   echo "e125_marc_hairpin.py --only cells --set \"dataset='real'\" --set \"sizes=(934,)\" --output-dir {OUT}/E125_real_934";;
+    e125-twin-256)   echo "e125_marc_hairpin.py --only cells --set \"dataset='twin'\" --set \"sizes=(256,)\" --output-dir {OUT}/E125_twin_256";;
+    e125-twin-934)   echo "e125_marc_hairpin.py --only cells --set \"dataset='twin'\" --set \"sizes=(934,)\" --output-dir {OUT}/E125_twin_934";;
+    e125-real01-256) echo "e125_marc_hairpin.py --only cells --set \"dataset='real01'\" --set \"sizes=(256,)\" --output-dir {OUT}/E125_real01_256";;
+    e125-real01-934) echo "e125_marc_hairpin.py --only cells --set \"dataset='real01'\" --set \"sizes=(934,)\" --output-dir {OUT}/E125_real01_934";;
+    e125-knob000)    echo "e125_marc_hairpin.py --only cells --set \"dataset='knob000'\" --set \"sizes=(934,)\" --output-dir {OUT}/E125_knob000";;
+    e125-knob015)    echo "e125_marc_hairpin.py --only cells --set \"dataset='knob015'\" --set \"sizes=(934,)\" --output-dir {OUT}/E125_knob015";;
+    e125-knob030)    echo "e125_marc_hairpin.py --only cells --set \"dataset='knob030'\" --set \"sizes=(934,)\" --output-dir {OUT}/E125_knob030";;
+    e125-knob060)    echo "e125_marc_hairpin.py --only cells --set \"dataset='knob060'\" --set \"sizes=(934,)\" --output-dir {OUT}/E125_knob060";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;
