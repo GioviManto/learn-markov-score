@@ -1,0 +1,20 @@
+{
+  "id": "E124",
+  "script": "experiments/e124_end_prior.py",
+  "hypothesis": "E120 found that the laplace kernel after 3,200 EM iterations (4x the source budget) generates every window at the grid edge for seed 2 at n = 32 and n = 128 (and 3.5% of windows for seed 3, n = 32), while every selected checkpoint is clean. On laplace, EM and the DSM score start the chain from N(0, 1) at the first site (grid_bp_batch's default), but E117's sampler starts it from the kernel's own stationary law. If the long-trained kernel has a nearly absorbing region at the grid edge, where no data constrain it, its stationary law sits there and the sampler starts every chain inside it; started from the law it was trained with, the same kernel should generate like new data.",
+  "design": "E117's laplace kernel cells unchanged (imported: data, EM fit, selection), n = 32 and 128, seeds 0-3. At the selected and the last checkpoint, 256 windows generated with E117's sampler and E117's rng tags but three laws at the first site: stationary (E117's, so these rows must equal E117/E120's), normal (N(0, 1), the law EM and the score use), empirical (a Gaussian KDE, bandwidth 0.2, of the training windows' values on the grid). Per generation: E117's mem metrics (nn_kl, f_mem, med_ratio), the fraction of windows with max |x| > 6, and the stationary law's mass on |x| > 6.",
+  "gates": {
+    "G1": "The stationary rows reproduce E117's frozen mem rows (nn_kl, f_mem, med_ratio within 1e-6) in at least 15 of the 16 (n, seed, checkpoint) cells."
+  },
+  "predeclared_predictions": {
+    "P1": "The stationary law's mass on |x| > 6 exceeds 0.5 for seed 2 at the last checkpoint at n = 32 and at n = 128, and is below 0.01 at every selected checkpoint.",
+    "P2": "Started from N(0, 1), no window has max |x| > 6 in any cell, and the seed-median nn_kl at the last checkpoint is at most 0.3 at n = 32 and at n = 128.",
+    "P3": "Started from the empirical law, the same as P2."
+  },
+  "predeclared_analysis": "tools/core/read_e124.py, written before any output exists: G1, then P1-P3 as worded.",
+  "seeds": "0-3",
+  "budget_rule": "E117's EM ladder; nothing extended.",
+  "resources": "Bocconi HPC, CPU: one job, 8 cells of about 1 h.",
+  "status": "REGISTERED 2026-12-16",
+  "registered": "2026-12-16"
+}

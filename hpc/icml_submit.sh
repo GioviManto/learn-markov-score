@@ -482,6 +482,7 @@ cmd_for() {
     # E123 (16 Dec 2026; registry E123.json): smFRET of Hsp90, data in ~/msd-icml/data/zenodo-7273266-hsp90-smfret.
     e123-kern)   echo "e123_smfret.py --only check,kernels --output-dir {OUT}/E123_kern";;
     e123-nets)   echo "e123_smfret.py --only check,ref,nets --output-dir {OUT}/E123_nets";;
+    e124)        echo "e124_end_prior.py --only laplace --output-dir {OUT}/E124";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;

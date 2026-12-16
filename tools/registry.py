@@ -242,6 +242,10 @@ _E123_DIRS = {"hpc_E123_kern": "kernels.csv", "hpc_E123_nets": "nets.csv"}
 OUTPUT_DIRS["E123"] = "hpc_E123_kern"
 MAIN_CSV.update(_E123_DIRS)
 SCRIPTS.update({d: "e123_smfret.py" for d in _E123_DIRS})
+# E124 (16 Dec 2026): first-site law when sampling from long-trained laplace kernels (E120's edge collapse).
+OUTPUT_DIRS["E124"] = "hpc_E124"
+MAIN_CSV["hpc_E124"] = "laplace.csv"
+SCRIPTS["hpc_E124"] = "e124_end_prior.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
