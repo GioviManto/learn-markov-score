@@ -1,0 +1,2 @@
+gate,sha256,sha_ok,n_traces,n_molecules,n_frames,counts_ok,sigma2,sigma_ok,mean_E,sd_E,split,pool,n_val,n_test,ok
+G1,1611ea25eef56a71b6bc01613f7cf137aa188ae6c112e5cbe429505a715c1122,1,58,53,9918,1,0.37144846147465926,1,0.7333267289450275,0.30911139225421586,train:32;val:8;test:13,653,35,75,1

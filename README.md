@@ -22,6 +22,7 @@ make install                         # .venv with the library and the test tools
 make test-fast                       # ~1 min
 make check                           # every frozen output still matches its registered SHA-256
 python tools/fetch_data.py           # the public real-data sets that are not in git (~50 MB) -> ../data-external
+                                     # (E123's smFRET zip, Zenodo 7273266: set MSD_SMFRET_DIR)
 make paper-figures                   # every figure of the paper -> reports/paper-figures/twocol/
 ```
 
@@ -48,6 +49,17 @@ cluster ([hpc/README.md](hpc/README.md)); every experiment is registered in `exp
 
 [src/markov_score/README.md](src/markov_score/README.md) says what "exact" means here and what is only a quadrature.
 [examples/minimal](examples/minimal) is a ten-minute self-contained demonstration.
+
+## Generation and memorization
+
+| file | what it does |
+|---|---|
+| [e109_generation_paper.py](experiments/e109_generation_paper.py) | the diffusion sampler shared by every model; for the kernel, the posterior mean by grid BP (`grid_pm`, `measured_pm`) |
+| [e112_conditional_generation.py](experiments/e112_conditional_generation.py) | gap filling and forecasting: the condition enters BP exactly |
+| [e117_memorization_dynamics.py](experiments/e117_memorization_dynamics.py) | training far past the selected checkpoint; copies, distance ratio and the nearest-neighbour divergence |
+| [e120_nn_distributions.py](experiments/e120_nn_distributions.py) | App. B.4 of Garnier-Brun et al. (2026): generation at every checkpoint, every nearest-training distance kept (E121 reuses it across n) |
+| [e122_sample_split.py](experiments/e122_sample_split.py) | two models trained on disjoint data (Kadkhodaie et al., 2024), and noise-and-denoise U-turns |
+| [e124_end_prior.py](experiments/e124_end_prior.py) | the law of the first site in the sampler: the kernel's stationary law can sit at the grid edge; N(0, 1), the training law, does not |
 
 ## Layout
 
