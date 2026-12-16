@@ -1,26 +1,41 @@
 {
-  "id": "E120",
-  "script": "experiments/e120_nn_distributions.py",
-  "hypothesis": "Jerome (email of 15 Dec 2026) asked that the memorization figure (Fig. 19) show, instead of the median, the distribution over generated samples of the distance to the nearest training point, as in Garnier-Brun et al. (2026, arXiv 2603.03469, Fig. 1c and App. B.4): the generated windows' nearest-training distances against the same distances for new data, and the KL divergence between the two (the nearest-neighbour divergence). E117 computed that divergence (nn_kl) but kept only summaries. E120 re-runs E117's own task on the figure's cells and keeps the per-window distances.",
-  "design": "E117's _task imported, not copied, on laplace n = 32 and hairpin n = 16, seeds 0-3, arms transformer, window, mlp, kernel (32 cells; E117's settings otherwise, including 256 generated windows per checkpoint, E64's sampler with 400 steps from t = 3 to 0.005). E117's mem_metrics is wrapped so that, for each of the selected and the last checkpoint, arrays/<cell>.npz keeps d1 and d2 (distances from each generated window to its nearest and second-nearest training window), h1 (each held-out window to its nearest training window), the generated windows G, the index i1 of their nearest training window and that window N1. The rows written are E117's.",
-  "gates": {
-    "G1": "Reproduction: for every (dataset, seed, arm, which) mem row, f_mem, med_ratio and nn_kl equal E117's frozen row (outputs/hpc_E117_{laplace,hairpin}) within 1e-6 absolute, in at least 30 of the 32 cells; the curve rows' test_dsm within 1e-6 relative. A cell that fails is reported and excluded from the figure.",
-    "G2": "Consistency: in every npz, median(d1) / median(h1), mean(d1 < d2 / 3) and the KL of the log-distance histograms recomputed from the arrays with E117's rule equal the row's med_ratio, f_mem and nn_kl within 1e-9.",
-    "G3": "The every-checkpoint part reproduces the two-checkpoint part: its selected and last mem rows equal part <dataset>'s (and so E117's) within 1e-6 absolute in f_mem, med_ratio and nn_kl, in at least 30 of the 32 cells."
-  },
-  "predeclared_predictions": {},
-  "predictions_note": "None. E117's summaries of these same samples (f_mem, med_ratio, nn_kl) were read on 13 Dec, so no prediction about these distributions would be blind. E120 is descriptive; its only claims are G1 and G2.",
-  "descriptive": {
-    "D1": "Per arm and checkpoint, the density of log10 of the nearest-training distance over generated windows (pooled over the 4 seeds), beside the same density for held-out windows, on both datasets.",
-    "D2": "The nearest-neighbour divergence (E117's nn_kl) per seed at both checkpoints.",
-    "D3": "For the arms that copy after long training, generated windows drawn over their nearest training window.",
-    "D4": "The nearest-neighbour divergence against training steps (EM iterations) per arm, medians over seeds, beside the test DSM loss, with the perfect generator's floor on laplace."
-  },
-  "predeclared_analysis": "tools/core/read_e120.py: G1 against the frozen E117 rows, G2 from the arrays, G3 dyn vs two-checkpoint rows.",
-  "seeds": "0-3 on both datasets (E117's)",
-  "budget_rule": "E117's: 128,000 steps for the networks, 4 x the sources' EM ladders for the kernels.",
-  "resources": "Bocconi HPC, CPU, stata (cnode08, the node of E117's hairpin run): e120-laplace (16 tasks) and e120-hairpin (16 tasks), 16 CPUs each; the hairpin kernel cells take about 4 h.",
-  "status": "REGISTERED 2026-12-15",
-  "registered": "2026-12-15",
-  "amendment_2026-12-15_dynamics": "Added before any E120 output was read, at the user's request to follow Garnier-Brun et al.'s App. B.4 exactly: B.4 generates at EVERY training checkpoint and plots the KL between the generated and the held-out nearest-neighbour distributions as a curve over training (their Fig. 4a, Figs. 9-10), whereas E117 generated only at the selected and the last checkpoint. Part <dataset>_dyn generates 256 windows at every checkpoint of E117's ladders (networks 9-10, laplace kernel 10, hairpin kernel 19 checkpoints) with E117's sampler; the selected and last checkpoints keep E117's generation tags. On laplace it also scores a perfect generator (256 fresh windows of the true chain against the same held-out windows, 4 draws per seed): the divergence's floor at this sample size. Departures from B.4, stated: Euclidean distance on real values instead of the overlap of discrete symbols (a monotone change of variable, which leaves a KL on quantile bins unchanged); N_eval 256 per seed and 4 seeds instead of 50,000 and 15 models; on the hairpin the reference is the 117 test windows (a later block of the recording), not fresh draws. Outputs: E120_dyn_{laplace,hairpin}, {dataset}_dyn.csv and arrays_dyn/."
+ "id": "E120",
+ "script": "experiments/e120_nn_distributions.py",
+ "hypothesis": "Jerome (email of 15 Dec 2026) asked that the memorization figure (Fig. 19) show, instead of the median, the distribution over generated samples of the distance to the nearest training point, as in Garnier-Brun et al. (2026, arXiv 2603.03469, Fig. 1c and App. B.4): the generated windows' nearest-training distances against the same distances for new data, and the KL divergence between the two (the nearest-neighbour divergence). E117 computed that divergence (nn_kl) but kept only summaries. E120 re-runs E117's own task on the figure's cells and keeps the per-window distances.",
+ "design": "E117's _task imported, not copied, on laplace n = 32 and hairpin n = 16, seeds 0-3, arms transformer, window, mlp, kernel (32 cells; E117's settings otherwise, including 256 generated windows per checkpoint, E64's sampler with 400 steps from t = 3 to 0.005). E117's mem_metrics is wrapped so that, for each of the selected and the last checkpoint, arrays/<cell>.npz keeps d1 and d2 (distances from each generated window to its nearest and second-nearest training window), h1 (each held-out window to its nearest training window), the generated windows G, the index i1 of their nearest training window and that window N1. The rows written are E117's.",
+ "gates": {
+  "G1": "Reproduction: for every (dataset, seed, arm, which) mem row, f_mem, med_ratio and nn_kl equal E117's frozen row (outputs/hpc_E117_{laplace,hairpin}) within 1e-6 absolute, in at least 30 of the 32 cells; the curve rows' test_dsm within 1e-6 relative. A cell that fails is reported and excluded from the figure.",
+  "G2": "Consistency: in every npz, median(d1) / median(h1), mean(d1 < d2 / 3) and the KL of the log-distance histograms recomputed from the arrays with E117's rule equal the row's med_ratio, f_mem and nn_kl within 1e-9.",
+  "G3": "The every-checkpoint part reproduces the two-checkpoint part: its selected and last mem rows equal part <dataset>'s (and so E117's) within 1e-6 absolute in f_mem, med_ratio and nn_kl, in at least 30 of the 32 cells."
+ },
+ "predeclared_predictions": {},
+ "predictions_note": "None. E117's summaries of these same samples (f_mem, med_ratio, nn_kl) were read on 13 Dec, so no prediction about these distributions would be blind. E120 is descriptive; its only claims are G1 and G2.",
+ "descriptive": {
+  "D1": "Per arm and checkpoint, the density of log10 of the nearest-training distance over generated windows (pooled over the 4 seeds), beside the same density for held-out windows, on both datasets.",
+  "D2": "The nearest-neighbour divergence (E117's nn_kl) per seed at both checkpoints.",
+  "D3": "For the arms that copy after long training, generated windows drawn over their nearest training window.",
+  "D4": "The nearest-neighbour divergence against training steps (EM iterations) per arm, medians over seeds, beside the test DSM loss, with the perfect generator's floor on laplace."
+ },
+ "predeclared_analysis": "tools/core/read_e120.py: G1 against the frozen E117 rows, G2 from the arrays, G3 dyn vs two-checkpoint rows.",
+ "seeds": "0-3 on both datasets (E117's)",
+ "budget_rule": "E117's: 128,000 steps for the networks, 4 x the sources' EM ladders for the kernels.",
+ "resources": "Bocconi HPC, CPU, stata (cnode08, the node of E117's hairpin run): e120-laplace (16 tasks) and e120-hairpin (16 tasks), 16 CPUs each; the hairpin kernel cells take about 4 h.",
+ "status": "FROZEN hpc_E120_laplace 2026-12-16T00:04:53Z; REGISTERED 2026-12-15",
+ "registered": "2026-12-15",
+ "amendment_2026-12-15_dynamics": "Added before any E120 output was read, at the user's request to follow Garnier-Brun et al.'s App. B.4 exactly: B.4 generates at EVERY training checkpoint and plots the KL between the generated and the held-out nearest-neighbour distributions as a curve over training (their Fig. 4a, Figs. 9-10), whereas E117 generated only at the selected and the last checkpoint. Part <dataset>_dyn generates 256 windows at every checkpoint of E117's ladders (networks 9-10, laplace kernel 10, hairpin kernel 19 checkpoints) with E117's sampler; the selected and last checkpoints keep E117's generation tags. On laplace it also scores a perfect generator (256 fresh windows of the true chain against the same held-out windows, 4 draws per seed): the divergence's floor at this sample size. Departures from B.4, stated: Euclidean distance on real values instead of the overlap of discrete symbols (a monotone change of variable, which leaves a KL on quantile bins unchanged); N_eval 256 per seed and 4 seeds instead of 50,000 and 15 models; on the hairpin the reference is the 117 test windows (a later block of the recording), not fresh draws. Outputs: E120_dyn_{laplace,hairpin}, {dataset}_dyn.csv and arrays_dyn/.",
+ "frozen_outputs": {
+  "outputs/hpc_E120_laplace/laplace.csv": "be66498ddb67179de6435ed1668c01ad0e7446e6e2f70debe466780b56bcab6f",
+  "outputs/hpc_E120_laplace/params_laplace.json": "5d213d8243a837f106a656d216d42c5c07d759b7368139061dab491bb285f119"
+ },
+ "frozen_at": {
+  "hpc_E120_laplace": "2026-12-16T00:04:53Z"
+ },
+ "frozen_commit": {
+  "hpc_E120_laplace": "df049d00e0e97c658b035575f31fd4a55f11e2d1"
+ },
+ "frozen_run_commits": {
+  "hpc_E120_laplace": [
+   "c397f42"
+  ]
+ }
 }

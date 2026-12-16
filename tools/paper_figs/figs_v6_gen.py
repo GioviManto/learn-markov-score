@@ -468,8 +468,7 @@ def fig_nn_distributions(ctx) -> None:
             ax.yaxis.set_minor_locator(AutoMinorLocator(2))
             if i == 0:
                 ax.set_ylabel("density")
-            if ds == "hairpin":
-                ax.set_xlabel("distance to nearest training window", labelpad=1)
+    fig.text(0.535, 0.015, "nearest-training distance", ha="center", va="bottom")
     hd2 = [Patch(color=GREY, lw=0, label="new data"),
            Line2D([], [], color="0.25", lw=1.1, ls=(0, (1, 1.2)), label="generated, selected checkpoint"),
            Line2D([], [], color="0.25", lw=1.2, label="generated, after long training")]
