@@ -1,0 +1,27 @@
+{
+  "id": "E127",
+  "script": "experiments/e127_fgn_near_half.py",
+  "hypothesis": "Figure 5 (fig:nonmarkov-fgn) has fractional Gaussian noise at H = 0.3, 0.5, 0.6, 0.7, 0.8, 0.9 only. Jerome (call of 16 Dec 2026, 36:35-37:10) asked for H = 0.45 and 0.55, to see where around H = 1/2 the kernels keep their advantage and whether the second-order (pair) kernel flattens the minimum at 1/2. Closed forms on E83's process (computed before registration, Gaussian denoisers of the best chains, DSM excess averaged over the twelve levels): the first-order floor is 2.06e-4 at H = 0.45 and 1.99e-4 at 0.55, 8.4e-4 at 0.4, 7.8e-4 at 0.6, 1.9e-3 at 0.35 and 1.7e-3 at 0.65; the second-order floor is about half of each. Figure 5's networks at n = 2048 sit at 3.7e-4 to 9e-4 (transformer) and 6.5e-4 to 1.2e-3 (window CNN) between H = 0.3 and 0.7. So the kernels should win in a band around 1/2 and lose from H = 0.35 and 0.65 outward.",
+  "design": "E83's process, protocol, data tags and arms, imported (experiments/e83_fgn.py), with E108's transformer arm (E03's screened winner), at H in (0.35, 0.4, 0.45, 0.55, 0.65), d = 32, n = 2048 (Figure 5's n), seeds 0-7, E83's 1024 validation and 2048 test chains per (H, seed). Arms: first (C = 8 mixture by EM through first-order grid BP, 401 points, E33's ladder to 1200), pair (two-lag mixture by EM through pair-state BP, 101 points, ladder to 300), window and mlp (E03's screened winners, DSM on the clean chains), transformer (E108's), floor1 and floor2 (Gaussian denoisers of the best first- and second-order chains). Part check: H = 0.6, seed 0, n = 2048, arms first, window, mlp, transformer, the cells E83 and E108 already ran, for gate G1. One job per H and one for the check, each with its own output folder. DSM excess per row by E89's formula (as read_e108.py does for E108), written by the reader to outputs/E127_dsm/dsm.csv in E89's columns, so Figure 5 can draw E83, E108 and E127 together.",
+  "gates": {
+    "G1": "Same pipeline: the check cells at H = 0.6, seed 0 have E83's val_bundle and test_bundle hashes, and their pooled risk equals E83's frozen rows (first, window, mlp) and E108's (transformer) within 1e-6 relative.",
+    "G2": "Same scoring: the reader's DSM function applied to E83's stored window rows at n = 2048 reproduces E89's excess for those rows within 1e-12 relative (E108's G2).",
+    "G3": "floor1 and floor2 at every new H match the closed-form pooled errors (e83_fgn.closed_form_floor) within 2% (E83's G1), and every (H, seed, arm) cell has a row; a FAILED cell counts against every prediction it enters."
+  },
+  "predeclared_predictions": {
+    "P1": "Near H = 1/2 the first-order kernel still wins: at H = 0.45 and at H = 0.55 it is below the window CNN, the transformer and the global MLP in at least 7 of 8 seeds (DSM excess).",
+    "P2": "The first-order kernel sits on its floor: its seed-median DSM excess is within [0.95, 1.35] times the first-order floor at H = 0.35, 0.4 and 0.65, and within [0.95, 1.6] at H = 0.45 and 0.55 (where the floor is small and the estimation error weighs more).",
+    "P3": "The pair kernel improves on the first-order kernel: below it in at least 7 of 8 seeds at H = 0.35, 0.4 and 0.65, and in at least 6 of 8 at H = 0.45 and 0.55.",
+    "P4": "Where the kernels lose: the pair kernel has the lowest seed-median DSM excess of the five models (first, pair, window, mlp, transformer) at H = 0.4, 0.45 and 0.55; at H = 0.35 and at H = 0.65 a network (window CNN or transformer) has a lower seed median than the pair kernel."
+  },
+  "descriptive": {
+    "D1": "Seed medians and 10-90% quantiles over seeds of every arm's DSM excess at all eleven H (E83 and E108 at the old six, E127 at the new five).",
+    "D2": "The ratio of each kernel's excess to its floor at every H."
+  },
+  "predeclared_analysis": "tools/core/read_e127.py, written before any output exists: G1-G3, then P1-P4 as worded, D1-D2; writes outputs/E127_dsm/dsm.csv.",
+  "seeds": "0-7",
+  "budget_rule": "E83's ladders and E03's recipe as stated; nothing is extended after the read.",
+  "resources": "Bocconi HPC, CPU only: five jobs of 16 CPUs (one per H, 56 cells each; the pair cells take about 4.8 h each, the first-order ones 1.1 h) and one check job of 4 CPUs; about 250 CPU-hours.",
+  "status": "REGISTERED 2026-12-16 (before any E127 code)",
+  "registered": "2026-12-16"
+}
