@@ -49,5 +49,6 @@
   "deferred": "E99's synthetic rungs R2, R4, R5 (the registration's synthetic part, P4) are not run in this round; they stay registered and are run later or withdrawn by a dated note.",
   "predeclared_analysis": "tools/core/read_e100.py, written before any E100 output is fetched: G1-G5 (exit status 1 if any fails), P1-P3 and P5 at the sizes run (P2, P3, P5 against E96's and E97's frozen rows), P6-P9, D1-D3.",
   "resources": "Bocconi HPC, CPU only: three jobs, one per family (fgn, hairpin, calcium; the cluster allows 30 queued jobs per user), 16 CPUs each on defq; about 0.5 h per hybrid training; about 200 CPU-hours. (Job grouping corrected the same evening, before any code.)"
- }
+ },
+ "job_note_2026-12-16": "Job grouping, before any E100 job: one job for all three families (Giovanni, 16 Dec: 'Dont split jobs'), output folder hpc_E100. No change to the protocol."
 }

@@ -498,6 +498,10 @@ cmd_for() {
     e128)         echo "e128_hairpin_forces.py --only cells --set \"forces=(12.35, 12.55, 12.59, 12.77, 12.81, 13.02, 13.03, 13.2, 13.24, 13.25, 13.43, 13.44, 13.69, 13.94, 14.19, 14.41)\" --output-dir {OUT}/E128";;
     # E125 (16 Dec 2026; registry E125.json): Marc's experiment, every dataset in one job (Giovanni: do not split jobs).
     e125)         echo "e125_marc_hairpin.py --output-dir {OUT}/E125";;
+    # E129 (16 Dec 2026; registry E129.json): Marc's comparison on fGn near 1/2 and calcium, one job.
+    e129)         echo "e129_marc_benchmarks.py --output-dir {OUT}/E129";;
+    # E100 (amended 16 Dec 2026; registry E100.json): kernel plus residual on fGn, hairpin and calcium, one job.
+    e100)         echo "e100_calcium_residual.py --output-dir {OUT}/E100";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;

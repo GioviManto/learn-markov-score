@@ -267,14 +267,14 @@ _E128_DIRS = {"hpc_E128_check": "check.csv", "hpc_E128": "e128.csv"}
 OUTPUT_DIRS["E128"] = "hpc_E128"
 MAIN_CSV.update(_E128_DIRS)
 SCRIPTS.update({d: "e128_hairpin_forces.py" for d in _E128_DIRS})
-# E100 (amended 16 Dec 2026): kernel plus residual network, one directory per job.
-_E100_DIRS = {f"hpc_E100_{k}": "e100.csv" for k in ("fgn", "hairpin", "calcium")}
-OUTPUT_DIRS["E100"] = "hpc_E100_hairpin"
+# E100 (amended 16 Dec 2026): kernel plus residual network, one job and one directory.
+_E100_DIRS = {"hpc_E100": "e100.csv"}
+OUTPUT_DIRS["E100"] = "hpc_E100"
 MAIN_CSV.update(_E100_DIRS)
 SCRIPTS.update({d: "e100_calcium_residual.py" for d in _E100_DIRS})
-# E129 (16 Dec 2026): Marc's comparison on Jerome's benchmarks (fGn near 1/2, calcium), one directory per job.
-_E129_DIRS = {f"hpc_E129_{k}": "e129.csv" for k in ("fgn_a", "fgn_b", "calcium")}
-OUTPUT_DIRS["E129"] = "hpc_E129_fgn_a"
+# E129 (16 Dec 2026): Marc's comparison on Jerome's benchmarks (fGn near 1/2, calcium), one job and one directory.
+_E129_DIRS = {"hpc_E129": "e129.csv"}
+OUTPUT_DIRS["E129"] = "hpc_E129"
 MAIN_CSV.update(_E129_DIRS)
 SCRIPTS.update({d: "e129_marc_benchmarks.py" for d in _E129_DIRS})
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"

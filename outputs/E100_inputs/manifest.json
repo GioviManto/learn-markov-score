@@ -1,0 +1,14 @@
+{
+ "source:hpc_E83_h1/arms.csv": {
+  "sha256": "391605f77168786c0577fb420d99fda8a846473f9a8fe1330c1580bd79a52a4d"
+ },
+ "source:hpc_E83_h2/arms.csv": {
+  "sha256": "05f4aaeaf89150891a9d1c48c984ed9a2b593729d3043a2820f534cf3d83129e"
+ },
+ "source:hpc_E83_h3/arms.csv": {
+  "sha256": "958084dc219d1d9f0345ba11e824296e43d2a7d78719739c0f2a6e06eac678c5"
+ },
+ "e83_first.csv": {
+  "sha256": "eaf6f46d14e77f32c1a4cdde4822634a3e619ff07536d3fd8c81e1121607cb4d"
+ }
+}

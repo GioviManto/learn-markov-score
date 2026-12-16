@@ -29,5 +29,6 @@
   "resources": "Bocconi HPC, CPU only: two fGn jobs (H 0.4, 0.45, 0.5 and H 0.55, 0.6) and one calcium job, 16 CPUs each on defq; about 2 h per EM fit, minutes per clean fit, about 5 min per diffusion-sampler run; about 250 CPU-hours.",
   "provenance_note": "Registered on 16 Dec 2026 at Giovanni's request ('let's send many experiments here') after Jerome's email of the same day, before any E129 code and before any E125 output.",
   "status": "REGISTERED 2026-12-16 (before any E129 code)",
-  "registered": "2026-12-16"
+  "registered": "2026-12-16",
+  "job_note_2026-12-16": "Job grouping, before any E129 job: one job for both families (Giovanni, 16 Dec: 'Dont split jobs'), output folder hpc_E129. No change to the protocol."
 }
