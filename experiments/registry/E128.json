@@ -1,0 +1,29 @@
+{
+  "id": "E128",
+  "script": "experiments/e128_hairpin_forces.py",
+  "hypothesis": "Scarce real data that are close to first order, in a setting anyone can picture: one DNA hairpin (20R55/4T) held at constant force in an optical trap, recorded at 16 forces from 12.35 to 14.41 pN (pymbar's example file, the same one E98 used at 13.24 pN; 50,000 points per force at 0.1 ms, 12,500 at the paper's 0.4 ms). As the force rises the hairpin goes from mostly folded to mostly unfolded, and its folding and unfolding rates change exponentially with force (Woodside et al. 2006). A data-only screen of every force on 16 Dec 2026 (E98's loader, training blocks only) found correlations that decay geometrically from lag 1 (successive ratios 0.94-0.98 between 12.77 and 13.69 pN), the signature of a first-order chain seen through white noise; at the extreme forces the hairpin rarely switches and the noise is 58-74% of the variance. E98 found the 337-parameter kernel below every network at every n at 13.24 pN. Here the same comparison at every force, with an emphasis on very few training windows, plus the rates: does the kernel learned at each force reproduce the dwell times of held-out data, so that the force dependence of the rates can be read off the learned kernels?",
+  "design": "DATASETS: each of the 16 force columns of 20R55_4T.trajectories through E98's loader unchanged (e98.load with force = the column's force, step 4: 12,500 points, standardised on the training block, sigma = e88.noise_sd of the training block, clipped at 7.5, 60/10/30 splits in time, training windows of 32 sites every 8 sites: 934). ARMS, per (force, seed, n), all E98's code and settings: energy (the paper's neural kernel, 337 parameters, EM through grid BP at the instrument noise, E98's ladder to 2,400 iterations and validation selection); the networks mlp, window and transformer (E98's NET_HP and E88's net ladder, DSM on the measured windows, validation selection); lmmse (E98's reference). n in (32, 128, 934), seeds 0-7. METRIC: E98's test DSM loss (pooled over the twelve levels, E98's test windows and noise). RATES: each fitted kernel is run as a chain (the paper's 401-point grid, first site from the KDE, bandwidth 0.2, of the training values, as E124/E125) for 32 sequences of 2,048 sites, rng_for('e128-chain', force, seed, n), with white noise of the force's sigma added; two-threshold dwell times at the training block's 30/70 quantiles (a dwell runs from entering one state to entering the other; first partial dwell dropped), mean dwell, CV and switch rate per state, and C(r) for r = 1 ... 64; the same for the force's test block (3,750 points) with 2,000 bootstrap resamples of its dwells for a 90% band. Parts: check (E98's data check at every force) and cells (one job per group of four forces, each with its own output folder).",
+  "gates": {
+    "G1": "At every force the data are what was screened: the file's sha256 is E98's, 12,500 points at step 4, and a finite sigma.",
+    "G2": "Same code as E98: at 13.24 pN the cells E98 also ran (energy, mlp, window, transformer at n = 32 and 128, seeds 0-7) reproduce E98's frozen pooled test DSM, the kernel within 1e-9 relative and the networks within 1e-4 relative.",
+    "G3": "Every (force, arm, n, seed) cell has its rows; a FAILED cell counts against every prediction it enters."
+  },
+  "predeclared_predictions": {
+    "P1": "Scarce data: at n = 32 the kernel's test DSM is below each of the window CNN, the MLP and the transformer in at least 6 of 8 seeds (paired by seed), at at least 12 of the 16 forces.",
+    "P2": "Full training block: at n = 934 the kernel is below the transformer in at least 6 of 8 seeds at at least 8 of the 16 forces.",
+    "P3": "Rates: at n = 934 the kernel chain's seed-median mean dwell lies inside the test block's 90% bootstrap band in both states at at least 12 of the 16 forces.",
+    "P4": "Shape: at the eight forces where both states are populated (12.81, 13.02, 13.03, 13.20, 13.24, 13.25, 13.43, 13.44 pN) the kernel's seed-median test DSM at n = 934 is at least 5% below lmmse's; at the five noise-dominated forces (sigma^2 above 0.5: 12.35, 12.59, 13.94, 14.19, 14.41 pN) it is within 3% of lmmse's."
+  },
+  "descriptive": {
+    "D1": "Test DSM against force for every arm and n: seed medians and 10-90% bands.",
+    "D2": "Folding and unfolding rates (inverse mean dwells) against force, test block (bootstrap band) and kernel chains (seed band), on log axes.",
+    "D3": "Selected checkpoints, at-cap counts and the learned kernels' stationary laws against each force's histogram."
+  },
+  "predeclared_analysis": "tools/core/read_e128.py, written before any E128 output is fetched: G1-G3 (exit status 1 if any fails), P1-P4 as worded, D1-D3. Bootstrap with numpy's default_rng(0).",
+  "seeds": "0-7",
+  "budget_rule": "E98's ladders and selections; nothing is extended after the read.",
+  "resources": "Bocconi HPC, CPU only: four jobs of four forces each (16 CPUs, defq) and a check job; about 30 CPU-hours per force (kernel fits about 0.8 h at n = 32, 0.9 h at 128, 1.6 h at 934; networks 1-10 min each); about 500 CPU-hours in all.",
+  "provenance_note": "Proposed and registered on 16 Dec 2026 at Giovanni's request ('submit other jobs on scarce data applications ... look for clean experiments easy to understand'), after a data-only screen of the 16 forces' training blocks (autocorrelation ratios, sigma, two-threshold dwell counts), which is quoted in the hypothesis. No model was fitted to any force other than 13.24 pN before this registration.",
+  "status": "REGISTERED 2026-12-16 (before any E128 code)",
+  "registered": "2026-12-16"
+}

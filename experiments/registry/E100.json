@@ -24,7 +24,30 @@
  "seeds": "real 0-3 (E96's splits); synthetic 0-7",
  "budget_rule": "E88's net ladder (to 32,000 steps); nothing extended after the read.",
  "registered": "2026-11-27",
- "status": "REGISTERED 2026-11-27 (before any code)",
+ "status": "AMENDED 2026-12-16 (hairpin, fGn and calcium families, generation; before any code); REGISTERED 2026-11-27 (before any code)",
  "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
- "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts."
+ "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts.",
+ "amendment_2026-12-16": {
+  "why": "Request H of the 16 Dec 2026 call (Marc 42:21; Jerome 44:33-45:21): add a small network to the kernel's BP score and see whether it captures what a first-order kernel cannot. The call notes (section 3) show that with the score of a first-order kernel, diffusion samples that kernel's own chain, so only a score with non-Markov freedom can answer Marc's question with yes. Giovanni approved running it now, in parallel with E125, on 16 Dec 2026. Written before any E100 code.",
+  "families_added": {
+   "fgn": "E83's fractional Gaussian noise at H in (0.6, 0.7, 0.8), n in (512, 2048), seeds 0-7, E83's training streams and test/validation bundles with the exact Gaussian reference. Base kernel: E83's frozen first-order kernel of the same cell (arm 'first', the thesis mixture fitted by EM through diffusion, theta from E83's rows, its stationary law at the first site); no refit. Metric: E83's pooled relative risk against the exact posterior mean (Fig. 5's quantity).",
+   "hairpin": "E98's DNA hairpin at 13.24 pN, n in (16, 256), seeds 0-7, E98's training, validation and test windows and noise. Base kernel: E98's frozen energy kernel of the same cell (E109_inputs/kernels.csv, hash-checked); the score is BP on the hidden chain with emission variance alpha^2 sigma^2 + Delta (E88/E98's measured model). Metric: E98's test DSM.",
+   "calcium": "E96's real calcium, datasets 1-10, seeds 0-3, n in (16, 512) (the sizes whose frozen kernels E109_inputs holds), E96's windows and noise, per-neuron sigma. Base kernel: E96's frozen energy kernel of the same cell (E109_inputs). Metric: E96's test DSM."
+  },
+  "arms": "base (the frozen kernel's BP alone; equal to the hybrids' checkpoint 0), hybrid_window and hybrid_bigru (markov_score.hybrid, E81's correction networks and hyperparameters: zero last layer, BP's predicted noise as a second input channel, trained by DSM on the training windows with fresh noise at the twelve levels, E81's ladder to 32,000 steps, selection on the validation loss of the same family). For measured data (hairpin, calcium) BP's predicted noise is the measured model's, with each training window's own sigma. The networks of the paper (E83/E108 on fGn, E98 on the hairpin, E96 on calcium) are not rerun: the reader takes their frozen rows.",
+  "generation": "fgn: 1,024 windows of 32 sites from base and from each hybrid with E64's sampler (x ~ N(0, I) at t = 3, 400 geometric steps to t = 0.005, posterior-mean readout), the same noise for every arm (rng_for('e100-gen', 'fgn', H, seed, n)); correlation C(r), r = 1 ... 16, against fGn's exact autocorrelation. hairpin: 64 sequences of 512 sites (Figure 17's length) from base and each hybrid, the same noise (rng_for('e100-gen', 'hairpin', seed, n)), first site irrelevant (the sampler starts from noise); C(r) to r = 64 and two-threshold dwells (training-block quantiles 30/70) against the test block.",
+  "gates_added": {
+   "G4": "fgn: the base arm reproduces E83's frozen pooled risk of the same cell within 1e-6 relative (same kernel, same bundles); hairpin and calcium: the base arm reproduces the frozen kernel's test DSM (E109_inputs frozen_dsm) within 1e-6 relative.",
+   "G5": "Every hybrid's checkpoint 0 equals its base within 1e-6 relative on the test metric (G1 of the registration, now for every family)."
+  },
+  "predictions_added": {
+   "P6": "fGn, n = 2048: at H = 0.7 and 0.8 hybrid_bigru's pooled risk is below its base kernel's in at least 7 of 8 seeds and below the window CNN's (E83's frozen row) in at least 6 of 8.",
+   "P7": "fGn, generation, n = 2048: at H = 0.7 and 0.8 hybrid_bigru's |C(8) - C_exact(8)| is below its base kernel's in at least 7 of 8 seeds (the first-order chain has C(8) near 0 where fGn has 0.081 and 0.209).",
+   "P8": "Hairpin, n = 256: neither hybrid is below its base kernel's test DSM by more than 1% in more than 4 of 8 seeds (the data are first order at 0.4 ms, so there is little to correct), and the hybrids' generated mean dwells are within 10% of the base kernel's in both states (seed medians).",
+   "P9": "Calcium, n = 512: hybrid_bigru is below its base kernel in at least 9 of 10 datasets (seed means), as P1 of the registration but at the sizes run here."
+  },
+  "deferred": "E99's synthetic rungs R2, R4, R5 (the registration's synthetic part, P4) are not run in this round; they stay registered and are run later or withdrawn by a dated note.",
+  "predeclared_analysis": "tools/core/read_e100.py, written before any E100 output is fetched: G1-G5 (exit status 1 if any fails), P1-P3 and P5 at the sizes run (P2, P3, P5 against E96's and E97's frozen rows), P6-P9, D1-D3.",
+  "resources": "Bocconi HPC, CPU only: jobs by family (fgn one per H, hairpin one, calcium two), 16 CPUs each on defq; about 0.5 h per hybrid training; about 200 CPU-hours."
+ }
 }
