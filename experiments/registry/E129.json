@@ -1,0 +1,33 @@
+{
+  "id": "E129",
+  "script": "experiments/e129_marc_benchmarks.py",
+  "hypothesis": "Jerome's reply of 16 Dec 2026 to the E125 note: (1) given a kernel, the diffusion sampler adds noise at every step, so a sample from it may differ from the kernel's chain in practice, and the EM-learned kernel has a larger error than the maximum-likelihood one, so 'the curve for the diffusion generated with diffusion trained K vs Markov chain with max likelihood trained K should be close but not necessarily the same'; (2) 'the best test would instead be to take the fBM data at 0.40 < H < 0.60, or the calcium imaging, which are naturally non-Markov, as a benchmark rather than adding another model'. E125 asks Marc's question on the hairpin; E129 asks it on Jerome's two benchmarks with the same four arms. The theory of the call notes (section 3) predicts that the sampler adds nothing beyond discretisation (P against A small) and that the two fits differ slightly (EM through diffusion a little more lag-1 memory than ML for H > 1/2), so that neither sampler nor fit recovers the data's longer-range correlation.",
+  "design": "fGn: E83's fractional Gaussian noise, windows of 32 sites, H in (0.4, 0.45, 0.5, 0.55, 0.6) (H = 0.5 is white noise, the control), n = 2048, seeds 0-7, E83's training stream rng_for('e83-train', H, seed, n) and E83's validation and test bundles (exact Gaussian reference). The paper's neural kernel (energy, 2 x 16 SiLU units, 337 parameters, 401-point grid on [-8, 8], E98's learning rate, inner steps and ladder to 2,400, initialisation rng_for('e129-energy-init', H, seed)), fitted two ways from the same initialisation: direct = maximum likelihood on the clean windows (em.clean_statistics and repeated M-steps, E58's clean fit; the t -> 0 limit of EM); diffusion = EM on the windows each noised once at one of the paper's twelve levels (E83's groups(A, H, seed), the paper's protocol); both selected on E83's validation risk; BP with the N(0, 1) first-site law (fGn's exact marginal) for fitting, scoring and both samplers. calcium: E96's real calcium (Spikefinder), datasets 1-10, seeds 0-3, n = 512, E96's splits, windows, per-neuron sigma and validation and test windows; direct = E96's frozen energy kernel of the cell (EM at the instrument noise; E109_inputs/kernels.csv); diffusion = EM on E96's training windows each noised once at one of the twelve levels (split rng_for('e129-diff-split', k, seed), noise rng_for('e129-diff-noise', k, seed); emission variance alpha^2 sigma_i^2 + Delta per window), E96's initialisation (e88._kernel0) and ladder, selected on E96's validation DSM; first-site law the KDE (bandwidth 0.2) of the training values, for both samplers. SAMPLERS for every fitted kernel: diffusion (the paper's sampler, 400 geometric steps from t = 3 to 0.005, posterior-mean readout; measured model with a per-sequence sigma drawn from the training windows' sigmas on calcium) and chain (plus white noise of that sigma on calcium); 64 sequences of 512 sites per sampler, common random numbers rng_for('e129-gen', family, H or k, seed, sampler) for the two fits. ARMS: D = diffusion fit + diffusion sampler; A = direct fit + chain; P = direct + diffusion; X = diffusion fit + chain. MEASURES: C(r) for r = 0 ... 64 (fGn: against the exact autocorrelation; calcium: against all 512-site windows of the test neurons), variance, mean, skewness and the 1% and 99% quantiles; the test risk (fGn, E83's pooled risk) or test DSM (calcium, E96's) of each fitted kernel. Parts: cells, one job per group of H values or of calcium datasets, each with its own output folder.",
+  "gates": {
+    "G1": "fGn: the validation and test bundles are E83's (their hashes equal E83's frozen val_bundle and test_bundle of the same H and seed, for H = 0.6 where E83 ran); at the other H values they are built by E83's own bundle() and recorded.",
+    "G2": "calcium: the direct kernels are E96's frozen fits, and their test DSM recomputed here equals E109_inputs' frozen_dsm within 1e-6 relative in every cell.",
+    "G3": "Every (family, H or dataset, seed, fit) cell has its fit row and 64 sequences per sampler; a FAILED cell counts against every prediction it enters."
+  },
+  "predeclared_predictions": {
+    "P1": "Sampler (Jerome's point 1): with the same kernel, the diffusion sampler and the chain give nearly the same correlations: for the direct kernel, the mean over r = 1 ... 64 of |C_P(r) - C_A(r)| is below 0.01 in at least 7 of 8 seeds at every H, and below 0.02 in at least 9 of 10 calcium datasets (seed means).",
+    "P2": "Marc's question on fGn: D is not closer to the exact correlation than A, where 'closer' means a smaller mean |C(r) - C_exact(r)| over r = 2 ... 16 in at least 7 of 8 seeds (paired by seed), at any H; at H = 0.5 every arm's mean |C(r)| over r = 1 ... 16 is below 0.01 (seed median).",
+    "P3": "The fits differ as the call notes compute: at H = 0.55 and 0.6 the seed median of C_X(1) - C_A(1) (the diffusion fit's chain against the direct fit's chain, lag 1) is positive.",
+    "P4": "Marc's question on calcium: D is closer to the test windows than A (smaller mean |C(r) - C_test(r)| over r = 1 ... 64, seed means) in at most 6 of the 10 datasets.",
+    "P5": "Neither fit reaches the data's range: at H = 0.6 the seed medians of C_A(8) and C_D(8) are below 0.012, against fGn's exact C(8) = 0.023."
+  },
+  "registered_rule": {
+    "R1": "Read with E125's R1: Marc's effect counts as found on these benchmarks only if D is closer than A by P2's rule at H = 0.4, 0.45, 0.55 or 0.6, or on calcium in at least 8 of 10 datasets, and not at H = 0.5."
+  },
+  "descriptive": {
+    "D1": "C(r) of the four arms against the reference, per H and per calcium dataset, seed medians and 10-90% bands.",
+    "D2": "Test risk / DSM of the two fits; selected checkpoints and at-cap counts.",
+    "D3": "Variance, skewness and tail quantiles of the four arms against the reference."
+  },
+  "predeclared_analysis": "tools/core/read_e129.py, written before any E129 output is fetched: G1-G3 (exit status 1 if any fails), P1-P5, R1, D1-D3.",
+  "seeds": "fGn 0-7; calcium 0-3",
+  "budget_rule": "E98's ladder for fGn, E96's for calcium; nothing extended after the read.",
+  "resources": "Bocconi HPC, CPU only: two fGn jobs (H 0.4, 0.45, 0.5 and H 0.55, 0.6) and one calcium job, 16 CPUs each on defq; about 2 h per EM fit, minutes per clean fit, about 5 min per diffusion-sampler run; about 250 CPU-hours.",
+  "provenance_note": "Registered on 16 Dec 2026 at Giovanni's request ('let's send many experiments here') after Jerome's email of the same day, before any E129 code and before any E125 output.",
+  "status": "REGISTERED 2026-12-16 (before any E129 code)",
+  "registered": "2026-12-16"
+}
