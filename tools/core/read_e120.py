@@ -93,6 +93,43 @@ def g2(new: pd.DataFrame) -> tuple[bool, list[dict]]:
     return not bad, summ
 
 
+DYN = {"laplace": ["hpc_E120_dyn_laplace/laplace_dyn.csv"],
+       "hairpin": ["hpc_E120_dyn_hairpin_k/hairpin_dyn.csv", "hpc_E120_dyn_hairpin_nets/hairpin_dyn.csv"]}
+
+
+def dyn_rows() -> pd.DataFrame:
+    fs = [ROOT / "outputs" / f for v in DYN.values() for f in v if (ROOT / "outputs" / f).exists()]
+    return pd.concat([pd.read_csv(f, low_memory=False) for f in fs], ignore_index=True) if fs else pd.DataFrame()
+
+
+def g3(dyn: pd.DataFrame, new: pd.DataFrame) -> bool:
+    """The every-checkpoint part's selected and last rows equal the two-checkpoint part's (same rng tags)."""
+    a = dyn[(dyn.kind == "mem") & dyn.which.isin(["selected", "last"])]
+    j = a.merge(new[new.kind == "mem"], on=KEY + ["which"], suffixes=("", "_two"))
+    diff = max((j[c] - j[c + "_two"]).abs().max() for c in ("f_mem", "med_ratio", "nn_kl")) if len(j) else np.nan
+    ok = len(j) == 64 and diff <= 1e-9
+    print(f"G3 {'PASS' if ok else 'FAIL' if len(j) == 64 else 'INCOMPLETE'}: {len(j)}/64 rows compared, "
+          f"max diff {diff:.1e}")
+    return ok
+
+
+def d3(dyn: pd.DataFrame) -> None:
+    """B.4's curve: seed-median NN divergence per checkpoint and arm; the floor (perfect generator) on laplace."""
+    m = dyn[(dyn.kind == "mem") & (dyn.failed != 1)].drop_duplicates(KEY[:4] + ["step"])
+    for ds, g in m.groupby("dataset"):
+        print(f"\nD3 {ds}: seed-median nearest-neighbour divergence over training (test DSM beside it)")
+        t = g.pivot_table(index="step", columns="arm", values="nn_kl", aggfunc="median")
+        c = dyn[(dyn.kind == "curve") & (dyn.dataset == ds)].pivot_table(index="step", columns="arm",
+                                                                         values="test_dsm", aggfunc="median")
+        print(t.join(c, rsuffix="_dsm").round(3).to_string())
+        f = dyn[(dyn.kind == "floor") & (dyn.dataset == ds)]
+        if len(f):
+            print(f"   floor (perfect generator, {len(f)} draws): median {f.nn_kl.median():.3f}, "
+                  f"5-95% [{f.nn_kl.quantile(.05):.3f}, {f.nn_kl.quantile(.95):.3f}]")
+    out = m.groupby(["dataset", "arm", "step"]).nn_kl.median().reset_index()
+    out.to_csv(OUT / "dynamics.csv", index=False)
+
+
 def main() -> int:
     new = rows("hpc_E120")
     old = rows("hpc_E117")
@@ -108,7 +145,11 @@ def main() -> int:
                                                      nn_kl=("nn_kl", "median"), d1_site=("med_d1_site", "median"),
                                                      h1_site=("med_h1_site", "median"), seeds=("seed", "nunique"))
     print(g.round(3).to_string())
-    return 0 if (ok1 and ok2) else 1
+    dyn = dyn_rows()
+    ok3 = g3(dyn, new) if len(dyn) else False
+    if len(dyn):
+        d3(dyn)
+    return 0 if (ok1 and ok2 and ok3) else 1
 
 
 if __name__ == "__main__":

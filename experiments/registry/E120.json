@@ -27,21 +27,28 @@
   "outputs/hpc_E120_laplace/laplace.csv": "be66498ddb67179de6435ed1668c01ad0e7446e6e2f70debe466780b56bcab6f",
   "outputs/hpc_E120_laplace/params_laplace.json": "5d213d8243a837f106a656d216d42c5c07d759b7368139061dab491bb285f119",
   "outputs/hpc_E120_dyn_hairpin_nets/hairpin_dyn.csv": "627ed57701251c06290b542042f8d4b201bb58b5a31c030f0a5d14fd99ffc0db",
-  "outputs/hpc_E120_dyn_hairpin_nets/params_hairpin_dyn.json": "b42ff7b4bfafb60e71fd0aab059005954a73263f2734070145c0e0fae3855aa0"
+  "outputs/hpc_E120_dyn_hairpin_nets/params_hairpin_dyn.json": "b42ff7b4bfafb60e71fd0aab059005954a73263f2734070145c0e0fae3855aa0",
+  "outputs/hpc_E120_dyn_laplace/laplace_dyn.csv": "c0eb2b4ba6cef64199ac00d280cd14afb5b884fd96477a2b5a35fac2ec0b5b9c",
+  "outputs/hpc_E120_dyn_laplace/params_laplace_dyn.json": "69b0c60eb61ef7ce59e713e0668da56c61ef38dae08aa65a328fd857401191cf"
  },
  "frozen_at": {
   "hpc_E120_laplace": "2026-12-16T00:04:53Z",
-  "hpc_E120_dyn_hairpin_nets": "2026-12-16T00:07:06Z"
+  "hpc_E120_dyn_hairpin_nets": "2026-12-16T00:07:06Z",
+  "hpc_E120_dyn_laplace": "2026-12-16T01:01:46Z"
  },
  "frozen_commit": {
   "hpc_E120_laplace": "df049d00e0e97c658b035575f31fd4a55f11e2d1",
-  "hpc_E120_dyn_hairpin_nets": "1a1871a4f914f05efc4835e1ae36341ffb830eee"
+  "hpc_E120_dyn_hairpin_nets": "1a1871a4f914f05efc4835e1ae36341ffb830eee",
+  "hpc_E120_dyn_laplace": "8a5ee6d6dbd3c72a6f6cbee8d7c4ff78be26af18"
  },
  "frozen_run_commits": {
   "hpc_E120_laplace": [
    "c397f42"
   ],
   "hpc_E120_dyn_hairpin_nets": [
+   "31cd55c"
+  ],
+  "hpc_E120_dyn_laplace": [
    "31cd55c"
   ]
  }
