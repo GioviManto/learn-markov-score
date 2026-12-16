@@ -1,39 +1,54 @@
 {
- "id": "E121",
- "script": "experiments/e120_nn_distributions.py",
- "hypothesis": "Bonnaire, Urfin, Biroli and Mezard (NeurIPS 2025) find that memorization sets in at a training time that grows with n, while generalization does not; Garnier-Brun et al. (2026, App. B.4) track it with the nearest-neighbour divergence at every checkpoint. E120 part dyn measures that curve at the smallest n; E121 runs the same part at every other n of E117, to see whether the networks' divergence minimum (the onset of bias towards the training windows) moves later with n, and whether the kernel ever drifts.",
- "design": "E120 part <dataset>_dyn unchanged (E117's task, generation of 256 windows at every checkpoint, E117's tags at the selected and last checkpoints), with sizes laplace (128, 512, 2048) and hairpin (64, 256); seeds 0-3; arms transformer, window, mlp, kernel. The laplace part also scores the perfect generator at each n.",
- "gates": {
-  "G1": "Reproduction: the selected and last mem rows equal E117's frozen rows (outputs/hpc_E117_*) within 1e-6 absolute in f_mem, med_ratio and nn_kl in at least 90% of the (n, seed, arm) cells."
- },
- "predeclared_predictions": {
-  "P1": "Bonnaire et al.: on laplace, for the global MLP and for the transformer, the training step at which the seed-median NN divergence is lowest is non-decreasing in n over n = 32 (E120), 128, 512, 2048.",
-  "P2": "The kernel does not drift towards its training windows: at every (dataset, n), its seed-median NN divergence at the last checkpoint is at most twice that at the selected checkpoint plus 0.05.",
-  "P3": "At the largest n of each dataset, the seed-median NN divergence of the kernel at the selected checkpoint is the lowest of the four arms or within 0.02 of the lowest."
- },
- "descriptive": {
-  "D1": "NN divergence against training steps per arm and n, seed medians, with the perfect generator's floor (laplace).",
-  "D2": "The step of minimal divergence against n per arm, beside E117's loss-based onset."
- },
- "predeclared_analysis": "tools/core/read_e121.py, written before any output is read: G1 then P1-P3 as worded; a missing cell counts against a prediction.",
- "seeds": "0-3",
- "budget_rule": "E117's ladders; nothing extended after the read.",
- "resources": "Bocconi HPC, CPU: e121-laplace (48 tasks, 16 CPUs), e121-hairpin-k (8 kernel tasks, about 5.5 h each), e121-hairpin-nets (24 tasks).",
- "status": "FROZEN hpc_E121_hairpin_nets 2026-12-16T01:03:52Z; REGISTERED 2026-12-16",
- "registered": "2026-12-16",
- "frozen_outputs": {
-  "outputs/hpc_E121_hairpin_nets/hairpin_dyn.csv": "4d88f8a8a71d06d30f006471222eda8c17a61ca42f5e52a9ea11a88f9e9fc336",
-  "outputs/hpc_E121_hairpin_nets/params_hairpin_dyn.json": "c831cff9fd8bab391b4f15848436e8d4f21de05e7ac3c033e15687fe78814060"
- },
- "frozen_at": {
-  "hpc_E121_hairpin_nets": "2026-12-16T01:03:52Z"
- },
- "frozen_commit": {
-  "hpc_E121_hairpin_nets": "87dbd1574fa7b1973eeb3d55f5304352444502dd"
- },
- "frozen_run_commits": {
-  "hpc_E121_hairpin_nets": [
-   "75624a8"
-  ]
- }
+  "id": "E121",
+  "script": "experiments/e120_nn_distributions.py",
+  "hypothesis": "Bonnaire, Urfin, Biroli and Mezard (NeurIPS 2025) find that memorization sets in at a training time that grows with n, while generalization does not; Garnier-Brun et al. (2026, App. B.4) track it with the nearest-neighbour divergence at every checkpoint. E120 part dyn measures that curve at the smallest n; E121 runs the same part at every other n of E117, to see whether the networks' divergence minimum (the onset of bias towards the training windows) moves later with n, and whether the kernel ever drifts.",
+  "design": "E120 part <dataset>_dyn unchanged (E117's task, generation of 256 windows at every checkpoint, E117's tags at the selected and last checkpoints), with sizes laplace (128, 512, 2048) and hairpin (64, 256); seeds 0-3; arms transformer, window, mlp, kernel. The laplace part also scores the perfect generator at each n.",
+  "gates": {
+    "G1": "Reproduction: the selected and last mem rows equal E117's frozen rows (outputs/hpc_E117_*) within 1e-6 absolute in f_mem, med_ratio and nn_kl in at least 90% of the (n, seed, arm) cells."
+  },
+  "predeclared_predictions": {
+    "P1": "Bonnaire et al.: on laplace, for the global MLP and for the transformer, the training step at which the seed-median NN divergence is lowest is non-decreasing in n over n = 32 (E120), 128, 512, 2048.",
+    "P2": "The kernel does not drift towards its training windows: at every (dataset, n), its seed-median NN divergence at the last checkpoint is at most twice that at the selected checkpoint plus 0.05.",
+    "P3": "At the largest n of each dataset, the seed-median NN divergence of the kernel at the selected checkpoint is the lowest of the four arms or within 0.02 of the lowest."
+  },
+  "descriptive": {
+    "D1": "NN divergence against training steps per arm and n, seed medians, with the perfect generator's floor (laplace).",
+    "D2": "The step of minimal divergence against n per arm, beside E117's loss-based onset."
+  },
+  "predeclared_analysis": "tools/core/read_e121.py, written before any output is read: G1 then P1-P3 as worded; a missing cell counts against a prediction.",
+  "seeds": "0-3",
+  "budget_rule": "E117's ladders; nothing extended after the read.",
+  "resources": "Bocconi HPC, CPU: e121-laplace (48 tasks, 16 CPUs), e121-hairpin-k (8 kernel tasks, about 5.5 h each), e121-hairpin-nets (24 tasks).",
+  "status": "FROZEN hpc_E121_hairpin_nets 2026-12-16T01:03:52Z; REGISTERED 2026-12-16",
+  "registered": "2026-12-16",
+  "frozen_outputs": {
+    "outputs/hpc_E121_hairpin_nets/hairpin_dyn.csv": "4d88f8a8a71d06d30f006471222eda8c17a61ca42f5e52a9ea11a88f9e9fc336",
+    "outputs/hpc_E121_hairpin_nets/params_hairpin_dyn.json": "c831cff9fd8bab391b4f15848436e8d4f21de05e7ac3c033e15687fe78814060",
+    "outputs/hpc_E121_laplace/laplace_dyn.csv": "303a01d578518210bb0660579d3fb40a5f0cb898c9f7e47167a094c50b202c10",
+    "outputs/hpc_E121_laplace/params_laplace_dyn.json": "03781a38b1a4bae247c3bcac87fcabf8272a41a0f9bc479ad7bb1efc445fd84d",
+    "outputs/hpc_E121_hairpin_k/hairpin_dyn.csv": "1a79873aeda7662a8719aff7fabd7d17b350326131844bf7b1e6c4490f97c2aa",
+    "outputs/hpc_E121_hairpin_k/params_hairpin_dyn.json": "f9d5d447dfd8afac92adc3ad13398c2ecd34bfd6a99114da871c1d50e925e634"
+  },
+  "frozen_at": {
+    "hpc_E121_hairpin_nets": "2026-12-16T01:03:52Z",
+    "hpc_E121_laplace": "2026-12-16T07:23:11Z",
+    "hpc_E121_hairpin_k": "2026-12-16T07:23:11Z"
+  },
+  "frozen_commit": {
+    "hpc_E121_hairpin_nets": "87dbd1574fa7b1973eeb3d55f5304352444502dd",
+    "hpc_E121_laplace": "1beadddb8234078d506ec37c904a2b0f5ab289a0",
+    "hpc_E121_hairpin_k": "1beadddb8234078d506ec37c904a2b0f5ab289a0"
+  },
+  "frozen_run_commits": {
+    "hpc_E121_hairpin_nets": [
+      "75624a8"
+    ],
+    "hpc_E121_laplace": [
+      "75624a8"
+    ],
+    "hpc_E121_hairpin_k": [
+      "75624a8"
+    ]
+  },
+  "outcome": "Read 16 Dec 2026 with tools/core/read_e121.py; jobs 836297 (laplace), 836295 (hairpin kernel), 836298 (hairpin nets), exit 0. G1 PASS (80/80 cells reproduce E117). P1 FALSIFIED: MLP divergence argmin 4000, 4000, 8000, 16000 steps (non-decreasing in n) but transformer 500, 500, 4000, 2000. P2 CONFIRMED (kernel last <= 2 x selected + 0.05 at every n: laplace n128 0.044/0.067, n512 0.031/0.039, n2048 0.021/0.033; hairpin n64 0.060/0.079, n256 0.049/0.070). P3 CONFIRMED (largest n: laplace kernel 0.021, MLP 0.025, window 0.039, transformer 0.124; hairpin kernel 0.049, transformer 0.208, MLP 0.276, window 0.620)."
 }

@@ -25,16 +25,23 @@
  "registered": "2026-12-16",
  "frozen_outputs": {
   "outputs/hpc_E122_hairpin_nets/hairpin.csv": "1ef2ad14b719e3ec26a01617cb32f55c098e2db32530fd127baf7d1e3e153572",
-  "outputs/hpc_E122_hairpin_nets/params_hairpin.json": "14542b39d4156ec44e1699a2b9e918534ba492a00e8e3dffab2397dcdc575d86"
+  "outputs/hpc_E122_hairpin_nets/params_hairpin.json": "14542b39d4156ec44e1699a2b9e918534ba492a00e8e3dffab2397dcdc575d86",
+  "outputs/hpc_E122_laplace_nets/laplace.csv": "c842e89807c215eb651a1264f9d5a117df6a1061d66625f545414c807bce335c",
+  "outputs/hpc_E122_laplace_nets/params_laplace.json": "c58c66ef5a5f74f8548d04ebf5d344861657249561ef414a83a7b05942917f88"
  },
  "frozen_at": {
-  "hpc_E122_hairpin_nets": "2026-12-16T02:06:41Z"
+  "hpc_E122_hairpin_nets": "2026-12-16T02:06:41Z",
+  "hpc_E122_laplace_nets": "2026-12-16T07:23:12Z"
  },
  "frozen_commit": {
-  "hpc_E122_hairpin_nets": "83f229cbb4c958fe456687944095cb64a2e33b53"
+  "hpc_E122_hairpin_nets": "83f229cbb4c958fe456687944095cb64a2e33b53",
+  "hpc_E122_laplace_nets": "1beadddb8234078d506ec37c904a2b0f5ab289a0"
  },
  "frozen_run_commits": {
   "hpc_E122_hairpin_nets": [
+   "b208f41"
+  ],
+  "hpc_E122_laplace_nets": [
    "b208f41"
   ]
  }

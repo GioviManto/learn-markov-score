@@ -22,18 +22,26 @@
   "amendment_2026-12-16_hairpin": "Added at 02:45 CET on 16 Dec, before any E124 output was read: E120's hairpin arrays (read at 02:35) show kernel seed 1, n = 16, generating every window at the grid edge at its SELECTED checkpoint (160 iterations). Part hairpin: E117's hairpin kernel cells (n = 16, 64; seeds 0-3), the energy ladder cut at the source's top (2,400; the selection rule never looks past it, so the selected checkpoint is E117's), and at the selected checkpoint the same three first-site laws through E98's measured-window posterior mean (stationary = E117's sampler, so those rows must equal E117's: gate G2).",
   "frozen_outputs": {
     "outputs/hpc_E124/laplace.csv": "9b2527ad8bf25d6265330d28c75adbb28a6181cd8056cc8fa23b568aa543fceb",
-    "outputs/hpc_E124/params_laplace.json": "270783cfa1f5df2180e6094953f977f8fb4ce41c6cb57714a0dd7d12c752bde5"
+    "outputs/hpc_E124/params_laplace.json": "270783cfa1f5df2180e6094953f977f8fb4ce41c6cb57714a0dd7d12c752bde5",
+    "outputs/hpc_E124_hairpin/hairpin.csv": "407fa1fea0c2749765a81dcc178b236fe89baf11770d506e17c715f42e62073e",
+    "outputs/hpc_E124_hairpin/params_hairpin.json": "a1427e91bf333b116f8f91dd06af0826abefc772c0c1b7d034d47f6f3bc3f1d9"
   },
   "frozen_at": {
-    "hpc_E124": "2026-12-16T03:36:35Z"
+    "hpc_E124": "2026-12-16T03:36:35Z",
+    "hpc_E124_hairpin": "2026-12-16T07:23:12Z"
   },
   "frozen_commit": {
-    "hpc_E124": "0d5e6e2ea8b0d6f06779d45a3ad296fe71238d7a"
+    "hpc_E124": "0d5e6e2ea8b0d6f06779d45a3ad296fe71238d7a",
+    "hpc_E124_hairpin": "1beadddb8234078d506ec37c904a2b0f5ab289a0"
   },
   "frozen_run_commits": {
     "hpc_E124": [
       "8a5ee6d"
+    ],
+    "hpc_E124_hairpin": [
+      "0d5e6e2"
     ]
   },
-  "outcome_laplace": "Laplace part read 16 Dec 2026 (04:40 CET) with tools/core/read_e124.py, written before the data; job 836349 (medium_cpu, deploy 8a5ee6d), exit 0, 16/16 cells. G1 PASS (16/16 stationary cells reproduce E117). P1 CONFIRMED: from the kernel's stationary law, seed 2 at the last checkpoint (3200 EM iterations) puts mass 1.00 on |x| > 6 at n = 32 and n = 128 and every window lands at the grid edge (nn_kl 4.55); at every selected checkpoint that mass is below 1.1e-4. P2 FALSIFIED and P3 FALSIFIED as registered, on the 'no window beyond |x| = 6' clause only: one window of 256 (0.0039) passes |x| = 6 in one cell (n = 32, seed 1, SELECTED checkpoint), identically under all three laws (same noise draw), so it is a tail overshoot of that kernel and not a first-site effect; true Laplace windows pass |x| = 6 at rate 7.5e-5 (200000 windows, rho 0.85). The rest of P2/P3 holds: from N(0, 1) and from the data's KDE no cell has an edge collapse (seed 2 last: nn_kl 0.09/0.08 at n = 32, 0.04/0.04 at n = 128, against 4.55 from the stationary law), and last-checkpoint seed-median nn_kl is 0.074/0.073 at n = 32 and 0.049/0.048 at n = 128 (threshold 0.3). Seed 3, n = 32, last: 3.5% edge windows from the stationary law, 0 from the other two. Reading: the edge collapse of E117/E120 is a sampler artefact. After long EM the kernel's invariant law, a global property that depends on the grid edges where there is no data, concentrates at |x| ~ 8; started from the law the kernel was trained with, the same kernel generates clean chains."
+  "outcome_laplace": "Laplace part read 16 Dec 2026 (04:40 CET) with tools/core/read_e124.py, written before the data; job 836349 (medium_cpu, deploy 8a5ee6d), exit 0, 16/16 cells. G1 PASS (16/16 stationary cells reproduce E117). P1 CONFIRMED: from the kernel's stationary law, seed 2 at the last checkpoint (3200 EM iterations) puts mass 1.00 on |x| > 6 at n = 32 and n = 128 and every window lands at the grid edge (nn_kl 4.55); at every selected checkpoint that mass is below 1.1e-4. P2 FALSIFIED and P3 FALSIFIED as registered, on the 'no window beyond |x| = 6' clause only: one window of 256 (0.0039) passes |x| = 6 in one cell (n = 32, seed 1, SELECTED checkpoint), identically under all three laws (same noise draw), so it is a tail overshoot of that kernel and not a first-site effect; true Laplace windows pass |x| = 6 at rate 7.5e-5 (200000 windows, rho 0.85). The rest of P2/P3 holds: from N(0, 1) and from the data's KDE no cell has an edge collapse (seed 2 last: nn_kl 0.09/0.08 at n = 32, 0.04/0.04 at n = 128, against 4.55 from the stationary law), and last-checkpoint seed-median nn_kl is 0.074/0.073 at n = 32 and 0.049/0.048 at n = 128 (threshold 0.3). Seed 3, n = 32, last: 3.5% edge windows from the stationary law, 0 from the other two. Reading: the edge collapse of E117/E120 is a sampler artefact. After long EM the kernel's invariant law, a global property that depends on the grid edges where there is no data, concentrates at |x| ~ 8; started from the law the kernel was trained with, the same kernel generates clean chains.",
+  "outcome_hairpin": "Hairpin part read 16 Dec 2026 with tools/core/read_e124.py; job 836468 (deploy 0d5e6e2), exit 0, 8/8 cells. G2 PASS (8/8 stationary cells reproduce E117). P4 FALSIFIED as registered on the 'no window beyond |x| = 6 from N(0, 1)' clause only (max edge fraction 0.008, two of 256 windows, one cell); its first clause holds: seed 1 at n 16 has stationary edge mass 1.00 (nn_kl 3.20, every window at the edge) and from N(0, 1) gives nn_kl 0.15. Newly found: seed 0 at n 64 (selected 1200) collapses the same way from the stationary law (3.20) and not from N(0, 1) (0.06) or the KDE (0.08). Every other cell is clean under all three laws."
 }
