@@ -246,6 +246,8 @@ SCRIPTS.update({d: "e123_smfret.py" for d in _E123_DIRS})
 OUTPUT_DIRS["E124"] = "hpc_E124"
 MAIN_CSV["hpc_E124"] = "laplace.csv"
 SCRIPTS["hpc_E124"] = "e124_end_prior.py"
+MAIN_CSV["hpc_E124_hairpin"] = "hairpin.csv"
+SCRIPTS["hpc_E124_hairpin"] = "e124_end_prior.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})

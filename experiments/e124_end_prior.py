@@ -22,8 +22,10 @@ import e109_generation_paper as e109  # noqa: E402
 from common import apply_overrides, experiment_parser, provenance, run_cells, select_parts  # noqa: E402
 from markov_score.utils import ensure_dir, rng_for, write_csv, write_json  # noqa: E402
 
-SETTINGS = dict(e117.SETTINGS, sizes={"laplace": (32, 128), "hairpin": ()}, arms=("kernel",), edge=6.0, kde_bw=0.2)
+SETTINGS = dict(e117.SETTINGS, sizes={"laplace": (32, 128), "hairpin": (16, 64)}, arms=("kernel",), edge=6.0, kde_bw=0.2)
 QUICK = dict(e117.QUICK, arms=("kernel",), edge=6.0, kde_bw=0.2)
+# Hairpin amendment (16 Dec, before any E124 output was read): the selected checkpoint only, so the ladder stops at the
+# source's top (the selection rule never looks past it, so the selected checkpoint is unchanged).
 LAWS = ("stationary", "normal", "empirical")
 
 
@@ -83,9 +85,47 @@ def _task(args):
     return rows
 
 
+def _task_hairpin(args):
+    cfg, ds, n, seed, arm = args
+    t0 = time.time()
+    base = dict(dataset=ds, n=n, seed=seed, arm=arm)
+    top = int(cfg["source_energy_top"])
+    c = dict(cfg, energy_ladder=tuple(i for i in cfg["energy_ladder"] if i <= top))
+    D = e117.data_of(c, ds, seed, n)
+    cands, _ = e117.fit_kernel(c, ds, D, seed, n)
+    vals = {}
+    for it, make in cands.items():
+        try:
+            vals[it] = e117._scores(c, ds, D, "kernel", make())[2]
+        except FloatingPointError:
+            vals[it] = np.nan
+    ok = [it for it in vals if np.isfinite(vals[it])]
+    sel = min(ok, key=lambda it: vals[it]) if ok else None
+    rows = []
+    if sel is not None:
+        kern = cands[sel].__defaults__[0]              # the kernel object behind E117's closure (lambda k=k: pms(k))
+        _, lk, grid, w = cands[sel]()
+        laws = first_site_laws(kern, grid, w, D["A"], float(cfg["kde_bw"]))
+        p_stat = np.exp(laws["stationary"]) * w
+        edge_mass = float(p_stat[np.abs(grid) > cfg["edge"]].sum() / p_stat.sum())
+        ladder = np.geomspace(cfg["t_max"], cfg["t_min"], int(cfg["gen_steps"]) + 1)
+        m = int(cfg["n_gen"])
+        for law in LAWS:
+            pm = e109.measured_pm(grid, w, lk, np.full(m, D["sig"]), laws[law])
+            G = e109.generate(pm, (m, 32), ladder, rng_for("e117-gen", ds, seed, n, arm, "selected"))
+            rows.append(dict(**base, kind="mem", which="selected", step=sel, law=law,
+                             edge_frac=float(np.mean(np.abs(G).max(1) > cfg["edge"])), stat_edge_mass=edge_mass,
+                             **e117.mem_metrics(G, D["A"], D["H"], cfg["hist_bins"]), failed=0))
+    rows.append(dict(**base, kind="fit", selected=sel, wall=time.time() - t0, failed=0))
+    print(f"  [E124] hairpin n={n} s={seed} sel {sel}: " + " ".join(
+        f"{r['law'][:4]} kl={r['nn_kl']:.2f} edge={r['edge_frac']:.2f}" for r in rows if r["kind"] == "mem")
+        + f" ({time.time() - t0:.0f} s)", flush=True)
+    return rows
+
+
 def part(cfg, out, workers, ds):
     tasks = e117._tasks(cfg, ds)
-    rows = run_cells(tasks, _task, workers, out, f"{ds}.csv", key=lambda c: f"{c[1]}_n{c[2]}_s{c[3]}_{c[4]}")
+    rows = run_cells(tasks, _task if ds == "laplace" else _task_hairpin, workers, out, f"{ds}.csv", key=lambda c: f"{c[1]}_n{c[2]}_s{c[3]}_{c[4]}")
     write_csv(Path(out) / f"{ds}.csv", rows)
 
 
@@ -98,7 +138,8 @@ def main() -> None:
         cfg.update(QUICK)
     cfg = apply_overrides(cfg, args.set)
     w = args.workers
-    parts = {"laplace": ("laplace kernels, three first-site laws", lambda c, o: part(c, o, w, "laplace"))}
+    parts = {"laplace": ("laplace kernels, three first-site laws", lambda c, o: part(c, o, w, "laplace")),
+             "hairpin": ("hairpin kernels at the selected checkpoint, three laws", lambda c, o: part(c, o, w, "hairpin"))}
     if args.list_parts:
         print("\n".join(parts))
         return
