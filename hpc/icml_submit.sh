@@ -493,6 +493,12 @@ cmd_for() {
     e127-check)   echo "e127_fgn_near_half.py --only check --output-dir {OUT}/E127_check";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
+    # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, four forces per job.
+    e128-check)   echo "e128_hairpin_forces.py --only check --set \"forces=(12.35, 12.55, 12.59, 12.77, 12.81, 13.02, 13.03, 13.2, 13.24, 13.25, 13.43, 13.44, 13.69, 13.94, 14.19, 14.41)\" --output-dir {OUT}/E128_check";;
+    e128-fa)      echo "e128_hairpin_forces.py --only cells --set group=fa --output-dir {OUT}/E128_fa";;
+    e128-fb)      echo "e128_hairpin_forces.py --only cells --set group=fb --output-dir {OUT}/E128_fb";;
+    e128-fc)      echo "e128_hairpin_forces.py --only cells --set group=fc --output-dir {OUT}/E128_fc";;
+    e128-fd)      echo "e128_hairpin_forces.py --only cells --set group=fd --output-dir {OUT}/E128_fd";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
     e118-hairpin) echo "e118_table1_d128.py --only hairpin --output-dir {OUT}/E118_hairpin";;
     e118-calcium-a) echo "e118_table1_d128.py --only calcium --set \"calcium_sets=(1, 2, 3, 4, 5)\" --output-dir {OUT}/E118_calcium_a";;
