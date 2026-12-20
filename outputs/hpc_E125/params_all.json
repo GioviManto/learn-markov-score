@@ -1,0 +1,226 @@
+{
+  "quick": false,
+  "parts": [
+    "check",
+    "cells"
+  ],
+  "overrides": [],
+  "data_dir": "/home/3164542/msd-icml/data/pymbar-hairpin-20R55_4T",
+  "force": 13.24,
+  "step": 4,
+  "frac_train": 0.6,
+  "frac_val": 0.1,
+  "stride": 8,
+  "n_rep_val": 8,
+  "n_rep_test": 8,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "sizes": {
+    "real": [
+      934,
+      256
+    ],
+    "real01": [
+      934,
+      256
+    ],
+    "twin": [
+      934,
+      256
+    ],
+    "knob000": [
+      934
+    ],
+    "knob015": [
+      934
+    ],
+    "knob030": [
+      934
+    ],
+    "knob060": [
+      934
+    ]
+  },
+  "arms": [
+    "energy",
+    "free4"
+  ],
+  "nets": [
+    "mlp",
+    "window",
+    "transformer",
+    "bigru"
+  ],
+  "half_width": 8.0,
+  "grid_size": 401,
+  "check_grid": 801,
+  "check_rows": 256,
+  "check_seed": 0,
+  "check_n": 256,
+  "energy_hidden": 16,
+  "energy_ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200,
+    1600,
+    2400
+  ],
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "free_components": 4,
+  "free_lr": 0.01,
+  "free_inner": 10,
+  "free_ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200,
+    1600,
+    2400
+  ],
+  "net_ladder": [
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "device": "cpu",
+  "em_init_rho": 0.9,
+  "em_init_var": 0.19,
+  "sigma2_range": [
+    0.05,
+    0.5
+  ],
+  "n_points": 12500,
+  "datasets": [
+    "real",
+    "real01",
+    "twin",
+    "knob000",
+    "knob015",
+    "knob030",
+    "knob060"
+  ],
+  "fits": [
+    "direct",
+    "diffusion"
+  ],
+  "L": 32,
+  "seq_len": 2048,
+  "acf_lags": 256,
+  "n_seq": 32,
+  "kde_bw": 0.2,
+  "q_pairs": [
+    [
+      0.3,
+      0.7
+    ],
+    [
+      0.2,
+      0.8
+    ],
+    [
+      0.4,
+      0.6
+    ]
+  ],
+  "gen_steps": 400,
+  "t_min": 0.005,
+  "t_max": 3.0,
+  "boot_draws": 2000,
+  "real01": {
+    "step": 1,
+    "L": 128,
+    "stride": 32,
+    "seq_len": 8192,
+    "acf_lags": 1024
+  },
+  "twin": {
+    "n": 256,
+    "seed": 0,
+    "burn": 2000,
+    "n_points": 12500
+  },
+  "truth_m": 64,
+  "truth_len": 16384,
+  "knob": {
+    "B": 4.0,
+    "dt": 0.01,
+    "sub": 40,
+    "tau_h": 2000.0,
+    "noise": 0.4,
+    "n_points": 12500,
+    "burn": 5000
+  },
+  "g1": {
+    "m": 16,
+    "L": 2048
+  },
+  "g2": {
+    "p_lo": 0.016666666666666666,
+    "p_hi": 0.013333333333333334,
+    "noise": 0.2,
+    "steps": 1000000,
+    "tol": 0.03
+  },
+  "check_datasets": [
+    "real",
+    "real01",
+    "twin",
+    "knob000",
+    "knob015",
+    "knob030",
+    "knob060"
+  ],
+  "g5": true,
+  "timestamp": "2026-12-16 19:33:45",
+  "git_commit": "bc927effa36176cab24534eca2d5d8f508a0ec08",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "15ae235c770b6b65e3d26471b5f921f36293eccc5e46efd78d6ea49138a3de40",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode07",
+  "slurm_job_id": "837997",
+  "slurm_array_task_id": "",
+  "cpu_count": "40",
+  "blas_threads": "1",
+  "resolved_config_hash": "8f1a51f8298d"
+}

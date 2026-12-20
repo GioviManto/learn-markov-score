@@ -24,7 +24,7 @@
  "seeds": "real 0-3 (E96's splits); synthetic 0-7",
  "budget_rule": "E88's net ladder (to 32,000 steps); nothing extended after the read.",
  "registered": "2026-11-27",
- "status": "AMENDED 2026-12-16 (hairpin, fGn and calcium families, generation; before any code); REGISTERED 2026-11-27 (before any code)",
+ "status": "FROZEN hpc_E100 2026-12-20T09:38:23Z; AMENDED 2026-12-16 (hairpin, fGn and calcium families, generation; before any code); REGISTERED 2026-11-27 (before any code)",
  "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
  "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts.",
  "amendment_2026-12-16": {
@@ -50,5 +50,21 @@
   "predeclared_analysis": "tools/core/read_e100.py, written before any E100 output is fetched: G1-G5 (exit status 1 if any fails), P1-P3 and P5 at the sizes run (P2, P3, P5 against E96's and E97's frozen rows), P6-P9, D1-D3.",
   "resources": "Bocconi HPC, CPU only: three jobs, one per family (fgn, hairpin, calcium; the cluster allows 30 queued jobs per user), 16 CPUs each on defq; about 0.5 h per hybrid training; about 200 CPU-hours. (Job grouping corrected the same evening, before any code.)"
  },
- "job_note_2026-12-16": "Job grouping, before any E100 job: one job for all three families (Giovanni, 16 Dec: 'Dont split jobs'), output folder hpc_E100. No change to the protocol."
+ "job_note_2026-12-16": "Job grouping, before any E100 job: one job for all three families (Giovanni, 16 Dec: 'Dont split jobs'), output folder hpc_E100. No change to the protocol.",
+ "frozen_outputs": {
+  "outputs/hpc_E100/e100.csv": "ef283ae0cc502244f92c4e5c40d1abebf2cca64f749bf4f704660bf41f9879eb",
+  "outputs/hpc_E100/params_all.json": "9f58d9873a6c4e1a6a1972d15629e12f336c61e26cf74dc4c80652aaa636eff4"
+ },
+ "frozen_at": {
+  "hpc_E100": "2026-12-20T09:38:23Z"
+ },
+ "frozen_commit": {
+  "hpc_E100": "9f5ed6f83bbc5f60e64ff6b23db24a77f554257f"
+ },
+ "frozen_run_commits": {
+  "hpc_E100": [
+   "d4fed63"
+  ]
+ },
+ "outcome": "Read 20 Dec 2026 with tools/core/read_e100.py (written before the data; sha256 f93ce87c logged at 10:12Z); job 838015 COMPLETED. Conventions fixed before the data: 'hybrid-first' = hybrid_bigru; P3 read at n = 16 (the size run). G1/G5 PASS (288 hybrid checkpoint-0 cells = base exactly). G2 PASS (input hashes, fGn bundles 144/144). G3 PASS (432/432 cells). G4 PASS (base = frozen metric, 1.0e-9). P1/P9 CONFIRMED (calcium n 512: hybrid_bigru below its kernel in 10/10; window 10/10). P2 CONFIRMED (below E96's BiGRU in 9/10; window 4/10). P3 CONFIRMED at n 16 (below every E96 network in 10/10; window 9/10; hybrid_bigru / kernel there 0.83-1.00, median 0.96). P4 NOT RUN (deferred). P5 NOT RUN (no hybrid-pair arm). P6 CONFIRMED (fGn n 2048, H 0.7 and 0.8: hybrid_bigru below its kernel and E83's window CNN in 8/8; risk H 0.8: kernel 0.135, hybrid_window 0.072, hybrid_bigru 0.035). P7 CONFIRMED (generation: |C(8) - exact| below the kernel's in 8/8 at H 0.7 and 0.8; seed-median C(8) at H 0.8: kernel 0.003, hybrid_bigru 0.196, exact 0.209). P8 CONFIRMED (hairpin n 256: no hybrid more than 1% below its kernel in any seed; dwells within 10%). D3 not recorded by the driver."
 }
