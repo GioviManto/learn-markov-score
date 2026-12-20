@@ -31,5 +31,6 @@
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 264 cells; training cost is BP's score at every step as in E100 (fGn about 40 min, calcium about 2 h a cell); about 300 CPU-hours.",
  "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. Giovanni asked for 'something easier to interpret and understand than general networks' for Jerome's global correction; the linear filter is my call, because the exact correction on Gaussian data is linear.",
  "status": "REGISTERED 2026-12-20 (before any E132 code)",
- "registered": "2026-12-20"
+ "registered": "2026-12-20",
+ "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z. Job 845764, defq, 24 CPUs, 23 h; started 21:28 CET on cnode02. Output folder E132."
 }

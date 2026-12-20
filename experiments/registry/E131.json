@@ -30,5 +30,6 @@
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): about 180 sampler runs of 64 x 512 sites at about 50 min each (steps1600 about 3.3 h); about 190 CPU-hours.",
  "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. The kappa numbers come from the exploratory script ~/Code/Thesis/explain/2026-12-20-jerome-email/jerome_numbers.py run on E129's frozen chain samples; checked by no other means yet. Overlap with E130 checked: E130 reruns E126's kernel arms with an N(0, 1) first site (the chain's first-site law); E131 changes the diffusion sampler's start, not the first-site law.",
  "status": "REGISTERED 2026-12-20 (before any E131 code)",
- "registered": "2026-12-20"
+ "registered": "2026-12-20",
+ "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z (from the clean worktree ~/Code/Thesis/msd-e131-deploy). Job 845765, submitted 21:27 CET on defq (24 CPUs, 23 h), moved while PENDING to long_gpunew (scontrol update partition; same id, script and output folder E131) because defq's start estimate was 21 Dec 20:30; long_gpunew estimate 21 Dec 04:43."
 }

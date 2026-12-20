@@ -28,5 +28,6 @@
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 72 fits; EM about 2 h per 2048 windows (8 h at n = 8192); about 115 CPU-hours.",
  "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. The exploratory calculation behind the hypothesis (scratch gauss_targets.py, 20 Dec) was run before registration and its H 0.4-0.6 numbers were seen; the sweep's n values were never run.",
  "status": "REGISTERED 2026-12-20 (before any E133 code)",
- "registered": "2026-12-20"
+ "registered": "2026-12-20",
+ "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z. First submitted as job 845767 (defq, 24 CPUs), moved to gpuh200 while PENDING, then cancelled before it started (the estimate went to 23 Dec; no output written). Resubmitted as job 845781, defq, 16 CPUs, 48G, 23 h (start estimate 21 Dec 02:11). Output folder E133."
 }
