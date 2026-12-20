@@ -697,6 +697,7 @@ ALL.update({n: _app(n) for n in figs_app.NAMES})
 
 import figs_v6  # 14 Dec 2026: the results as figures instead of tables (box axes, seed bands)
 import figs_v6_gen  # 14 Dec 2026: generation, gap-filling and forecasting, memorization
+import figs_v7  # 20 Dec 2026: seed bands on every chart; memorization as in Garnier-Brun et al. (2026), App. B.4
 
 
 def _from(module, name: str):
@@ -707,7 +708,7 @@ def _from(module, name: str):
     return run
 
 
-for _m in (figs_v6, figs_v6_gen):
+for _m in (figs_v6, figs_v6_gen, figs_v7):
     ALL.update({n: _from(_m, n) for n in _m.NAMES})
 
 
