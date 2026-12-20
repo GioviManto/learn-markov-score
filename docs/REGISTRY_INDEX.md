@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-135 entries: 10 registered, 26 frozen, 99 read.
+139 entries: 8 registered, 27 frozen, 104 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -119,7 +119,7 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E97](../experiments/registry/E97.json) | `experiments/e97_spikefinder_pair.py` | read | G1 G2 PASS; G3 INCOMPLETE (478 of 480 cells present, 36 failed rows, counted against); P1-P4 FALSIFIED |
 | [E98](../experiments/registry/E98.json) | `experiments/e98_hairpin.py` | read | G1-G3 PASS; P1-P3 CONFIRMED; P4 FALSIFIED |
 | [E99](../experiments/registry/E99.json) | `experiments/e99_calcium_ladder.py` | read | G1 G3 PASS; G2 FAIL (R0 differs from E84 by 6-11%, limit 5%), so the verdicts are provisional; P1-P3 CONFIRMED; P4 P5 FALSIFIED |
-| [E100](../experiments/registry/E100.json) | `experiments/e100_calcium_residual.py` | registered |  |
+| [E100](../experiments/registry/E100.json) | `experiments/e100_calcium_residual.py` | read |  |
 | [E101](../experiments/registry/E101.json) | `experiments/e101_latent_two_state.py` | registered |  |
 | [E102](../experiments/registry/E102.json) | `experiments/e102_order_scaling.py` | registered |  |
 | [E103](../experiments/registry/E103.json) | `experiments/e103_dim_scaling.py` | registered |  |
@@ -143,8 +143,12 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E122](../experiments/registry/E122.json) | `experiments/e122_sample_split.py` | read |  |
 | [E123](../experiments/registry/E123.json) | `experiments/e123_smfret.py` | read |  |
 | [E124](../experiments/registry/E124.json) | `experiments/e124_end_prior.py` | read |  |
-| [E125](../experiments/registry/E125.json) | `experiments/e125_marc_hairpin.py` | registered |  |
-| [E126](../experiments/registry/E126.json) | `experiments/e126_generation_seeds.py` | registered |  |
-| [E127](../experiments/registry/E127.json) | `experiments/e127_fgn_near_half.py` | registered |  |
-| [E128](../experiments/registry/E128.json) | `experiments/e128_hairpin_forces.py` | registered |  |
-| [E129](../experiments/registry/E129.json) | `experiments/e129_marc_benchmarks.py` | registered |  |
+| [E125](../experiments/registry/E125.json) | `experiments/e125_marc_hairpin.py` | read |  |
+| [E126](../experiments/registry/E126.json) | `experiments/e126_generation_seeds.py` | read |  |
+| [E127](../experiments/registry/E127.json) | `experiments/e127_fgn_near_half.py` | read |  |
+| [E128](../experiments/registry/E128.json) | `experiments/e128_hairpin_forces.py` | frozen |  |
+| [E129](../experiments/registry/E129.json) | `experiments/e129_marc_benchmarks.py` | read |  |
+| [E130](../experiments/registry/E130.json) | `experiments/e130_reruns.py` | registered |  |
+| [E131](../experiments/registry/E131.json) | `experiments/e131_calcium_sampler.py` | registered |  |
+| [E132](../experiments/registry/E132.json) | `experiments/e132_linear_correction.py` | registered |  |
+| [E133](../experiments/registry/E133.json) | `experiments/e133_fit_targets.py` | registered |  |

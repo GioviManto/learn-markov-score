@@ -1,0 +1,32 @@
+{
+ "id": "E133",
+ "script": "experiments/e133_fit_targets.py",
+ "hypothesis": "Jerome's point 1: the kernel learned through diffusion (EM on windows noised at the twelve levels) has a larger error than the maximum-likelihood one, so the two curves 'should be close but not necessarily the same'. Two effects can make the fits differ: a different target (the two objectives pick different best kernels when the data are not first-order) and a different estimation noise (noising throws information away). On fGn both can be separated: fGn is Gaussian, so for a Gaussian first-order chain each fit's target and its error floor have closed forms. An exploratory calculation on 20 Dec (before registration) found that at H 0.4-0.6 the targets differ by 1-3% in rho, the floors agree within 1e-4, and E129's test risks (n = 2048) are reproduced within 7e-4 by floor^2 + e^2 with e the H = 0.5 estimation error of each fit (0.0085 direct, 0.0147 diffusion). If that is right, the gap between the fits is estimation noise: it shrinks with n like the direct fit's, at a roughly fixed ratio, and both fits approach the same floor.",
+ "design": "Part exact (no data): for H = 0.30, 0.35, ..., 0.90, windows of 32 sites, the twelve levels: the direct target (rho = C(1), stationary variance 1), the diffusion target (the Gaussian first-order chain with first site N(0, 1) that minimises the summed KL between the noised fGn law and the noised chain law over the twelve levels, equal weight per level), the error floor of each under E83's pooled relative risk, and each chain's C(r). Part sweep: E129's two fits exactly (its energy kernel, initialisation, ladders, selection on E83's validation bundle, test risk on E83's test bundle) at H 0.45, 0.5, 0.55, n 256, 1024 and 8192, seeds 0-3; no generation. n = 2048 comes from E129's frozen rows (same code path), plus one direct refit per H at n = 2048, seed 0, as a reproduction gate.",
+ "gates": {
+  "G1": "The direct refits at n = 2048, seed 0 reproduce E129's frozen test_risk within 1e-9 relative at H 0.45, 0.5 and 0.55.",
+  "G2": "Every (H, n, seed, fit) cell has its row; a FAILED cell counts against every prediction it enters.",
+  "G3": "Part exact: at H = 0.5 both targets are rho = 0, s = 1 and both floors are below 1e-8."
+ },
+ "predeclared_predictions": {
+  "P1": "At every H and n, the diffusion fit's test risk is at least the direct fit's in at least 3 of 4 seeds.",
+  "P2": "The excess e = sqrt(max(risk^2 - floor^2, 0)) (seed median, floor from part exact) decreases with n for both fits at every H (n 256, 1024, 2048, 8192).",
+  "P3": "The ratio e_diffusion / e_direct lies between 1.2 and 2.5 at every H and n.",
+  "P4": "At n = 8192 the two fits' seed-median test risks differ by less than 0.004 at every H."
+ },
+ "registered_rule": {
+  "R1": "Jerome's point 1 is read as 'the same target, a larger estimation noise' if P1-P3 hold; if P3 fails because the ratio grows or shrinks steadily with n, the two fits converge at different rates and the target difference is not negligible."
+ },
+ "descriptive": {
+  "D1": "Part exact: rho and s of both targets, both floors and C(8) of both chains against fGn's, for every H.",
+  "D2": "Test risk against n per fit and H, seed medians and ranges, with the floor.",
+  "D3": "Selected checkpoints, at-cap counts, wall times."
+ },
+ "predeclared_analysis": "tools/core/read_e133.py, written before any E133 output is fetched: G1-G3 (exit status 1 if any fails), P1-P4, R1, D1-D3.",
+ "seeds": "0-3",
+ "budget_rule": "E129's ladders; nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 72 fits; EM about 2 h per 2048 windows (8 h at n = 8192); about 115 CPU-hours.",
+ "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. The exploratory calculation behind the hypothesis (scratch gauss_targets.py, 20 Dec) was run before registration and its H 0.4-0.6 numbers were seen; the sweep's n values were never run.",
+ "status": "REGISTERED 2026-12-20 (before any E133 code)",
+ "registered": "2026-12-20"
+}

@@ -1,0 +1,34 @@
+{
+ "id": "E131",
+ "script": "experiments/e131_calcium_sampler.py",
+ "hypothesis": "E129 read on 20 Dec 2026: on real calcium the paper's diffusion sampler, run with a frozen first-order kernel, keeps only 0.63 of the kernel's own chain variance (0.98 on fGn), and Marc's registered rule R1 fired on calcium (D closer to the test correlations than A in 8 of 10 datasets) with the largest gains in datasets 3, 5, 6 and 8. Candidate cause: the sampler starts from N(0, I) at T = 3, but the model's law at T = 3 carries each sequence's level: along the all-ones direction its variance is kappa = 1 + alpha_3^2 L Var(ybar) (alpha_3^2 L = 1.269 at L = 512), 2.0-3.0 in those four datasets and 1.04-1.17 elsewhere. If the start is the cause, starting from the model's own law at T = 3 (a chain sample, measured, noised to T) or from N(0, I) at T = 6 (kappa about 1.003) brings the sampler back to the chain, while four times more steps at T = 3 does not; and the calcium 'found' of E129 disappears once the sampler is fixed.",
+ "design": "Real calcium (E129's ten Spikefinder datasets, its splits, seeds 0-3, n = 512 training windows). Kernels: direct = E96's frozen energy kernel (E109_inputs, as E129); diffusion = E129's EM-through-diffusion fit, rebuilt from its frozen theta (verbatim copy of E129's fit rows in outputs/E131_inputs/e129_calcium_fits.csv). First-site law and per-sequence sigma exactly as E129 (empirical KDE of the training windows, bandwidth 0.2; sigma drawn from the training windows' sigmas). 64 sequences of 512 sites per run. Samplers: chain (E129's ancestral chain + measurement noise); t3 (E129's sampler: N(0, I) at T = 3, 400 geometric steps to 0.005, DDPM bridge steps with BP's posterior mean, posterior-mean readout; rerun with E129's own random stream on seed 0 for both fits, as gate G2); exact (the same sampler started from the model's law at T = 3: a chain sample with measurement noise, noised to T = 3); t6 (N(0, I) at T = 6, 444 geometric steps to 0.005, the same ratio between consecutive levels as E129's 400 steps from 3); steps1600 (N(0, I) at T = 3 with 1600 steps; direct fit, seed 0 only). exact and t6 run for both fits and every (dataset, seed). Per run: mean, variance, between-sequence variance (variance of the per-sequence means), within-sequence variance, skewness, 1% and 99% quantiles, C(r) for r = 0..64; samples saved.",
+ "gates": {
+  "G1": "Every rebuilt kernel's test DSM equals its frozen value within 1e-6 relative: direct against E109_inputs' frozen_dsm, diffusion against E129's frozen test_dsm.",
+  "G2": "The t3 and chain reruns on seed 0 reproduce E129's frozen samples (calcium_k*_s0_{direct,diffusion}.npz) to float32 precision (max abs difference below 1e-4).",
+  "G3": "Every (dataset, seed, fit, sampler) run named in the design has 64 sequences of 512 sites; a FAILED run counts against every prediction it enters.",
+  "G4": "outputs/E131_inputs/e129_calcium_fits.csv equals the calcium fit rows of the frozen outputs/hpc_E129/e129.csv field for field."
+ },
+ "predeclared_predictions": {
+  "P1": "Direct kernel, exact start: the between-sequence variance of the sampler over that of the chain (seed median per dataset) lies in [0.8, 1.25] in at least 9 of 10 datasets, and the total variance ratio in [0.9, 1.1] in at least 9 of 10.",
+  "P2": "Direct kernel, T = 6: the same two ratios lie in the same intervals in at least 8 of 10 datasets.",
+  "P3": "Direct kernel, 1600 steps at T = 3 (seed 0): the between-sequence variance ratio stays below 0.5 in at least 3 of the 4 datasets with kappa >= 2 (3, 5, 6, 8): more steps do not fix the start.",
+  "P4": "Marc's comparison with the fixed sampler: with the exact start, D (diffusion fit) is closer than A (direct fit, chain) to the test windows' C(r) (mean |C - C_test| over r = 1..64, seed means, E129's D1 distance) in at most 7 of 10 datasets.",
+  "P5": "With the T = 6 start the same count is at most 7 of 10."
+ },
+ "registered_rule": {
+  "R1": "E129's calcium 'found' stands only if D is closer than A in at least 8 of 10 datasets with BOTH fixed samplers (exact and t6). Otherwise it is recorded as a sampler artefact. If P1 and P2 both fail, the start is not the cause and the sampler question stays open."
+ },
+ "descriptive": {
+  "D1": "The four ratios (total, between, within variance; C(1)) per dataset and sampler against kappa.",
+  "D2": "C(r) for every sampler against the chain and the test windows, seed medians.",
+  "D3": "Wall time per run."
+ },
+ "predeclared_analysis": "tools/core/read_e131.py, written before any E131 output is fetched: G1-G4 (exit status 1 if any fails), P1-P5, R1, D1-D3.",
+ "seeds": "0-3 (steps1600 and the G2 reruns: seed 0)",
+ "budget_rule": "Nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): about 180 sampler runs of 64 x 512 sites at about 50 min each (steps1600 about 3.3 h); about 190 CPU-hours.",
+ "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. The kappa numbers come from the exploratory script ~/Code/Thesis/explain/2026-12-20-jerome-email/jerome_numbers.py run on E129's frozen chain samples; checked by no other means yet. Overlap with E130 checked: E130 reruns E126's kernel arms with an N(0, 1) first site (the chain's first-site law); E131 changes the diffusion sampler's start, not the first-site law.",
+ "status": "REGISTERED 2026-12-20 (before any E131 code)",
+ "registered": "2026-12-20"
+}

@@ -503,6 +503,11 @@ cmd_for() {
     # E130 (20 Dec 2026; registry E130.json): E93's stalled clean fits with fresh_on_reject, and the kernel sampler's
     # first site from N(0, 1) for E120's memorization and E126's generation cells; one job, every cell in one pool.
     e130)         echo "e130_reruns.py --only all --output-dir {OUT}/E130";;
+    # E131-E133 (20 Dec 2026; registries E131-E133.json): the calcium sampler's start, the linear global correction,
+    # direct against diffusion fit near H = 1/2 (exact targets and n sweep); one job each.
+    e131)         echo "e131_calcium_sampler.py --output-dir {OUT}/E131";;
+    e132)         echo "e132_linear_correction.py --output-dir {OUT}/E132";;
+    e133)         echo "e133_fit_targets.py --output-dir {OUT}/E133";;
     # E100 (amended 16 Dec 2026; registry E100.json): kernel plus residual on fGn, hairpin and calcium, one job.
     e100)         echo "e100_calcium_residual.py --output-dir {OUT}/E100";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;

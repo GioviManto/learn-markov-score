@@ -1,0 +1,35 @@
+{
+ "id": "E132",
+ "script": "experiments/e132_linear_correction.py",
+ "hypothesis": "Jerome's 'second part ... small global corrections to the local denoiser' works with E100's networks (read 20 Dec: fGn C(8) 0.196 against the exact 0.209 with the BiGRU hybrid; calcium best at every n), but a network does not say what it corrects. For Gaussian data the exact noise prediction is linear in the window, so on fGn the part the kernel misses is itself a linear map of x at each level. Here the correction is a linear filter over the whole window: r(x, t)_k = sum_j w_j(t) x_{k+j}, |j| <= 31, one filter per training level, linearly interpolated in log t (clamped outside 0.05-3), zero before training. Its weights can be plotted lag by lag. On fGn it should recover most of what the BiGRU recovers; on calcium, which is not Gaussian, only the covariance part; on the first-order hairpin nothing.",
+ "design": "Arm hybrid_linear = eps_BP + r, trained with E100's recipe exactly (Adam, lr 1e-3, batch 64, gradient clip 1, a level per example drawn from the twelve, fresh noise every step, checkpoints 0-32000, selection on the family's validation metric) and E100's data, bundles, metrics and generation (same random streams). Panel A = E100's cells: fGn H 0.6/0.7/0.8, n 512 and 2048, seeds 0-7, base = E83's first kernel (E100_inputs); hairpin n 16 and 256, seeds 0-7; calcium datasets 1-10, n 16 and 512, seeds 0-3; only the hybrid_linear arm is new, compared with E100's frozen base, hybrid_window and hybrid_bigru rows. Panel B = Jerome's range: fGn H 0.4/0.45/0.5/0.55/0.6, n 2048, seeds 0-7, base = E129's direct (maximum-likelihood) energy kernel rebuilt from its frozen theta (verbatim copy in outputs/E132_inputs/e129_fgn_direct.csv), first-site law N(0, 1) as E129; arms base, hybrid_linear and hybrid_bigru (E100's BiGRU recipe), all on that base. fGn and hairpin generate with every new arm (E100's sampler: 1024 x 32 for fGn, 64 x 512 for the hairpin). Calcium is NOT generated here: E131 decides first whether the sampler's start is right on calcium. The learned filter weights are saved per cell.",
+ "gates": {
+  "G1": "Panel A: every hybrid_linear cell's checkpoint-0 test metric equals E100's frozen base test within 1e-6 relative (zero init).",
+  "G2": "Panel B: the base arm's test risk equals E129's frozen test_risk of the same (H, seed) direct fit within 1e-6 relative.",
+  "G3": "Every cell named in the design has its row (and its generation file for fGn and the hairpin); a FAILED cell counts against every prediction it enters.",
+  "G4": "outputs/E132_inputs/e129_fgn_direct.csv equals the frozen fGn direct fit rows of outputs/hpc_E129/e129.csv field for field."
+ },
+ "predeclared_predictions": {
+  "P1": "Panel B: hybrid_linear has a lower test risk than its kernel in at least 7 of 8 seeds at every H other than 0.5; at H = 0.5 (the kernel is exact) neither hybrid improves the kernel's seed-median risk by more than 5%.",
+  "P2": "Panel A, fGn n 2048: at H 0.7 and 0.8 the linear hybrid's seed-median test risk is at most 1.25 times E100's BiGRU hybrid's.",
+  "P3": "Panel A, fGn H 0.8, n 2048: the linear hybrid's generated C(8) is within 0.03 of the exact 0.209 (seed median).",
+  "P4": "Calcium n 512: hybrid_linear is below its kernel's test DSM in at least 8 of 10 datasets (seed means), and recovers at least half of E100's BiGRU gain over the kernel in at least 5 of 10.",
+  "P5": "Hairpin: hybrid_linear changes the kernel's test DSM by less than 1% in every seed at both n."
+ },
+ "registered_rule": {
+  "R1": "The linear filter counts as the readable replacement of the network on fGn if P1, P2 and P3 hold; on calcium only if P4 holds. Otherwise the network's gain is recorded as nonlinear."
+ },
+ "descriptive": {
+  "D1": "The learned filter weights w_j(t) per level, seed medians, and on Panel B against the exact Gaussian correction sqrt(Delta) (Q_t^-1 - P_t^-1) for the AR(1) chain with rho = C(1) (bulk row).",
+  "D2": "Generated C(r) per arm against the exact fGn correlation.",
+  "D3": "Memorization at small n with E120's nearest-neighbour distances (e120_nn_distributions.nn_arrays): hairpin n 16 for base and hybrid_linear (here) and hybrid_window and hybrid_bigru (E100's frozen generations, same noise); fGn n 512 likewise.",
+  "D4": "Parameter counts, selected checkpoints, at-cap counts, wall times."
+ },
+ "predeclared_analysis": "tools/core/read_e132.py, written before any E132 output is fetched: G1-G4 (exit status 1 if any fails), P1-P5, R1, D1-D4.",
+ "seeds": "fGn and hairpin 0-7; calcium 0-3",
+ "budget_rule": "E100's ladder (32000 steps); nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 264 cells; training cost is BP's score at every step as in E100 (fGn about 40 min, calcium about 2 h a cell); about 300 CPU-hours.",
+ "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. Giovanni asked for 'something easier to interpret and understand than general networks' for Jerome's global correction; the linear filter is my call, because the exact correction on Gaussian data is linear.",
+ "status": "REGISTERED 2026-12-20 (before any E132 code)",
+ "registered": "2026-12-20"
+}
