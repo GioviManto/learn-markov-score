@@ -503,6 +503,7 @@ cmd_for() {
     # E130 (20 Dec 2026; registry E130.json): E93's stalled clean fits with fresh_on_reject, and the kernel sampler's
     # first site from N(0, 1) for E120's memorization and E126's generation cells; one job, every cell in one pool.
     e130)         echo "e130_reruns.py --only all --output-dir {OUT}/E130";;
+    e134)         echo "e134_turbulence.py --output-dir {OUT}/E134";;
     # E100 (amended 16 Dec 2026; registry E100.json): kernel plus residual on fGn, hairpin and calcium, one job.
     e100)         echo "e100_calcium_residual.py --output-dir {OUT}/E100";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
