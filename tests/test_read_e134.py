@@ -29,7 +29,9 @@ def _rows(over=None):
             spec = {("data", "data"): {}, ("nk1", "chain"): dict(S2=0.6, acf=0.0), ("nk2", "chain"): dict(S2=1.3, acf=0.0),
                     ("boot1", "chain"): dict(S2=0.6), ("boot2", "chain"): {}, ("boot3", "chain"): {},
                     ("ar1", "chain"): {}, ("ar2", "chain"): {}, ("nk1", "diffusion"): dict(S2=0.6),
-                    ("nk2", "diffusion"): dict(S2=1.3)}
+                    ("nk2", "diffusion"): dict(S2=1.3), ("nk1w", "chain"): dict(S2=0.6),
+                    ("nk1w", "diffusion"): dict(S2=0.6), ("nk1em", "chain"): dict(S2=0.6, F4=15.0 if s == 10 else 20.0),
+                    ("nk1em", "diffusion"): dict(S2=0.6)}
             for (arm, sampler), kw in spec.items():
                 kw = {**kw, **over.get((arm, sampler), {})}
                 rows.append(_row(s, seed, arm, sampler, **kw))
@@ -47,6 +49,8 @@ def test_pass_and_verdicts(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert "P2 CONFIRMED" in r.stdout and "P3 CONFIRMED" in r.stdout and "P4 CONFIRMED" in r.stdout
     assert "P1 CONFIRMED" in r.stdout and "P5 CONFIRMED" in r.stdout
+    for k in ("P9", "P10", "P11", "P12"):
+        assert f"{k} CONFIRMED" in r.stdout, r.stdout
 
 
 def test_missing_input(tmp_path):
@@ -83,3 +87,26 @@ def test_predictions_falsify(tmp_path):
     r = _run(tmp_path, _rows({("nk1", "chain"): dict(S2=1.0, acf=0.3), ("nk1", "diffusion"): dict(S2=0.8)}))
     assert r.returncode == 0
     assert "P2 FALSIFIED" in r.stdout and "P4 FALSIFIED" in r.stdout and "P5 FALSIFIED" in r.stdout
+
+
+def test_g2_fails_on_failed_em_fit(tmp_path):
+    rows = [x for x in _rows() if not (x["arm"] == "nk1em" and x["seed"] == 2 and x["step"] == 10)]
+    rows.append(dict(step=10, seed=2, arm="nk1em", sampler="fit", failed=1))
+    assert _run(tmp_path, rows).returncode == 1
+
+
+def test_g4_fails_on_missing_window_row(tmp_path):
+    rows = [x for x in _rows() if not (x["arm"] == "nk1w" and x["sampler"] == "diffusion" and x["seed"] == 7)]
+    assert _run(tmp_path, rows).returncode == 1
+
+
+def test_em_predictions_falsify(tmp_path):
+    rows = _rows()
+    for x in rows:
+        if x["arm"] == "nk1em" and x["sampler"] == "chain":
+            x["S2"] = x["S2"].replace("0.6", "0.8")
+            x["F4"] = x["F4"].replace("15.0", "20.0")
+    r = _run(tmp_path, rows)
+    assert r.returncode == 0
+    for k in ("P9", "P10", "P11", "P12"):
+        assert f"{k} FALSIFIED" in r.stdout, r.stdout

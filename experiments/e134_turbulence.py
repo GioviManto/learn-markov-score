@@ -8,10 +8,14 @@ A fixed 4096-particle test set; seed k trains on 1536 particles and validates on
 Per (step s, seed): a data row (the test series at step s); nk1 = neural first-order energy kernel (clean ML on 401
 points, chain + BP diffusion samples); nk2 = neural pair energy kernel (clean ML on triples, chain + pair-BP diffusion
 samples); boot1-3 = grid-free local bootstrap of order 1-3 (the best chain of each order); ar1, ar2 = Gaussian floors.
+nk1em = the neural first-order kernel fitted by EM through diffusion (the paper's protocol: 4096 windows of 32 sites,
+each noised once at one of the 12 levels of the frozen schedule); nk1w = clean ML on the same windows from the same
+initial kernel (amendment of 21 Dec 2026). Both sampled by chain and by BP diffusion.
 Every sample set is summarised by S2, F4, F6, zeta(4, tau), the |increment| correlation, the velocity autocorrelation
 and the one-step tail mass at lags tau = m s.
 
-PREDECLARED in experiments/registry/E134.json (G1-G4, P1-P8) before this file was written.
+PREDECLARED in experiments/registry/E134.json (G1-G4, P1-P8) before this file was written; nk1em/nk1w and P9-P11
+registered as an amendment on 21 Dec 2026, before any output.
 """
 from __future__ import annotations
 
@@ -28,25 +32,29 @@ import e56_kernel_families as e56  # noqa: E402
 import e58_clean_kernel as e58  # noqa: E402
 import e109_generation_paper as e109  # noqa: E402
 from common import apply_overrides, experiment_parser, provenance, run_cells, select_parts  # noqa: E402
+from frozen_config import FROZEN  # noqa: E402
 from markov_score import ancestral as an  # noqa: E402
 from markov_score import pair_bp  # noqa: E402
 from markov_score.ar2_kernel import clean_triples  # noqa: E402
 from markov_score.bp_grid import make_grid  # noqa: E402
-from markov_score.em import clean_statistics  # noqa: E402
+from markov_score.em import clean_statistics, fit_em  # noqa: E402
 from markov_score.noising import alpha_delta  # noqa: E402
 from markov_score.utils import ensure_dir, rng_for, write_csv, write_json  # noqa: E402
 
 DT_OVER_TAU = 2.25e-3 / 0.021          # sampling step / tau_eta (Li et al., Table I)
-GROUPS = ("nk2", "nk1", "boot", "floor", "data")
+GROUPS = ("nk2", "nk1em", "nk1", "nk1w", "boot", "floor", "data")    # longest cells first
+T_SCHEDULE = tuple(FROZEN.t_grid)      # the paper's 12 diffusion levels, 0.05 to 3
 
 SETTINGS = dict(
     data_path=os.environ.get("MSD_TURB_LAGR", str(Path.home() / "msd-icml" / "data" / "turb_lagr" / "turb_lagr_e134.npy")),
     steps=(10, 20, 50), seeds=tuple(range(8)), n_test=4096, n_train=1536, n_val=256, half_width=6.0, grid1=401,
     grid2={10: 201, 20: 121, 50: 81}, hidden=16, lr=1e-2, inner=10, ladder1=e56.LADDER, ladder2=(5, 10, 20, 40, 80, 160),
     n_keep=1024, n_diff1=256, n_diff2=32, gen_steps=400, t_min=0.005, t_max=3.0, knn=64, max_train=6_000_000,
-    lag_samples=(10, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000), pair_mem=1e9)
+    lag_samples=(10, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000), pair_mem=1e9,
+    n_em=4096, em_sites=int(FROZEN.n_sites), em_tol=1e-12, torch_threads=1)
 QUICK = dict(steps=(10, 50), seeds=(0,), n_test=64, n_train=48, n_val=16, grid1=101, grid2={10: 31, 20: 31, 50: 31},
-             hidden=8, ladder1=(2, 4), ladder2=(2, 4), n_keep=16, n_diff1=8, n_diff2=4, gen_steps=10, max_train=200_000)
+             hidden=8, ladder1=(2, 4), ladder2=(2, 4), n_keep=16, n_diff1=8, n_diff2=4, gen_steps=10, max_train=200_000,
+             n_em=48, em_sites=8)
 
 
 # ============================================================================================ data
@@ -76,6 +84,26 @@ def views(X, s, all_offsets):
 
 def ladder(cfg):
     return np.geomspace(cfg["t_max"], cfg["t_min"], int(cfg["gen_steps"]) + 1)
+
+
+def em_windows(cfg, s, seed, A):
+    """n_em windows of em_sites consecutive sites, each from a random training row at step s and a random start."""
+    r, d, n = rng_for("e134-em-windows", s, seed), int(cfg["em_sites"]), int(cfg["n_em"])
+    if A.shape[1] < d:
+        raise ValueError(f"step {s}: rows of {A.shape[1]} sites, windows need {d}")
+    rows, starts = r.integers(0, len(A), n), r.integers(0, A.shape[1] - d + 1, n)
+    return A[rows[:, None], starts[:, None] + np.arange(d)[None, :]]
+
+
+def em_groups(Wn, s, seed):
+    """The paper's diffusion data: the windows split over the 12 levels, each window noised once at its level."""
+    idx = np.array_split(rng_for("e134-em-split", s, seed).permutation(len(Wn)), len(T_SCHEDULE))
+    noise = rng_for("e134-em-noise", s, seed)
+    out = []
+    for t, ix in zip(T_SCHEDULE, idx):
+        al, de = alpha_delta(t)
+        out.append((al * Wn[ix] + np.sqrt(de) * noise.standard_normal(Wn[ix].shape), al, de))
+    return out
 
 
 # ============================================================================================ statistics
@@ -242,24 +270,53 @@ def _fit_info(saved, best, curve, t0, kb):
                 val_curve=";".join(f"{a}:{b:.6g}" for a, b in curve.items()))
 
 
-def _nk1(cfg, s, seed, ser, Ls, base):
+def _k0(cfg, tag, s, seed):
+    import torch
     from markov_score.energy_kernel import NeuralEnergyKernel
-    grid, w = make_grid(cfg["half_width"], int(cfg["grid1"]))
-    A, Av = views(ser["train"], s, True), views(ser["val"], s, True)
-    st, sv = clean_statistics(grid, A), clean_statistics(grid, Av)
-    k0 = NeuralEnergyKernel.init(hidden=int(cfg["hidden"]), seed=int(rng_for("e134-nk1-init", s, seed).integers(2**31 - 1)),
-                                 half_width=cfg["half_width"], lr=cfg["lr"], n_inner=int(cfg["inner"]), device="cpu",
-                                 fresh_on_reject=True)
-    t0 = time.time()
-    saved, _ = e58.fit_clean_ladder(k0, grid, st, set(int(x) for x in cfg["ladder1"]))
-    best, curve = _select(saved, lambda k: e58.clean_nll(k, grid, sv))
-    kb = saved[best]
-    info = _fit_info(saved, best, curve, t0, kb)
+    torch.set_num_threads(int(cfg["torch_threads"]))
+    return NeuralEnergyKernel.init(hidden=int(cfg["hidden"]), seed=int(rng_for(tag, s, seed).integers(2**31 - 1)),
+                                   half_width=cfg["half_width"], lr=cfg["lr"], n_inner=int(cfg["inner"]), device="cpu",
+                                   fresh_on_reject=True)
+
+
+def _nk1_samplers(cfg, kb, grid, w, Ls):
     lk = kb.log_transition_matrix(grid)
     log_mu = e109.stationary_log_density(kb, grid, w)
     chain = lambda rng, n: an.sample_grid_chain(lk, log_mu, grid, w, n, Ls, rng)
     diff = lambda rng, n: e109.generate(e109.grid_pm(grid, w, lk, log_mu), (n, Ls), ladder(cfg), rng)
-    return info, chain, diff, int(cfg["n_diff1"])
+    return chain, diff, int(cfg["n_diff1"])
+
+
+def _nk1(cfg, s, seed, ser, Ls, base):
+    grid, w = make_grid(cfg["half_width"], int(cfg["grid1"]))
+    A, Av = views(ser["train"], s, True), views(ser["val"], s, True)
+    st, sv = clean_statistics(grid, A), clean_statistics(grid, Av)
+    k0 = _k0(cfg, "e134-nk1-init", s, seed)
+    t0 = time.time()
+    saved, _ = e58.fit_clean_ladder(k0, grid, st, set(int(x) for x in cfg["ladder1"]))
+    best, curve = _select(saved, lambda k: e58.clean_nll(k, grid, sv))
+    kb = saved[best]
+    return (_fit_info(saved, best, curve, t0, kb), *_nk1_samplers(cfg, kb, grid, w, Ls))
+
+
+def _nk1_windows(cfg, s, seed, ser, Ls, base, em):
+    """nk1w (clean ML) or nk1em (EM through diffusion) on the same windows, from the same initial kernel; checkpoint
+    by the validation clean NLL, as nk1."""
+    grid, w = make_grid(cfg["half_width"], int(cfg["grid1"]))
+    Wn = em_windows(cfg, s, seed, views(ser["train"], s, True))
+    sv = clean_statistics(grid, views(ser["val"], s, True))
+    k0, ck = _k0(cfg, "e134-em-init", s, seed), set(int(x) for x in cfg["ladder1"])
+    t0, extra = time.time(), {"n_windows": len(Wn), "window_sites": Wn.shape[1]}
+    if em:
+        _, tr, saved = fit_em(k0, grid, w, em_groups(Wn, s, seed), n_iters=max(ck), tol=float(cfg["em_tol"]),
+                              checkpoints=ck)
+        extra.update(em_iters=len(tr.log_evidence) - 1, em_stop=tr.stop_reason,
+                     em_monotone_violation=float(tr.monotone_violation))
+    else:
+        saved, _ = e58.fit_clean_ladder(k0, grid, clean_statistics(grid, Wn), ck)
+    best, curve = _select(saved, lambda k: e58.clean_nll(k, grid, sv))
+    kb = saved[best]
+    return ({**_fit_info(saved, best, curve, t0, kb), **extra}, *_nk1_samplers(cfg, kb, grid, w, Ls))
 
 
 def _nk2(cfg, s, seed, ser, Ls, base):
@@ -298,9 +355,9 @@ def _cell(args):
     rows, keep = [], {}
     if group == "data":
         return [{**base, "arm": "data", "sampler": "data", **stats(cfg, D, s)}]
-    if group in ("nk1", "nk2"):
+    if group in FITS:
         try:
-            info, chain, diff, n_diff = (_nk1 if group == "nk1" else _nk2)(cfg, s, seed, ser, Ls, base)
+            info, chain, diff, n_diff = FITS[group](cfg, s, seed, ser, Ls, base)
         except FloatingPointError as exc:
             print(f"  [E134] s={s} seed={seed} {group} FAILED: {exc}", flush=True)
             return [{**base, "arm": group, "sampler": "fit", "failed": 1, "error": str(exc)}]
@@ -322,6 +379,10 @@ def _cell(args):
     print(f"  [E134] s={s} seed={seed} {group}: " + " ".join(
         f"{r['arm']}/{r['sampler']} F4={float(r['F4'].split(';')[0]):.2f}" for r in rows), flush=True)
     return rows
+
+
+FITS = {"nk1": _nk1, "nk2": _nk2, "nk1w": lambda *a: _nk1_windows(*a, em=False),
+        "nk1em": lambda *a: _nk1_windows(*a, em=True)}
 
 
 def part_cells(cfg, out, workers):

@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-"""E134 — the predeclared read (experiments/registry/E134.json): gates G1-G4, predictions P1-P8.
+"""E134 — the predeclared read (experiments/registry/E134.json): gates G1-G4, predictions P1-P12 (P9-P12 and the nk1w,
+nk1em arms: amendment of 21 Dec 2026).
 
 Input (frozen): outputs/hpc_E134/e134.csv, one row per (step s, seed, arm, sampler) with ';'-joined lists over the lags
 m (in steps; the lag in samples is m s): S2, F4, acf_abs, ...  Lags are matched by their length in samples (1.07 tau_eta
@@ -21,8 +22,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = tuple(range(8))
 STEPS = (10, 20, 50)
-CHAIN_ARMS = ("nk1", "nk2", "boot1", "boot2", "boot3", "ar1", "ar2")
-DIFF_ARMS = ("nk1", "nk2")
+CHAIN_ARMS = ("nk1", "nk2", "nk1w", "nk1em", "boot1", "boot2", "boot3", "ar1", "ar2")
+DIFF_ARMS = ("nk1", "nk2", "nk1w", "nk1em")          # also the fitted arms of G2
 SD_REF = 1.747
 
 
@@ -97,6 +98,20 @@ def within(v, lo, hi):
     return v is not None and lo <= v <= hi
 
 
+def diffusion_matches_chain(R, s, arm, tol):
+    """Per seed: diffusion S2 within tol of the same kernel's chain S2 at one step and at the lag nearest 50 samples."""
+    f = []
+    for sd in SEEDS:
+        lg = R.lags(s, sd, arm, "diffusion")
+        if lg is None:
+            f.append(False)
+            continue
+        near = int(lg[np.argmin(np.abs(lg - 50))])
+        f.append(all(within(ratio(R, s, sd, arm, "diffusion", arm, "chain", "S2", L), 1 - tol, 1 + tol)
+                     for L in (s, near)))
+    return f
+
+
 def predictions(R):
     P = {}
     f = [all(within(ratio(R, 10, sd, "nk1", "chain", "data", "data", "F4", L), 0.85, 1.15) for L in (10, 50, 100))
@@ -113,15 +128,7 @@ def predictions(R):
     ok5, txt = True, []
     for s in STEPS:
         for arm, tol in (("nk1", 0.05), ("nk2", 0.15)):
-            f = []
-            for sd in SEEDS:
-                lg = R.lags(s, sd, arm, "diffusion")
-                if lg is None:
-                    f.append(False)
-                    continue
-                near = int(lg[np.argmin(np.abs(lg - 50))])
-                f.append(all(within(ratio(R, s, sd, arm, "diffusion", arm, "chain", "S2", L), 1 - tol, 1 + tol)
-                              for L in (s, near)))
+            f = diffusion_matches_chain(R, s, arm, tol)
             ok5 &= count(f) >= 7
             txt.append(f"s={s} {arm} {count(f)}/8")
     P["P5"] = (ok5, ", ".join(txt) + " (need 7 each)")
@@ -144,13 +151,33 @@ def predictions(R):
         f.append(lg is not None and all(within(ratio(R, 10, sd, "boot3", "chain", "data", "data", "S2", int(L)), 0.75, 1.25)
                                         for L in lg if L <= 300))
     P["P8"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
+    f = [all(within(ratio(R, 10, sd, "nk1em", "chain", "nk1w", "chain", "S2", L), 0.9, 1.1) for L in (10, 50, 100))
+         for sd in SEEDS]
+    P["P9"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
+    f = [within(ratio(R, 10, sd, "nk1em", "chain", "nk1w", "chain", "F4", 10), -np.inf, 0.85 - 1e-12) for sd in SEEDS]
+    P["P10"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
+    f = []
+    for sd in SEEDS:
+        lg = R.lags(50, sd, "nk1em", "chain")
+        f.append(lg is not None and all(
+            within(ratio(R, 50, sd, "nk1em", "chain", "nk1w", "chain", "S2", int(L)), 0.9, 1.1)
+            and within(ratio(R, 50, sd, "nk1em", "chain", "nk1w", "chain", "F4", int(L)), 0.85, 1.15)
+            for L in lg if L <= 500))
+    P["P11"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
+    ok12, txt = True, []
+    for s in STEPS:
+        for arm in ("nk1w", "nk1em"):
+            f = diffusion_matches_chain(R, s, arm, 0.05)
+            ok12 &= count(f) >= 7
+            txt.append(f"s={s} {arm} {count(f)}/8")
+    P["P12"] = (ok12, ", ".join(txt) + " (need 7 each)")
     return P
 
 
 def summary(R):
     """Seed medians [min, max] of the ratios the note's section 4 quotes, at s = 10."""
     print("\nseed medians [min, max], s = 10 (lag in tau_eta):")
-    for arm in ("nk1", "nk2", "boot1", "boot2", "boot3", "ar2"):
+    for arm in ("nk1", "nk1w", "nk1em", "nk2", "boot1", "boot2", "boot3", "ar2"):
         parts = []
         for col, L in (("F4", 10), ("F4", 50), ("S2", 50), ("S2", 150)):
             v = [ratio(R, 10, sd, arm, "chain", "data", "data", col, L) for sd in SEEDS]
@@ -160,6 +187,11 @@ def summary(R):
         a = [x for x in a if x is not None]
         parts.append(f"|d| corr(5.36) {np.median(a):.2f}" if a else "|d| -")
         print(f"  {arm:6s} " + "  ".join(parts))
+    print("EM fits (iterations run, stop reason), by step:")
+    for s in STEPS:
+        xs = [R.get(s, sd, "nk1em", "chain") for sd in SEEDS]
+        xs = [x for x in xs if x is not None]
+        print(f"  s={s}: " + ", ".join(f"{int(x['em_iters'])} {x['em_stop']} (ckpt {int(x['checkpoint'])})" for x in xs))
 
 
 def main(argv=None) -> int:
