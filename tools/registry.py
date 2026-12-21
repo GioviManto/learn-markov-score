@@ -272,6 +272,11 @@ _E100_DIRS = {"hpc_E100": "e100.csv"}
 OUTPUT_DIRS["E100"] = "hpc_E100"
 MAIN_CSV.update(_E100_DIRS)
 SCRIPTS.update({d: "e100_calcium_residual.py" for d in _E100_DIRS})
+# E130 (20 Dec 2026): E93's stalled clean fits and the kernel sampler's first site, one job and one directory
+# (all.csv holds every row; clean_laplace, clean_field, mem_laplace, mem_hairpin and gen.csv are its parts).
+OUTPUT_DIRS["E130"] = "hpc_E130"
+MAIN_CSV["hpc_E130"] = "all.csv"
+SCRIPTS["hpc_E130"] = "e130_reruns.py"
 # E129 (16 Dec 2026): Marc's comparison on Jerome's benchmarks (fGn near 1/2, calcium), one job and one directory.
 _E129_DIRS = {"hpc_E129": "e129.csv"}
 OUTPUT_DIRS["E129"] = "hpc_E129"

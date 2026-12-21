@@ -26,6 +26,27 @@
  "seeds": "CLEAN 0-7; MEM 0-3; GEN 0-7 (calcium 0-3), as in E93, E120 and E126.",
  "budget_rule": "The sources' budgets: E93's clean ladder to 800, E117's EM ladder, E126's sampler. Nothing extended.",
  "resources": "Bocconi HPC, CPU only, ONE job (Giovanni: do not split jobs): hpc/icml_submit.sh e130, defq, 24 CPUs, 96G, 1 day. Part all runs every cell in one pool, the slowest first: 8 mem cells (hairpin EM ladders about 4 h, laplace about 1.7 h), 28 gen cells (6-70 min), then 349 clean cells (168 per dataset plus the 2 laplace and 11 field CHECK cells, about 12 min each). About 100 CPU-hours, about 5 h on 24 CPUs.",
- "status": "REGISTERED 2026-12-20 (before any E130 code was written and before any E130 number exists)",
- "registered": "2026-12-20"
+ "status": "FROZEN hpc_E130 2026-12-21T08:49:29Z; REGISTERED 2026-12-20 (before any E130 code was written and before any E130 number exists)",
+ "registered": "2026-12-20",
+ "frozen_outputs": {
+  "outputs/hpc_E130/all.csv": "5c5e1056fd2fc28b34915c6a0a27ada9998b7f05565c72d6d65744b5a8819c3a",
+  "outputs/hpc_E130/clean_field.csv": "33d84903c62af342d161bd5da93623b90ac42022579066818b059ef55b1ba193",
+  "outputs/hpc_E130/clean_laplace.csv": "808d4b765c4285f8e7a5d956de6c86e0d64fd1e6e7bec4c88c06f6143e1c2330",
+  "outputs/hpc_E130/gen.csv": "b2b53ec0dd16b079f2b4dcbd97150501796bd1cfa4cde2938f7391990de04d14",
+  "outputs/hpc_E130/mem_hairpin.csv": "2712b199a128f617ba81ccd46212e9c166f5f16f28785de56d823334250b19dd",
+  "outputs/hpc_E130/mem_laplace.csv": "0c7b22ff3dcac9c1a8e770b060e9f1038f959895d05459f3e0c960dab6be4b5d",
+  "outputs/hpc_E130/params_all.json": "113d7e5ee17c86d448b6828c2aeb31262b6de3c1a794231e763001aa0559220c"
+ },
+ "frozen_at": {
+  "hpc_E130": "2026-12-21T08:49:29Z"
+ },
+ "frozen_commit": {
+  "hpc_E130": "436352c94d377906fe6fe559e06baa56d0d59248"
+ },
+ "frozen_run_commits": {
+  "hpc_E130": [
+   "c4e65fc"
+  ]
+ },
+ "outcome": "Read 21 Dec 2026 with tools/core/read_e130.py (written before the data, c4e65fc; exit 0); job 845697 COMPLETED (5 h 37 min). outputs/hpc_E130 fetched: the CSVs match the cluster by SHA-256; samples/ and arrays_dyn/ are alongside. GATES: G1 PASS (13/13 old-setting rows reproduce E93). G2 PASS vacuously (each of the 336 rows retried at least one M-step, so no row is expected to equal E93's). G3 PASS (8/8 MEM cells reproduce E120's curve and fit rows; 16/16 floors). G4 PASS (field 16/16 reproduces E126; references equal E126's; 56 rows). PREDICTIONS: P1 CONFIRMED (13/13 stalled cells within 3x of E93's median, e.g. laplace d32 n512 s0 4.35e-3 -> 6.17e-5). P2 CONFIRMED (no stall left; smallest lr 2.8e-6). P3 FALSIFIED (22/42 cells move their seed median by less than 10%, not 38: the stale Adam state changed every clean fit, not only the stalled ones; the moves go both ways, by 10-60%). P4 FALSIFIED (EM/ML gap at d = 32, n = 2048: laplace 10.9 -> 9.1, field 9.8 -> 15.0; still about an order of magnitude). P5 CONFIRMED (laplace s2 last nn_kl 0.086; hairpin s1 selected 0.147). P6 FALSIFIED (edge_frac up to 0.082, at under-trained early checkpoints only, hairpin steps 40-80; at the checkpoints Fig 21 draws, at most 2/256 windows per seed pass |x| = 6, and the kernel's share beyond distance 3 is 0-0.1%). P7 CONFIRMED (seed-median nn_kl selected -> last: laplace 0.077 -> 0.074, hairpin 0.091 -> 0.117). P8 FALSIFIED (calcium: up to 12/64 kernel_chain sequences pass |x| = 12, seed 1, variance 26.7 against the data's 0.92; the first-site law is not the whole cause on calcium). P9 FALSIFIED (calcium seed 1: kernel variance ratio 0.64, chain |acf1 gap| 0.136). P10 CONFIRMED (laplace and hairpin seed medians within 5% of E126). DECISION (registered rule, gates pass): the figures use E130. figs_v7 E130 = True; Figs 12, 18, 20 and 21 re-rendered: Fig 12's bump at n = 512 and Fig 21's bumps near 7 are gone; the generation text still holds (laplace and field within 0.05 of the data). Open: the calcium kernel's tail (P8, P9) belongs to the fitted kernel, not to the sampler's start."
 }

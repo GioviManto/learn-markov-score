@@ -155,7 +155,7 @@ def as_ml(res: dict) -> dict:
 # E130 (registry E130.json) reruns (i) E93's 13 stalled clean-data fits with the optimizer fix of 2 Nov and (ii) the
 # kernel's generated sequences with the first site drawn from N(0, 1), the law EM and the score use. Its decision rule:
 # once tools/core/read_e130.py passes its gates, the figures below take the kernel's rows from E130. Until then False.
-E130 = False
+E130 = True    # read_e130.py: every gate passes (21 Dec 2026)
 
 
 def e93_d32_rows(ctx) -> pd.DataFrame:
