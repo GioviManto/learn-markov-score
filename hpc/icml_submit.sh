@@ -508,6 +508,10 @@ cmd_for() {
     e131)         echo "e131_calcium_sampler.py --output-dir {OUT}/E131";;
     e132)         echo "e132_linear_correction.py --output-dir {OUT}/E132";;
     e133)         echo "e133_fit_targets.py --output-dir {OUT}/E133";;
+    # E135-E136 (21 Dec 2026; registries E135-E136.json): three fits of the kernel on fGn 0.4-0.6, least-squares
+    # linear corrections of E129's kernels; one job each.
+    e135)         echo "e135_three_fits.py --output-dir {OUT}/E135";;
+    e136)         echo "e136_least_squares_correction.py --output-dir {OUT}/E136";;
     # E100 (amended 16 Dec 2026; registry E100.json): kernel plus residual on fGn, hairpin and calcium, one job.
     e100)         echo "e100_calcium_residual.py --output-dir {OUT}/E100";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
