@@ -27,8 +27,24 @@
  "budget_rule": "E129's ladders; nothing extended after the read.",
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 72 fits; EM about 2 h per 2048 windows (8 h at n = 8192); about 115 CPU-hours.",
  "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. The exploratory calculation behind the hypothesis (scratch gauss_targets.py, 20 Dec) was run before registration and its H 0.4-0.6 numbers were seen; the sweep's n values were never run.",
- "status": "REGISTERED 2026-12-20 (before any E133 code)",
+ "status": "FROZEN hpc_E133 2026-12-21T19:44:27Z; REGISTERED 2026-12-20 (before any E133 code)",
  "registered": "2026-12-20",
  "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z. First submitted as job 845767 (defq, 24 CPUs), moved to gpuh200 while PENDING, then cancelled before it started (the estimate went to 23 Dec; no output written). Resubmitted as job 845781, defq, 16 CPUs, 48G, 23 h (start estimate 21 Dec 02:11). Output folder E133.",
- "job_note_2026-12-21": "Before any E133 output was fetched: a laptop rerun of G1's refit (H 0.5, n 2048, seed 0, direct) gave test_risk 0.0095595342 against E129's frozen 0.0095595583 (relative 2.5e-6, checkpoint 80 in both). That is round-off between machines; G1 compares two cluster runs (E129 and E133 both on defq) and stays at 1e-9 as registered. If G1 fails with every relative difference near 1e-6 and the same checkpoints, the read will say it is hardware round-off."
+ "job_note_2026-12-21": "Before any E133 output was fetched: a laptop rerun of G1's refit (H 0.5, n 2048, seed 0, direct) gave test_risk 0.0095595342 against E129's frozen 0.0095595583 (relative 2.5e-6, checkpoint 80 in both). That is round-off between machines; G1 compares two cluster runs (E129 and E133 both on defq) and stays at 1e-9 as registered. If G1 fails with every relative difference near 1e-6 and the same checkpoints, the read will say it is hardware round-off.",
+ "frozen_outputs": {
+  "outputs/hpc_E133/e133.csv": "3e27b13a87b61b66d7cce126a770d08138a820549d4ddfc95be8b9af2c83c5d6",
+  "outputs/hpc_E133/exact.csv": "1fb892be486279df15e4672f909290812b80c4687a56cda1977190ed86ab489e",
+  "outputs/hpc_E133/params_all.json": "ba56903a743a7b0cdfed83e0b57dde16aed6542a71491e9ff9bb003930973dae"
+ },
+ "frozen_at": {
+  "hpc_E133": "2026-12-21T19:44:27Z"
+ },
+ "frozen_commit": {
+  "hpc_E133": "d87b6e69f091a497dc25f4f8e33065d18ddea04b"
+ },
+ "frozen_run_commits": {
+  "hpc_E133": [
+   "46faf35"
+  ]
+ }
 }
