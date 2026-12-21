@@ -1,0 +1,29 @@
+{
+ "id": "E135",
+ "script": "experiments/e135_three_fits.py",
+ "hypothesis": "Giovanni, 21 Dec 2026: on fGn near H = 1/2, does it matter how the neural kernel is fitted? Three ways: maximum likelihood on clean windows (direct); EM through BP on windows observed once with white instrument noise of known variance sigma^2 (instrument); EM on windows noised once at one of the paper's twelve diffusion levels (diffusion). fGn is Gaussian, so within Gaussian first-order chains each fit's target and error floor are exact. A calculation on 21 Dec, before registration, found the four targets (direct, instrument at sigma^2 0.1 and 0.3, diffusion) within 0.004 of each other in rho at H 0.4-0.6, and their floors within 1e-4 (0.0612-0.0613 at H 0.4, 0.0299 at 0.45, 0 at 0.5, 0.0281 at 0.55, 0.0541-0.0542 at 0.6). If so, the fits differ only in estimation noise, which grows with the noise the fit sees: risk^2 = floor^2 + e^2, with e smallest for direct and largest for diffusion (E129 at H 0.5: 0.0085 and 0.0147).",
+ "design": "DATA: E129's fGn exactly: windows of 32 sites, H in (0.4, 0.45, 0.5, 0.55, 0.6), n = 2048, seeds 0-7, E83's training stream rng_for('e83-train', H, seed, n), E83's validation and test bundles (exact Gaussian reference). KERNEL: E129's energy kernel (337 parameters, 401-point grid on [-8, 8]), initialisation rng_for('e129-energy-init', H, seed), ladder to 2,400, selection on E83's validation risk, BP with the N(0, 1) first-site law. FITS: direct = E129's maximum likelihood on the clean windows, refitted here (gate G1); instrument_0.1 and instrument_0.3 = EM through BP on the same windows observed once as y = a + sigma xi, sigma^2 = 0.1 or 0.3, xi from rng_for('e135-instrument', H, seed, sigma^2), one EM group at the known sigma (E88's convention: a0 y with a0 = 1/sqrt(1 + sigma^2), emission variance 1 - a0^2), same initialisation, ladder and selection; diffusion = E129's frozen rows (outputs/hpc_E129/e129.csv, kind fit), not refitted. METRIC: E83's pooled relative risk on the test bundle (E129's test_risk). Each fit also reports the fitted chain's lag-1 and lag-2 correlations, computed on the grid from the kernel's invariant law. PART exact (no data): for each H, the four targets (rho, s) within Gaussian first-order chains with first site N(0, 1) (direct: rho = C(1); instrument: argmin KL(N(0, Sigma_H + sigma^2 I) || N(0, P + sigma^2 I)); diffusion: E133's) and their floors (E133's formula). One job.",
+ "gates": {
+  "G1": "The direct refits reproduce E129's frozen test_risk within 1e-9 relative in all 40 (H, seed) cells.",
+  "G2": "Every (H, seed, fit) cell has its row, and E129 has a diffusion row for each (H, seed); a FAILED cell counts against every prediction it enters.",
+  "G3": "Part exact: at H = 0.5 every target has rho = 0 within 1e-6 and every floor is below 1e-8."
+ },
+ "predeclared_predictions": {
+  "P1": "Same target: at H 0.4 and 0.6 the four fits' seed-median test risks are within 3% of each other (largest / smallest <= 1.03).",
+  "P2": "Estimation noise grows with the noise the fit sees: at H = 0.5 (no floor) the seed-median test risks are ordered direct < instrument_0.1 < instrument_0.3 < diffusion.",
+  "P3": "Where floor and estimation noise are of the same size (H 0.45 and 0.55), diffusion's seed-median test risk is at least 1.03 times direct's.",
+  "P4": "Every fit reaches its floor: at H 0.4 and 0.6 each fit's seed-median test risk is at most 1.05 times its exact floor."
+ },
+ "descriptive": {
+  "D1": "Part exact: the four targets and floors per H.",
+  "D2": "Test risk per fit and H (seed medians and ranges), and e = sqrt(max(risk^2 - floor^2, 0)) per fit.",
+  "D3": "Fitted lag-1 correlation against each fit's target; selected checkpoints, at-cap counts, wall times."
+ },
+ "predeclared_analysis": "tools/core/read_e135.py, written before any E135 output is fetched: G1-G3 (exit status 1 if any fails), P1-P4 as worded, D1-D3. A missing or FAILED cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "E129's ladder and selection; nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 40 direct fits (about 0.5 h each) and 80 EM fits (about 2 h each); about 180 CPU-hours.",
+ "provenance_note": "Registered 21 Dec 2026 at Giovanni's request ('send directly on the cluster ... clean simple experiments that give straight answers'), after the plan for fGn 0.4-0.6. The exact targets and floors in the hypothesis were computed on the laptop before registration with E133's functions; no instrument fit had been run.",
+ "status": "REGISTERED 2026-12-21 (before any E135 code)",
+ "registered": "2026-12-21"
+}

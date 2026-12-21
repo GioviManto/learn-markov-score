@@ -1,0 +1,29 @@
+{
+ "id": "E136",
+ "script": "experiments/e136_least_squares_correction.py",
+ "hypothesis": "Giovanni, 21 Dec 2026: can a small global correction that is easy to read fix the first-order kernel on fGn near H = 1/2? For Gaussian data the exact correction to a Gaussian chain's noise prediction is linear in the window, sqrt(Delta) (Q_t^-1 - P_t^-1) x, so the right test is the best LINEAR correction, fitted by least squares (closed form, no optimiser). E132 trained a linear filter with Adam at lr 1e-3, and at H 0.4-0.6 it never left zero (the exact weights, 0.002-0.007, are the size of Adam's step). A calculation on 21 Dec, before registration, found that a filter shared by every site (63 taps per level) can lower the direct target chain's floor from 0.0612 to 0.0030 at H 0.4 and from 0.0541 to 0.0027 at H 0.6 (to 0.0007 at H 0.45 and 0.55), and a full 32 x 32 matrix per level to zero.",
+ "design": "KERNELS: E129's frozen direct and diffusion energy kernels (theta copied to outputs/E136_inputs/e129_fgn_fits.csv), H in (0.4, 0.45, 0.5, 0.55, 0.6), n = 2048, seeds 0-7, BP with the N(0, 1) first-site law. DATA: each kernel's own training windows (E83's stream rng_for('e83-train', H, seed, n)) and E83's test bundle. CORRECTIONS, fitted at each of the twelve levels t: every training window noised K = 8 times, x = alpha a + sqrt(Delta) z, z from rng_for('e136-ls', H, seed, fit, t); BP gives eps_BP(x, t); the target is the residual z - eps_BP. filter: r_k = sum over |j| <= 31 of w_j(t) x_{k+j} (zero outside the window), w by least squares pooled over all sites; matrix: r = W(t) x, W by least squares (32 regressions on the 32 inputs). The corrected noise prediction is eps_BP + r. Between levels (generation) w and W are interpolated linearly in log t and clamped outside [0.05, 3] (E132's convention). METRIC: E83's pooled relative risk on the test bundle for the kernel, the filter and the matrix. GENERATION: E129's diffusion sampler (400 steps from t = 3 to 0.005, first site N(0, 1)), 1024 sequences of 32 sites per (H, seed, fit, arm), rng_for('e136-gen', H, seed, fit); C(r) for r = 1 ... 16. PART exact (no data): for each H and each fit's Gaussian target chain (direct and diffusion, E133's targets), the kernel's floor, the best filter's floor and the matrix's floor (zero). One job.",
+ "gates": {
+  "G1": "The rebuilt kernels reproduce E129's frozen test_risk within 1e-6 relative in all 80 (H, seed, fit) cells.",
+  "G2": "Every (H, seed, fit) cell has its three arms (kernel, filter, matrix) and their generations; a FAILED cell counts against every prediction it enters.",
+  "G3": "Part exact: at H = 0.5 every floor is below 1e-8, and at every H the matrix floor is below 1e-8."
+ },
+ "predeclared_predictions": {
+  "P1": "At H 0.4 and 0.6 the least-squares filter lowers the test risk to at most half the kernel's, in 8/8 seeds, for both kernels.",
+  "P2": "The same holds for the matrix.",
+  "P3": "At H = 0.5 neither correction raises the test risk by more than 10%, in at least 7/8 seeds, for both kernels.",
+  "P4": "At H 0.4 and 0.6, with the filter, the generated C(2), C(4) and C(8) (seed medians) are within 0.015 of fGn's exact values for both kernels, while the bare kernel's C(2) misses by more than 0.03."
+ },
+ "descriptive": {
+  "D1": "The learned filter w_j(t) against the bulk row (site 16) of the exact correction of each fit's target chain, j = -15 ... 15 (correlation and size), at t = 0.05, 0.32 and 3.",
+  "D2": "Test risk per arm against the exact floors, and per-level risks.",
+  "D3": "Generated C(r) per arm against fGn's; comparison with E132's BiGRU hybrid and E127/E83's pair kernel and networks at the same H and n (frozen rows)."
+ },
+ "predeclared_analysis": "tools/core/read_e136.py, written before any E136 output is fetched: G1-G3 (exit status 1 if any fails), P1-P4 as worded, D1-D3. A missing or FAILED cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "No training ladder (closed form); K, the number of sequences and the sampler are fixed here; nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 80 cells, each BP on 2048 x 8 noised windows per level and 3 x 1024 generated sequences; about 60 CPU-hours.",
+ "provenance_note": "Registered 21 Dec 2026 at Giovanni's request ('send directly on the cluster ... clean simple experiments that give straight answers'), after E132's read showed its Adam-trained filter never left zero at H 0.4-0.6. The floors in the hypothesis were computed on the laptop before registration with E133's functions; no least-squares correction had been fitted to data.",
+ "status": "REGISTERED 2026-12-21 (before any E136 code)",
+ "registered": "2026-12-21"
+}

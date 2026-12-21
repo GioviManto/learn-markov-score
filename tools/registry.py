@@ -283,10 +283,13 @@ OUTPUT_DIRS["E129"] = "hpc_E129"
 MAIN_CSV.update(_E129_DIRS)
 SCRIPTS.update({d: "e129_marc_benchmarks.py" for d in _E129_DIRS})
 # E131-E133 (20 Dec 2026): calcium sampler start, linear global correction, direct vs diffusion fit targets;
+# E135-E136 (21 Dec 2026): three fits of the kernel on fGn 0.4-0.6, least-squares linear corrections;
 # one job and one directory each (E133's exact.csv is a part of hpc_E133 next to e133.csv).
 for _id, _csv, _script in (("E131", "e131.csv", "e131_calcium_sampler.py"),
                            ("E132", "e132.csv", "e132_linear_correction.py"),
-                           ("E133", "e133.csv", "e133_fit_targets.py")):
+                           ("E133", "e133.csv", "e133_fit_targets.py"),
+                           ("E135", "e135.csv", "e135_three_fits.py"),
+                           ("E136", "e136.csv", "e136_least_squares_correction.py")):
     OUTPUT_DIRS[_id] = f"hpc_{_id}"
     MAIN_CSV[f"hpc_{_id}"] = _csv
     SCRIPTS[f"hpc_{_id}"] = _script
