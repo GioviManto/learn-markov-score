@@ -29,7 +29,24 @@
  "budget_rule": "Nothing extended after the read.",
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): about 180 sampler runs of 64 x 512 sites at about 50 min each (steps1600 about 3.3 h); about 190 CPU-hours.",
  "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. The kappa numbers come from the exploratory script ~/Code/Thesis/explain/2026-12-20-jerome-email/jerome_numbers.py run on E129's frozen chain samples; checked by no other means yet. Overlap with E130 checked: E130 reruns E126's kernel arms with an N(0, 1) first site (the chain's first-site law); E131 changes the diffusion sampler's start, not the first-site law.",
- "status": "REGISTERED 2026-12-20 (before any E131 code)",
+ "status": "READ 2026-12-21; FROZEN hpc_E131 2026-12-21T23:06:53Z; REGISTERED 2026-12-20 (before any E131 code)",
  "registered": "2026-12-20",
- "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z (from the clean worktree ~/Code/Thesis/msd-e131-deploy). Job 845765, submitted 21:27 CET on defq (24 CPUs, 23 h), moved while PENDING to long_gpunew (scontrol update partition; same id, script and output folder E131) because defq's start estimate was 21 Dec 20:30; long_gpunew estimate 21 Dec 04:43."
+ "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z (from the clean worktree ~/Code/Thesis/msd-e131-deploy). Job 845765, submitted 21:27 CET on defq (24 CPUs, 23 h), moved while PENDING to long_gpunew (scontrol update partition; same id, script and output folder E131) because defq's start estimate was 21 Dec 20:30; long_gpunew estimate 21 Dec 04:43.",
+ "frozen_outputs": {
+  "outputs/hpc_E131/e131.csv": "d81f9796f647fecbc0d05a71e49b7e429806db41d37f5525f328a8f2c1e75830",
+  "outputs/hpc_E131/params_all.json": "f76b3300de2644435f42cb027846423adaae36e2dfb4e137dec2a0a76429a1d5"
+ },
+ "frozen_at": {
+  "hpc_E131": "2026-12-21T23:06:53Z"
+ },
+ "frozen_commit": {
+  "hpc_E131": "99ea90df9697e27e23c6bf038edd751b6013053e"
+ },
+ "frozen_run_commits": {
+  "hpc_E131": [
+   "46faf35"
+  ]
+ },
+ "samples_manifest_2026-12-21": "Before reading: sha256 of the sorted 'sha256  path' list of the 540 files under outputs/hpc_E131/samples and cells (fetched whole with rsync; all 542 files identical to the cluster by sha256): 7adaf07134ecbcdc... (first 16 hex). cells/ is gitignored.",
+ "outcome": "Read 21 Dec 2026 with tools/core/read_e131.py (sha256 7f80ecab, committed 2ab7f4d before any output); job 845765 COMPLETED 21 Dec 23:37 CET, empty .err. G1 PASS (80/80 kernels, max rel 2.4e-10). G2 PASS (100 sample sets = E129's within 9.5e-7). G3 PASS (270/270 runs). G4 PASS. P1 FALSIFIED (direct, exact start: between-sequence ratio in [0.8, 1.25] in 3/10, total variance ratio in [0.9, 1.1] in 6/10). P2 FALSIFIED (T = 6: between 8/10, variance 7/10; needed 8/10 on both). P3 CONFIRMED (1600 steps at T = 3, seed 0: between ratio 0.45, 0.36, 0.08, 0.00 in datasets 3, 5, 6, 8). P4 CONFIRMED (exact start: D closer than A in 7/10). P5 FALSIFIED (T = 6: D closer in 8/10). R1 as registered: D is not closer in >= 8/10 with BOTH fixed samplers, so E129's calcium 'found' is recorded as a sampler artefact; and because P1 and P2 both fail, the rule's last clause applies: 'the start is not the cause and the sampler question stays open'. Descriptive, not predeclared (D1): in the four datasets with kappa >= 2 the start moves the between-sequence ratio from 0.01-0.54 (t3) to 0.72-0.78 (exact) and 0.73-0.98 (T = 6), while 1600 steps does not (0.00-0.45); so the start accounts for most of the collapse there, but even the exact start leaves the between ratio at 0.72-0.88 in 8/10 datasets, including kappa ~ 1 ones (k7 0.77, k10 0.79): a residual sampler deficit of about 20% remains, cause not identified (between-sequence variance from 64 sequences has a per-seed sampling error of roughly sqrt(2/63) = 18%, not checked against it). D2: the diffusion-fitted kernel's own chain is more persistent at long lags than the direct one (dataset medians C(32): diffusion chain 0.384, direct chain 0.301, test 0.394; C(64) 0.180 / 0.095 / 0.191), so what D keeps over A once the sampler is fixed comes from the fit, not from the sampler (E129: X closer than A in 6/10)."
 }
