@@ -10,12 +10,13 @@ points, chain + BP diffusion samples); nk2 = neural pair energy kernel (clean ML
 samples); boot1-3 = grid-free local bootstrap of order 1-3 (the best chain of each order); ar1, ar2 = Gaussian floors.
 nk1em = the neural first-order kernel fitted by EM through diffusion (the paper's protocol: 4096 windows of 32 sites,
 each noised once at one of the 12 levels of the frozen schedule); nk1w = clean ML on the same windows from the same
-initial kernel (amendment of 21 Dec 2026). Both sampled by chain and by BP diffusion.
+initial kernel (amendment of 21 Dec 2026). Both sampled by chain and by BP diffusion. nk2em / nk2w = the same pair for
+the neural pair kernel (pair-BP E-step, ar2_kernel.fit_pair_em), at the coarse steps only (second amendment, 21 Dec).
 Every sample set is summarised by S2, F4, F6, zeta(4, tau), the |increment| correlation, the velocity autocorrelation
 and the one-step tail mass at lags tau = m s.
 
 PREDECLARED in experiments/registry/E134.json (G1-G4, P1-P8) before this file was written; nk1em/nk1w and P9-P11
-registered as an amendment on 21 Dec 2026, before any output.
+registered as an amendment on 21 Dec 2026, nk2em/nk2w and P13-P15 as a second one the same day, before any output.
 """
 from __future__ import annotations
 
@@ -35,14 +36,15 @@ from common import apply_overrides, experiment_parser, provenance, run_cells, se
 from frozen_config import FROZEN  # noqa: E402
 from markov_score import ancestral as an  # noqa: E402
 from markov_score import pair_bp  # noqa: E402
-from markov_score.ar2_kernel import clean_triples  # noqa: E402
+from markov_score.ar2_kernel import clean_triples, fit_pair_em  # noqa: E402
 from markov_score.bp_grid import make_grid  # noqa: E402
 from markov_score.em import clean_statistics, fit_em  # noqa: E402
 from markov_score.noising import alpha_delta  # noqa: E402
 from markov_score.utils import ensure_dir, rng_for, write_csv, write_json  # noqa: E402
 
 DT_OVER_TAU = 2.25e-3 / 0.021          # sampling step / tau_eta (Li et al., Table I)
-GROUPS = ("nk2", "nk1em", "nk1", "nk1w", "boot", "floor", "data")    # longest cells first
+GROUPS = ("nk2", "nk2em", "nk1em", "nk1", "nk1w", "nk2w", "boot", "floor", "data")    # longest cells first
+PAIR_WINDOW_GROUPS = ("nk2em", "nk2w")      # run only at cfg["pair_em_steps"]
 T_SCHEDULE = tuple(FROZEN.t_grid)      # the paper's 12 diffusion levels, 0.05 to 3
 
 SETTINGS = dict(
@@ -51,10 +53,11 @@ SETTINGS = dict(
     grid2={10: 201, 20: 121, 50: 81}, hidden=16, lr=1e-2, inner=10, ladder1=e56.LADDER, ladder2=(5, 10, 20, 40, 80, 160),
     n_keep=1024, n_diff1=256, n_diff2=32, gen_steps=400, t_min=0.005, t_max=3.0, knn=64, max_train=6_000_000,
     lag_samples=(10, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000), pair_mem=1e9,
-    n_em=4096, em_sites=int(FROZEN.n_sites), em_tol=1e-12, torch_threads=1)
+    n_em=4096, em_sites=int(FROZEN.n_sites), em_tol=1e-12, torch_threads=1,
+    pair_em_steps=(20, 50), ladder2_em=(5, 10, 20, 40, 80, 160, 320, 640))
 QUICK = dict(steps=(10, 50), seeds=(0,), n_test=64, n_train=48, n_val=16, grid1=101, grid2={10: 31, 20: 31, 50: 31},
              hidden=8, ladder1=(2, 4), ladder2=(2, 4), n_keep=16, n_diff1=8, n_diff2=4, gen_steps=10, max_train=200_000,
-             n_em=48, em_sites=8)
+             n_em=48, em_sites=8, pair_em_steps=(50,), ladder2_em=(2, 4))
 
 
 # ============================================================================================ data
@@ -319,31 +322,70 @@ def _nk1_windows(cfg, s, seed, ser, Ls, base, em):
     return ({**_fit_info(saved, best, curve, t0, kb), **extra}, *_nk1_samplers(cfg, kb, grid, w, Ls))
 
 
-def _nk2(cfg, s, seed, ser, Ls, base):
-    NeuralPairEnergyKernel = occupied_pair_kernel()
+def _grid2(cfg, s):
     G = int(cfg["grid2"][s] if s in cfg["grid2"] else cfg["grid2"][str(s)])
-    grid, w = make_grid(cfg["half_width"], G)
-    A, Av = views(ser["train"], s, True), views(ser["val"], s, True)
-    xi3, xv = clean_triples(grid, A), clean_triples(grid, Av)
-    k0 = NeuralPairEnergyKernel.init(hidden=int(cfg["hidden"]), seed=int(rng_for("e134-nk2-init", s, seed).integers(2**31 - 1)),
-                                     half_width=cfg["half_width"], lr=cfg["lr"], n_inner=int(cfg["inner"]))
-    t0, saved, cur, top = time.time(), {}, k0, max(int(x) for x in cfg["ladder2"])
+    return (G, *make_grid(cfg["half_width"], G))
+
+
+def _k2_0(cfg, tag, s, seed):
+    import torch
+    torch.set_num_threads(int(cfg["torch_threads"]))
+    return occupied_pair_kernel().init(hidden=int(cfg["hidden"]), seed=int(rng_for(tag, s, seed).integers(2**31 - 1)),
+                                       half_width=cfg["half_width"], lr=cfg["lr"], n_inner=int(cfg["inner"]))
+
+
+def _clean_pair_ladder(k0, xi3, grid, w, ck):
+    saved, cur, top = {}, k0, max(ck)
     for it in range(top + 1):
-        if it in set(int(x) for x in cfg["ladder2"]):
+        if it in ck:
             saved[it] = cur
         if it < top:
             cur = cur.m_step(xi3, grid, w)
-    best, curve = _select(saved, lambda k: -k.q(xv, grid, w))
-    kb = saved[best]
-    info = {**_fit_info(saved, best, curve, t0, kb), "grid2": G, "final_lr": float(kb.lr)}
+    return saved
+
+
+def _nk2_samplers(cfg, kb, grid, w, Ls):
     lk2 = kb.log_k2(grid, w)
     mu2 = pair_bp.stationary_pair(lk2, w)
     lmu2 = np.log(np.maximum(mu2, 1e-300))
-    pair_bp.MEMORY_BYTES = float(cfg["pair_mem"])
     pm = lambda X, t: pair_bp.pair_bp_batch(grid, w, lk2, X, *alpha_delta(t), lmu2)[0]
     chain = lambda rng, n: sample_pair_chain(lk2, mu2, grid, w, n, Ls, rng)
     diff = lambda rng, n: e109.generate(pm, (n, Ls), ladder(cfg), rng)
-    return info, chain, diff, int(cfg["n_diff2"])
+    return chain, diff, int(cfg["n_diff2"])
+
+
+def _nk2(cfg, s, seed, ser, Ls, base):
+    G, grid, w = _grid2(cfg, s)
+    A, Av = views(ser["train"], s, True), views(ser["val"], s, True)
+    xi3, xv = clean_triples(grid, A), clean_triples(grid, Av)
+    k0 = _k2_0(cfg, "e134-nk2-init", s, seed)
+    t0 = time.time()
+    saved = _clean_pair_ladder(k0, xi3, grid, w, set(int(x) for x in cfg["ladder2"]))
+    best, curve = _select(saved, lambda k: -k.q(xv, grid, w))
+    kb = saved[best]
+    info = {**_fit_info(saved, best, curve, t0, kb), "grid2": G, "final_lr": float(kb.lr)}
+    pair_bp.MEMORY_BYTES = float(cfg["pair_mem"])
+    return (info, *_nk2_samplers(cfg, kb, grid, w, Ls))
+
+
+def _nk2_windows(cfg, s, seed, ser, Ls, base, em):
+    """nk2w (clean ML on the triples of the windows) or nk2em (EM through pair-state BP on the noised windows), on the
+    EM windows of nk1em, from the same initial pair kernel, ladder2_em; checkpoint by the validation NLL, as nk2."""
+    G, grid, w = _grid2(cfg, s)
+    Wn = em_windows(cfg, s, seed, views(ser["train"], s, True))
+    xv = clean_triples(grid, views(ser["val"], s, True))
+    k0, ck = _k2_0(cfg, "e134-em2-init", s, seed), set(int(x) for x in cfg["ladder2_em"])
+    pair_bp.MEMORY_BYTES = float(cfg["pair_mem"])
+    t0, extra = time.time(), {"n_windows": len(Wn), "window_sites": Wn.shape[1]}
+    if em:
+        saved, sec = fit_pair_em(k0, grid, w, em_groups(Wn, s, seed), ck)
+        extra["em_iters"], extra["em_sec_per_iter"] = max(ck), float(sec)
+    else:
+        saved = _clean_pair_ladder(k0, clean_triples(grid, Wn), grid, w, ck)
+    best, curve = _select(saved, lambda k: -k.q(xv, grid, w))
+    kb = saved[best]
+    info = {**_fit_info(saved, best, curve, t0, kb), "grid2": G, "final_lr": float(kb.lr), **extra}
+    return (info, *_nk2_samplers(cfg, kb, grid, w, Ls))
 
 
 def _cell(args):
@@ -382,11 +424,14 @@ def _cell(args):
 
 
 FITS = {"nk1": _nk1, "nk2": _nk2, "nk1w": lambda *a: _nk1_windows(*a, em=False),
-        "nk1em": lambda *a: _nk1_windows(*a, em=True)}
+        "nk1em": lambda *a: _nk1_windows(*a, em=True), "nk2w": lambda *a: _nk2_windows(*a, em=False),
+        "nk2em": lambda *a: _nk2_windows(*a, em=True)}
 
 
 def part_cells(cfg, out, workers):
-    cells = [(cfg, int(s), int(seed), g, str(out)) for g in GROUPS for s in cfg["steps"] for seed in cfg["seeds"]]
+    pair_steps = {int(x) for x in cfg["pair_em_steps"]}
+    cells = [(cfg, int(s), int(seed), g, str(out)) for g in GROUPS for s in cfg["steps"] for seed in cfg["seeds"]
+             if g not in PAIR_WINDOW_GROUPS or int(s) in pair_steps]
     print(f"  cells: {len(cells)}", flush=True)
     write_csv(Path(out) / "e134.csv", run_cells(cells, _cell, workers, out, "e134.csv",
                                                 key=lambda c: f"s{c[1]}_seed{c[2]}_{c[3]}"))

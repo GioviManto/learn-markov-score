@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-"""E134 — the predeclared read (experiments/registry/E134.json): gates G1-G4, predictions P1-P12 (P9-P12 and the nk1w,
-nk1em arms: amendment of 21 Dec 2026).
+"""E134 — the predeclared read (experiments/registry/E134.json): gates G1-G4, predictions P1-P15 (P9-P12 and the nk1w,
+nk1em arms: amendment of 21 Dec 2026; P13-P15 and the nk2w, nk2em arms at s = 20, 50: second amendment, same day).
 
 Input (frozen): outputs/hpc_E134/e134.csv, one row per (step s, seed, arm, sampler) with ';'-joined lists over the lags
 m (in steps; the lag in samples is m s): S2, F4, acf_abs, ...  Lags are matched by their length in samples (1.07 tau_eta
@@ -24,6 +24,7 @@ SEEDS = tuple(range(8))
 STEPS = (10, 20, 50)
 CHAIN_ARMS = ("nk1", "nk2", "nk1w", "nk1em", "boot1", "boot2", "boot3", "ar1", "ar2")
 DIFF_ARMS = ("nk1", "nk2", "nk1w", "nk1em")          # also the fitted arms of G2
+PAIR_WINDOW_ARMS, PAIR_EM_STEPS = ("nk2w", "nk2em"), (20, 50)
 SD_REF = 1.747
 
 
@@ -74,7 +75,7 @@ def gates(R, df):
     g2 = []
     for s in STEPS:
         for seed in SEEDS:
-            for arm in DIFF_ARMS:
+            for arm in DIFF_ARMS + (PAIR_WINDOW_ARMS if s in PAIR_EM_STEPS else ()):
                 x = R.get(s, seed, arm, "chain")
                 g2.append(x is not None and np.isfinite(float(x["val_nll"])) and int(x["checkpoint"]) > 0)
     out["G2"] = (all(g2), f"{count(g2)}/{len(g2)} kernel fits finite with checkpoint > 0")
@@ -84,7 +85,9 @@ def gates(R, df):
     g4 = []
     for s in STEPS:
         for seed in SEEDS:
-            keys = [("data", "data")] + [(a, "chain") for a in CHAIN_ARMS] + [(a, "diffusion") for a in DIFF_ARMS]
+            pw = PAIR_WINDOW_ARMS if s in PAIR_EM_STEPS else ()
+            keys = ([("data", "data")] + [(a, "chain") for a in CHAIN_ARMS + pw]
+                    + [(a, "diffusion") for a in DIFF_ARMS + pw])
             for arm, sampler in keys:
                 x = R.get(s, seed, arm, sampler)
                 ok = x is not None and all(np.all(np.isfinite(np.array(str(x[c]).split(";"), dtype=float)))
@@ -171,6 +174,25 @@ def predictions(R):
             ok12 &= count(f) >= 7
             txt.append(f"s={s} {arm} {count(f)}/8")
     P["P12"] = (ok12, ", ".join(txt) + " (need 7 each)")
+
+    def em_vs_clean(s, col, lo, hi):
+        f = []
+        for sd in SEEDS:
+            lg = R.lags(s, sd, "nk2em", "chain")
+            f.append(lg is not None and all(within(ratio(R, s, sd, "nk2em", "chain", "nk2w", "chain", col, int(L)), lo, hi)
+                                            for L in lg if L <= 500))
+        return f
+    c = {s: count(em_vs_clean(s, "S2", 0.85, 1.15)) for s in PAIR_EM_STEPS}
+    P["P13"] = (all(v >= 6 for v in c.values()), ", ".join(f"s={s} {v}/8" for s, v in c.items()) + " (need 6 each)")
+    f = em_vs_clean(50, "F4", 0.85, 1.15)
+    P["P14"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
+    ok15, txt = True, []
+    for s in PAIR_EM_STEPS:
+        for arm in PAIR_WINDOW_ARMS:
+            f = diffusion_matches_chain(R, s, arm, 0.15)
+            ok15 &= count(f) >= 7
+            txt.append(f"s={s} {arm} {count(f)}/8")
+    P["P15"] = (ok15, ", ".join(txt) + " (need 7 each)")
     return P
 
 
@@ -192,6 +214,11 @@ def summary(R):
         xs = [R.get(s, sd, "nk1em", "chain") for sd in SEEDS]
         xs = [x for x in xs if x is not None]
         print(f"  s={s}: " + ", ".join(f"{int(x['em_iters'])} {x['em_stop']} (ckpt {int(x['checkpoint'])})" for x in xs))
+    print("pair window fits, selected checkpoint (nk2w | nk2em), by step:")
+    for s in PAIR_EM_STEPS:
+        ck = {a: [R.get(s, sd, a, "chain") for sd in SEEDS] for a in PAIR_WINDOW_ARMS}
+        print(f"  s={s}: " + " | ".join(" ".join(str(int(x["checkpoint"])) if x is not None else "-" for x in ck[a])
+                                         for a in PAIR_WINDOW_ARMS))
 
 
 def main(argv=None) -> int:
