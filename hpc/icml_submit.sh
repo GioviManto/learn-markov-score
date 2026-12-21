@@ -513,6 +513,10 @@ cmd_for() {
     e135)         echo "e135_three_fits.py --output-dir {OUT}/E135";;
     e136)         echo "e136_least_squares_correction.py --output-dir {OUT}/E136";;
     e137)         echo "e137_global_correctors.py --output-dir {OUT}/E137";;
+    # E138 (21 Dec 2026; registry E138.json): calcium hybrids refitted, generation and memorization, one job;
+    # e138-smoke = the --quick run in its own directory, to compare with the laptop before the main job.
+    e138)         echo "e138_calcium_hybrid_gen_mem.py --output-dir {OUT}/E138";;
+    e138-smoke)   echo "e138_calcium_hybrid_gen_mem.py --quick --output-dir {OUT}/E138_smoke";;
     # E100 (amended 16 Dec 2026; registry E100.json): kernel plus residual on fGn, hairpin and calcium, one job.
     e100)         echo "e100_calcium_residual.py --output-dir {OUT}/E100";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;
