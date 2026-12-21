@@ -1,0 +1,34 @@
+{
+ "id": "E137",
+ "script": "experiments/e137_global_correctors.py",
+ "hypothesis": "Giovanni, 21 Dec 2026: 'send also other global correctors' (after E135/E136: small global corrections that are easy to read, such as higher-order correlations and Gaussian filters). E136 fits the best free linear filter (63 taps per level) and a full matrix by least squares. Calculations on 21 Dec, before registration and on no E137 data: (a) exact Gaussian floors (no data): a shared filter of radius R leaves, of the first-order floor at H 0.4, 1.00 (R 1), 0.69 (R 2), 0.46 (R 4), 0.27 (R 8), 0.12 (R 16) and 0.05 (R 31), about the same fractions at H 0.45-0.6: the correction is long-range. A filter with free centre and neighbour plus a power-law tail A |j|^-beta keeps 0.04-0.09 of the floor; with a Gaussian-shaped tail A exp(-j^2 / 2 ell^2) it keeps 0.27-0.33. (b) A synthetic check (an exact Gaussian chain kernel on simulated fGn, n 2048, K 8, 3 replicates): estimating the 63 free taps from 2048 windows costs about 0.020 in pooled relative risk at every H (0.33-0.38 of the kernel at H 0.4/0.6, 0.68-0.72 at H 0.45/0.55); radius 16 gives 0.017; the power tail 0.008-0.009 (0.15-0.30 of the kernel) with a fitted exponent near 2 - 2H at low t; the Gaussian tail 0.009-0.022; adding products of 2 and 3 neighbouring values to the free filter raises its risk about 1.4 times (more numbers to estimate, nothing to gain on Gaussian data). So the questions are: does a correction with four numbers per level (the power tail) beat the free filter on the real kernels; is the Gaussian shape worse; do higher-order products add anything; and how far must the correction reach.",
+ "design": "KERNELS, DATA, NOISE AND STREAMS exactly E136's: E129's frozen direct and diffusion energy kernels (outputs/E136_inputs/e129_fgn_fits.csv), H in (0.4, 0.45, 0.5, 0.55, 0.6), n = 2048, seeds 0-7, BP with the N(0, 1) first-site law; the kernel's training windows (rng_for('e83-train', H, seed, n)) noised K = 8 times per level with rng_for('e136-ls', H, seed, fit, t), so x and eps_BP are E136's; the target is z - eps_BP and every fit replaces the average of z times a feature by its exact value (Stein: E[z_k phi(x)] = sqrt(Delta) E[d phi / d x_k]), as E136's amendment did for the linear terms. ARMS, each fitted in closed form at each of the twelve levels: kernel (no correction); filter (E136's free filter, |j| <= 31); r2, r4, r8, r16 (free filters of radius 2, 4, 8, 16); power (centre w_0, neighbour w_1 = w_-1, tail A |j|^-beta for 2 <= |j| <= 31; beta in 0.4, 0.5, ..., 2.0 chosen per level by the largest least-squares gain b^T G^-1 b on the training windows); gauss (the same with tail A exp(-j^2 / 2 ell^2), ell in 1, 1.5, 2, 3, 4, 5, 6, 8, 12); poly (the free filter plus every product of 2 and 3 of the values at offsets -2 ... 2 around the site, 50 products, fitted jointly, shared by every site). Values outside the window are zero. Corrected noise prediction eps_BP + r; between levels (generation) the coefficients are interpolated linearly in log t and clamped outside [0.05, 3] (E132/E136). METRIC: E83's pooled relative risk on E83's test bundle, every arm. GENERATION for power, gauss and poly only (E136 has the kernel's and the filter's with the same stream): E129's sampler (400 steps, t 3 to 0.005), 1024 x 32, rng_for('e136-gen', H, seed, fit); C(r), r = 1 ... 16. PART exact (no data): for each H and each fit's Gaussian target chain (E133's direct and diffusion targets), the floors of the kernel, of free filters of radius 2, 4, 8, 16, 31, and of the power and Gaussian tails (shape parameter chosen per level on the same grids). One job, output folder E137.",
+ "gates": {
+  "G1": "The kernel arm reproduces E129's frozen test_risk within 1e-6 relative in all 80 (H, seed, fit) cells.",
+  "G2": "The filter arm reproduces E136's frozen filter test_risk within 1e-6 relative in all 80 cells (E136 is frozen and read first).",
+  "G3": "Every cell has its nine arms, and power, gauss and poly have their generations; a FAILED cell counts against every prediction it enters.",
+  "G4": "Part exact: at H = 0.5 every floor is below 1e-8; at every H the free-filter floors do not increase with the radius, the radius-31 floor equals E136's exact floor_filter within 1e-9, and the power and Gaussian floors are not below the radius-31 floor."
+ },
+ "predeclared_predictions": {
+  "P1": "At every H (0.4, 0.45, 0.5, 0.55, 0.6) the power tail has a lower test risk than the free filter in at least 7 of 8 seeds, for both kernels.",
+  "P2": "At H 0.4 and 0.6 the power tail's test risk is at most 0.3 times the kernel's, in 8/8 seeds, for both kernels.",
+  "P3": "At H 0.4 and 0.6 the Gaussian tail has a higher test risk than the power tail in at least 7 of 8 seeds, for both kernels.",
+  "P4": "Higher-order products do not help: at every H the poly arm's test risk is at least 0.98 times the free filter's in at least 7 of 8 seeds, for both kernels.",
+  "P5": "Reach: at H 0.4 and 0.6 the seed-median test risk at radius 2 is at least 1.5 times the seed-median at radius 16, for both kernels.",
+  "P6": "At H 0.4 and 0.6, with the power tail, the generated C(2), C(4) and C(8) (seed medians) are within 0.015 of fGn's exact values, for both kernels."
+ },
+ "descriptive": {
+  "D1": "The chosen exponent beta(t) and width ell(t) per level (seed medians, both kernels) against 2 - 2H.",
+  "D2": "Test risk against the radius (2, 4, 8, 16, 31) with the exact floors; power and gauss against their exact floors; per-level risks.",
+  "D3": "The poly arm: size of the product coefficients against the linear taps, per level.",
+  "D4": "Every E137 arm alongside E136's matrix and E132's BiGRU hybrid (frozen rows) at the same H and n.",
+  "D5": "Generated C(r) of power, gauss and poly against fGn's, alongside E136's kernel and filter generations (same random stream)."
+ },
+ "predeclared_analysis": "tools/core/read_e137.py, written before any E137 output is fetched: G1-G4 (exit status 1 if any fails), P1-P6 as worded, D1-D5. A missing or FAILED cell counts against.",
+ "seeds": "0-7",
+ "budget_rule": "No training ladder (closed form); K, the grids for beta and ell, the number of sequences and the sampler are fixed here; nothing extended after the read.",
+ "resources": "Bocconi HPC, CPU only, one job (24 CPUs): 80 cells, each BP on 2048 x 8 noised windows per level, the closed-form fits and 3 x 1024 generated sequences; about 60 CPU-hours.",
+ "provenance_note": "Registered 21 Dec 2026 at Giovanni's request ('send also other global correctors'), while E136 (job 846877) was still pending. The floors and the synthetic numbers in the hypothesis were computed on the laptop before registration with E133's and E136's functions on simulated data; no correction had been fitted to E129's kernels.",
+ "status": "REGISTERED 2026-12-21 (before any E137 code)",
+ "registered": "2026-12-21"
+}
