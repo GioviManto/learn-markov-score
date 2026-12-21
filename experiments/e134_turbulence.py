@@ -11,12 +11,14 @@ samples); boot1-3 = grid-free local bootstrap of order 1-3 (the best chain of ea
 nk1em = the neural first-order kernel fitted by EM through diffusion (the paper's protocol: 4096 windows of 32 sites,
 each noised once at one of the 12 levels of the frozen schedule); nk1w = clean ML on the same windows from the same
 initial kernel (amendment of 21 Dec 2026). Both sampled by chain and by BP diffusion. nk2em / nk2w = the same pair for
-the neural pair kernel (pair-BP E-step, ar2_kernel.fit_pair_em), at the coarse steps only (second amendment, 21 Dec).
+the neural pair kernel (pair-BP E-step, ar2_kernel.fit_pair_em), at the coarse steps (second amendment, 21 Dec) and
+at s = 10 on a shorter ladder (third amendment, 21 Dec).
 Every sample set is summarised by S2, F4, F6, zeta(4, tau), the |increment| correlation, the velocity autocorrelation
 and the one-step tail mass at lags tau = m s.
 
 PREDECLARED in experiments/registry/E134.json (G1-G4, P1-P8) before this file was written; nk1em/nk1w and P9-P11
-registered as an amendment on 21 Dec 2026, nk2em/nk2w and P13-P15 as a second one the same day, before any output.
+registered as an amendment on 21 Dec 2026, nk2em/nk2w and P13-P15 as a second one and their s = 10 cells and P16-P18
+as a third one the same day, all before any output.
 """
 from __future__ import annotations
 
@@ -43,9 +45,15 @@ from markov_score.noising import alpha_delta  # noqa: E402
 from markov_score.utils import ensure_dir, rng_for, write_csv, write_json  # noqa: E402
 
 DT_OVER_TAU = 2.25e-3 / 0.021          # sampling step / tau_eta (Li et al., Table I)
-GROUPS = ("nk2", "nk2em", "nk1em", "nk1", "nk1w", "nk2w", "boot", "floor", "data")    # longest cells first
+GROUPS = ("nk2em", "nk2", "nk1em", "nk1", "nk1w", "nk2w", "boot", "floor", "data")    # longest cells first
 PAIR_WINDOW_GROUPS = ("nk2em", "nk2w")      # run only at cfg["pair_em_steps"]
 T_SCHEDULE = tuple(FROZEN.t_grid)      # the paper's 12 diffusion levels, 0.05 to 3
+# Pair-window fits (nk2em, nk2w) per step, third amendment (22 Dec 2026): at s = 10 the pair-BP E-step at G = 201 costs
+# about 135 s on 1024 windows with 24 single-threaded processes on one node (job 847872), so s = 10 uses the first 1024
+# EM windows and stops at 320 iterations; s = 20 and 50 keep the second amendment's 4096 windows and 640 iterations.
+PAIR_EM_WINDOWS = {10: 1024, 20: 4096, 50: 4096}
+LADDER2_EM = {10: (5, 10, 20, 40, 80, 160, 320), 20: (5, 10, 20, 40, 80, 160, 320, 640),
+              50: (5, 10, 20, 40, 80, 160, 320, 640)}
 
 SETTINGS = dict(
     data_path=os.environ.get("MSD_TURB_LAGR", str(Path.home() / "msd-icml" / "data" / "turb_lagr" / "turb_lagr_e134.npy")),
@@ -54,10 +62,11 @@ SETTINGS = dict(
     n_keep=1024, n_diff1=256, n_diff2=32, gen_steps=400, t_min=0.005, t_max=3.0, knn=64, max_train=6_000_000,
     lag_samples=(10, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000), pair_mem=1e9,
     n_em=4096, em_sites=int(FROZEN.n_sites), em_tol=1e-12, torch_threads=1,
-    pair_em_steps=(20, 50), ladder2_em=(5, 10, 20, 40, 80, 160, 320, 640))
+    pair_em_steps=(10, 20, 50), pair_em_windows=PAIR_EM_WINDOWS, ladder2_em=LADDER2_EM)
 QUICK = dict(steps=(10, 50), seeds=(0,), n_test=64, n_train=48, n_val=16, grid1=101, grid2={10: 31, 20: 31, 50: 31},
              hidden=8, ladder1=(2, 4), ladder2=(2, 4), n_keep=16, n_diff1=8, n_diff2=4, gen_steps=10, max_train=200_000,
-             n_em=48, em_sites=8, pair_em_steps=(50,), ladder2_em=(2, 4))
+             n_em=48, em_sites=8, pair_em_steps=(50,), pair_em_windows={10: 24, 20: 48, 50: 48},
+             ladder2_em={10: (2, 4), 20: (2, 4), 50: (2, 4)})
 
 
 # ============================================================================================ data
@@ -322,8 +331,12 @@ def _nk1_windows(cfg, s, seed, ser, Ls, base, em):
     return ({**_fit_info(saved, best, curve, t0, kb), **extra}, *_nk1_samplers(cfg, kb, grid, w, Ls))
 
 
+def _per_step(d, s):
+    return d[s] if s in d else d[str(s)]
+
+
 def _grid2(cfg, s):
-    G = int(cfg["grid2"][s] if s in cfg["grid2"] else cfg["grid2"][str(s)])
+    G = int(_per_step(cfg["grid2"], s))
     return (G, *make_grid(cfg["half_width"], G))
 
 
@@ -370,11 +383,12 @@ def _nk2(cfg, s, seed, ser, Ls, base):
 
 def _nk2_windows(cfg, s, seed, ser, Ls, base, em):
     """nk2w (clean ML on the triples of the windows) or nk2em (EM through pair-state BP on the noised windows), on the
-    EM windows of nk1em, from the same initial pair kernel, ladder2_em; checkpoint by the validation NLL, as nk2."""
+    first pair_em_windows[s] EM windows of nk1em, from the same initial pair kernel, ladder2_em[s]; checkpoint by the
+    validation NLL, as nk2."""
     G, grid, w = _grid2(cfg, s)
-    Wn = em_windows(cfg, s, seed, views(ser["train"], s, True))
+    Wn = em_windows(cfg, s, seed, views(ser["train"], s, True))[:int(_per_step(cfg["pair_em_windows"], s))]
     xv = clean_triples(grid, views(ser["val"], s, True))
-    k0, ck = _k2_0(cfg, "e134-em2-init", s, seed), set(int(x) for x in cfg["ladder2_em"])
+    k0, ck = _k2_0(cfg, "e134-em2-init", s, seed), set(int(x) for x in _per_step(cfg["ladder2_em"], s))
     pair_bp.MEMORY_BYTES = float(cfg["pair_mem"])
     t0, extra = time.time(), {"n_windows": len(Wn), "window_sites": Wn.shape[1]}
     if em:

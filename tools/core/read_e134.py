@@ -1,6 +1,7 @@
 #!/usr/bin/env python
-"""E134 — the predeclared read (experiments/registry/E134.json): gates G1-G4, predictions P1-P15 (P9-P12 and the nk1w,
-nk1em arms: amendment of 21 Dec 2026; P13-P15 and the nk2w, nk2em arms at s = 20, 50: second amendment, same day).
+"""E134 — the predeclared read (experiments/registry/E134.json): gates G1-G4, predictions P1-P18 (P9-P12 and the nk1w,
+nk1em arms: amendment of 21 Dec 2026; P13-P15 and the nk2w, nk2em arms at s = 20, 50: second amendment; their s = 10
+cells and P16-P18: third amendment, same day).
 
 Input (frozen): outputs/hpc_E134/e134.csv, one row per (step s, seed, arm, sampler) with ';'-joined lists over the lags
 m (in steps; the lag in samples is m s): S2, F4, acf_abs, ...  Lags are matched by their length in samples (1.07 tau_eta
@@ -24,7 +25,7 @@ SEEDS = tuple(range(8))
 STEPS = (10, 20, 50)
 CHAIN_ARMS = ("nk1", "nk2", "nk1w", "nk1em", "boot1", "boot2", "boot3", "ar1", "ar2")
 DIFF_ARMS = ("nk1", "nk2", "nk1w", "nk1em")          # also the fitted arms of G2
-PAIR_WINDOW_ARMS, PAIR_EM_STEPS = ("nk2w", "nk2em"), (20, 50)
+PAIR_WINDOW_ARMS, PAIR_EM_STEPS, COARSE = ("nk2w", "nk2em"), (10, 20, 50), (20, 50)
 SD_REF = 1.747
 
 
@@ -182,17 +183,24 @@ def predictions(R):
             f.append(lg is not None and all(within(ratio(R, s, sd, "nk2em", "chain", "nk2w", "chain", col, int(L)), lo, hi)
                                             for L in lg if L <= 500))
         return f
-    c = {s: count(em_vs_clean(s, "S2", 0.85, 1.15)) for s in PAIR_EM_STEPS}
+    c = {s: count(em_vs_clean(s, "S2", 0.85, 1.15)) for s in COARSE}
     P["P13"] = (all(v >= 6 for v in c.values()), ", ".join(f"s={s} {v}/8" for s, v in c.items()) + " (need 6 each)")
     f = em_vs_clean(50, "F4", 0.85, 1.15)
     P["P14"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
     ok15, txt = True, []
-    for s in PAIR_EM_STEPS:
+    for s in COARSE:
         for arm in PAIR_WINDOW_ARMS:
             f = diffusion_matches_chain(R, s, arm, 0.15)
             ok15 &= count(f) >= 7
             txt.append(f"s={s} {arm} {count(f)}/8")
     P["P15"] = (ok15, ", ".join(txt) + " (need 7 each)")
+    f = [all(within(ratio(R, 10, sd, "nk2em", "chain", "nk2w", "chain", "S2", L), 0.85, 1.15) for L in (10, 50, 100))
+         for sd in SEEDS]
+    P["P16"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
+    f = [within(ratio(R, 10, sd, "nk2em", "chain", "nk2w", "chain", "F4", 10), -np.inf, 0.85 - 1e-12) for sd in SEEDS]
+    P["P17"] = (count(f) >= 6, f"{count(f)}/8 seeds (need 6)")
+    f2 = {a: count(diffusion_matches_chain(R, 10, a, 0.15)) for a in PAIR_WINDOW_ARMS}
+    P["P18"] = (all(v >= 7 for v in f2.values()), ", ".join(f"{a} {v}/8" for a, v in f2.items()) + " (need 7 each)")
     return P
 
 
