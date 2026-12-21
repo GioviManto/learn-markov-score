@@ -1,0 +1,173 @@
+{
+  "quick": false,
+  "parts": [
+    "cells"
+  ],
+  "overrides": [],
+  "families": [
+    "fgn",
+    "hairpin",
+    "calcium"
+  ],
+  "fgn_hurst": [
+    0.6,
+    0.7,
+    0.8
+  ],
+  "fgn_sizes": [
+    2048,
+    512
+  ],
+  "fgn_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "hairpin_sizes": [
+    256,
+    16
+  ],
+  "hairpin_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "calcium_sets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "calcium_sizes": [
+    512,
+    16
+  ],
+  "calcium_seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "arms": [
+    "hybrid_bigru",
+    "hybrid_window",
+    "base"
+  ],
+  "nets": {
+    "bigru": {
+      "hp": {
+        "hidden": 32
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "window": {
+      "hp": {
+        "radius": 4,
+        "width": 64
+      },
+      "lr": 0.001,
+      "mode": "eps"
+    },
+    "linear": {
+      "hp": {
+        "radius": 31
+      },
+      "lr": 0.001
+    }
+  },
+  "hybrid_checkpoints": [
+    0,
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "gen_steps": 400,
+  "t_min": 0.005,
+  "t_max": 3.0,
+  "fgn_gen": [
+    1024,
+    32
+  ],
+  "hairpin_gen": [
+    64,
+    512
+  ],
+  "fgn_acf": 16,
+  "hairpin_acf": 64,
+  "q_lo": 0.3,
+  "q_hi": 0.7,
+  "hairpin_dir": "/home/3164542/msd-icml/data/pymbar-hairpin-20R55_4T",
+  "spikefinder_dir": "/home/3164542/msd-icml/data/spikefinder/train/spikefinder.train",
+  "e98_overrides": {},
+  "e96_overrides": {},
+  "panels": [
+    "A",
+    "B"
+  ],
+  "arms_a": [
+    "hybrid_linear"
+  ],
+  "arms_b": [
+    "hybrid_bigru",
+    "hybrid_linear",
+    "base"
+  ],
+  "b_hurst": [
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "b_n": 2048,
+  "b_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "timestamp": "2026-12-20 21:30:51",
+  "git_commit": "46faf35d28a2d8780204c5401bd944396ed25001",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "a7be25364c005eafb696505fcbfcd83b4aa35c112db57e1f4573800f6d7f4b24",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode02",
+  "slurm_job_id": "845764",
+  "slurm_array_task_id": "",
+  "cpu_count": "24",
+  "blas_threads": "1",
+  "resolved_config_hash": "dde8add3c086"
+}

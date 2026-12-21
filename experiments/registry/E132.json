@@ -30,7 +30,24 @@
  "budget_rule": "E100's ladder (32000 steps); nothing extended after the read.",
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 264 cells; training cost is BP's score at every step as in E100 (fGn about 40 min, calcium about 2 h a cell); about 300 CPU-hours.",
  "provenance_note": "Registered on 20 Dec 2026 at Giovanni's request ('send out all the experiments we need'), after E129 and E100 were read and before any code for this experiment. Giovanni asked for 'something easier to interpret and understand than general networks' for Jerome's global correction; the linear filter is my call, because the exact correction on Gaussian data is linear.",
- "status": "REGISTERED 2026-12-20 (before any E132 code)",
+ "status": "FROZEN hpc_E132 2026-12-21T08:58:10Z; REGISTERED 2026-12-20 (before any E132 code)",
  "registered": "2026-12-20",
- "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z. Job 845764, defq, 24 CPUs, 23 h; started 21:28 CET on cnode02. Output folder E132."
+ "job_note_2026-12-20": "Deploy 46faf35-20261220T201050Z. Job 845764, defq, 24 CPUs, 23 h; started 21:28 CET on cnode02. Output folder E132.",
+ "frozen_outputs": {
+  "outputs/hpc_E132/e132.csv": "b71a2ccc9425a37a4b086c450a68a1dbd1536b9b5d7442844af0536d8f15a1bc",
+  "outputs/hpc_E132/params_all.json": "8431fcd149b2648fea193c7232d318504df46748fb78fbd4c7b51dd87070212d"
+ },
+ "frozen_at": {
+  "hpc_E132": "2026-12-21T08:58:10Z"
+ },
+ "frozen_commit": {
+  "hpc_E132": "3055c5c75b9f59051663d4b109535ccfb5941ce8"
+ },
+ "frozen_run_commits": {
+  "hpc_E132": [
+   "46faf35"
+  ]
+ },
+ "gen_manifest_2026-12-21": "outputs/hpc_E132/gen: 184 .npy files, not hashed by freeze.py (as E100's gen/). sha256 of the sorted 'sha256  name' lines: 7c3e911e98ba1c047b60ac07b7bd936c81bea454f3775f11e0d49b1ebc4f3c2a. Fetched 21 Dec 2026 from job 845764 (deploy 46faf35-20261220T201050Z); per-cell files stay on the cluster.",
+ "outcome": "Read 21 Dec 2026 with tools/core/read_e132.py (sha256 e0a12089, committed 436352c before the data); job 845764 COMPLETED, fetched and frozen 21 Dec. G1-G4 PASS (panel A base = E100's exactly; panel B base = E129's direct fit within 1.2e-8). P1 FALSIFIED: the linear arm is below its kernel in 0/8 seeds at every H 0.4-0.6. P2 FALSIFIED: at n 2048 its risk is 1.84 (H 0.7) and 1.75 (H 0.8) times the BiGRU's. P3 CONFIRMED: generated C(8) 0.214 against the exact 0.209 at H 0.8. P4 FALSIFIED: below the kernel in 9/10 calcium datasets but at least half the BiGRU's gain in only 3/10. P5 CONFIRMED (the hairpin is unchanged). R1 as registered records the networks' gains as nonlinear on fGn and on calcium. On fGn that reading is NOT supported: validation selected checkpoint 0 (the bare kernel, filter exactly zero) in every cell at H 0.4-0.6 (panels A and B) and on the hairpin, because the trained filter's validation risk was 3-28% above step 0's at every checkpoint while the BiGRU's fell 25-58%. The exact Gaussian correction is linear, so this is a failure to train: Adam at lr 1e-3 moves each weight by about 1e-3 per step, the size of the exact correction's weights at H 0.4-0.6 (0.002-0.007). At H 0.7-0.8, where those weights are 0.02-0.04, the filter does train, and its generated C(r) is as close to the exact one as the BiGRU's to r = 16, closer than the window hybrid's."
 }

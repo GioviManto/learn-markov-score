@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-139 entries: 7 registered, 27 frozen, 105 read.
+139 entries: 6 registered, 26 frozen, 107 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -146,9 +146,9 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E125](../experiments/registry/E125.json) | `experiments/e125_marc_hairpin.py` | read |  |
 | [E126](../experiments/registry/E126.json) | `experiments/e126_generation_seeds.py` | read |  |
 | [E127](../experiments/registry/E127.json) | `experiments/e127_fgn_near_half.py` | read |  |
-| [E128](../experiments/registry/E128.json) | `experiments/e128_hairpin_forces.py` | frozen |  |
+| [E128](../experiments/registry/E128.json) | `experiments/e128_hairpin_forces.py` | read |  |
 | [E129](../experiments/registry/E129.json) | `experiments/e129_marc_benchmarks.py` | read |  |
 | [E130](../experiments/registry/E130.json) | `experiments/e130_reruns.py` | read |  |
 | [E131](../experiments/registry/E131.json) | `experiments/e131_calcium_sampler.py` | registered |  |
-| [E132](../experiments/registry/E132.json) | `experiments/e132_linear_correction.py` | registered |  |
+| [E132](../experiments/registry/E132.json) | `experiments/e132_linear_correction.py` | read |  |
 | [E133](../experiments/registry/E133.json) | `experiments/e133_fit_targets.py` | registered |  |
