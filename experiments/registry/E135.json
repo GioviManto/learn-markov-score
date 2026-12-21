@@ -25,5 +25,6 @@
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 40 direct fits (about 0.5 h each) and 80 EM fits (about 2 h each); about 180 CPU-hours.",
  "provenance_note": "Registered 21 Dec 2026 at Giovanni's request ('send directly on the cluster ... clean simple experiments that give straight answers'), after the plan for fGn 0.4-0.6. The exact targets and floors in the hypothesis were computed on the laptop before registration with E133's functions; no instrument fit had been run.",
  "status": "REGISTERED 2026-12-21 (before any E135 code)",
- "registered": "2026-12-21"
+ "registered": "2026-12-21",
+ "job_note_2026-12-21": "Deploy a2d073e-20261221T093147Z; job 846878 on gpuh200 (24 CPUs, 64G, 23 h; defq's estimate was 19 h away). Kernel fits reproduced exactly across node types in E128 (cnode vs gnode), so the partition does not touch G1. One job, output folder E135."
 }
