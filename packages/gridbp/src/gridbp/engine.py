@@ -45,6 +45,8 @@ class EStepResult:
     log_ev    (F,)      sum over (weighted) sequences of log p_t(x) under the grid model.
     n_edges   (F,)      weighted number of edges, sum_b m[f, b] * (L - 1).
     means     (F, B, L) posterior means, when asked for.
+    per_seq   (F, B)    log p_t(x) of every sequence (unweighted).
+    With `stats=False` xi and site1 are None: scoring needs only means and evidences, a third less work.
     """
 
     xi: torch.Tensor
@@ -52,6 +54,7 @@ class EStepResult:
     log_ev: torch.Tensor
     n_edges: torch.Tensor
     means: torch.Tensor | None = None
+    per_seq: torch.Tensor | None = None
 
 
 def _as_fit_tensor(v, F: int, B: int, like: torch.Tensor) -> torch.Tensor:
@@ -74,7 +77,7 @@ def _guard(v: torch.Tensor, what: str, check: bool) -> None:
 
 
 def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mask=None, log_mu=None,
-          *, return_means: bool = False, check: bool = True) -> EStepResult:
+          *, return_means: bool = False, check: bool = True, stats: bool = True) -> EStepResult:
     """Exact grid-BP E-step for F fits at once. See the module docstring for shapes."""
     F, N, _ = log_K.shape
     _, B, L = X.shape
@@ -110,7 +113,7 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
         fmass[i] = mass
         fwd[i + 1] = out / mass[..., None]
 
-    C = torch.zeros(F, N, N, dtype=like.dtype, device=like.device)
+    C = torch.zeros(F, N, N, dtype=like.dtype, device=like.device) if stats else None
     means = torch.empty(F, B, L, dtype=like.dtype, device=like.device) if return_means else None
     bwd = torch.ones(F, B, N, dtype=like.dtype, device=like.device)
     gw = g * w
@@ -121,10 +124,11 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
         G = bwd * ell[:, :, i, :] * wb                                           # (F, B, N)
         # edge (i-1, i): unnormalised pairwise belief F_{i-1}(j) K(k, j) G_i(k); its partition is
         # sum_k G_i(k) (F_{i-1} K^T)(k) = fmass[i-1] * sum_k G_i(k) fwd_i(k)
-        part = fmass[i - 1] * (G * fwd[i]).sum(-1)                               # (F, B)
-        _guard(part, f"pairwise belief {i}", check)
-        Fprev = fwd[i - 1] * ell[:, :, i - 1, :] * wb
-        C += torch.bmm((G * (m / part)[..., None]).transpose(1, 2), Fprev)       # (F, N, N)
+        if stats:
+            part = fmass[i - 1] * (G * fwd[i]).sum(-1)                           # (F, B)
+            _guard(part, f"pairwise belief {i}", check)
+            Fprev = fwd[i - 1] * ell[:, :, i - 1, :] * wb
+            C += torch.bmm((G * (m / part)[..., None]).transpose(1, 2), Fprev)   # (F, N, N)
         out = torch.bmm(G, K)
         mass = (out * wb).sum(-1)
         _guard(mass, f"backward message {i - 1}", check)
@@ -133,51 +137,53 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
     mass1 = (raw1 * wb).sum(-1)
     if return_means:
         means[:, :, 0] = (raw1 * gw[:, None, :]).sum(-1) / mass1
-    site1 = ((raw1 / mass1[..., None]) * wb * m[..., None]).sum(1)              # (F, N)
+    site1 = ((raw1 / mass1[..., None]) * wb * m[..., None]).sum(1) if stats else None   # (F, N)
 
     tail = (fwd[L - 1] * ell[:, :, L - 1, :] * wb).sum(-1)                       # (F, B)
     log_const = shift.sum(-1) + L * (-0.5 * torch.log(2.0 * math.pi * d))
     per_seq = torch.log(fmass).sum(0) + torch.log(tail) + log_const              # (F, B)
     log_ev = (m * per_seq).sum(-1)
-    xi = C * K
+    xi = C * K if stats else None
     n_edges = m.sum(-1) * (L - 1)
-    return EStepResult(xi=xi, site1=site1, log_ev=log_ev, n_edges=n_edges, means=means)
+    return EStepResult(xi=xi, site1=site1, log_ev=log_ev, n_edges=n_edges, means=means,
+                       per_seq=per_seq)
 
 
 def estep_chunked(log_K, grid, weights, X, alpha, delta, mask=None, log_mu=None, *, seq_chunk: int | None = None,
-                  return_means: bool = False, check: bool = True) -> EStepResult:
+                  return_means: bool = False, check: bool = True, stats: bool = True) -> EStepResult:
     """`estep` over blocks of sequences, summed. The statistics are additive over sequences, so the
     result equals the unchunked one to round-off; `seq_chunk` is purely a memory knob."""
     F, B, L = X.shape
     if seq_chunk is None or seq_chunk >= B:
-        return estep(log_K, grid, weights, X, alpha, delta, mask, log_mu, return_means=return_means, check=check)
+        return estep(log_K, grid, weights, X, alpha, delta, mask, log_mu, return_means=return_means, check=check,
+                     stats=stats)
     like = log_K
     a = _as_fit_tensor(alpha, F, B, like)
     d = _as_fit_tensor(delta, F, B, like)
     m = torch.ones(F, B, dtype=like.dtype, device=like.device) if mask is None else \
         torch.as_tensor(mask, dtype=like.dtype, device=like.device)
     total = None
-    means = [] if return_means else None
+    means, per = [], []
     for s in range(0, B, seq_chunk):
         sl = slice(s, s + seq_chunk)
         r = estep(log_K, grid, weights, X[:, sl], a[:, sl], d[:, sl], m[:, sl], log_mu,
-                  return_means=return_means, check=check)
-        if return_means:
-            means.append(r.means)
+                  return_means=return_means, check=check, stats=stats)
+        means.append(r.means)
+        per.append(r.per_seq)
         if total is None:
             total = r
         else:
-            total = EStepResult(xi=total.xi + r.xi, site1=total.site1 + r.site1, log_ev=total.log_ev + r.log_ev,
-                                n_edges=total.n_edges + r.n_edges)
-    if return_means:
-        total.means = torch.cat(means, dim=1)
+            total = EStepResult(xi=total.xi + r.xi if stats else None, site1=total.site1 + r.site1 if stats else None,
+                                log_ev=total.log_ev + r.log_ev, n_edges=total.n_edges + r.n_edges)
+    total.per_seq = torch.cat(per, dim=1)
+    total.means = torch.cat(means, dim=1) if return_means else None
     return total
 
 
 def posterior_mean(log_K, grid, weights, X, alpha, delta, log_mu=None, *, seq_chunk: int | None = None):
     """(F, B, L) posterior means E[a | x] (the denoiser; the score follows by Tweedie)."""
     return estep_chunked(log_K, grid, weights, X, alpha, delta, None, log_mu, seq_chunk=seq_chunk,
-                         return_means=True).means
+                         return_means=True, stats=False).means
 
 
 def memory_bytes(F: int, B: int, L: int, N: int, itemsize: int = 8) -> int:
