@@ -1,0 +1,77 @@
+{
+  "quick": false,
+  "parts": [
+    "cells"
+  ],
+  "overrides": [],
+  "rungs": [
+    "R0",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "noise_sds": [
+    0.05,
+    0.15,
+    0.3,
+    0.5
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "n_traces": 64,
+  "trace_len": 3000,
+  "burn_in": 200,
+  "datasets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "estimators": [
+    "E0",
+    "E1",
+    "E2"
+  ],
+  "refit_estimators": [
+    "E0",
+    "E1",
+    "E2"
+  ],
+  "refit_n": 256,
+  "refit_seed": 0,
+  "refit_arm": "energy",
+  "e1_lags": 6,
+  "g1_traces": 64,
+  "g1_len": 3000,
+  "g1_sigma": 0.3,
+  "e88_quick": false,
+  "e88_overrides": {},
+  "timestamp": "2026-12-22 10:13:00",
+  "git_commit": "88ffc4882983fe977de3d1d673103beeea6a5e92",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "d39b1d539b15e7b124a6a6427a11fd4629db4776f3fbcd0c284e7a040a0550f8",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "gnode05",
+  "slurm_job_id": "848830",
+  "slurm_array_task_id": "",
+  "cpu_count": "32",
+  "blas_threads": "1",
+  "resolved_config_hash": "eb5f11d9cb95"
+}

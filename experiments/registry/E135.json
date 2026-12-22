@@ -24,8 +24,25 @@
  "budget_rule": "E129's ladder and selection; nothing extended after the read.",
  "resources": "Bocconi HPC, CPU only, one job (defq, 24 CPUs): 40 direct fits (about 0.5 h each) and 80 EM fits (about 2 h each); about 180 CPU-hours.",
  "provenance_note": "Registered 21 Dec 2026 at Giovanni's request ('send directly on the cluster ... clean simple experiments that give straight answers'), after the plan for fGn 0.4-0.6. The exact targets and floors in the hypothesis were computed on the laptop before registration with E133's functions; no instrument fit had been run.",
- "status": "REGISTERED 2026-12-21 (before any E135 code)",
+ "status": "READ 2026-12-22 (G1-G3 PASS; P1-P4 CONFIRMED); FROZEN hpc_E135 2026-12-22T20:17:47Z; REGISTERED 2026-12-21 (before any E135 code)",
  "registered": "2026-12-21",
  "job_note_2026-12-21": "Deploy a2d073e-20261221T093147Z; job 846878 on gpuh200 (24 CPUs, 64G, 23 h; defq's estimate was 19 h away). Kernel fits reproduced exactly across node types in E128 (cnode vs gnode), so the partition does not touch G1. One job, output folder E135.",
- "job_note_2026-12-22_move": "Job 846878 sat PENDING (Priority) on gpuh200 behind another user's 8-CPU GPU jobs while gpunew had two idle nodes and no queue; moved in place to gpunew at 22 Dec 10:02 CET with scontrol update (same id, script, deploy and output dir); started 10:02:51 on gnode07, 24 CPUs, 23 h limit. Health checks only (cell counts, stderr); nothing of the output read."
+ "job_note_2026-12-22_move": "Job 846878 sat PENDING (Priority) on gpuh200 behind another user's 8-CPU GPU jobs while gpunew had two idle nodes and no queue; moved in place to gpunew at 22 Dec 10:02 CET with scontrol update (same id, script, deploy and output dir); started 10:02:51 on gnode07, 24 CPUs, 23 h limit. Health checks only (cell counts, stderr); nothing of the output read.",
+ "frozen_outputs": {
+  "outputs/hpc_E135/e135.csv": "246dda52b55abfb55e760da99b337c6babcd802c1968bb623a62167424806a21",
+  "outputs/hpc_E135/exact.csv": "e25fe53b52a57f32f1e20586941b409002afb14238a6526538f920d8d6283fb3",
+  "outputs/hpc_E135/params_all.json": "bb7a40631636795710be6c1f8be2d49706c55ff018d5e3a3ce5f266e3a1594b2"
+ },
+ "frozen_at": {
+  "hpc_E135": "2026-12-22T20:17:47Z"
+ },
+ "frozen_commit": {
+  "hpc_E135": "d48d9d8a431f6e24614b029c16120d9ebc2af032"
+ },
+ "frozen_run_commits": {
+  "hpc_E135": [
+   "a2d073e"
+  ]
+ },
+ "outcome": "Read on 22 Dec 2026 with tools/core/read_e135.py (sha256 19c24861, committed before any output) on the frozen outputs/hpc_E135 (job 846878, 120 cells, 0 failed; moved in place to gpunew while pending). G1 PASS (direct refit = E129 in 40/40 cells, max 0.0), G2 PASS (coverage 120/120), G3 PASS (exact targets at H 0.5 vanish, 8.7e-9). P1 CONFIRMED: at H 0.4 and 0.6 the four fits (direct ML, EM at instrument noise 0.1 and 0.3, EM through diffusion) are within 2.4% and 2.8% of each other. P2 CONFIRMED: at H 0.5 direct 0.0085 < instrument 0.1 0.0096 < instrument 0.3 0.0137 < diffusion 0.0147 (seed medians). P3 CONFIRMED: near 1/2 the diffusion fit costs more than direct, ratio 1.065 (H 0.45) and 1.102 (H 0.55). P4 CONFIRMED: every fit within 5% of its exact floor at H 0.4 and 0.6 (direct 1.007, diffusion 1.030-1.032). Reading: the four routes target the same chain (exact floors equal to 4 digits, D1) and reach it at H 0.4/0.6; the difference is statistical efficiency, which only shows where the floor is near zero: excess risk e = sqrt(median^2 - floor^2) is 0.007 direct against 0.013-0.015 diffusion at every H. Consistent with E133 (same target, diffusion less efficient)."
 }
