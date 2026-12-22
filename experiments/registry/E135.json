@@ -26,5 +26,6 @@
  "provenance_note": "Registered 21 Dec 2026 at Giovanni's request ('send directly on the cluster ... clean simple experiments that give straight answers'), after the plan for fGn 0.4-0.6. The exact targets and floors in the hypothesis were computed on the laptop before registration with E133's functions; no instrument fit had been run.",
  "status": "REGISTERED 2026-12-21 (before any E135 code)",
  "registered": "2026-12-21",
- "job_note_2026-12-21": "Deploy a2d073e-20261221T093147Z; job 846878 on gpuh200 (24 CPUs, 64G, 23 h; defq's estimate was 19 h away). Kernel fits reproduced exactly across node types in E128 (cnode vs gnode), so the partition does not touch G1. One job, output folder E135."
+ "job_note_2026-12-21": "Deploy a2d073e-20261221T093147Z; job 846878 on gpuh200 (24 CPUs, 64G, 23 h; defq's estimate was 19 h away). Kernel fits reproduced exactly across node types in E128 (cnode vs gnode), so the partition does not touch G1. One job, output folder E135.",
+ "job_note_2026-12-22_move": "Job 846878 sat PENDING (Priority) on gpuh200 behind another user's 8-CPU GPU jobs while gpunew had two idle nodes and no queue; moved in place to gpunew at 22 Dec 10:02 CET with scontrol update (same id, script, deploy and output dir); started 10:02:51 on gnode07, 24 CPUs, 23 h limit. Health checks only (cell counts, stderr); nothing of the output read."
 }
