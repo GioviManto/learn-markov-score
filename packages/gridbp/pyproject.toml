@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gridbp"
+version = "0.1.0"
+description = "Exact grid belief propagation for chains under diffusion noise: batched E-steps, EM for transition kernels, adaptive grids, on CPU and GPU"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "torch>=2.3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
