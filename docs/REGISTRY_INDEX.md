@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-143 entries: 5 registered, 1 run, 26 frozen, 111 read.
+143 entries: 4 registered, 2 run, 26 frozen, 111 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -123,7 +123,7 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E101](../experiments/registry/E101.json) | `experiments/e101_latent_two_state.py` | registered |  |
 | [E102](../experiments/registry/E102.json) | `experiments/e102_order_scaling.py` | registered |  |
 | [E103](../experiments/registry/E103.json) | `experiments/e103_dim_scaling.py` | registered |  |
-| [E104](../experiments/registry/E104.json) | `experiments/e104_sigma_estimator.py` | registered |  |
+| [E104](../experiments/registry/E104.json) | `experiments/e104_sigma_estimator.py` | run |  |
 | [E105](../experiments/registry/E105.json) | `experiments/e105_fgn_kernels.py` | read | G1 G2 G4 PASS; G3 coverage complete (0 of 864 cells failed or missing); P1-P3 P5-P8 CONFIRMED; P4 FALSIFIED |
 | [E106](../experiments/registry/E106.json) | `experiments/e106_real_chains.py` | read | G1-G4 PASS; P1 P3 P4 CONFIRMED; P2 FALSIFIED |
 | [E107](../experiments/registry/E107.json) | `experiments/e107_order_ladder.py` | read | part A: G1-G3 PASS; P2-P6 CONFIRMED; P1 FALSIFIED; part B (G4, P7, P8) not run |
