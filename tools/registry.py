@@ -277,6 +277,10 @@ _E129_DIRS = {"hpc_E129": "e129.csv"}
 OUTPUT_DIRS["E129"] = "hpc_E129"
 MAIN_CSV.update(_E129_DIRS)
 SCRIPTS.update({d: "e129_marc_benchmarks.py" for d in _E129_DIRS})
+# E134 (20 Dec 2026, third amendment 22 Dec): turbulence, our kernels and EM-through-diffusion arms, one job and one directory.
+OUTPUT_DIRS["E134"] = "hpc_E134"
+MAIN_CSV["hpc_E134"] = "e134.csv"
+SCRIPTS["hpc_E134"] = "e134_turbulence.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
