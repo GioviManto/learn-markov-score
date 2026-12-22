@@ -181,6 +181,9 @@ _E107_DIRS = {f"hpc_E107_{k}": "arms.csv" for k in ("r16", "r8", "r2", "r1", "ch
 OUTPUT_DIRS["E107"] = "hpc_E107_r16"
 MAIN_CSV.update(_E107_DIRS)
 SCRIPTS.update({d: "e107_order_ladder.py" for d in _E107_DIRS})
+# E107 part B (amended 22 Dec 2026): the three-lag neural kernel nk3_h32, one job, g4.csv next to arms.csv.
+MAIN_CSV["hpc_E107_nk3"] = "arms.csv"
+SCRIPTS["hpc_E107_nk3"] = "e107_partb_nk3.py"
 # E108 (6 Dec 2026): E03's transformer on E83's fGn, for the paper's Figure 7; one job, one directory.
 OUTPUT_DIRS["E108"] = "hpc_E108"
 MAIN_CSV["hpc_E108"] = "arms.csv"

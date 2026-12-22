@@ -437,6 +437,8 @@ cmd_for() {
     e107-r8)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"8\"' --output-dir {OUT}/E107_r8";;
     e107-r2)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"2\"' --output-dir {OUT}/E107_r2";;
     e107-r1)     echo "e107_order_ladder.py --only radius --set 'only_radius=\"1\"' --output-dir {OUT}/E107_r1";;
+    # E107 part B (amended 22 Dec 2026): the three-lag neural kernel, G4 grid check and 80 nk3 cells, one job.
+    e107-nk3)    echo "e107_partb_nk3.py --output-dir {OUT}/E107_nk3";;
     e107-check)  echo "e107_order_ladder.py --only radius --set 'radii=(4,)' --set 'sizes_a=(2048,)' --set 'hurst=(0.8,)' --set 'seeds=(0, 1)' --output-dir {OUT}/E107_check";;
     # E108 (6 Dec 2026; registry E108.json): E03's transformer on E83's fGn (Figure 7), 48 cells, one 16-CPU job.
     e108)        echo "e108_fgn_transformer.py --only arms --output-dir {OUT}/E108";;
