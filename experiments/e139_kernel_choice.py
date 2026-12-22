@@ -45,6 +45,8 @@ def plan(name: str):
     """[(family, training grid policy, [(dataset, seed, n), ...])]: one entry per family, policy and scoring grid."""
     if name == "repro":
         return [("energy16", "ref", [c for c in CELLS if c[0] == "hairpin"]), ("energy16", "ref", [c for c in CALCIUM if c[1] == 0 and c[2] < 512])]
+    if name == "all":
+        return plan("main") + plan("grid")
     pairs = [(f, "ref") for f in FAMILIES] if name == "main" else [(f, g) for f in ("energy16", "mixture8") for g in GRID_POLICIES[1:]]
     return [(f, g, c) for f, g in pairs for c in (CELLS, CALCIUM)]
 
@@ -59,12 +61,14 @@ def split_stack(entry, cap: int):
     return [(f, g, part[i:i + cap]) for part in (small, large) for i in range(0, len(part), cap)]
 
 
-def fits_per_stack(family: str, n_grid: int, budget: float) -> int:
-    """How many fits the M-step's autograd graph allows: about eight (K, J, width) arrays per fit, J half the grid."""
-    fam = make(family)
-    width = {"energy": 2 * getattr(fam, "hidden", 1), "tilt": 2 * getattr(fam, "hidden", 1) + 8, "mdn": 2 * getattr(fam, "components", 1),
-             "mixture": 3 * getattr(fam, "components", 1), "fourier": 4 * getattr(fam, "m", 1), "spline": 24}[family.rstrip("0123456789x")]
-    return max(1, min(48, int(budget / (8 * 4 * max(width, 8) * n_grid ** 2 * 0.6))))
+# milliseconds per EM iteration and fit on the 401-point grid, from the H100 profile of 23 Dec (rounded up); only sizes the stacks
+COST = {"mixture1": 2, "mixture2": 3, "mixture4": 4.5, "mixture8": 7, "mixture16": 13, "energy4": 4, "energy8": 4.5, "energy16": 5.5, "energy32": 9,
+        "energy64": 17, "mdn2": 2.5, "mdn4": 3, "mdn8": 4, "fourier4": 4, "fourier12": 9, "spline11": 7, "spline23": 7, "tilt4x16": 9}
+
+
+def fits_per_stack(family: str, n_grid: int, ms_per_iter: float = 240.0) -> int:
+    """At most 48 fits, and few enough that a stack of 2,400 iterations ends in about ten minutes (jobs are short)."""
+    return max(1, min(48, int(ms_per_iter / (COST[family] * (n_grid / 401) ** 2))))
 
 
 def stack_grids(policy, problems, A, N, device):
@@ -163,7 +167,7 @@ def claim(lock: Path, stale_hours: float = 1.5) -> bool:
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--plan", default="main", choices=("repro", "main", "grid"))
+    ap.add_argument("--plan", default="main", choices=("repro", "main", "grid", "all"))
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--families", default="")
     ap.add_argument("--policies", default="")
@@ -188,7 +192,7 @@ def main():
         entries = [e for e in entries if e[1] in a.policies.split(",")]
     jobs = []
     for e in entries:
-        jobs += split_stack(e, fits_per_stack(e[0], ad.reference_grid(e[2][0][0])[1], budget if dev.type == "cuda" else 2 ** 31))
+        jobs += split_stack(e, fits_per_stack(e[0], ad.reference_grid(e[2][0][0])[1]))
     t0 = time.time()
     info = dict(vars(a), torch=torch.__version__, device_name=torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu", n_stacks=len(jobs))
     (out / f"params_{a.plan}_{WORKER}.json").write_text(json.dumps(info, indent=1))

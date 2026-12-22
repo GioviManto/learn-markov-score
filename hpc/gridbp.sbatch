@@ -2,6 +2,8 @@
 # E139 on GPUs: one process per device, each pulling the next unclaimed stack. --export=ALL,PLAN=...,OUTDIR=...,HOURS=...,EXTRA=...
 # Workers pull stacks from the shared output folder, so submit as many of these as the queue will take.
 #SBATCH --ntasks=1
+# the login node limits CPU time to 600 s and sbatch passes that limit on unless told not to
+#SBATCH --propagate=NONE
 set -euo pipefail
 cd "${GBP_ROOT:-$HOME/msd-icml/scratch/gridbp}"
 source hpc/icml_gpu_env.sh
