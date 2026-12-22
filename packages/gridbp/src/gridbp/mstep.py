@@ -42,8 +42,9 @@ def active_columns(xi: torch.Tensor, tol: float = 1e-15) -> slice:
     return slice(int(ix[0]), int(ix[-1]) + 1)
 
 
-def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max_halvings=6, lr_max=1e-2):
-    """One generalised M-step for every fit. Returns (params, state)."""
+def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max_halvings=6, lr_max=1e-2, log_k0=None):
+    """One generalised M-step for every fit. Returns (params, state). `log_k0`: the kernel matrices at `params`, if the
+    E-step already has them, which saves one evaluation."""
     js = active_columns(xi)
     xj, gj = xi[:, :, js] / n_edges[:, None, None], g[:, js]
 
@@ -53,7 +54,7 @@ def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max
     F = xi.shape[0]
     todo = torch.arange(F, device=xi.device)
     with torch.no_grad():
-        q0 = q(params, todo)
+        q0 = q(params, todo) if log_k0 is None else (xj * log_k0[:, :, js]).sum((1, 2))
     out = {k: p.clone() for k, p in params.items()}
     m_out, v_out = {k: p.clone() for k, p in st.m.items()}, {k: p.clone() for k, p in st.v.items()}
     step_out, lr_out, lr = st.step.clone(), st.lr.clone(), st.lr.clone()

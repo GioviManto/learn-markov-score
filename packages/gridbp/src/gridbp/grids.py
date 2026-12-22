@@ -6,10 +6,11 @@ choices, so a rule can set them and a convergence check can confirm them:
 * A covers the clean values the data can come from. A noisy value x = alpha a + sqrt(delta) z points at a = x / alpha with
   uncertainty r = sqrt(delta) / alpha, so only the sharpest quarter of the sequences is asked for the range, and the
   standard deviation of a (noise subtracted) guards the case where every sequence is noisy.
-* the spacing h only has to resolve the narrowest factor, the likelihood at the smallest noise level, of width r_min.
-  The trapezoid rule converges faster than any power of h on smooth integrands that vanish at the ends, so h of the
-  order of r_min is a sensible start; `converge` then doubles N until the answer stops moving, which is what catches a
-  kernel with a kink or a spike.
+* the spacing h has to resolve the two factors that are integrated: the likelihood at the smallest noise level, of width
+  r_min, and the transition, of width q (the standard deviation of a step given the previous value, read from the lag-one
+  covariance). The trapezoid rule converges faster than any power of h on smooth integrands that vanish at the ends: one
+  step per r_min already integrates a Gaussian to 5e-9. The kernel is not known to be smooth, so it gets three steps.
+  `converge` then doubles N until the answer stops moving, which is what catches a kink or a spike.
 """
 from __future__ import annotations
 
@@ -51,9 +52,21 @@ def data_half_width(X, alpha, delta, *, sharp_frac=0.25, margin=1.25, n_sd=5.0, 
     return float(np.ceil(a / round_to) * round_to)
 
 
-def start_points(half_width: float, alpha, delta, *, steps_per_sd=1.0, n_min=33) -> int:
+def step_sd(X, alpha, delta) -> float:
+    """Standard deviation of a clean step given the previous value, from the noise-corrected variance and lag-one covariance."""
+    X = np.atleast_2d(np.asarray(X, float))
+    al = np.broadcast_to(np.asarray(alpha, float), (len(X),))[:, None]
+    de = np.broadcast_to(np.asarray(delta, float), (len(X),))[:, None]
+    c0 = float(np.sum((X ** 2 - de) * al ** 2) / np.sum(np.broadcast_to(al ** 4, X.shape)))
+    c1 = float(np.sum(X[:, 1:] * X[:, :-1] * al ** 2) / np.sum(np.broadcast_to(al ** 4, X[:, 1:].shape)))
+    c0 = max(c0, 1e-6)
+    return float(np.sqrt(c0 * max(1.0 - (c1 / c0) ** 2, 0.02)))
+
+
+def start_points(half_width: float, X, alpha, delta, *, per_noise=1.0, per_step=3.0, n_min=33) -> int:
     r_min = float(np.min(np.sqrt(np.asarray(delta, float)) / np.asarray(alpha, float)))
-    n = int(np.ceil(2 * half_width * steps_per_sd / r_min)) + 1
+    h = min(r_min / per_noise, step_sd(X, alpha, delta) / per_step)
+    n = int(np.ceil(2 * half_width / h)) + 1
     return max(n_min, n | 1)
 
 

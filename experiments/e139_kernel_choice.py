@@ -1,11 +1,12 @@
 #!/usr/bin/env python
 """E139 -- which kernel family, how large, and on which grid: every choice fitted on every dataset, on GPUs.
 
-One "stack" is a group of fits that share a family, a capacity, a training size and a training grid policy; its fits differ
-in dataset and seed and run as one batch on one device (packages/gridbp). A stack writes one JSON (rows) and one npz (the
-selected parameters), so a run resumes where it stopped and several devices share a run by --shard i/k.
+One "stack" is a group of fits that share a family, a capacity and a training grid policy; its fits differ in dataset, seed and
+training size and run as one batch on one device (packages/gridbp). A stack writes one JSON (rows) and one npz (the
+selected parameters). Workers share a run through its folder: each takes the next stack nobody has claimed (an exclusive lock
+file), so any number of GPUs or nodes can join or leave, and a restarted run resumes where it stopped.
 
-    python experiments/e139_kernel_choice.py --out outputs/E139 --plan main --device cuda --shard 0/2
+    python experiments/e139_kernel_choice.py --out outputs/E139 --plan main --device cuda
     python experiments/e139_kernel_choice.py --out outputs/E139_quick --plan main --quick
 
 Every fit is validated at a ladder of EM iterations by two numbers, the denoising loss (DSM) and the held-out evidence; the
@@ -15,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import socket
 import sys
 import time
 from pathlib import Path
@@ -34,23 +37,26 @@ SYN_SIZES, SEEDS = (32, 128, 512, 2048), tuple(range(8))
 GRID_POLICIES = ("ref", "u201", "u101", "u65", "auto", "c2f")
 
 
+CELLS = [(d, s, n) for n in SYN_SIZES for d in ad.SYNTHETIC for s in SEEDS] + [("hairpin", s, n) for n in (16, 64, 256) for s in SEEDS]
+CALCIUM = [(f"calcium{k}", s, n) for n in (16, 128, 512) for k in (3, 7, 8) for s in range(4)]
+
+
 def plan(name: str):
-    """[(family, training grid policy, n, [(dataset, seed), ...])]"""
-    syn = [(d, s) for d in ad.SYNTHETIC for s in SEEDS]
-    hair, cal = [("hairpin", s) for s in SEEDS], [(f"calcium{k}", s) for k in (3, 7, 8) for s in range(4)]
-    cells = [(n, syn) for n in SYN_SIZES] + [(n, hair) for n in (16, 64, 256)] + [(n, cal) for n in (16, 128, 512)]
+    """[(family, training grid policy, [(dataset, seed, n), ...])]: one entry per family, policy and scoring grid."""
     if name == "repro":
-        return [("energy16", "ref", n, hair) for n in (16, 64, 256)] + [("energy16", "ref", n, [(f"calcium{k}", 0) for k in (3, 7, 8)]) for n in (16, 128)]
-    if name == "main":
-        return [(f, "ref", n, c) for f in FAMILIES for n, c in cells]
-    if name == "grid":
-        return [(f, g, n, c) for f in ("energy16", "mixture8") for g in GRID_POLICIES[1:] for n, c in cells]
-    raise ValueError(name)
+        return [("energy16", "ref", [c for c in CELLS if c[0] == "hairpin"]), ("energy16", "ref", [c for c in CALCIUM if c[1] == 0 and c[2] < 512])]
+    pairs = [(f, "ref") for f in FAMILIES] if name == "main" else [(f, g) for f in ("energy16", "mixture8") for g in GRID_POLICIES[1:]]
+    return [(f, g, c) for f, g in pairs for c in (CELLS, CALCIUM)]
 
 
 def split_stack(entry, cap: int):
-    f, g, n, c = entry
-    return [(f, g, n, c[i:i + cap]) for i in range(0, len(c), cap)]
+    """Stacks of at most `cap` fits. Similar training sizes go together, so little of a stack is padding."""
+    f, g, c = entry
+    if g == "auto" and len({x[0] == "hairpin" for x in c}) == 2:      # the stack shares one N: do not let the hairpin set it for all
+        return split_stack((f, g, [x for x in c if x[0] == "hairpin"]), cap) + split_stack((f, g, [x for x in c if x[0] != "hairpin"]), cap)
+    c = sorted(c, key=lambda x: x[2])
+    small, large = [x for x in c if x[2] <= 512], [x for x in c if x[2] > 512]
+    return [(f, g, part[i:i + cap]) for part in (small, large) for i in range(0, len(part), cap)]
 
 
 def fits_per_stack(family: str, n_grid: int, budget: float) -> int:
@@ -74,7 +80,7 @@ def stack_grids(policy, problems, A, N, device):
         return (lambda tag: tensors([A] * F, size[tag])), [(0, "c"), (300, "m"), (800, "f")], dict(train_A=[A] * F, train_N=size["c"])
     if policy == "auto":
         hw = [min(A, grids.data_half_width(p.X, p.alpha, p.var)) for p in problems]
-        n = max(grids.start_points(h, p.alpha, p.var, steps_per_sd=2.0) for h, p in zip(hw, problems))
+        n = max(grids.start_points(h, p.X, p.alpha, p.var) for h, p in zip(hw, problems))
     else:                                                # u<points on the reference half-width of 8>; same spacing elsewhere
         hw, n = [A] * F, int(round((int(policy[1:]) - 1) * A / 8.0)) + 1
     n |= 1
@@ -82,12 +88,12 @@ def stack_grids(policy, problems, A, N, device):
 
 
 def run_stack(entry, a, device, budget):
-    family, policy, n, cells = entry
+    family, policy, cells = entry
     A, N = ad.reference_grid(cells[0][0])
     if a.quick:
         N = 101
     sizes = dict(n_val=32, n_test=32) if a.quick else {}
-    probs = [ad.problem(d, s, n, **sizes) for d, s in cells]
+    probs = [ad.problem(*c, **sizes) for c in cells]
     G = grids.uniform(A, N)
     F = len(probs)
     g, w = (torch.as_tensor(np.tile(x, (F, 1)), device=device) for x in (G.points, G.weights))
@@ -102,39 +108,56 @@ def run_stack(entry, a, device, budget):
         extra = dict(start_seconds=f0.seconds)
     ft = em.fit(fam, probs, g, w, ladder, budget=budget, params=params, regrid=regrid, schedule=sched)
     rows, theta = [], {}
+    exact = [exact_predictions(c[0], p, device, budget) for c, p in zip(cells, probs)]
     for by in ("dsm", "ev"):
         rung = ft.pick(by)
         p = ft.params_at(rung, device)
         lk = fam.log_k(p, g, g, w)
-        te = em.score(lk, g, w, em.Laws([q.stationary for q in probs], g, w)(lk), [q.test for q in probs], budget)
+        te = em.score(lk, g, w, em.Laws([q.stationary for q in probs], g, w)(lk), [q.test for q in probs], budget,
+                      best=[None if x is None else x[0] for x in exact])
         theta.update({f"{by}/{k}": x.cpu().numpy() for k, x in p.items()})
-        for f, (d, s) in enumerate(cells):
+        for f, (d, s, n) in enumerate(cells):
             rows.append(dict(dataset=d, seed=s, n=n, n_train=len(probs[f].X), family=family, grid=policy, by=by, n_params=fam.n_params,
                              checkpoint=int(ft.ladder[rung[f]]), at_cap=int(rung[f] == len(ft.ladder) - 1), test_dsm=float(te["dsm"][f]),
-                             test_ev=float(te["ev"][f]), val_dsm=float(ft.val_dsm[rung[f], f]), val_ev=float(ft.val_ev[rung[f], f]),
+                             test_ev=float(te["ev"][f]), excess=float(te["excess"][f]),
+                             bayes_dsm=exact[f][1] if exact[f] else None, bayes_ev=exact[f][2] if exact[f] else None, val_dsm=float(ft.val_dsm[rung[f], f]), val_ev=float(ft.val_ev[rung[f], f]),
                              train_ev=float(ft.train_ev[rung[f], f]), test_levels=[float(x) for x in te["per_level"][f]],
                              train_A=float(info["train_A"][f]), train_N=int(info["train_N"]), stack=F, stack_seconds=ft.seconds, **extra))
     curves = dict(ladder=ft.ladder, val_dsm=ft.val_dsm.T.tolist(), val_ev=ft.val_ev.T.tolist(), train_ev=ft.train_ev.T.tolist())
     return rows, curves, theta
 
 
-def bayes_rows(device, budget, quick):
-    """The true kernel scored on the same test sequences: the loss nothing can beat."""
-    rows = []
-    for d in ad.SYNTHETIC:
-        A, N = ad.reference_grid(d)
-        k = ad.true_kernel(d)
-        G = grids.uniform(A, 101 if quick else N)
-        probs = [ad.problem(d, s, 32, **(dict(n_val=32, n_test=32) if quick else {})) for s in SEEDS[: 1 if quick else 8]]
-        F = len(probs)
-        g, w = (torch.as_tensor(np.tile(x, (F, 1)), device=device) for x in (G.points, G.weights))
-        lk = torch.as_tensor(np.tile(k.log_transition_matrix(G.points), (F, 1, 1)), device=device)
-        mu = torch.as_tensor(np.tile(k.log_stationary(G.points), (F, 1)), device=device) if d in ad.FIELD else None
-        for part in ("val", "test"):
-            r = em.score(lk, g, w, mu, [getattr(p, part) for p in probs], budget)
-            rows += [dict(dataset=d, seed=s, part=part, dsm=float(r["dsm"][s]), ev=float(r["ev"][s]),
-                          levels=[float(x) for x in r["per_level"][s]]) for s in range(F)]
-    return rows
+_BEST: dict = {}
+
+
+def exact_predictions(dataset, prob, device, budget):
+    """The true kernel's noise predictions on a problem's test sequences, and its own losses; None on real data."""
+    key = (prob.key[0], prob.key[1])
+    if dataset not in ad.SYNTHETIC:
+        return None
+    if key not in _BEST:
+        A, N = ad.reference_grid(dataset)
+        G, k = grids.uniform(A, N), ad.true_kernel(dataset)
+        t = lambda x: torch.as_tensor(np.asarray(x)[None], device=device)                     # noqa: E731
+        mu = t(k.log_stationary(G.points)) if dataset in ad.FIELD else None
+        r = em.score(t(k.log_transition_matrix(G.points)), t(G.points), t(G.weights), mu, [prob.test], budget, keep=True)
+        _BEST[key] = (r["pred"][0], float(r["dsm"][0]), float(r["ev"][0]))
+    return _BEST[key]
+
+
+WORKER = f"{os.environ.get('SLURM_JOB_ID', 'local')}_{socket.gethostname().split('.')[0]}_{os.getpid()}"
+
+
+def claim(lock: Path, stale_hours: float = 1.5) -> bool:
+    """Take a stack for this worker. A lock older than any stack can last belongs to a worker that died."""
+    if lock.exists() and time.time() - lock.stat().st_mtime > 3600 * stale_hours:
+        lock.unlink(missing_ok=True)
+    try:
+        with open(lock, "x") as fh:
+            fh.write(WORKER)
+        return True
+    except FileExistsError:
+        return False
 
 
 def main():
@@ -142,9 +165,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--plan", default="main", choices=("repro", "main", "grid"))
     ap.add_argument("--device", default="cpu")
-    ap.add_argument("--shard", default="0/1")
     ap.add_argument("--families", default="")
-    ap.add_argument("--sizes", default="")
+    ap.add_argument("--policies", default="")
     ap.add_argument("--top", type=int, default=2400)
     ap.add_argument("--budget-gb", type=float, default=0.0, help="0: 60%% of the free device memory")
     ap.add_argument("--max-hours", type=float, default=1e9, help="start no new stack after this long")
@@ -159,45 +181,46 @@ def main():
     (out / "stacks").mkdir(parents=True, exist_ok=True)
     entries = plan(a.plan)
     if a.quick:
-        entries = [(f, g, 16 if c[0][0] in ("hairpin",) or c[0][0].startswith("calcium") else 32, c[:: max(1, len(c) // 3)]) for f, g, n, c in entries if n in (16, 32)]
+        entries = [(f, g, [x for x in c if x[1] == 0 and x[2] <= 32]) for f, g, c in entries]
     if a.families:
         entries = [e for e in entries if e[0] in a.families.split(",")]
-    if a.sizes:
-        entries = [e for e in entries if str(e[2]) in a.sizes.split(",")]
+    if a.policies:
+        entries = [e for e in entries if e[1] in a.policies.split(",")]
     jobs = []
     for e in entries:
-        jobs += split_stack(e, fits_per_stack(e[0], ad.reference_grid(e[3][0][0])[1], budget if dev.type == "cuda" else 2 ** 31))
-    i, k = map(int, a.shard.split("/"))
+        jobs += split_stack(e, fits_per_stack(e[0], ad.reference_grid(e[2][0][0])[1], budget if dev.type == "cuda" else 2 ** 31))
     t0 = time.time()
-    if i == 0 and not (out / "bayes.json").exists() and a.plan != "repro":
-        (out / "bayes.json").write_text(json.dumps(bayes_rows(dev, budget, a.quick)))
     info = dict(vars(a), torch=torch.__version__, device_name=torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu", n_stacks=len(jobs))
-    (out / f"params_{a.plan}_{i}of{k}.json").write_text(json.dumps(info, indent=1))
+    (out / f"params_{a.plan}_{WORKER}.json").write_text(json.dumps(info, indent=1))
     print(json.dumps(info), flush=True)
-    for e in jobs[i::k]:
-        kind = "calcium" if e[3][0][0].startswith("calcium") else ("hairpin" if e[3][0][0] == "hairpin" else "syn")
-        name = f"{e[0]}_{e[1]}_{kind}_n{e[2]}_{e[3][0][0]}s{e[3][0][1]}_F{len(e[3])}"
+    for e in jobs:
+        c = e[2]
+        name = f"{e[0]}_{e[1]}_{'calcium' if c[0][0].startswith('calcium') else 'main'}_n{c[0][2]}-{c[-1][2]}_{c[0][0]}s{c[0][1]}_F{len(c)}"
         f = out / "stacks" / f"{name}.json"
         if f.exists():
             continue
         if time.time() - t0 > 3600 * a.max_hours:
             print("time budget reached", flush=True)
             break
+        if not claim(out / "stacks" / f"{name}.lock"):
+            continue
         t1 = time.time()
         try:
             rows, curves, theta = run_stack(e, a, dev, budget)
         except Exception as exc:                          # one stack failing must not end the shard; it is counted below
             (out / "stacks" / f"{name}.failed").write_text(repr(exc))
+            (out / "stacks" / f"{name}.lock").unlink(missing_ok=True)
             print(f"FAILED {name}: {exc!r}", flush=True)
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
             continue
         np.savez_compressed(out / "stacks" / f"{name}.npz", **theta)
         tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps(dict(rows=rows, curves=curves, cells=e[3])))
+        tmp.write_text(json.dumps(dict(rows=rows, curves=curves, cells=e[2])))
         tmp.replace(f)
+        (out / "stacks" / f"{name}.failed").unlink(missing_ok=True)
         best = [r["test_dsm"] for r in rows if r["by"] == "dsm"]
-        print(f"{name}: {time.time() - t1:.1f} s, {1e3 * rows[0]['stack_seconds'] / max(curves['ladder']) / len(e[3]):.2f} ms/iter/fit, "
+        print(f"{name}: {time.time() - t1:.1f} s, {1e3 * rows[0]['stack_seconds'] / max(curves['ladder']) / len(e[2]):.2f} ms/iter/fit, "
               f"median test {np.median(best):.5f}", flush=True)
     bad = sorted((out / "stacks").glob("*.failed"))
     if bad:

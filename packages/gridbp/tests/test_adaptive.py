@@ -51,6 +51,7 @@ def test_half_width_covers_the_clean_values_and_convergence_stops():
     X, al, de = noisy_chain(0.05, B=256)
     A = grids.data_half_width(X.numpy(), al, de)
     assert 4.0 <= A <= 12.0
-    n0 = grids.start_points(A, al, de)
+    n0 = grids.start_points(A, X.numpy(), al, de)
+    assert abs(grids.step_sd(X.numpy(), al, de) - np.sqrt(1 - 0.85 ** 2)) < 0.06
     G, trace = grids.converge(lambda gr: global_means(laplace_kernel(), X, al, de, A, gr.n)[0].numpy(), A, n0, tol=1e-2)
     assert trace[-1][1] <= 1e-2 and G.n < 801

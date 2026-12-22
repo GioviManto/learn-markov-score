@@ -94,8 +94,10 @@ class Laws:
         return torch.where(self.s[:, None], torch.log(self.pi.clamp_min(1e-300)), self.normal)
 
 
-def score(log_K, g, w, log_mu, sets, budget, *, keep=False):
-    """DSM per level, their mean and the evidence per site, for F kernels each on its own ScoreSet."""
+def score(log_K, g, w, log_mu, sets, budget, *, keep=False, best=None):
+    """DSM per level, their mean and the evidence per site, for F kernels each on its own ScoreSet. `best`: one (S, L) array
+    per fit, the exact denoiser's predictions; the excess loss is then the mean squared distance to them, free of the noise
+    that a difference of two DSM losses carries (None entries give nan)."""
     dev = g.device
     Y, al, de, va = (_pad([getattr(s, k) for s in sets], f, dev) for k, f in (("Y", 0.0), ("alpha", 1.0), ("delta", 1.0), ("var", 1.0)))
     E, lev, m = _pad([s.eps for s in sets], 0.0, dev), _pad([s.level for s in sets], -1, dev), _mask([s.Y for s in sets], dev)
@@ -110,6 +112,11 @@ def score(log_K, g, w, log_mu, sets, budget, *, keep=False):
     bad = ~torch.isfinite(dsm)                                                      # BP lost all mass somewhere
     out = dict(dsm=torch.where(bad, math.inf, dsm).cpu().numpy(), ev=torch.where(torch.isfinite(ev), ev, -math.inf).cpu().numpy(),
                per_level=per.cpu().numpy())
+    if best is not None:
+        zero = [np.zeros_like(x.eps) if b is None else b for b, x in zip(best, sets)]
+        gap = ((pred - _pad(zero, 0.0, dev)) ** 2).mean(-1)
+        ex = torch.stack([(gap * (lev == j)).sum(1) / (lev == j).sum(1) for j in range(n_lev)], 1).mean(1).cpu().numpy()
+        out["excess"] = np.array([x if b is not None and np.isfinite(x) else np.nan for x, b in zip(ex, best)])
     if keep:
         out.update(pred=pred.cpu().numpy(), per_seq=r.per_seq.cpu().numpy())
     return out
@@ -166,5 +173,5 @@ def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1
             if family.closed_form:
                 params = family.m_step(params, r.xi, gg)
             else:
-                params, st = gem_step(family, params, st, r.xi, r.n_edges, gg, ww)
+                params, st = gem_step(family, params, st, r.xi, r.n_edges, gg, ww, log_k0=lk)
     return Fit(sorted(rungs), np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], time.perf_counter() - t0)

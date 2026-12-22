@@ -1,0 +1,34 @@
+{
+ "id": "E139",
+ "script": "experiments/e139_kernel_choice.py",
+ "hypothesis": "The paper's neural kernel is one hand-set choice (two hidden layers of 16 units, trained and scored on 401 points over [-8, 8], 561 over [-14, 14] on calcium). E113 and E115 showed that the best family changes with the training size, and E75 that the grid a kernel needs depends on its shape. (1) If the family and its size are chosen on validation sequences, separately for each dataset, seed and n, the method should lose nothing against the hand-set kernel anywhere and gain where the chain is simple or the data are few. (2) If the training grid is set by a rule from the noisy data alone, the result should not change while the cost falls.",
+ "design": "EM through exact grid BP, the paper's protocol, on seven chains of 32 sites: Gaussian AR(1) and Laplace AR(1) at rho 0.85, the Allen-Cahn field at T 0.3 (h 1) and T 1 (E95's cells), n 32/128/512/2048, seeds 0-7; the DNA hairpin (E98's windows), n 16/64/256, seeds 0-7; calcium, Spikefinder datasets 3, 7, 8 (E96's splits), n 16/128/512, seeds 0-3. The data, splits, noise draws and (for Laplace, hairpin, calcium) the network starts are the paper's own (tests/test_adaptive_data.py). 256 validation and 512 test sequences on the synthetic chains. PLAN main: 18 family-and-size choices on the paper's grid: mixture C 1, 2, 4, 8, 16; energy (the neural kernel) width 4, 8, 16, 32, 64; mdn C 2, 4, 8; fourier 4, 12; spline 11, 23; tilt4x16 (the fitted 4-component mixture times exp(-E), E a width-16 network that starts at zero): 3,384 fits. PLAN grid: energy16 and mixture8 trained on other grids, always scored on the paper's: u201, u101, u65 (that many points on [-8, 8], the same spacing on calcium), auto (gridbp.grids: half-width from the range of the sharpest quarter of the training sequences, spacing one step per noise width and three per step width), c2f (a quarter, then half, then all of the points, switching at iterations 300 and 800): 1,880 fits. Up to 2,400 EM iterations, 15 checkpoints; every fit keeps the checkpoint with the lowest validation DSM and the one with the highest held-out evidence (mean log-density per site of the validation sequences at the twelve levels). All fits run as stacks on GPUs through packages/gridbp (float64).",
+ "metrics": "excess: mean squared distance between the fitted kernel's noise prediction and the true kernel's on the test sequences, averaged over the twelve levels (the excess DSM loss without its sampling noise), synthetic chains only. Real data: test DSM. A cell is a (dataset, n); its value is the median over seeds. auto-dsm / auto-ev: for each (dataset, seed, n), the family with the lowest validation DSM / highest held-out evidence, stopped by the same number.",
+ "gates": {
+  "G1": "energy16 on the paper's grid, stopped by validation DSM, reproduces the frozen test DSM of E98 (hairpin, 24 fits) and E96 (calcium, 36 fits): median relative difference below 5e-4 and largest below 1e-2.",
+  "G2": "Every one of the 3,384 + 1,880 fits has its two rows, with finite test losses.",
+  "G3": "On the synthetic chains no fit's test DSM is below the true kernel's by more than 0.2%."
+ },
+ "predeclared_predictions": {
+  "P1": "auto-dsm has a lower or equal median excess than energy16 (stopped by DSM) in at least 12 of the 16 synthetic cells.",
+  "P2": "No family wins everywhere: over the 28 cells (16 synthetic by excess, 12 real by test DSM) at least 4 different family-and-size choices have the lowest median.",
+  "P3": "Held-out evidence selects as well as the denoising loss: the geometric mean over the 16 synthetic cells of excess(auto-ev) / excess(auto-dsm) is between 0.9 and 1.1.",
+  "P4": "On the Gaussian chain at n = 32, auto-dsm's median excess is at most half of energy16's.",
+  "P5": "A coarse training grid is enough: energy16 trained on u101 has a median excess within 5% of the paper's grid in at least 14 of 16 synthetic cells, and a test DSM within 0.2% in at least 10 of 12 real cells.",
+  "P6": "The automatic grid is as good as the paper's: for energy16, median excess within 10% in at least 14 of 16 synthetic cells and test DSM within 0.2% in at least 10 of 12 real cells.",
+  "P7": "One family is nearly best everywhere: tilt4x16's median excess is at most 1.1 times the smaller of mixture4's and energy16's in at least 12 of 16 synthetic cells."
+ },
+ "descriptive": {
+  "D1": "The table of median excess or test DSM, family by cell, with the auto rules and the best choice in hindsight; how often each family is chosen.",
+  "D2": "Regret of the auto rules: their excess over the best family of the same cell, by n.",
+  "D3": "GPU milliseconds per EM iteration and fit, by family and grid; the grids the automatic rule chose.",
+  "D4": "Stacking (gridbp.select): the denoiser that combines all 18 kernels with weights fitted to the validation evidence, against auto-dsm. Computed after the read from the saved parameters."
+ },
+ "predeclared_analysis": "tools/core/read_e139.py, committed with this file before any run of plans main or grid. A missing or non-finite fit counts against the prediction it enters.",
+ "seeds": "0-7 (synthetic, hairpin), 0-3 (calcium)",
+ "budget_rule": "Nothing extended after the read.",
+ "resources": "Bocconi HPC, H100 and H200 GPUs (whole cards or shards), about 13 GPU-hours from the timing profile of 22-23 Dec (2.6 to 16 ms per iteration and fit on the 401-point grid).",
+ "provenance_note": "Registered in the night of 22-23 Dec 2026 at the user's request (a good experiment on different choices of kernels, adaptive grids and parameters, on GPUs). Seen before registration: laptop smoke runs (2-4 iterations), and the reproduction run (plan repro: energy16 on the hairpin, all 24 fits, compared with E98's frozen rows, median relative difference about 5e-5, largest 0.2%), which are cells of plan main and enter G1; no other family, no synthetic cell and no other grid had been fitted.",
+ "registered": "2026-12-23",
+ "status": "REGISTERED 2026-12-23 (before any run of plans main or grid)"
+}
