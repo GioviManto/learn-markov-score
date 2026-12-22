@@ -521,6 +521,8 @@ cmd_for() {
     e138-smoke)   echo "e138_calcium_hybrid_gen_mem.py --quick --output-dir {OUT}/E138_smoke";;
     # E104 (amended 22 Dec 2026; registry E104.json): calcium noise-level estimators, one job (needs the Spikefinder data).
     e104)         echo "e104_sigma_estimator.py --output-dir {OUT}/E104";;
+    # E103 (amended 22 Dec 2026; registry E103.json): vector state per site, reference + arms, one job.
+    e103)         echo "e103_dim_scaling.py --output-dir {OUT}/E103";;
     # E100 (amended 16 Dec 2026; registry E100.json): kernel plus residual on fGn, hairpin and calcium, one job.
     e100)         echo "e100_calcium_residual.py --output-dir {OUT}/E100";;
     e118-synth)   echo "e118_table1_d128.py --only synth --output-dir {OUT}/E118_synth";;

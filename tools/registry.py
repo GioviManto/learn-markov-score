@@ -289,7 +289,8 @@ SCRIPTS.update({d: "e129_marc_benchmarks.py" for d in _E129_DIRS})
 # E135-E136 (21 Dec 2026): three fits of the kernel on fGn 0.4-0.6, least-squares linear corrections;
 # E137 (21 Dec 2026): other closed-form global correctors (radius ladder, power and Gaussian tails, products);
 # E138 (21 Dec 2026): calcium hybrids refitted, generation (n 512) and memorization (n 16);
-# E104 (amended 22 Dec 2026): calcium noise-level estimators (synthetic rungs, real neurons, energy refit);
+# E104 (amended 22 Dec 2026): calcium noise-level estimators (synthetic rungs, real neurons, energy refit); E103 (amended
+# 22 Dec 2026): vector state per site, ref.csv next to arms.csv;
 # one job and one directory each (E133's exact.csv is a part of hpc_E133 next to e133.csv).
 for _id, _csv, _script in (("E131", "e131.csv", "e131_calcium_sampler.py"),
                            ("E132", "e132.csv", "e132_linear_correction.py"),
@@ -298,7 +299,8 @@ for _id, _csv, _script in (("E131", "e131.csv", "e131_calcium_sampler.py"),
                            ("E136", "e136.csv", "e136_least_squares_correction.py"),
                            ("E137", "e137.csv", "e137_global_correctors.py"),
                            ("E138", "e138.csv", "e138_calcium_hybrid_gen_mem.py"),
-                           ("E104", "e104.csv", "e104_sigma_estimator.py")):
+                           ("E104", "e104.csv", "e104_sigma_estimator.py"),
+                           ("E103", "arms.csv", "e103_dim_scaling.py")):
     OUTPUT_DIRS[_id] = f"hpc_{_id}"
     MAIN_CSV[f"hpc_{_id}"] = _csv
     SCRIPTS[f"hpc_{_id}"] = _script
