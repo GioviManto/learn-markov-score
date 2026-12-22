@@ -1,0 +1,170 @@
+"""EM for many (dataset, seed, start) problems of one kernel family, stacked on one device.
+
+    problems -> Stack (padded tensors) -> fit(): E-step, M-step, validation at a ladder of iterations -> Fit
+
+Two validation numbers are kept at every rung, both from the same BP pass over the validation sequences: the denoising
+loss (DSM) and the held-out evidence, the mean log-density per site the kernel gives those noisy sequences. Either can
+choose the stopping point, the capacity and the family; neither needs clean data's true kernel.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+import torch
+
+from gridbp.engine import choose_seq_chunk, estep_chunked
+from gridbp.mstep import GEMState, gem_step
+
+
+@dataclass
+class ScoreSet:
+    """Noisy sequences whose noise is known. Y = alpha W + sqrt(delta) eps, where W may itself carry measurement noise of
+    standard deviation s, so BP sees the emission variance v = alpha^2 s^2 + delta."""
+    Y: np.ndarray
+    alpha: np.ndarray
+    delta: np.ndarray
+    var: np.ndarray
+    eps: np.ndarray
+    level: np.ndarray           # index of the noise level of each sequence
+
+    @classmethod
+    def build(cls, W, sigma, levels, eps_by_level):
+        S = np.broadcast_to(np.asarray(sigma, float), (len(W),))
+        al, de = zip(*levels)
+        n = len(W)
+        A, D = np.repeat(al, n), np.repeat(de, n)
+        E = np.concatenate([eps_by_level[i] for i in range(len(levels))])
+        W_, S_ = np.tile(W, (len(levels), 1)), np.tile(S, len(levels))
+        return cls(A[:, None] * W_ + np.sqrt(D)[:, None] * E, A, D, A ** 2 * S_ ** 2 + D, E, np.repeat(np.arange(len(levels)), n))
+
+
+@dataclass
+class Problem:
+    key: tuple
+    X: np.ndarray               # (n, L) training sequences
+    alpha: np.ndarray           # (n,)
+    var: np.ndarray             # (n,) emission variance
+    val: ScoreSet
+    test: ScoreSet
+    seed: int                   # start of the family
+    rho0: float = 0.3
+    var0: float = 0.8
+    stationary: bool = False    # first-site law: the kernel's own invariant law instead of N(0, 1)
+
+
+def _pad(arrays, fill, device):
+    n = max(len(a) for a in arrays)
+    out = np.full((len(arrays), n) + arrays[0].shape[1:], fill, dtype=float)
+    for i, a in enumerate(arrays):
+        out[i, : len(a)] = a
+    return torch.as_tensor(out, device=device)
+
+
+def _mask(arrays, device):
+    n = max(len(a) for a in arrays)
+    return torch.as_tensor(np.stack([(np.arange(n) < len(a)).astype(float) for a in arrays]), device=device)
+
+
+def invariant_log_density(log_K, w, start=None, iters=64):
+    """Power iteration pi <- K (pi w) for every fit; `start` (F, N) densities make it a warm start."""
+    K = torch.exp(log_K)
+    F, N = w.shape
+    pi = torch.full((F, N), 1.0, dtype=w.dtype, device=w.device) if start is None else start
+    pi = pi / (pi * w).sum(-1, keepdim=True)
+    for _ in range(iters):
+        pi = torch.bmm(K, (pi * w)[..., None])[..., 0]
+        pi = pi / (pi * w).sum(-1, keepdim=True)
+    return pi
+
+
+class Laws:
+    """First-site laws of a stack: standard normal, or the kernel's own stationary law, tracked across iterations."""
+
+    def __init__(self, stationary, g, w):
+        self.s = torch.as_tensor(np.asarray(stationary, bool), device=g.device)
+        self.normal, self.w, self.pi = -0.5 * g ** 2 - 0.5 * math.log(2 * math.pi), w, None
+
+    def __call__(self, log_K, iters=None):
+        if not bool(self.s.any()):
+            return self.normal
+        start = self.pi if self.pi is not None and self.pi.shape == self.w.shape else torch.exp(self.normal)
+        self.pi = invariant_log_density(log_K, self.w, start, iters or (64 if self.pi is not None else 2000))
+        return torch.where(self.s[:, None], torch.log(self.pi.clamp_min(1e-300)), self.normal)
+
+
+def score(log_K, g, w, log_mu, sets, budget, *, keep=False):
+    """DSM per level, their mean and the evidence per site, for F kernels each on its own ScoreSet."""
+    dev = g.device
+    Y, al, de, va = (_pad([getattr(s, k) for s in sets], f, dev) for k, f in (("Y", 0.0), ("alpha", 1.0), ("delta", 1.0), ("var", 1.0)))
+    E, lev, m = _pad([s.eps for s in sets], 0.0, dev), _pad([s.level for s in sets], -1, dev), _mask([s.Y for s in sets], dev)
+    F, S, L = Y.shape
+    r = estep_chunked(log_K, g, w, Y, al, va, m, log_mu, return_means=True, stats=False, check=False,
+                      seq_chunk=choose_seq_chunk(F, S, L, g.shape[1], budget))
+    pred = torch.sqrt(de)[..., None] * (Y - al[..., None] * r.means) / va[..., None]
+    loss = ((E - pred) ** 2).mean(-1)                                               # (F, S)
+    n_lev = int(lev.max().item()) + 1
+    per = torch.stack([(loss * (lev == j)).sum(1) / (lev == j).sum(1) for j in range(n_lev)], 1)
+    dsm, ev = per.mean(1), (m * r.per_seq).sum(1) / (m.sum(1) * L)
+    bad = ~torch.isfinite(dsm)                                                      # BP lost all mass somewhere
+    out = dict(dsm=torch.where(bad, math.inf, dsm).cpu().numpy(), ev=torch.where(torch.isfinite(ev), ev, -math.inf).cpu().numpy(),
+               per_level=per.cpu().numpy())
+    if keep:
+        out.update(pred=pred.cpu().numpy(), per_seq=r.per_seq.cpu().numpy())
+    return out
+
+
+@dataclass
+class Fit:
+    ladder: list
+    val_dsm: np.ndarray                  # (rungs, F)
+    val_ev: np.ndarray
+    train_ev: np.ndarray                 # per edge
+    saved: list = field(repr=False)      # params at every rung, on the CPU
+    seconds: float = 0.0
+
+    def pick(self, by="dsm"):
+        return np.nanargmin(self.val_dsm, 0) if by == "dsm" else np.nanargmax(self.val_ev, 0)
+
+    def params_at(self, rung, device="cpu"):
+        return {k: torch.stack([self.saved[r][k][f] for f, r in enumerate(rung)]).to(device) for k in self.saved[0]}
+
+
+def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1e-2, schedule=None, regrid=None, check=False):
+    """Stacked EM. `ladder`: iterations at which the kernel is saved and validated. `schedule`: [(start_iter, n_points)],
+    a grid that is refined during the fit, with `regrid(n_points) -> (g, w)` giving the stack's grids at that size;
+    validation always uses the grid passed in as (g, w)."""
+    import time
+    t0 = time.perf_counter()
+    dev = g.device
+    X, al, va = _pad([p.X for p in problems], 0.0, dev), _pad([p.alpha for p in problems], 1.0, dev), _pad([p.var for p in problems], 1.0, dev)
+    m = _mask([p.X for p in problems], dev)
+    F, n, L = X.shape
+    params = family.init([p.seed for p in problems], dev, rho=[p.rho0 for p in problems], var=[p.var0 for p in problems]) \
+        if params is None else params
+    st = None if family.closed_form else GEMState.fresh(params, lr)
+    laws, stat = {}, [p.stationary for p in problems]
+    gg, ww, tag = g, w, "full"
+    laws[tag] = laws_full = Laws(stat, g, w)
+    out = dict(dsm=[], ev=[], tr=[], saved=[])
+    rungs, plan = set(ladder), dict(schedule or [])
+    for it in range(max(ladder) + 1):
+        if it in plan:
+            tag = plan[it]
+            gg, ww = regrid(tag)
+            laws[tag] = Laws(stat, gg, ww)
+        lk = family.log_k(params, gg, gg, ww)
+        r = estep_chunked(lk, gg, ww, X, al, va, m, laws[tag](lk), check=check, seq_chunk=choose_seq_chunk(F, n, L, gg.shape[1], budget))
+        if it in rungs:
+            lkv = lk if gg is g else family.log_k(params, g, g, w)
+            v = score(lkv, g, w, laws_full(lkv, 2000 if gg is not g else None), [p.val for p in problems], budget)
+            out["dsm"].append(v["dsm"]); out["ev"].append(v["ev"])
+            out["tr"].append((r.log_ev / r.n_edges).cpu().numpy())
+            out["saved"].append({k: x.cpu().clone() for k, x in params.items()})
+        if it < max(ladder):
+            if family.closed_form:
+                params = family.m_step(params, r.xi, gg)
+            else:
+                params, st = gem_step(family, params, st, r.xi, r.n_edges, gg, ww)
+    return Fit(sorted(rungs), np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], time.perf_counter() - t0)

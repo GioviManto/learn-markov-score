@@ -46,6 +46,11 @@ def _stack_init(sizes, seeds, names, device):
     return {k: torch.stack([p[i] for p in per]).to(device) for i, k in enumerate(names)}
 
 
+def _col(v, F: int, device) -> torch.Tensor:
+    """A scalar or one value per fit, as an (F, 1) column."""
+    return torch.as_tensor(v, dtype=torch.float64, device=device).reshape(-1, 1).expand(F, 1).clone()
+
+
 _MLP = ("W1", "b1", "W2", "b2", "W3", "b3")
 
 
@@ -64,7 +69,7 @@ class Energy:
         h = self.hidden
         return 3 * h + h * (h + 1) + h + 1
 
-    def init(self, seeds, device="cpu"):
+    def init(self, seeds, device="cpu", rho=0.3, var=0.8):
         return _stack_init((2, self.hidden, self.hidden, 1), seeds, _MLP, device)
 
     def score(self, p, g_out, g_in):
@@ -97,11 +102,12 @@ class MDN:
         h, o = self.hidden, 3 * self.components
         return 2 * h + h * (h + 1) + o * (h + 1)
 
-    def init(self, seeds, device="cpu"):
+    def init(self, seeds, device="cpu", rho=0.3, var=0.8):
         p = _stack_init((1, self.hidden, self.hidden, 3 * self.components), seeds, _MLP, device)
-        C = self.components                          # heads start as em_bp's spread of components, for every a
-        p["b3"][:, C:2 * C] = torch.linspace(-1.0, 1.0, C, dtype=torch.float64) * math.sqrt(0.8) if C > 1 else 0.0
-        p["b3"][:, 2 * C:] = math.log(0.8)
+        C, var = self.components, _col(var, len(seeds), device)      # heads start as the mixture's spread, for every a
+        if C > 1:
+            p["b3"][:, C:2 * C] = torch.linspace(-1.0, 1.0, C, dtype=torch.float64, device=device) * torch.sqrt(var)
+        p["b3"][:, 2 * C:] = torch.log(var)
         return p
 
     def log_k(self, p, g_out, g_in, w_out):
@@ -131,10 +137,9 @@ class Shift:
     def n_params(self):
         return 2 + (2 * self.m if self.basis == "fourier" else self.m)
 
-    def init(self, seeds, device="cpu"):
+    def init(self, seeds, device="cpu", rho=0.3, var=0.8):
         F, n = len(seeds), self.n_params - 2
-        return {"rho": torch.full((F, 1), 0.3, dtype=torch.float64, device=device),
-                "loglam": torch.full((F, 1), -math.log(0.8), dtype=torch.float64, device=device),
+        return {"rho": _col(rho, F, device), "loglam": -torch.log(_col(var, F, device)),
                 "c": torch.zeros(F, n, dtype=torch.float64, device=device)}
 
     def log_k(self, p, g_out, g_in, w_out):
@@ -181,11 +186,12 @@ class Mixture:
     def init(self, seeds, device="cpu", rho=0.3, var=0.8, s2=None):
         import numpy as np
         F, C = len(seeds), self.components
-        mu = np.zeros(1) if C == 1 else np.linspace(-1.0, 1.0, C) * math.sqrt(var)
-        if s2 is None:
-            s2 = np.stack([var * (0.5 + np.random.default_rng(int(s)).random(C)) for s in seeds])
-        t = lambda a: torch.as_tensor(np.asarray(a, float), dtype=torch.float64, device=device)  # noqa: E731
-        return {"rho": t(np.full((F, 1), rho)), "pi": t(np.full((F, C), 1.0 / C)), "mu": t(np.tile(mu, (F, 1))), "s2": t(s2)}
+        rho, var = _col(rho, F, device), _col(var, F, device)
+        spread = torch.zeros(1) if C == 1 else torch.linspace(-1.0, 1.0, C, dtype=torch.float64)
+        mu = spread.to(var)[None, :] * torch.sqrt(var)
+        jitter = np.stack([0.5 + np.random.default_rng(int(s)).random(C) for s in seeds])
+        s2 = var * torch.as_tensor(jitter, device=device) if s2 is None else torch.as_tensor(np.asarray(s2, float), device=device)
+        return {"rho": rho, "pi": torch.full((F, C), 1.0 / C, dtype=torch.float64, device=device), "mu": mu, "s2": s2}
 
     def log_k(self, p, g_out, g_in, w_out):
         """NOT renormalised on the grid (as MixtureInnovationKernel): the density is analytic."""
@@ -235,9 +241,9 @@ class Tilt:
     def n_params(self):
         return Mixture(self.components).n_params + Energy(self.hidden).n_params
 
-    def init(self, seeds, device="cpu", mixture=None):
+    def init(self, seeds, device="cpu", rho=0.3, var=0.8, mixture=None):
         p = Energy(self.hidden, self.half_width).init(seeds, device)
-        m = Mixture(self.components).init(seeds, device) if mixture is None else mixture
+        m = Mixture(self.components).init(seeds, device, rho, var) if mixture is None else mixture
         return {**p, "rho": m["rho"].clone(), "logit": torch.log(m["pi"].clamp_min(1e-12)), "mu": m["mu"].clone(),
                 "logs2": torch.log(m["s2"])}
 
