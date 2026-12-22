@@ -29,8 +29,26 @@
   "budget_rule": "No training ladder (closed form); K, the grids for beta and ell, the number of sequences and the sampler are fixed here; nothing extended after the read.",
   "resources": "Bocconi HPC, CPU only, one job (24 CPUs): 80 cells, each BP on 2048 x 8 noised windows per level, the closed-form fits and 3 x 1024 generated sequences; about 60 CPU-hours.",
   "provenance_note": "Registered 21 Dec 2026 at Giovanni's request ('send also other global correctors'), while E136 (job 846877) was still pending. The floors and the synthetic numbers in the hypothesis were computed on the laptop before registration with E133's and E136's functions on simulated data; no correction had been fitted to E129's kernels.",
-  "status": "REGISTERED 2026-12-21 (before any E137 code)",
+  "status": "READ 2026-12-22; FROZEN hpc_E137 2026-12-22T05:35:25Z; REGISTERED 2026-12-21 (before any E137 code)",
   "registered": "2026-12-21",
   "job_note_2026-12-21": "Deploy f12a5b0-20261221T100552Z; job 846958 on medium_cpu (24 CPUs, 48G, 5 h 59 min limit; about 60 CPU-hours expected). outputs/E136_inputs/e129_fgn_fits.csv in the deploy has the same sha256 (add6b576...) as E136's deploy and the repository copy. Cells are saved one by one, so a timeout would be resumed by resubmitting the same job. One job, output folder E137.",
-  "job_note_2026-12-22": "Job 846958 was cancelled on 21 Dec while still pending (its output folder empty) and resubmitted into the same deployment f12a5b0-20261221T100552Z as job 848181: medium_cpu, 16 CPUs (24-CPU slots were not freeing), 48G, 5 h 59 min, output folder E137. Started 22 Dec 02:53 CET on cnode01; at about 60 CPU-hours the expected wall time is about 4 h on 16 workers; a timeout would be resumed by resubmitting the same command into the same deployment."
+  "job_note_2026-12-22": "Job 846958 was cancelled on 21 Dec while still pending (its output folder empty) and resubmitted into the same deployment f12a5b0-20261221T100552Z as job 848181: medium_cpu, 16 CPUs (24-CPU slots were not freeing), 48G, 5 h 59 min, output folder E137. Started 22 Dec 02:53 CET on cnode01; at about 60 CPU-hours the expected wall time is about 4 h on 16 workers; a timeout would be resumed by resubmitting the same command into the same deployment.",
+  "frozen_outputs": {
+    "outputs/hpc_E137/e137.csv": "11e72caa6b4b2bdd5bb95b9bf0a6a2433b7957c6e301a208a3f6cc863d8674a1",
+    "outputs/hpc_E137/exact.csv": "5e1390418341ca4dc85378eee33feedd755a792d83f3611ce21d2d5f60724588",
+    "outputs/hpc_E137/params_all.json": "a05c802092f4f645bd37cbd5111e33505e497b2474c8a7f19475439411501a91"
+  },
+  "frozen_at": {
+    "hpc_E137": "2026-12-22T05:35:25Z"
+  },
+  "frozen_commit": {
+    "hpc_E137": "1bb468f9709b836389ba92f6fe3e3de7f3e86a80"
+  },
+  "frozen_run_commits": {
+    "hpc_E137": [
+      "f12a5b0"
+    ]
+  },
+  "coefs_manifest_2026-12-22": "outputs/hpc_E137/coefs/: 80 .npz files (fitted correction coefficients per cell), not used by the reader; sha256 of the sorted 'sha256 path' list = 3547417efe7a9e8e. All 163 files of the fetched folder equal the cluster's by sha256.",
+  "outcome": "Read 22 Dec 2026 with tools/core/read_e137.py (sha256 b7d3574e, committed 9fb2fb1 before any output); job 848181 COMPLETED in 3 h 40 min, stderr empty. G1 PASS (kernel arm = E129, 80/80, max 1.2e-8). G2 PASS (filter arm = E136, 80/80, 0). G3 PASS (720/720 rows, 240/240 generations, 0 failed). G4 PASS (floors at H 0.5 below 7.9e-9; monotone in radius 10/10). P1 CONFIRMED (power-law correction below the least-squares filter in 8/8 seeds at every H and both fits; seed-median power/filter 0.42-0.68). P2 FALSIFIED (power <= 0.3 x kernel in 8/8 seeds: direct H 0.4 and 0.6 yes (ratios 0.17, 0.19); diffusion 6/8 and 7/8 (0.25, 0.26)). P3 CONFIRMED (Gaussian tail above power, 8/8 everywhere; ratio 1.4-2.1). P4 CONFIRMED (products do not help: poly/filter 1.13-1.33). P5 CONFIRMED (r2 >= 1.5 x r16: ratios 2.1-2.6). P6 CONFIRMED (power's generated C(2), C(4), C(8) within 0.011 of exact at H 0.4 and 0.6, both fits). Descriptive: seed-median test risk with the direct kernel, kernel / filter / power: H 0.4 0.0617 / 0.0202 / 0.0103; H 0.45 0.0307 / 0.0212 / 0.0087; H 0.5 0.0085 / 0.0213 / 0.0094; H 0.55 0.0288 / 0.0204 / 0.0082; H 0.6 0.0545 / 0.0208 / 0.0104 (E132's BiGRU hybrid 0.0268, 0.0201, 0.0083, 0.0195, 0.0232). At H = 0.5 the power correction costs 0.0009 over the kernel (direct), the filter 0.0128. Chosen exponent beta(t) at the low levels is about 1.0-1.1 at every H, not 2 - 2H."
 }
