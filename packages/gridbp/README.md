@@ -28,6 +28,7 @@ model.report                                  # what was chosen, and the evidenc
 | kernel family and size | highest evidence of held-out sequences, five folds |
 | number of EM steps | the same evidence, at a ladder of steps |
 | shared grid or one window per site | per call: windows when the noise is too small for a shared grid |
+| order of the chain (`max_order=2`) | second order if a correction that sees one more step back beats the same correction without it by two standard errors of held-out evidence |
 
 Kernel families (`gridbp.families.make`): `mixtureC` (autoregressive, C Gaussian components), `energyH` (neural kernel, two layers of H
 units), `mdnC`, `fourierM` and `splineM` (free shift densities), `tiltCxH` (a fitted mixture times a neural factor).
@@ -49,13 +50,20 @@ parameters. The results are the same as one by one.
 running side by side each kept the speed of one alone, 1.19 ms per fit. Workers can join, leave or restart at any time.
 `experiments/e139_kernel_choice.py` and `hpc/gridbp.sbatch` are a complete example.
 
-**CPU: one process per core, one thread each.** Stacking does not help there. Four cores of a laptop (Apple M1), neural kernel, 32
-training sequences, EM iterations per second:
+**CPU: many processes with one or two threads each.** Stacking does not help there, and one process with many threads wastes most of
+the cores. EM iterations per second for the neural kernel, 32 training sequences (`bench/bench_cpu.py`):
 
-| Points | 1 process x 4 threads | 4 processes x 1 thread |
-|---|---|---|
-| 101 | 27 | 60 |
-| 401 | 2.2 | 3.4 |
+| Machine | Points | 1 process, all threads | many processes |
+|---|---|---|---|
+| laptop, 4 cores (Apple M1) | 101 | 27 | 60 (4 x 1 thread) |
+| | 401 | 2.2 | 3.4 (4 x 1 thread) |
+| 32 cores (Xeon Silver 4316) | 101 | 24 | 229 (16 x 2 threads) |
+| | 401 | 8.5 | 20 (16 x 2 threads) |
+| one H100, 32 fits stacked | 101 | | about 900 |
+| | 401 | | about 180 |
+
+So one GPU does the work of about four such nodes on a 101-point grid and nine on a 401-point one. Fits on small grids do not fill a GPU
+either: run several worker processes on it (`WORKERS=4` in `hpc/gridbp.sbatch`).
 
 The number of points matters more than anything else: the cost grows with its square.
 
@@ -76,8 +84,8 @@ centred on its observation. Error of the predicted noise for a Laplace chain (1 
 
 ## Limits
 
-Chains of scalars, first order, the same kernel at every step. The cost grows as (points)^2, so a grid over vectors of more than two
-components is out of reach.
+Chains of scalars, first or second order, the same kernel at every step. The cost per site is (points)^2 at first order and (points)^3 at
+second, so second order is practical up to about 150 points, and a third order or vectors of more than two components are out of reach.
 
 ## Tests
 
