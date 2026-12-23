@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 import torch
 
+from gridbp import engine  # noqa: I001
 from gridbp.engine import estep, estep_chunked, posterior_mean
 from markov_score.bp_grid import grid_bp_batch, make_grid
 from markov_score.em import e_step
@@ -89,3 +90,84 @@ def test_posterior_mean_matches_grid_bp_batch():
     got = posterior_mean(torch.tensor(lk)[None], torch.tensor(grid), torch.tensor(w), torch.tensor(X)[None],
                          alpha, delta)[0].numpy()
     np.testing.assert_allclose(got, ref, rtol=1e-10, atol=1e-12)
+
+
+def _log_space(lk, lmu, g, w, x, al, de):
+    """Forward-backward entirely in logarithms: slow, and safe at any scale. (means, evidence, xi) of one sequence."""
+    from scipy.special import logsumexp
+    L, lw = len(x), np.log(w)
+    le = -0.5 * (x[:, None] - al * g) ** 2 / de - 0.5 * np.log(2 * np.pi * de)
+    f, b = [lmu], [np.zeros(len(g))]
+    for i in range(L - 1):
+        f.append(logsumexp(lk + (f[-1] + le[i] + lw)[None], axis=1))
+    for i in range(L - 1, 0, -1):
+        b.insert(0, logsumexp(lk + (b[0] + le[i] + lw)[:, None], axis=0))
+    ev = logsumexp(f[-1] + le[-1] + lw)
+    means = np.array([(np.exp(f[i] + le[i] + b[i] + lw - ev) * g).sum() for i in range(L)])
+    xi = sum(np.exp(lk + (f[i] + le[i] + lw)[None] + (b[i + 1] + le[i + 1] + lw)[:, None] - ev) for i in range(L - 1))
+    return means, ev, xi
+
+
+SPIKE = np.array([0.1, 0.3, 6.4, 11.6, 11.9, 9.0, 3.0, 0.2])
+
+
+def _spike(spread):
+    g = np.linspace(-14, 14, 561)
+    w = np.full(561, 0.05); w[[0, -1]] *= 0.5
+    lk = (-0.5 * (g[:, None] - 0.5 * g) ** 2 / spread ** 2 - 0.5 * np.log(2 * np.pi * spread ** 2))
+    return g, w, lk
+
+
+@pytest.mark.parametrize("spread", [0.44, 0.31])
+def test_a_long_spike_under_a_narrow_kernel(spread):
+    """Calcium transients: sites near 12 under a kernel that expects much less, seen through an observation noise of 0.05. A site can cost
+    more than 745 nats, beyond the smallest double, and products of two such factors go much earlier."""
+    g, w, lk = _spike(spread)
+    al, de = 1.0, 0.0025
+    r = engine.estep(torch.tensor(lk)[None], torch.tensor(g), torch.tensor(w), torch.tensor(SPIKE)[None, None], al, de, return_means=True)
+    m, ev, xi = _log_space(lk, -0.5 * g ** 2 - 0.5 * np.log(2 * np.pi), g, w, SPIKE, al, de)
+    np.testing.assert_allclose(r.means[0, 0].numpy(), m, rtol=1e-9)
+    np.testing.assert_allclose(float(r.per_seq[0, 0]), ev, rtol=1e-10)
+    np.testing.assert_allclose(r.xi[0].numpy(), xi, atol=1e-9)
+
+
+def test_a_jump_beyond_double_precision_stays_finite():
+    """At spread 0.15 the jump 0.3 -> 6.4 is 41 standard deviations, 870 nats below the best way into 6.4. It is counted as 690 (`LOG_FLOOR`):
+    not exact, but no message is empty, the statistics are finite and add up to the number of links, and every mean stays by its observation."""
+    g, w, lk = _spike(0.15)
+    r = engine.estep(torch.tensor(lk)[None], torch.tensor(g), torch.tensor(w), torch.tensor(SPIKE)[None, None], 1.0, 0.0025, return_means=True)
+    assert torch.isfinite(r.per_seq).all() and abs(float(r.xi[0].sum()) - 7) < 1e-9
+    assert float((r.means[0, 0] - torch.tensor(SPIKE)).abs().max()) < 0.6
+
+
+def test_the_same_spike_in_the_other_two_engines():
+    from gridbp import local, order2
+    spread, al, de = 0.31, 1.0, 0.0025
+    g, w, lk = _spike(spread)
+    m, ev, _ = _log_space(lk, -0.5 * g ** 2 - 0.5 * np.log(2 * np.pi), g, w, SPIKE, al, de)
+    log_k = lambda out, inn: -0.5 * (out[:, :, None] - 0.5 * inn[:, None]) ** 2 / spread ** 2 - 0.5 * np.log(2 * np.pi * spread ** 2)   # noqa: E731
+    lm, lev = local.posterior(log_k, torch.tensor(SPIKE)[None], al, de, 14.0, 65)
+    np.testing.assert_allclose(lm[0].numpy(), m, rtol=1e-6)
+    np.testing.assert_allclose(float(lev[0]), ev, rtol=1e-6)
+    # pairs, on a coarser problem with the same costs: a second-order kernel that ignores the second parent is the first-order chain
+    g, x = np.linspace(-14, 14, 57), torch.tensor(SPIKE)[None, None]
+    w = np.full(57, 0.5); w[[0, -1]] *= 0.5
+    lk = -0.5 * (g[:, None] - 0.5 * g) ** 2 / spread ** 2 - 0.5 * np.log(2 * np.pi * spread ** 2)
+    a = engine.estep(torch.tensor(lk)[None], torch.tensor(g), torch.tensor(w), x, al, 0.04, return_means=True)
+    b = order2.estep(torch.tensor(lk)[None], torch.tensor(np.repeat(lk[:, :, None], 57, 2).reshape(1, 57, -1)), torch.tensor(g)[None],
+                     torch.tensor(w)[None], x, al, 0.04, return_means=True)
+    np.testing.assert_allclose(b.means.numpy(), a.means.numpy(), rtol=1e-9)
+    np.testing.assert_allclose(b.per_seq.numpy(), a.per_seq.numpy(), rtol=1e-10)
+
+
+def test_one_broken_fit_does_not_take_the_stack_down():
+    from gridbp.mstep import GEMState, gem_step
+    from gridbp.families import Energy
+    fam, g = Energy(4), torch.linspace(-4, 4, 21, dtype=torch.float64).expand(2, -1)
+    w, p = torch.full_like(g, 0.4), fam.init([0, 1])
+    xi = torch.rand(2, 21, 21, dtype=torch.float64)
+    one = gem_step(fam, {k: v[:1] for k, v in p.items()}, GEMState.fresh({k: v[:1] for k, v in p.items()}, 1e-2), xi[:1], torch.ones(1, dtype=torch.float64), g[:1], w[:1])[0]
+    xi[1] = float("nan")
+    two = gem_step(fam, p, GEMState.fresh(p, 1e-2), xi, torch.ones(2, dtype=torch.float64), g, w)[0]
+    for k in p:
+        assert torch.allclose(two[k][0], one[k][0], atol=1e-13) and torch.equal(two[k][1], p[k][1]), k

@@ -34,6 +34,7 @@ from dataclasses import dataclass
 import torch
 
 LOG_2PI = math.log(2.0 * math.pi)
+LOG_FLOOR = -690.0          # a transition e^-690 less likely than the best way into the same point counts as e^-690: no message can be all zeros
 
 
 @dataclass
@@ -76,6 +77,19 @@ def _guard(v: torch.Tensor, what: str, check: bool) -> None:
         raise FloatingPointError(f"{what} lost all mass (or went non-finite).")
 
 
+def split_rows(log_K: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """(kernel with the largest entry of every row k set to 1, the logs taken out). The log r(k) of the best way into point k joins the
+    log-likelihood of that site, so what a spike costs (hundreds of nats a site) is never exponentiated. Exact: K(k, j) = e^r(k) K'(k, j)."""
+    r = log_K.amax(-1).clamp_min(-1e6)
+    return (log_K - r[..., None]).clamp_min_(LOG_FLOOR).exp_(), r
+
+
+def _unit(v: torch.Tensor, dim=-1) -> tuple[torch.Tensor, torch.Tensor]:
+    """(v rescaled to a largest value of 1, the scale), so that two small factors never multiply."""
+    c = v.amax(dim, keepdim=True)
+    return v / c, c
+
+
 def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mask=None, log_mu=None,
           *, return_means: bool = False, check: bool = True, stats: bool = True) -> EStepResult:
     """Exact grid-BP E-step for F fits at once. See the module docstring for shapes."""
@@ -93,24 +107,28 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
         torch.as_tensor(mask, dtype=like.dtype, device=like.device)
     lmu = (-0.5 * g ** 2 - 0.5 * LOG_2PI) if log_mu is None else _per_fit(log_mu, F, N, like)
 
-    K = torch.exp(log_K)
+    K, into = split_rows(log_K)
     KT = K.transpose(1, 2)
     # likelihood tables, row-shifted per (fit, sequence, site); shifts return in the evidence
     # built in place: this is the largest array of the call, and temporaries of its size would double the peak memory
     ell = X[:, :, :, None] - a[:, :, None, None] * g[:, None, None, :]         # (F, B, L, N)
     ell.square_().mul_(-0.5).div_(d[:, :, None, None])
+    ell[:, :, 0] += lmu[:, None]
+    ell[:, :, 1:] += into[:, None, None]
     shift = ell.amax(dim=3)                                                      # (F, B, L)
     ell.sub_(shift[..., None]).exp_()
     wb = w[:, None, :]                                                           # (F, 1, N)
 
     fwd = torch.empty(L, F, B, N, dtype=like.dtype, device=like.device)
     fmass = torch.empty(L - 1, F, B, dtype=like.dtype, device=like.device)
-    fwd[0] = torch.exp(lmu)[:, None, :].expand(F, B, N)
+    fwd[0] = 1.0                                                                 # the first site's law sits in ell, like every row's scale
+    scale = 0.0
     for i in range(L - 1):
-        out = torch.bmm(fwd[i] * ell[:, :, i, :] * wb, KT)                      # (F, B, N)
+        seen, c = _unit(fwd[i] * ell[:, :, i, :])
+        out = torch.bmm(seen * wb, KT)                                          # (F, B, N)
         mass = (out * wb).sum(-1)
         _guard(mass, f"forward message {i + 1}", check)
-        fmass[i] = mass
+        fmass[i], scale = mass, scale + torch.log(c[..., 0])
         fwd[i + 1] = out / mass[..., None]
 
     C = torch.zeros(F, N, N, dtype=like.dtype, device=like.device) if stats else None
@@ -119,21 +137,21 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
     gw = g * w
     for i in range(L - 1, 0, -1):
         if return_means:
-            raw = fwd[i] * ell[:, :, i, :] * bwd
+            raw = _unit(fwd[i] * ell[:, :, i, :])[0] * bwd
             means[:, :, i] = (raw * gw[:, None, :]).sum(-1) / (raw * wb).sum(-1)
-        G = bwd * ell[:, :, i, :] * wb                                           # (F, B, N)
+        G = _unit(bwd * ell[:, :, i, :])[0] * wb                                 # (F, B, N)
         # edge (i-1, i): unnormalised pairwise belief F_{i-1}(j) K(k, j) G_i(k); its partition is
-        # sum_k G_i(k) (F_{i-1} K^T)(k) = fmass[i-1] * sum_k G_i(k) fwd_i(k)
+        # sum_k G_i(k) (F_{i-1} K^T)(k) = fmass[i-1] * sum_k G_i(k) fwd_i(k); each factor divides the array it belongs to
         if stats:
-            part = fmass[i - 1] * (G * fwd[i]).sum(-1)                           # (F, B)
+            part = (G * fwd[i]).sum(-1)                                          # (F, B)
             _guard(part, f"pairwise belief {i}", check)
-            Fprev = fwd[i - 1] * ell[:, :, i - 1, :] * wb
+            Fprev = _unit(fwd[i - 1] * ell[:, :, i - 1, :])[0] * wb / fmass[i - 1][..., None]
             C += torch.bmm((G * (m / part)[..., None]).transpose(1, 2), Fprev)   # (F, N, N)
         out = torch.bmm(G, K)
         mass = (out * wb).sum(-1)
         _guard(mass, f"backward message {i - 1}", check)
         bwd = out / mass[..., None]
-    raw1 = fwd[0] * ell[:, :, 0, :] * bwd
+    raw1 = _unit(fwd[0] * ell[:, :, 0, :])[0] * bwd
     mass1 = (raw1 * wb).sum(-1)
     if return_means:
         means[:, :, 0] = (raw1 * gw[:, None, :]).sum(-1) / mass1
@@ -141,7 +159,7 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
 
     tail = (fwd[L - 1] * ell[:, :, L - 1, :] * wb).sum(-1)                       # (F, B)
     log_const = shift.sum(-1) + L * (-0.5 * torch.log(2.0 * math.pi * d))
-    per_seq = torch.log(fmass).sum(0) + torch.log(tail) + log_const              # (F, B)
+    per_seq = torch.log(fmass).sum(0) + scale + torch.log(tail) + log_const              # (F, B)
     log_ev = (m * per_seq).sum(-1)
     xi = C * K if stats else None
     n_edges = m.sum(-1) * (L - 1)

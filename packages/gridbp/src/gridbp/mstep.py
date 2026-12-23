@@ -37,8 +37,10 @@ def _v(t, like):
 def active_columns(xi: torch.Tensor, tol: float = 1e-15) -> slice:
     """The contiguous range of origins j that carry any transition mass in any fit of the stack. The columns outside
     contribute nothing to Q or its gradient, and on a wide grid they are most of the work."""
-    col = (xi.sum(1) / xi.sum((1, 2))[:, None]).amax(0) > tol
+    col = torch.nan_to_num(xi.sum(1) / xi.sum((1, 2))[:, None], nan=0.0).amax(0) > tol
     ix = torch.nonzero(col).flatten()
+    if len(ix) == 0:                                  # every fit is broken
+        return slice(0, 1)
     return slice(int(ix[0]), int(ix[-1]) + 1)
 
 

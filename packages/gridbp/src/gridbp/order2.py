@@ -23,7 +23,7 @@ import numpy as np
 import torch
 
 from gridbp import em
-from gridbp.engine import EStepResult, _as_fit_tensor
+from gridbp.engine import EStepResult, _as_fit_tensor, _unit, split_rows
 from gridbp.families import _normalise
 from gridbp.mstep import GEMState, gem_step
 
@@ -39,18 +39,26 @@ def estep(log_K1, log_K2, g, w, X, alpha, delta, mask=None, log_mu=None, *, retu
     lmu = -0.5 * g ** 2 - 0.5 * math.log(2 * math.pi) if log_mu is None else log_mu
     ell = X[:, :, :, None] - a[:, :, None, None] * g[:, None, None, :]
     ell.square_().mul_(-0.5).div_(d[:, :, None, None])
+    K1, into1 = split_rows(log_K1)                                                      # as in `engine`: row scales join the likelihoods
+    K, into = split_rows(log_K2)
+    ell[:, :, 0] += lmu[:, None]
+    ell[:, :, 1] += into1[:, None]
+    ell[:, :, 2:] += into[:, None, None]
     shift = ell.amax(3)
     ell = ell.sub_(shift[..., None]).exp_().permute(2, 0, 3, 1)                         # (L, F, N, B)
-    K = torch.exp(log_K2).reshape(F, N, N, N).transpose(1, 2).reshape(F * N, N, N)       # one (c, a) matrix per (fit, b)
+    K = K.reshape(F, N, N, N).transpose(1, 2).reshape(F * N, N, N)       # one (c, a) matrix per (fit, b)
     KT = K.transpose(1, 2)
     wb, wa = w[:, :, None, None], w[:, None, :, None]                                   # over (F, b, a, B)
     ww = wb * wa
     fwd = torch.empty(L - 1, F, N, N, B, dtype=X.dtype, device=X.device)                # density of (b, a) before b's own likelihood
-    f = (torch.exp(lmu)[:, None, :] * torch.exp(log_K1))[..., None] * ell[0][:, None]
+    f = K1[..., None] * ell[0][:, None]
     mass = [(f * ww).sum((1, 2))]
     fwd[0] = f / mass[0][:, None, None]
+    scale = 0.0
     for i in range(1, L - 1):
-        out = torch.bmm(K, (fwd[i - 1] * ell[i][:, :, None] * wa).reshape(F * N, N, B)).reshape(F, N, N, B).transpose(1, 2)
+        seen, c = _unit(fwd[i - 1] * ell[i][:, :, None], (1, 2))                         # as in `engine`: no product of two small factors
+        out = torch.bmm(K, (seen * wa).reshape(F * N, N, B)).reshape(F, N, N, B).transpose(1, 2)
+        scale = scale + torch.log(c[:, 0, 0])
         mass.append((out * ww).sum((1, 2)))
         fwd[i] = out / mass[-1][:, None, None]
     means = torch.empty(F, B, L, dtype=X.dtype, device=X.device) if return_means else None
@@ -58,23 +66,23 @@ def estep(log_K1, log_K2, g, w, X, alpha, delta, mask=None, log_mu=None, *, retu
     bwd = torch.ones(F, N, N, B, dtype=X.dtype, device=X.device)
     for i in range(L - 2, -1, -1):                                                      # pair (b, a) = (site i + 1, site i)
         if return_means:
-            post = fwd[i] * ell[i + 1][:, :, None] * bwd * ww
+            post = _unit(fwd[i] * ell[i + 1][:, :, None], (1, 2))[0] * bwd * ww
             z = post.sum((1, 2))
             means[:, :, i + 1] = (post.sum(2) * g[:, :, None]).sum(1) / z
             if i == 0:
                 means[:, :, 0] = (post.sum(1) * g[:, :, None]).sum(1) / z
         if i == 0:
             break
-        G = bwd * ell[i + 1][:, :, None] * wb                                           # (c, b)
+        G = _unit(bwd * ell[i + 1][:, :, None], (1, 2))[0] * wb                                           # (c, b)
         if stats:
-            part = mass[i] * (G * wa * fwd[i]).sum((1, 2))
+            part = (G * wa * fwd[i]).sum((1, 2))                                        # mass[i] divides the other factor, as in `engine`
             left = (G * (m / part)[:, None, None]).transpose(1, 2).reshape(F * N, N, B)
-            right = (fwd[i - 1] * ell[i][:, :, None] * ww).reshape(F * N, N, B)
+            right = (_unit(fwd[i - 1] * ell[i][:, :, None], (1, 2))[0] * ww / mass[i][:, None, None]).reshape(F * N, N, B)
             C += torch.bmm(left, right.transpose(1, 2))
         bwd = torch.bmm(KT, G.transpose(1, 2).reshape(F * N, N, B)).reshape(F, N, N, B)
         bwd /= (bwd * ww).sum((1, 2), keepdim=True)
     tail = (fwd[-1] * ell[-1][:, :, None] * ww).sum((1, 2))
-    per = torch.log(torch.stack(mass)).sum(0) + torch.log(tail) + shift.sum(-1) - 0.5 * L * torch.log(2 * math.pi * d)
+    per = torch.log(torch.stack(mass)).sum(0) + scale + torch.log(tail) + shift.sum(-1) - 0.5 * L * torch.log(2 * math.pi * d)
     xi = (C * K).reshape(F, N, N, N).transpose(1, 2).reshape(F, N, N * N) if stats else None
     return EStepResult(xi=xi, site1=None, log_ev=(m * per).sum(-1), n_edges=m.sum(-1) * (L - 2), means=means, per_seq=per)
 

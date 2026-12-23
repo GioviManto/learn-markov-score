@@ -20,6 +20,8 @@ import math
 
 import torch
 
+from gridbp.engine import split_rows
+
 
 def windows(X, alpha, delta, half_width: float, n: int, c: float = 7.0):
     """(B, L, n) points and trapezoid weights."""
@@ -56,12 +58,15 @@ def _posterior(log_k, X, alpha, delta, half_width, n, c, log_mu):
     g, w = windows(X, alpha, delta, half_width, n, c)
     al, de = (torch.as_tensor(v, dtype=X.dtype, device=X.device).expand(B)[:, None, None] for v in (alpha, delta))
     le = -0.5 * (X[..., None] - al * g) ** 2 / de
+    lmu = -0.5 * g[:, 0] ** 2 - 0.5 * math.log(2 * math.pi) if log_mu is None else log_mu(g[:, 0])
+    K, into = split_rows(log_k(g[:, 1:].reshape(-1, n), g[:, :-1].reshape(-1, n)))
+    K = K.reshape(B, L - 1, n, n)
+    le[:, 0] += lmu
+    le[:, 1:] += into.reshape(B, L - 1, n)
     shift = le.amax(-1)
     e = torch.exp(le - shift[..., None]) * w                                       # likelihood times weight
-    lmu = -0.5 * g[:, 0] ** 2 - 0.5 * math.log(2 * math.pi) if log_mu is None else log_mu(g[:, 0])
-    K = torch.exp(log_k(g[:, 1:].reshape(-1, n), g[:, :-1].reshape(-1, n))).reshape(B, L - 1, n, n)
     f = torch.empty(L, B, n, dtype=X.dtype, device=X.device)
-    f[0], lz = torch.exp(lmu), 0.0
+    f[0], lz = 1.0, 0.0
     for i in range(L - 1):
         out = torch.einsum("bkj,bj->bk", K[:, i], f[i] * e[:, i])
         m = (out * w[:, i + 1]).sum(-1)
