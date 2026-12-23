@@ -85,19 +85,26 @@ Apple GPUs have no double precision, so the package uses the CPU there.
 ## Small noise
 
 A shared grid needs a spacing below the noise width `sqrt(delta) / alpha`. `local.posterior` gives each site its own window instead,
-centred on its observation. Error of the predicted noise for a Laplace chain (1 is the size of the noise; pilot of 4 sequences):
+centred on its observation. Largest error of the predicted noise over four true and four learned kernels (E140; 1 is the size of the noise):
 
-| Diffusion time | 401 shared points | 65 points per site |
-|---|---|---|
-| 1e-4 | 0.3 | 2e-7 |
-| 1e-3 | 5e-4 | 1e-6 |
-| 0.05 | 6e-6 | 6e-5 |
-| 0.5 | 4e-7 | 3e-3 |
+| Diffusion time | 401 shared points | 801 shared points | 65 points per site |
+|---|---|---|---|
+| 1e-5 | 2.5 | 0.9 | 2e-7 |
+| 1e-4 | 0.3 | 5e-4 | 2e-7 |
+| 1e-3 | 6e-4 | 9e-5 | 4e-6 |
+| 0.05 | 5e-5 | 1e-5 | 8e-5 |
+| 0.5 | 3e-5 | 6e-6 | 4e-3 |
+
+Use the shared grid wherever its spacing is below the noise width, and the windows only below that. They are accurate there, not fast: 65 points
+per site take about as long as 801 shared points on a GPU (0.9 to 1.6 times) and 2.6 times as long on one CPU core.
 
 ## Limits
 
 Chains of scalars, first or second order, the same kernel at every step. The cost per site is (points)^2 at first order and (points)^3 at
 second, so second order is practical up to about 150 points, and a third order or vectors of more than two components are out of reach.
+
+A transition more than 690 nats less likely than the best way into the same point (a jump of about 37 standard deviations) is counted as 690:
+the result stays finite but is no longer exact. Shorter jumps are exact, whatever a whole spike costs.
 
 ## Tests
 
