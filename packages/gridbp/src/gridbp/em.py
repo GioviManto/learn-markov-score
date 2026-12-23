@@ -67,16 +67,22 @@ def _mask(arrays, device):
     return torch.as_tensor(np.stack([(np.arange(n) < len(a)).astype(float) for a in arrays]), device=device)
 
 
-def stationary_density(log_K, w, polish=20):
-    """The density pi with pi = K (pi w) for every fit, by one linear solve: exact however slowly the chain mixes. The solve is
-    accurate to rounding of the largest value; the few power steps after it make the far tails accurate relative to themselves."""
-    A = torch.exp(log_K) * w[:, None, :]
-    one = torch.ones_like(w)[..., None]
-    pi = torch.linalg.solve(torch.eye(w.shape[1], dtype=w.dtype, device=w.device) - A + one * w[:, None, :], one).clamp_min(0)
+def stationary_density(log_K, w, start, restart=1e-10, polish=20):
+    """The long-run law of every kernel of the stack, started from the density `start`, by one linear solve.
+
+    Columns are first made to sum to one on the grid. With probability `restart` per step the chain begins again from `start`: a
+    unique answer even when the line splits into parts that never meet, and a change of about restart / (1 - second eigenvalue)
+    otherwise. The few power steps after the solve make the far tails accurate relative to themselves."""
+    P = torch.exp(log_K) * w[:, :, None]
+    P = P / P.sum(1, keepdim=True).clamp_min(1e-300)
+    first = start * w
+    first = first / first.sum(-1, keepdim=True)
+    eye = torch.eye(w.shape[1], dtype=w.dtype, device=w.device)
+    m = torch.linalg.solve_ex(eye - (1 - restart) * P, restart * first[..., None])[0].clamp_min(0)       # _ex: a broken fit gives nan, no error
+    m = m / m.sum(1, keepdim=True)
     for _ in range(polish):
-        pi = torch.bmm(A, pi)
-        pi = pi / (pi[..., 0] * w).sum(-1)[:, None, None]
-    return pi[..., 0]
+        m = torch.bmm(P, m)
+    return m[..., 0] / w
 
 
 class Laws:
@@ -90,7 +96,7 @@ class Laws:
         if not bool(self.s.any()):
             return self.normal
         out, on = self.normal.clone(), torch.nonzero(self.s)[:, 0]
-        out[on] = torch.log(stationary_density(log_K[on], self.w[on]).clamp_min(1e-300))
+        out[on] = torch.log(stationary_density(log_K[on], self.w[on], torch.exp(self.normal[on])).clamp_min(1e-300))
         return out
 
 
