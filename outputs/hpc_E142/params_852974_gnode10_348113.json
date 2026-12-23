@@ -1,0 +1,23 @@
+{
+ "out": "/home/3164542/msd-icml/scratch/gridbp3/results/E142",
+ "plan": "all",
+ "device": "cuda",
+ "datasets": "hairpin",
+ "budget_gb": 14.0,
+ "max_hours": 0.85,
+ "stop_hours": 0.95,
+ "quick": false,
+ "torch": "2.6.0+cu124",
+ "a1": 0.5,
+ "a2": 0.4,
+ "order_ladder": [
+  0,
+  10,
+  20,
+  40,
+  80,
+  160,
+  300
+ ],
+ "device_name": "NVIDIA H200 NVL"
+}

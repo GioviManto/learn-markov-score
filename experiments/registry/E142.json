@@ -1,33 +1,90 @@
 {
-  "id": "E142",
-  "script": "experiments/e142_order.py",
-  "hypothesis": "How far back a chain remembers can be read from held-out evidence. A neural correction that also sees a_{i-2}, on top of the fitted first-order kernel, should beat the same correction without a_{i-2} on second-order chains and not on first-order ones; and where the memory is real the second-order kernel should denoise better.",
-  "design": "gridbp.fit_auto(max_order=2), training sequences only. Known first order: Gaussian and Laplace AR(1) at rho 0.85, the Allen-Cahn field at T 0.3 (E139's problems). Known second order: a_i = 0.5 a_{i-1} + 0.4 a_{i-2} + noise, unit variance, lag-one correlation 0.83, Gaussian and Laplace innovations. n 32, 128, 512. Unknown: the DNA hairpin, n 16, 64, 256. 32 sites, seeds 0-7: 144 problems. The first-order kernel, its size and the grid are chosen as in E141 (five folds). Then K(c | b, a) proportional to K1(c | b) exp(-E(c, b, a)), E a network of two layers of 16 units that starts at zero, K1 frozen, by exact BP on pairs of sites; steps 0, 10, 20, 40, 80, 160, 300. The control is the same network from the same start with a_{i-2} switched off. Second order is called when the mean difference in held-out log-density per site, sequence by sequence, exceeds two standard errors.",
-  "metrics": "The order called. On the 512 test sequences at twelve noise levels: DSM of the first- and second-order kernels, and on synthetic chains their excess (mean squared distance to the exact denoiser's prediction). Cells are medians over seeds.",
-  "gates": {
-    "G1": "All 144 problems have a finite result.",
-    "G2": "No kernel's test DSM is below the true kernel's by more than 0.2% (synthetic chains)."
-  },
-  "predeclared_predictions": {
-    "P1": "First-order chains are called first order in at least 65 of 72 fits.",
-    "P2": "Second-order chains are called second order in at least 29 of 32 fits at n >= 128.",
-    "P3": "At n = 32 there is not always enough evidence: second-order chains are called second order in 4 to 13 of 16 fits.",
-    "P4": "On both second-order chains at n = 512 the second-order kernel's median excess is at most half the first-order one's.",
-    "P5": "The correction does no harm where there is nothing to find: on first-order chains at n >= 128 the second-order kernel's test DSM is above the first-order one's by less than 0.1% in the median and by less than 1% at most.",
-    "P6": "The hairpin is called first order in at least 18 of 24 fits."
-  },
-  "descriptive": {
-    "D1": "By cell: orders called, median gain and standard error, losses, grid points, seconds."
-  },
-  "predeclared_analysis": "tools/core/read_e142.py with tests/test_e142_reader.py, committed with this file before any run.",
-  "seeds": "0-7",
-  "budget_rule": "Nothing extended after the read.",
-  "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 4 to 8 GPU-hours.",
-  "scope_note": "Calcium is left out: its grid needs 241 to 401 points, and a second-order step costs the cube of that. E99 and E107 look at longer memory with other tools.",
-  "provenance_note": "Registered in the night of 22-23 Dec 2026 (automatic choices, asked for by the user). Seen before registration: unit tests on small Gaussian chains with other coefficients, and laptop smoke runs with a coarse grid and two folds at n = 32, seed 0 (gauss2: gain 0.0065 +- 0.0062, called first order, DSM 0.2832 first, 0.2729 second, 0.2707 true; gauss: gain 0). P3 was written with the first of these in mind.",
-  "registered": "2026-12-23",
-  "status": "REGISTERED 2026-12-23 (before any run)",
-  "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any reading. The engine fix of E139's amendment (27c6cf1) and the blocked second-order M-step (48a6f72, same numbers to 2e-15) were deployed after the first 60 problems. laplace_s5_n128 had run out of memory and is redone with the blocked version.",
-  "amendment_2026-12-23_memory": "Made while the run was under way (118 of 144 problems done, none read, no hairpin finished). The hairpin's automatic grids have 241 to 737 points, which was not foreseen: a second-order stack then holds 105 GB, and hairpin_s1_n16 ran out of memory. The jobs were stopped and all 24 hairpin problems start afresh with ad2bf17: the fits go through in groups that fit the memory, and a problem can be continued by a later job. Nothing else changes: same data, seeds, grids, steps and rule; the tests show the same numbers (to 1e-10 for the groups, exactly for a continued fit). About 3.3 s per EM step at 285 points and growing with the cube, so the hairpin takes an estimated 12 to 16 GPU-hours instead of the 4 to 8 planned for everything. Seconds of a continued problem are summed over its jobs. From about 07:00 jobs use 309fea1, where the control's M-step costs the square of the points instead of the cube (same numbers, by test; 1.8 times faster at 449 points); a problem begun with ad2bf17 may be continued with it.",
-  "amendment_2026-12-23_resolved_mixtures": "Made with no result read: of the 24 hairpin problems 2 had finished, 3 were under way, and only their grid sizes had been looked at. The hairpin's huge automatic grids (241 to 737 points) come from a fault found while reading E139 and E141: a mixture component narrower than the grid spacing has a mass of up to 20 instead of 1, its evidence is too high, and the grid is then refined without end. All 24 hairpin problems are run again from the start with 439c2bb or later, which keeps every component at least one spacing wide; the two finished results and the three checkpoints are set aside in a folder superseded_unresolved and will not be used. The 120 synthetic problems stay: in the 119 finished so far the grid has settled (the held-out evidence moves by at most 4.4e-4 per site on a grid twice as fine, tolerance 1e-3), which an unresolved component would prevent; the same is checked for the last one. Data, seeds, steps and the decision rule do not change."
+ "id": "E142",
+ "script": "experiments/e142_order.py",
+ "hypothesis": "How far back a chain remembers can be read from held-out evidence. A neural correction that also sees a_{i-2}, on top of the fitted first-order kernel, should beat the same correction without a_{i-2} on second-order chains and not on first-order ones; and where the memory is real the second-order kernel should denoise better.",
+ "design": "gridbp.fit_auto(max_order=2), training sequences only. Known first order: Gaussian and Laplace AR(1) at rho 0.85, the Allen-Cahn field at T 0.3 (E139's problems). Known second order: a_i = 0.5 a_{i-1} + 0.4 a_{i-2} + noise, unit variance, lag-one correlation 0.83, Gaussian and Laplace innovations. n 32, 128, 512. Unknown: the DNA hairpin, n 16, 64, 256. 32 sites, seeds 0-7: 144 problems. The first-order kernel, its size and the grid are chosen as in E141 (five folds). Then K(c | b, a) proportional to K1(c | b) exp(-E(c, b, a)), E a network of two layers of 16 units that starts at zero, K1 frozen, by exact BP on pairs of sites; steps 0, 10, 20, 40, 80, 160, 300. The control is the same network from the same start with a_{i-2} switched off. Second order is called when the mean difference in held-out log-density per site, sequence by sequence, exceeds two standard errors.",
+ "metrics": "The order called. On the 512 test sequences at twelve noise levels: DSM of the first- and second-order kernels, and on synthetic chains their excess (mean squared distance to the exact denoiser's prediction). Cells are medians over seeds.",
+ "gates": {
+  "G1": "All 144 problems have a finite result.",
+  "G2": "No kernel's test DSM is below the true kernel's by more than 0.2% (synthetic chains)."
+ },
+ "predeclared_predictions": {
+  "P1": "First-order chains are called first order in at least 65 of 72 fits.",
+  "P2": "Second-order chains are called second order in at least 29 of 32 fits at n >= 128.",
+  "P3": "At n = 32 there is not always enough evidence: second-order chains are called second order in 4 to 13 of 16 fits.",
+  "P4": "On both second-order chains at n = 512 the second-order kernel's median excess is at most half the first-order one's.",
+  "P5": "The correction does no harm where there is nothing to find: on first-order chains at n >= 128 the second-order kernel's test DSM is above the first-order one's by less than 0.1% in the median and by less than 1% at most.",
+  "P6": "The hairpin is called first order in at least 18 of 24 fits."
+ },
+ "descriptive": {
+  "D1": "By cell: orders called, median gain and standard error, losses, grid points, seconds."
+ },
+ "predeclared_analysis": "tools/core/read_e142.py with tests/test_e142_reader.py, committed with this file before any run.",
+ "seeds": "0-7",
+ "budget_rule": "Nothing extended after the read.",
+ "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 4 to 8 GPU-hours.",
+ "scope_note": "Calcium is left out: its grid needs 241 to 401 points, and a second-order step costs the cube of that. E99 and E107 look at longer memory with other tools.",
+ "provenance_note": "Registered in the night of 22-23 Dec 2026 (automatic choices, asked for by the user). Seen before registration: unit tests on small Gaussian chains with other coefficients, and laptop smoke runs with a coarse grid and two folds at n = 32, seed 0 (gauss2: gain 0.0065 +- 0.0062, called first order, DSM 0.2832 first, 0.2729 second, 0.2707 true; gauss: gain 0). P3 was written with the first of these in mind.",
+ "registered": "2026-12-23",
+ "status": "FROZEN hpc_E142 2026-12-23T17:32:22Z; READ 2026-12-23; REGISTERED 2026-12-23 (before any run)",
+ "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any reading. The engine fix of E139's amendment (27c6cf1) and the blocked second-order M-step (48a6f72, same numbers to 2e-15) were deployed after the first 60 problems. laplace_s5_n128 had run out of memory and is redone with the blocked version.",
+ "amendment_2026-12-23_memory": "Made while the run was under way (118 of 144 problems done, none read, no hairpin finished). The hairpin's automatic grids have 241 to 737 points, which was not foreseen: a second-order stack then holds 105 GB, and hairpin_s1_n16 ran out of memory. The jobs were stopped and all 24 hairpin problems start afresh with ad2bf17: the fits go through in groups that fit the memory, and a problem can be continued by a later job. Nothing else changes: same data, seeds, grids, steps and rule; the tests show the same numbers (to 1e-10 for the groups, exactly for a continued fit). About 3.3 s per EM step at 285 points and growing with the cube, so the hairpin takes an estimated 12 to 16 GPU-hours instead of the 4 to 8 planned for everything. Seconds of a continued problem are summed over its jobs. From about 07:00 jobs use 309fea1, where the control's M-step costs the square of the points instead of the cube (same numbers, by test; 1.8 times faster at 449 points); a problem begun with ad2bf17 may be continued with it.",
+ "amendment_2026-12-23_resolved_mixtures": "Made with no result read: of the 24 hairpin problems 2 had finished, 3 were under way, and only their grid sizes had been looked at. The hairpin's huge automatic grids (241 to 737 points) come from a fault found while reading E139 and E141: a mixture component narrower than the grid spacing has a mass of up to 20 instead of 1, its evidence is too high, and the grid is then refined without end. All 24 hairpin problems are run again from the start with 439c2bb or later, which keeps every component at least one spacing wide; the two finished results and the three checkpoints are set aside in a folder superseded_unresolved and will not be used. The 120 synthetic problems stay: in the 119 finished so far the grid has settled (the held-out evidence moves by at most 4.4e-4 per site on a grid twice as fine, tolerance 1e-3), which an unresolved component would prevent; the same is checked for the last one. Data, seeds, steps and the decision rule do not change.",
+ "outcome": "Read 23 Dec 2026 with tools/core/read_e142.py, 144/144 problems. G1 PASS. G2 PASS (lowest test DSM against the true kernel +1.4e-4). P1 CONFIRMED (first-order chains called first order in 72/72). P2 CONFIRMED (second-order chains called second order in 31/32 at n >= 128). P3 FALSIFIED (2/16 at n = 32; predicted 4 to 13): the two-standard-error rule is more cautious on few sequences than expected. P4 CONFIRMED (n = 512, median excess of the second-order kernel over the first-order one: Gaussian 0.07, Laplace 0.18). P5 CONFIRMED (first-order chains, n >= 128: median 0, largest +0.8%). P6 CONFIRMED (hairpin called first order in 24/24; at n = 256 the median gain is 1.6e-4 per site with a standard error of 3.6e-4, against 4e-3 to 8e-3 on the second-order chains). All grids settled (hairpin 93 to 167 points; the held-out evidence moves by at most 4.4e-4 per site on a grid twice as fine). Before the run was complete, a progress check at 17:54 printed the decisions of three hairpin problems (first order); nothing was changed after it.",
+ "frozen_outputs": {
+  "outputs/hpc_E142/manifest.csv": "cf0fb30b620d9d2f1281ccea443c94c983b27ee9fb110d435deef31c8fabb838",
+  "outputs/hpc_E142/params_851334_gnode12_3645547.json": "9d4b091b6eabf7314fe222c2a54a8225dd4cae55bd19394a030dc0c90fd8422b",
+  "outputs/hpc_E142/params_851334_gnode12_3645548.json": "9d4b091b6eabf7314fe222c2a54a8225dd4cae55bd19394a030dc0c90fd8422b",
+  "outputs/hpc_E142/params_851334_gnode12_3645549.json": "9d4b091b6eabf7314fe222c2a54a8225dd4cae55bd19394a030dc0c90fd8422b",
+  "outputs/hpc_E142/params_851412_gnode07_2605019.json": "4f7c92f3c46410ec50472cb8028be5428b43740378b3729995a049e2b541b698",
+  "outputs/hpc_E142/params_851412_gnode07_2605020.json": "4f7c92f3c46410ec50472cb8028be5428b43740378b3729995a049e2b541b698",
+  "outputs/hpc_E142/params_851412_gnode07_2605021.json": "4f7c92f3c46410ec50472cb8028be5428b43740378b3729995a049e2b541b698",
+  "outputs/hpc_E142/params_851479_gnode07_2607635.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851479_gnode07_2607636.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851479_gnode07_2607637.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851480_gnode05_291226.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851480_gnode05_291227.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851480_gnode05_291228.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851534_gnode05_309973.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851534_gnode05_309974.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851534_gnode05_309975.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851604_gnode05_320382.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851604_gnode05_320383.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851604_gnode05_320384.json": "85864ed0f9c7baa9143db1df99160d9d83fc75ffe7e97d2487d712185a014570",
+  "outputs/hpc_E142/params_851637_gnode11_2437203.json": "b7b296185b56710394d092015d9f2780858e85c27fbadbbdedbce12d1199fed2",
+  "outputs/hpc_E142/params_851637_gnode11_2437204.json": "b7b296185b56710394d092015d9f2780858e85c27fbadbbdedbce12d1199fed2",
+  "outputs/hpc_E142/params_851637_gnode11_2437205.json": "b7b296185b56710394d092015d9f2780858e85c27fbadbbdedbce12d1199fed2",
+  "outputs/hpc_E142/params_851652_gnode13_85519.json": "b7b296185b56710394d092015d9f2780858e85c27fbadbbdedbce12d1199fed2",
+  "outputs/hpc_E142/params_851652_gnode13_85520.json": "b7b296185b56710394d092015d9f2780858e85c27fbadbbdedbce12d1199fed2",
+  "outputs/hpc_E142/params_851652_gnode13_85521.json": "b7b296185b56710394d092015d9f2780858e85c27fbadbbdedbce12d1199fed2",
+  "outputs/hpc_E142/params_851672_gnode05_321004.json": "25f770bf5324980850f5e67f19de91ddb523a69c5899048261bd94b81783f7cc",
+  "outputs/hpc_E142/params_851672_gnode05_321005.json": "25f770bf5324980850f5e67f19de91ddb523a69c5899048261bd94b81783f7cc",
+  "outputs/hpc_E142/params_851698_gnode08_341622.json": "58b09bffa8decd2b1dc20d8667f9461c67d61265bca9e786abe69ef4b035ed57",
+  "outputs/hpc_E142/params_851699_gnode08_341623.json": "58b09bffa8decd2b1dc20d8667f9461c67d61265bca9e786abe69ef4b035ed57",
+  "outputs/hpc_E142/params_851734_gnode10_318729.json": "260243464d29f36d6f9d7d2f92e16330af10267cf3a51d0ccd7b7e7a29515813",
+  "outputs/hpc_E142/params_851735_gnode16_3789547.json": "260243464d29f36d6f9d7d2f92e16330af10267cf3a51d0ccd7b7e7a29515813",
+  "outputs/hpc_E142/params_851746_gnode16_3790023.json": "0feb19b01c0ce75f174e818d6ccb491eaaec3aa59cd251e3ea8f126998f820bd",
+  "outputs/hpc_E142/params_852809_gnode10_344687.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_852809_gnode10_344688.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_852810_gnode10_344531.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_852810_gnode10_344532.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_852973_gnode10_348997.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_852973_gnode10_348998.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_852974_gnode10_348112.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_852974_gnode10_348113.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_853139_gnode10_351189.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_853139_gnode10_351190.json": "7d85dc4a1533fc235b393cd331b05c6e149b13a8be00d8e047025b1291c053d8",
+  "outputs/hpc_E142/params_provenance.json": "3b2c56726937dbbc75ef468d9c7091f6a5a07597965fd36e3ec5293576339938"
+ },
+ "frozen_at": {
+  "hpc_E142": "2026-12-23T17:32:22Z"
+ },
+ "frozen_commit": {
+  "hpc_E142": "a77e8fe2144d999a52242a969732966c75e0e680"
+ },
+ "frozen_run_commits": {
+  "hpc_E142": [
+   "aeef5fb"
+  ]
+ }
 }

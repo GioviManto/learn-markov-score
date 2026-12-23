@@ -1,0 +1,22 @@
+{
+ "out": "results/E142",
+ "plan": "all",
+ "device": "cuda",
+ "datasets": "",
+ "budget_gb": 15.0,
+ "max_hours": 0.65,
+ "quick": false,
+ "torch": "2.6.0+cu124",
+ "a1": 0.5,
+ "a2": 0.4,
+ "order_ladder": [
+  0,
+  10,
+  20,
+  40,
+  80,
+  160,
+  300
+ ],
+ "device_name": "NVIDIA H100 NVL"
+}
