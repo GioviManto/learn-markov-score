@@ -57,6 +57,7 @@ EXTRA_OWNERS.update({d: "E55" for d in _E55_DIRS})   # E55's part/shard director
 from registry import _E120_DIRS, _E121_DIRS  # noqa: E402
 EXTRA_OWNERS.update({d: "E120" for d in _E120_DIRS})
 EXTRA_OWNERS.update({d: "E121" for d in _E121_DIRS})
+EXTRA_OWNERS["hpc_E107_nk3"] = "E107"   # part B runs its own driver (e107_partb_nk3.py)
 
 
 def _registry_file(out_id: str) -> Path:

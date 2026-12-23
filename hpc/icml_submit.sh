@@ -525,6 +525,9 @@ cmd_for() {
     e103)         echo "e103_dim_scaling.py --output-dir {OUT}/E103";;
     # E102 (amended 22 Dec 2026; registry E102.json): order-p chains, dense grid ladder vs order-q HMM, one job.
     e102)         echo "e102_order_scaling.py --output-dir {OUT}/E102";;
+    # E102 again (23 Dec 2026): the same code in one job on one node, as the amended G2 asks. The 6 h jobs into E102/ time
+    # out on the order-3 references (5 h 59 min per cell) and split the timings over nodes.
+    e102-one)     echo "e102_order_scaling.py --output-dir {OUT}/E102_one";;
     # E101 (amended 22 Dec 2026; registry E101.json): 2-D latent calcium state, synthetic and real, one job.
     e101)         echo "e101_latent_two_state.py --output-dir {OUT}/E101";;
     # E100 (amended 16 Dec 2026; registry E100.json): kernel plus residual on fGn, hairpin and calcium, one job.
