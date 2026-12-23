@@ -24,11 +24,23 @@ model.report                                  # what was chosen, and the evidenc
 | Choice | How it is made |
 |---|---|
 | half-width of the grid | range of the least noisy quarter of the sequences, plus a margin; widened later if a sequence to denoise leaves it |
-| number of points | one step per noise width, three per typical jump of the chain; doubled until the held-out evidence stops moving |
-| kernel family and size | highest evidence of held-out sequences, five folds |
-| number of EM steps | the same evidence, at a ladder of steps |
+| number of points | one step per noise width, three per typical jump of the chain; doubled until the held-out score stops moving, at most `max_points` |
+| kernel family and size | best score on held-out sequences, five folds; `criterion` says which score |
+| number of EM steps | the same score, at a ladder of steps |
 | shared grid or one window per site | per call: windows when the noise is too small for a shared grid |
 | order of the chain (`max_order=2`) | second order if a correction that sees one more step back beats the same correction without it by two standard errors of held-out evidence |
+
+Three scores, none of which needs clean data:
+
+- `"evidence"` (the default): the probability the kernel gives the held-out sequences.
+- `"denoising"`: noise the held-out sequences once more, to the levels the model will be used at (`levels=[(alpha, delta), ...]`), and
+  predict the noise that was added.
+- `"noisy evidence"`: the probability of those noisier copies.
+
+Experiment E143 compares them. `model.report["grid_settled"]` is false, with a warning, when the answer still depended on the grid at `max_points`.
+
+No mixture component may be narrower than the grid spacing. A narrower one no longer has mass one on the grid (up to 20 was seen), so its
+evidence is too high, and data with long flat stretches drive EM exactly there. The other families are normalised on the grid itself.
 
 Kernel families (`gridbp.families.make`): `mixtureC` (autoregressive, C Gaussian components), `energyH` (neural kernel, two layers of H
 units), `mdnC`, `fourierM` and `splineM` (free shift densities), `tiltCxH` (a fitted mixture times a neural factor).
@@ -109,7 +121,7 @@ per site take about as long as 801 shared points on a GPU (0.9 to 1.6 times) and
 ## Limits
 
 Chains of scalars, first or second order, the same kernel at every step. The cost per site is (points)^2 at first order and (points)^3 at
-second, so second order is practical up to about 150 points, and a third order or vectors of more than two components are out of reach.
+second (on an H200, 0.4 to 0.5 s per EM step for eleven stacked fits at 101 points, 3.3 s at 285), so second order is practical up to a few hundred points, and a third order or vectors of more than two components are out of reach.
 
 A transition more than 690 nats less likely than the best way into the same point (a jump of about 37 standard deviations) is counted as 690:
 the result stays finite but is no longer exact. Shorter jumps are exact, whatever a whole spike costs.
@@ -120,5 +132,5 @@ the result stays finite but is no longer exact. Shorter jumps are exact, whateve
 cd packages/gridbp && python -m pytest -q
 ```
 
-They check the E-step and the EM steps against the project's original code, stacked fits against single ones, local windows against fine
+They take about five minutes on a laptop, less with the files split over a few processes. They check the E-step and the EM steps against the project's original code, stacked fits against single ones, local windows against fine
 shared grids, and `fit_auto` against the true kernel.
