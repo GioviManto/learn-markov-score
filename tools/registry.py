@@ -306,6 +306,15 @@ for _id, _csv, _script in (("E131", "e131.csv", "e131_calcium_sampler.py"),
     OUTPUT_DIRS[_id] = f"hpc_{_id}"
     MAIN_CSV[f"hpc_{_id}"] = _csv
     SCRIPTS[f"hpc_{_id}"] = _script
+# E139-E142 (23 Dec 2026), packages/gridbp: kernel choice, shared against per-site grids, fit_auto end to end, first or second order. One file per
+# stack or problem; manifest.csv lists them with their checksums (tools/core/deployed_provenance.py).
+for _id, _csv, _script in (("E139", "manifest.csv", "e139_kernel_choice.py"),
+                           ("E140", "local_grid_cuda.csv", "e140_local_grid.py"),
+                           ("E141", "manifest.csv", "e141_auto_end_to_end.py"),
+                           ("E142", "manifest.csv", "e142_order.py")):
+    OUTPUT_DIRS[_id] = f"hpc_{_id}"
+    MAIN_CSV[f"hpc_{_id}"] = _csv
+    SCRIPTS[f"hpc_{_id}"] = _script
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})

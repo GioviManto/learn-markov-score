@@ -22,5 +22,24 @@
  "resources": "Under 15 minutes on one GPU share.",
  "provenance_note": "Registered in the night of 22-23 Dec 2026. A pilot on the laptop (2 to 6 sequences) had shown the errors for all four true kernels; every learned kernel and every timing were unseen, so P2, P4 and the learned half of P3 are the predictions. The paper's own noise levels start at t = 0.05 and the real recordings carry measurement noise, so nothing in the paper needs the local windows: this is about sampling and scoring at smaller times.",
  "registered": "2026-12-23",
- "status": "REGISTERED 2026-12-23 (before the run)"
+ "status": "READ 2026-12-23 (G1 PASS; P1 P2 P3 CONFIRMED; P4 FALSIFIED); FROZEN hpc_E140 2026-12-23T02:44:31Z; REGISTERED 2026-12-23 (before the run)",
+ "frozen_outputs": {
+  "outputs/hpc_E140/local_grid_cpu.csv": "eddf70ff35f2e4f222002f956dce82bdef89423dc20747e07a0225c34b03df09",
+  "outputs/hpc_E140/local_grid_cuda.csv": "b6822f024fbb8e1cd73c8e91de05f7a023a5e6f71206cbb44666c77d1d5532f5",
+  "outputs/hpc_E140/params_cpu.json": "cc535d8a919fc519d441b36d7141601d249b0ae4427e892f921f7457c84e4747",
+  "outputs/hpc_E140/params_cuda.json": "18b496685480e7a9eeee077929c82e1c3b4327e6699c883ea5a1e1c852c9caea",
+  "outputs/hpc_E140/params_provenance.json": "178ac3d28c8859b5b9b668557ab21aa36469c9f6df521834e366b5a71b34befb"
+ },
+ "frozen_at": {
+  "hpc_E140": "2026-12-23T02:44:31Z"
+ },
+ "frozen_commit": {
+  "hpc_E140": "32a8253bd414dcca3689bfa492de22b762e345ac"
+ },
+ "frozen_run_commits": {
+  "hpc_E140": [
+   "27c6cf1"
+  ]
+ },
+ "outcome": "Read 23 Dec 2026 with tools/core/read_e140.py (committed f34f4c1, before the run; exit 0); job 851495, 2.5 min on an H100 share, and one core of a Xeon 6517P beside it. G1 PASS (80/80 cells, the reference's own error at most 4.6e-6). P1 CONFIRMED: true kernels, t <= 1e-3, 65 points per site, largest error 4.1e-6. P2 CONFIRMED: learned kernels, t <= 1e-2, largest error 2.0e-6. P3 CONFIRMED: 401 shared points where their spacing resolves the noise and 65 per site otherwise, largest error 5.8e-4 over all 80 cells (Laplace, t = 1e-3). P4 FALSIFIED: per-site windows are not faster. 65 points per site take 0.93 to 1.57 times the time of 801 shared points on the GPU (1.3 to 2.0 ms a sequence against about 1.3; at a batch of 16 both are mostly overhead) and 2.6 times on one CPU core (27 ms against 10). What they buy is accuracy where a shared grid fails: at t = 1e-5 an 801-point grid is off by 0.9 of the noise itself, 65 points per site by at most 1.5e-7. At t = 1e-4 801 shared points are off by at most 5e-4, so they are enough there for most uses, and cheaper. From t = 0.05 on, the paper's range, 401 shared points are within 4.8e-5 for every kernel."
 }

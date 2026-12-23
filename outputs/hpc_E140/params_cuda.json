@@ -1,0 +1,13 @@
+{
+ "out": "results/E140",
+ "device": "cuda",
+ "batch": 16,
+ "reps": 2,
+ "kernels": "gauss,laplace,field_T0.3,field_T1,learned:gauss,learned:laplace,learned:field_T0.3,learned:field_T1",
+ "times": "1e-05,0.0001,0.001,0.01,0.05,0.2,0.5,1.0,2.0,3.0",
+ "e139": "../gridbp/results/E139",
+ "torch": "2.6.0+cu124",
+ "A": 8.0,
+ "L": 32,
+ "threads": 1
+}
