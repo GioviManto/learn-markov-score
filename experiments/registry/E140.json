@@ -1,0 +1,26 @@
+{
+ "id": "E140",
+ "script": "experiments/e140_local_grid.py",
+ "hypothesis": "A shared grid must keep its spacing below the width of the noise, sqrt(delta)/alpha, so it needs ever more points as the diffusion time goes to zero. A window per site, centred at x/alpha and as wide as the noise, needs a fixed number of points. Switching between the two by noise level gives an accurate denoiser at every time for a bounded cost.",
+ "design": "Eight kernels on 32 sites: the true kernels of the Gaussian, Laplace and two Allen-Cahn chains, and the neural kernel (energy16) E139 learned on each of them (n 2,048, seed 0, stopped by validation DSM). Ten diffusion times from 1e-5 to 3, 16 sequences each. Posterior means on shared grids of 101, 201, 401, 801 points over [-8, 8] and on per-site windows of 17, 33, 65, 129 points (gridbp.local: half-width 7 noise widths, widened when a posterior reaches a cut edge). Reference: 385 local points for t < 0.2, 1,601 shared points above; its own error is its distance to 257 local or 1,201 shared points. Errors on a GPU; time per sequence in a batch of 16 on a GPU, and on one CPU core at t = 1e-4.",
+ "metrics": "Root mean square of alpha (m - m_ref) / sqrt(delta), the error of the predicted noise: 1 is the size of the noise.",
+ "gates": {
+  "G1": "All 80 (kernel, t) cells are present and the reference's own error is at most 1e-4 in each."
+ },
+ "predeclared_predictions": {
+  "P1": "True kernels, t <= 1e-3: 65 local points have an error of at most 1e-4 (already seen in the pilot for all four, with 2 to 6 sequences: a confirmation, not a prediction).",
+  "P2": "Learned kernels, t <= 1e-2: 65 local points have an error of at most 1e-3.",
+  "P3": "The switch works at every time: 401 shared points when their spacing 0.04 is at most sqrt(delta)/alpha, 65 local points otherwise, has an error of at most 1e-3 in all 80 cells.",
+  "P4": "With a learned kernel at t = 1e-4, 65 local points take less time per sequence than 801 shared points, on the GPU and on one CPU core, on all four chains."
+ },
+ "descriptive": {
+  "D1": "The full table of errors and times."
+ },
+ "predeclared_analysis": "tools/core/read_e140.py with tests/test_e140_reader.py, committed with this file before the run.",
+ "seeds": "one batch of 16 sequences per kernel (numpy seed 140)",
+ "budget_rule": "Nothing extended after the read.",
+ "resources": "Under 15 minutes on one GPU share.",
+ "provenance_note": "Registered in the night of 22-23 Dec 2026. A pilot on the laptop (2 to 6 sequences) had shown the errors for all four true kernels; every learned kernel and every timing were unseen, so P2, P4 and the learned half of P3 are the predictions. The paper's own noise levels start at t = 0.05 and the real recordings carry measurement noise, so nothing in the paper needs the local windows: this is about sampling and scoring at smaller times.",
+ "registered": "2026-12-23",
+ "status": "REGISTERED 2026-12-23 (before the run)"
+}

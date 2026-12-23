@@ -1,0 +1,30 @@
+{
+ "id": "E141",
+ "script": "experiments/e141_auto_end_to_end.py",
+ "hypothesis": "The method needs no hand-set choice. Given only the noisy training sequences and their noise, gridbp.fit_auto sets the grid, the kernel family, its size and the number of EM steps by cross-validated evidence, and loses little against the paper's hand-set neural kernel, which was stopped with 256 extra validation sequences.",
+ "design": "The 188 problems of E139 (seven chains, all training sizes and seeds, the same training and test sequences). One call of gridbp.fit_auto per problem with its default settings: candidates mixture1, mixture4, mixture8, energy8, energy16, energy32; five folds; EM steps from the ladder 10, 20, 40, 80, 160, 300, 600, 1200, stopping three rungs after the best; half-width and number of points from the training data, the points doubled until the held-out evidence moves by less than 1e-3 per site. The validation sequences of E139 are never used. The kernel is scored on the test sequences on its own grid, widened to the range of the sequences it is given (the result), and on the paper's grid (a check).",
+ "metrics": "As in E139: excess (mean squared distance to the true kernel's noise prediction, averaged over the twelve levels) on the synthetic chains, test DSM on real data; a cell is a (dataset, n), its value the median over seeds. Hand-set: energy16 on the paper's grid stopped by validation DSM, from E139.",
+ "gates": {
+  "G1": "All 188 problems have a result with a finite loss.",
+  "G2": "The test DSM on the kernel's own grid is within 0.2% of the one on the paper's grid in at least 95% of the problems."
+ },
+ "predeclared_predictions": {
+  "P1": "The median excess is at or below the hand-set kernel's in at least 10 of the 16 synthetic cells.",
+  "P2": "The median test DSM is within 1% of the hand-set kernel's in at least 9 of the 12 real cells.",
+  "P3": "Against E139's selection with 256 validation sequences (auto-dsm over 18 families), the geometric mean of the excess ratio over the 16 synthetic cells is at most 1.25.",
+  "P4": "On the Gaussian chain the one-component Gaussian kernel (mixture1) is chosen in at least 75% of the fits.",
+  "P5": "The chosen grid has at most half as many points as the paper's (401; 561 on calcium) in at least 75% of the fits."
+ },
+ "descriptive": {
+  "D1": "Median loss per cell: fit_auto, the hand-set kernel, E139's selection.",
+  "D2": "How often each family is chosen, the grids, by cell.",
+  "D3": "Seconds per problem on one GPU share."
+ },
+ "predeclared_analysis": "tools/core/read_e141.py with tests/test_e141_reader.py, committed with this file before any run. A missing or non-finite result makes its cell infinite and counts against the prediction it enters.",
+ "seeds": "those of E139",
+ "budget_rule": "Nothing extended after the read.",
+ "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 4 to 8 GPU-hours.",
+ "provenance_note": "Registered in the night of 22-23 Dec 2026 (all automatic choices, asked for by the user). Seen before registration: two-candidate smoke runs of 40 EM steps on six problems (Gaussian, field T 0.3, hairpin, calcium 3 and 8 at the smallest n, seed 0), whose calcium 8 result led to the widening of the denoising grid; the timing of two fits on the Gaussian chain. From E139 only log lines with the median test DSM of whole stacks of mixture1 and mixture2 had been seen, no comparison between families.",
+ "registered": "2026-12-23",
+ "status": "REGISTERED 2026-12-23 (before any run)"
+}

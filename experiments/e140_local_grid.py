@@ -3,9 +3,11 @@
 
 For each kernel and noise level, the posterior mean on the paper's kind of grid (N points on [-8, 8]) and on per-site windows
 (gridbp.local, n points each) against a reference that both must reach. Error: root-mean-square change of the predicted noise,
-sqrt(mean (alpha^2 / delta) (m - m_ref)^2), so 1 is the size of the noise itself. Time: per sequence, one thread or one GPU.
+sqrt(mean (alpha^2 / delta) (m - m_ref)^2), so 1 is the size of the noise itself. Time: per sequence, one CPU core or one GPU.
+"learned:<chain>" is the neural kernel (energy16) that E139 fitted to that chain, n = 2,048, seed 0.
 
-    python experiments/e140_local_grid.py --out outputs/E140 --device cpu
+    python experiments/e140_local_grid.py --out outputs/E140 --device cuda --e139 results/E139
+    python experiments/e140_local_grid.py --out outputs/E140 --device cpu --times 1e-4 --e139 results/E139
 """
 from __future__ import annotations
 
@@ -21,17 +23,33 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adaptive_data as ad  # noqa: E402
-from gridbp import engine, grids, local  # noqa: E402
+import e139_stacking as stk  # noqa: E402
+from gridbp import auto, em, engine, grids, local  # noqa: E402
+from gridbp.families import make  # noqa: E402
 
 A, L = 8.0, 32
 FLOOR = -2000.0
 TIMES = (1e-5, 1e-4, 1e-3, 1e-2, 0.05, 0.2, 0.5, 1.0, 2.0, 3.0)
 GLOBAL, LOCAL = (101, 201, 401, 801), (17, 33, 65, 129)
-KERNELS = ("gauss", "laplace", "field_T0.3", "field_T1")
+KERNELS = ad.SYNTHETIC + tuple(f"learned:{d}" for d in ad.SYNTHETIC)
 
 
-def kernel_fn(name):
-    """log K(out | in) as a function of two reals, for batches of links (Q, K), (Q, J) -> (Q, K, J)."""
+def learned(dataset, run, device):
+    path, i = stk.index(run)[(dataset, 0, 2048)]["energy16"]
+    with np.load(path) as z:
+        p = {k[4:]: torch.as_tensor(z[k][i:i + 1], device=device) for k in z.files if k.startswith("dsm/")}
+    G, fam = grids.uniform(A, 401), make("energy16", A)
+    k = local.kernel_function(fam, p, G.points, G.weights)
+    if dataset not in ad.FIELD:
+        return k, None
+    g, w = (torch.as_tensor(x[None], device=device) for x in (G.points, G.weights))
+    return k, auto._interpolator(g[0], em.Laws([True], g, w)(fam.log_k(p, g, g, w))[0])
+
+
+def kernel_fn(name, run, device):
+    """log K(out | in) as a function of two reals, for batches of links (Q, K), (Q, J) -> (Q, K, J), and the first-site law."""
+    if name.startswith("learned:"):
+        return learned(name.split(":")[1], run, device)
     if name == "gauss":
         v = 1 - ad.RHO ** 2
         return lambda o, i: -0.5 * (o[:, :, None] - ad.RHO * i[:, None, :]) ** 2 / v - 0.5 * np.log(2 * np.pi * v), None
@@ -92,6 +110,8 @@ def main():
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--kernels", default=",".join(KERNELS))
+    ap.add_argument("--times", default=",".join(map(str, TIMES)))
+    ap.add_argument("--e139", default="outputs/hpc_E139", help="the run whose learned kernels are used")
     a = ap.parse_args()
     dev = torch.device(a.device)
     if dev.type == "cpu":
@@ -101,18 +121,18 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for name in a.kernels.split(","):
-        k, first = kernel_fn(name)
-        chain, rng = ad.true_kernel(name), np.random.default_rng(140)
-        W = chain.sample_batch(rng, a.batch, L) if name in ad.FIELD else np.stack([chain.sample(rng, L) for _ in range(a.batch)])
+        k, first = kernel_fn(name, Path(a.e139), dev)
+        chain, rng = ad.true_kernel(name.split(":")[-1]), np.random.default_rng(140)
+        W = chain.sample_batch(rng, a.batch, L) if name.split(":")[-1] in ad.FIELD else np.stack([chain.sample(rng, L) for _ in range(a.batch)])
         Z = rng.standard_normal(W.shape)
-        for t in TIMES:
+        for t in map(float, a.times.split(",")):
             al, de = float(np.exp(-t)), float(-np.expm1(-2 * t))
             X = torch.as_tensor(al * W + np.sqrt(de) * Z, device=dev)
             # both families refined well past every setting tested; their distance bounds the reference's own error
-            fine = local.posterior(k, X, al, de, A, 385, log_mu=first)[0]
-            other = local.posterior(k, X, al, de, A, 257, log_mu=first)[0]
             if t >= 0.2:                                     # wide windows: the global grid is the better reference
                 fine, other = global_mean(k, first, X, al, de, 1601), global_mean(k, first, X, al, de, 1201)
+            else:
+                fine, other = (torch.cat([local.posterior(k, x, al, de, A, n, log_mu=first)[0] for x in X.split(2)]) for n in (385, 257))
             err = lambda m: float(torch.sqrt((al ** 2 / de * (m - fine) ** 2).mean()).nan_to_num(nan=np.inf))      # noqa: E731
             ref = err(other)
             for kind, sizes in (("global", GLOBAL), ("local", LOCAL)):
@@ -123,11 +143,11 @@ def main():
                     rows.append(dict(kernel=name, t=t, method=kind, points=n, error=err(m), ref_error=ref, ms_per_seq=1e3 * s / a.batch,
                                      batch=a.batch, device=str(dev)))
             print(name, t, f"ref {ref:.1e} |", " ".join(f"{r['method'][0]}{r['points']}={r['error']:.0e}" for r in rows[-8:]), flush=True)
-    with open(out / "local_grid.csv", "w", newline="") as fh:
+    with open(out / f"local_grid_{dev.type}.csv", "w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0]))
         wr.writeheader()
         wr.writerows(rows)
-    (out / "params.json").write_text(json.dumps(dict(vars(a), torch=torch.__version__, A=A, L=L, threads=torch.get_num_threads()), indent=1))
+    (out / f"params_{dev.type}.json").write_text(json.dumps(dict(vars(a), torch=torch.__version__, A=A, L=L, threads=torch.get_num_threads()), indent=1))
 
 
 if __name__ == "__main__":
