@@ -125,3 +125,19 @@ def test_held_out_evidence_finds_the_order(setup, name, order):
     got, fam, q, rep = order2.choose_order(Energy(8, 5.0), p, probs[:2], probs[2], g, w, ladder=(0, 10, 40, 80), hidden=8)
     assert got == order, rep
     assert all(v.shape[0] == 1 for v in q.values())
+
+
+def test_blocks_only_bound_the_memory(setup):
+    from gridbp.mstep import GEMState, gem_step
+    _, p, probs, g, w = setup["memory"]
+    G, W, fam = g.expand(3, -1), w.expand(3, -1), order2.Pair(Energy(8, 5.0), 8, 5.0)
+    q = fam.init([0, 1, 2], p, "cpu", see=[1.0, 0.0, 1.0])
+    lk = order2.table(fam, q, G, W)
+    assert torch.allclose(lk, order2.table(fam, q, G, W, budget=8 * 8 * 3 * 31 * 8 * 100), rtol=0, atol=1e-13)
+    pairs = torch.arange(31 * 31, dtype=torch.float64).expand(3, -1)
+    xi, ne = torch.rand(3, 31, 961, dtype=torch.float64), torch.full((3,), 50.0, dtype=torch.float64)
+    a, b = (gem_step(fam, q, GEMState.fresh(q, 1e-2), xi, ne, G, W, g_in=pairs, block=k)[0] for k in (None, 100))
+    for k in a:
+        assert torch.allclose(a[k], b[k], rtol=1e-9, atol=1e-12), k
+        if k.startswith("first/") or k == "see":
+            assert torch.equal(a[k], q[k]), k

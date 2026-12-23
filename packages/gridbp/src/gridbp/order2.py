@@ -137,6 +137,19 @@ class Pair:
         return _normalise(base - e, w_out)
 
 
+def choose_block(F, N, hidden, budget) -> int:
+    """Columns (pairs) per pass of the network, whose autograd graph holds about eight (F, N, columns, hidden) arrays."""
+    return int(max(1, budget // (8 * 8 * F * N * hidden)))
+
+
+def table(fam, p, g, w, budget=8 * 2 ** 30):
+    """log K2 on every pair of grid points, evaluated in blocks: (F, N, N * N)."""
+    F, N = g.shape
+    pairs = torch.arange(N * N, dtype=g.dtype, device=g.device).expand(F, -1)
+    with torch.no_grad():
+        return torch.cat([fam.log_k(p, g, x, w) for x in pairs.split(choose_block(F, N, fam.hidden, budget), 1)], 2)
+
+
 def score(log_K1, log_K2, g, w, log_mu, sets, budget, *, keep=False):
     """As `em.score`: DSM per level, their mean, and the evidence per site."""
     dev = g.device
@@ -169,7 +182,7 @@ def fit(first, first_params, problems, g, w, ladder, *, hidden=16, budget=8 * 2 
     out, rungs = dict(dsm=[], ev=[], tr=[], saved=[]), sorted(ladder)
     for it in range(rungs[-1] + 1):
         with torch.no_grad():
-            lk2 = fam.log_k(params, g, pairs, w)
+            lk2 = table(fam, params, g, w, budget)
             r = estep_chunked(lk1, lk2, g, w, X, al, va, m, mu, seq_chunk=chunk)
         if it in rungs:
             v = score(lk1, lk2, g, w, mu, [p.val for p in problems], budget)
@@ -179,7 +192,8 @@ def fit(first, first_params, problems, g, w, ladder, *, hidden=16, budget=8 * 2 
                 break
         if it < rungs[-1]:
             on = torch.nonzero((r.xi.sum(1) / r.n_edges[:, None]).amax(0) > tol)[:, 0]     # pairs that carry any mass: a band round the diagonal
-            params, st = gem_step(fam, params, st, r.xi[:, :, on], r.n_edges, g, w, log_k0=lk2[:, :, on], g_in=pairs[:, on])
+            params, st = gem_step(fam, params, st, r.xi[:, :, on], r.n_edges, g, w, log_k0=lk2[:, :, on], g_in=pairs[:, on],
+                                  block=choose_block(F, N, hidden, budget))
     return em.Fit(rungs[: len(out["dsm"])], np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], time.perf_counter() - t0)
 
 
@@ -203,8 +217,7 @@ def choose_order(first, first_params, fold_problems, all_problem, g, w, *, ladde
     p = f.params_at([r2] * K + [r1] * K + [r2], dev)
     fam = Pair(first, hidden, float(g.abs().max()))
     lk1, mu_s = fam.first_log_k(p, G, W), [q.stationary for q in probs]
-    pairs = torch.arange(g.shape[1] ** 2, dtype=g.dtype, device=dev).expand(len(pick), -1)
-    v = score(lk1, fam.log_k(p, G, pairs, W), G, W, em.Laws(mu_s, G, W)(lk1), [q.val for q in probs], budget, keep=True)
+    v = score(lk1, table(fam, p, G, W, budget), G, W, em.Laws(mu_s, G, W)(lk1), [q.val for q in probs], budget, keep=True)
     d = np.concatenate([v["per_seq"][k, : int(size[k])] - v["per_seq"][K + k, : int(size[k])] for k in range(K)]) / probs[0].X.shape[1]
     gain, se = float(d.mean()), float(d.std(ddof=1) / math.sqrt(len(d)))
     report = dict(gain_per_site=gain, se=se, em_steps=int(f.ladder[r2]), control_steps=int(f.ladder[r1]), seconds=f.seconds,

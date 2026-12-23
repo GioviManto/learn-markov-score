@@ -97,8 +97,7 @@ class AutoModel:
         fam, p = second or self.second
         g, w = self._tensors(G)
         lk1 = fam.first_log_k(p, g, w)
-        pairs = torch.arange(G.n ** 2, dtype=g.dtype, device=g.device)[None]
-        return lk1, fam.log_k(p, g, pairs, w), g, w, em.Laws([self.stationary], g, w)(lk1)
+        return lk1, order2.table(fam, p, g, w), g, w, em.Laws([self.stationary], g, w)(lk1)
 
     def _denoise_pairs(self, Y, al, de, G, budget):
         lk1, lk2, g, w, mu = self.pair_tables(G)

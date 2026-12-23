@@ -42,19 +42,29 @@ def active_columns(xi: torch.Tensor, tol: float = 1e-15) -> slice:
     return slice(int(ix[0]), int(ix[-1]) + 1)
 
 
-def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max_halvings=6, lr_max=1e-2, log_k0=None, g_in=None):
+def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max_halvings=6, lr_max=1e-2, log_k0=None, g_in=None, block=None):
     """One generalised M-step for every fit. Returns (params, state). `log_k0`: the kernel matrices at `params`, if the
-    E-step already has them, which saves one evaluation. `g_in`: the inputs, one per column of xi, if they are not the grid."""
+    E-step already has them, which saves one evaluation. `g_in`: the inputs, one per column of xi, if they are not the grid.
+    `block`: columns per pass; Q is a sum over columns, so this only bounds the memory."""
     js = active_columns(xi)
     xj, gj = xi[:, :, js] / n_edges[:, None, None], (g if g_in is None else g_in)[:, js]
 
-    def q(p, ix):
-        return (xj[ix] * family.log_k(p, g[ix], gj[ix], w[ix])).sum((1, 2))
+    cuts = [slice(None)] if block is None or block >= gj.shape[1] else [slice(s, s + block) for s in range(0, gj.shape[1], block)]
+
+    def q(p, ix, c):
+        return (xj[ix][:, :, c] * family.log_k(p, g[ix], gj[ix][:, c], w[ix])).sum((1, 2))
+
+    def grad(p, ix):                                  # None: a frozen parameter
+        total = None
+        for c in cuts:
+            part = torch.autograd.grad(-q(p, ix, c).sum(), list(p.values()), allow_unused=True)
+            total = part if total is None else [None if a is None else a + b for a, b in zip(total, part)]
+        return total
 
     F = xi.shape[0]
     todo = torch.arange(F, device=xi.device)
     with torch.no_grad():
-        q0 = q(params, todo) if log_k0 is None else (xj * log_k0[:, :, js]).sum((1, 2))
+        q0 = sum(q(params, todo, c) for c in cuts) if log_k0 is None else (xj * log_k0[:, :, js]).sum((1, 2))
     out = {k: p.clone() for k, p in params.items()}
     m_out, v_out = {k: p.clone() for k, p in st.m.items()}, {k: p.clone() for k, p in st.v.items()}
     step_out, lr_out, lr = st.step.clone(), st.lr.clone(), st.lr.clone()
@@ -65,7 +75,7 @@ def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max
         else:
             m, v, step = {k: torch.zeros_like(x) for k, x in p.items()}, {k: torch.zeros_like(x) for k, x in p.items()}, torch.zeros_like(st.step[todo])
         for _ in range(n_inner):
-            grads = torch.autograd.grad(-q(p, todo).sum(), list(p.values()), allow_unused=True)      # None: frozen
+            grads = grad(p, todo)
             step = step + 1
             c1, c2 = 1 - B1 ** step, torch.sqrt(1 - B2 ** step)
             with torch.no_grad():
@@ -76,7 +86,7 @@ def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max
                     v[k].mul_(B2).addcmul_(gr, gr, value=1 - B2)
                     x.sub_(_v(lr[todo] / c1, x) * m[k] / (v[k].sqrt() / _v(c2, x) + EPS))
         with torch.no_grad():
-            q1 = q(p, todo)
+            q1 = sum(q(p, todo, c) for c in cuts)
             ok = torch.isfinite(q1) & (q1 >= q0[todo])
             done = todo[ok]
             for k in p:
