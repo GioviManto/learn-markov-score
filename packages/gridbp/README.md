@@ -67,19 +67,27 @@ either: run several worker processes on it (`WORKERS=4` in `hpc/gridbp.sbatch`).
 
 The number of points matters more than anything else: the cost grows with its square.
 
-**Engines tried.** Time of one E-step, 512 sequences of 32 sites, 401 points, double precision:
+**Engines tried.** Milliseconds per fit for one E-step, 512 sequences of 32 sites, double precision:
 
-| Engine | Time |
-|---|---|
-| torch, 4 CPU threads (Apple M1) | 153 ms |
-| JAX, compiled, same laptop | 146 ms |
-| the project's earlier CuPy path on a GPU | 142 to 163 ms, whatever the size |
-| torch on an H200, one fit | 4.7 ms |
-| torch on an H200, 128 fits stacked | 1.19 ms per fit |
+| Engine | 101 points, one fit | 16 stacked | 64 stacked | 401 points, one fit | 16 stacked | 64 stacked |
+|---|---|---|---|---|---|---|
+| the project's earlier CuPy path, H100 | 160 | | | 166 | | |
+| torch (this package), H100 | 5.3 | 0.41 | 0.32 | 5.3 | 1.61 | 1.58 |
+| JAX, compiled, H100 | 1.3 | 0.24 | 0.21 | 2.3 | 1.14 | 1.15 |
+| torch, 4 CPU threads (Apple M1) | | | | 153 | | |
+| JAX, compiled, same laptop | | | | 146 | | |
 
-JAX gives the same numbers to 13 digits and is not faster on the CPU (not tried on a GPU), so the package stays with torch.
+For one fit torch is 30 times faster than the earlier path; stacking makes that 100 to 500 times. Compiled JAX gives the same
+numbers to 13 digits and takes 27 to 43% less time on stacked fits (a quarter to half the time on a single one), but without the protection
+against underflow, which costs torch 7 to 14% here. `torch.compile` did not help. The package stays with torch; a JAX E-step is
+the first thing to try if speed becomes the limit (`bench/bench_jax.py`).
 
 Memory: `engine.choose_seq_chunk` splits the sequences so that an E-step fits a given number of bytes; results do not depend on it.
+Second-order fits are also split into groups that fit it (`order2.passes`).
+
+Long fits: `fit_auto(..., checkpoint="fit.pt")` keeps what is finished in a file. If the call is interrupted, run the same line again; it ends
+with the same numbers. With `checkpoint.Checkpoint(path, deadline=...)` it stops by itself before a cluster's time limit.
+
 Apple GPUs have no double precision, so the package uses the CPU there.
 
 ## Small noise
