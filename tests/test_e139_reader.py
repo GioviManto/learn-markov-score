@@ -58,3 +58,14 @@ def test_all_pass_on_a_table_built_to_pass(good):
 def test_each_line_can_fail(good, key, edit):
     base = ref(good)
     assert not rd.judge(edit(good.copy()), base)[key][0]
+
+
+def test_loading_the_stacks(tmp_path):
+    """The columns that only the files have: `stack` is also the name of a pandas method."""
+    import json
+    (tmp_path / "stacks").mkdir()
+    row = dict(dataset="gauss", seed=0, n=32, family="mixture1", grid="ref", by="dsm", excess=0.01, test_dsm=0.3, stack=4, stack_seconds=96.0)
+    (tmp_path / "stacks" / "a.json").write_text(json.dumps(dict(rows=[row, {**row, "dataset": "hairpin", "excess": None}])))
+    df = rd.load(tmp_path)
+    np.testing.assert_allclose(df.ms, 10.0)
+    np.testing.assert_allclose(df.loss.astype(float), [0.01, 0.3])

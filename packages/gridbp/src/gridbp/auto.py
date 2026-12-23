@@ -16,6 +16,7 @@ What is chosen, and how:
 from __future__ import annotations
 
 import hashlib
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -124,6 +125,14 @@ def _interpolator(g, v):
     return f
 
 
+def _at_the_floor(p, G) -> bool:
+    """Is a mixture component that carries weight as narrow as the grid spacing?"""
+    if "mu" not in p:
+        return False
+    s2, pi = (torch.exp(p["logs2"]), torch.softmax(p["logit"], 1)) if "logs2" in p else (p["s2"], p["pi"])
+    return bool(((s2 <= 1.01 * (G.points[1] - G.points[0]) ** 2) & (pi > 1e-3)).any())
+
+
 def _plain_set(X, al, de):
     """A validation set read only through its evidence (eps unknown, so zeros)."""
     return em.ScoreSet(X, al, de, de, np.zeros_like(X), np.zeros(len(X), int))
@@ -187,7 +196,7 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
     A = grids.data_half_width(X, al, de)
     G = grid or grids.uniform(A, grids.start_points(A, X, al, de))
 
-    trace = []
+    trace, last = [], None
     while True:
         fits = [_cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget, keep) for name in candidates]
         fam, p, info, probs, pooled = max(fits, key=lambda x: x[2]["cv_evidence"])
@@ -197,11 +206,17 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
         lk = fam.log_k({k: v[:-1] for k, v in p.items()}, g, g, w)
         again = em.score(lk, g, w, em.Laws([stationary] * len(held), g, w)(lk), held, budget)["ev"]
         gap = abs(float(pooled(again[None])[0]) - info["cv_evidence"])
-        trace.append(dict(points=G.n, gap=gap, best=info["family"]))
-        if grid is not None or gap <= tol or finer.n > max_points:
+        gain, last = float("inf") if last is None else info["cv_evidence"] - last, info["cv_evidence"]
+        held_back = _at_the_floor(p, G)                                 # a component as narrow as the grid allows: would a finer one pay?
+        settled = gap <= tol and not (held_back and gain > tol)
+        trace.append(dict(points=G.n, gap=gap, best=info["family"], evidence=info["cv_evidence"], held_back=held_back))
+        if grid is not None or settled or finer.n > max_points:
             break
         G = finer
-    report = dict(chosen=info, candidates=[f[2] for f in fits], grid_trace=trace)
+    if grid is None and not settled:
+        warnings.warn(f"the answer still depends on the grid at {G.n} points (held-out evidence moves by {gap:.1e} per site on a finer one); "
+                      f"raise max_points or leave out the narrowest family", stacklevel=2)
+    report = dict(chosen=info, candidates=[f[2] for f in fits], grid_trace=trace, grid_settled=settled)
     model = AutoModel(fam, {k: v[-1:] for k, v in p.items()}, G, device, stationary, report)
     if max_order >= 2:
         g, w = (torch.as_tensor(x[None], device=device) for x in (G.points, G.weights))

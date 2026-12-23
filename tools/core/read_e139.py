@@ -23,7 +23,7 @@ def load(d: Path) -> pd.DataFrame:
     for f in sorted((d / "stacks").glob("*.json")):
         rows += json.loads(f.read_text())["rows"]
     df = pd.DataFrame(rows)
-    df["ms"] = 1e3 * df.stack_seconds / 2400 / df.stack
+    df["ms"] = 1e3 * df["stack_seconds"] / 2400 / df["stack"]
     df["loss"] = np.where(df.dataset.isin(SYN), df.excess, df.test_dsm)
     return df
 
@@ -40,7 +40,7 @@ def auto(main: pd.DataFrame, by: str) -> pd.DataFrame:
     """One row per (dataset, seed, n): the family this validation number prefers, stopped by the same number."""
     d = main[main.by == by].reset_index(drop=True)
     g = d.groupby(["dataset", "seed", "n"])
-    return d.loc[g.val_dsm.idxmin() if by == "dsm" else g.val_ev.idxmax()].assign(family=f"auto-{by}", chosen=lambda x: x.family)
+    return d.loc[g.val_dsm.idxmin() if by == "dsm" else g.val_ev.idxmax()].assign(chosen=lambda x: x.family, family=f"auto-{by}")
 
 
 def medians(d: pd.DataFrame) -> pd.Series:

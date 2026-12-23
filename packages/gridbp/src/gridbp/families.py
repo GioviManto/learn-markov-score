@@ -161,10 +161,16 @@ class Shift:
         return _normalise(-0.5 * torch.exp(p["loglam"])[:, :, None] * eps ** 2 + tilt, w_out)
 
 
+def _cell(g):
+    """The squared spacing of a uniform grid, (F, 1). A component of that variance has mass one on the grid to 5e-9; a narrower one is
+    counted several times over, and EM exploits it: components collapse to spikes, with an evidence that no density has."""
+    return (g[:, 1:2] - g[:, :1]) ** 2
+
+
 def _mix_comp(p, g_out, g_in):
-    """(F, C, K, J) log pi_c N(a' - rho a; mu_c, s2_c)."""
+    """(F, C, K, J) log pi_c N(a' - rho a; mu_c, s2_c), no component narrower than the spacing of `g_out`."""
     e = g_out[:, :, None] - p["rho"][:, :, None] * g_in[:, None, :]
-    s2 = p["s2"][:, :, None, None]
+    s2 = torch.maximum(p["s2"], _cell(g_out))[:, :, None, None]
     return torch.log(p["pi"])[:, :, None, None] - 0.5 * (LOG_2PI + torch.log(s2)) - 0.5 * (e[:, None] - p["mu"][:, :, None, None]) ** 2 / s2
 
 
@@ -194,7 +200,7 @@ class Mixture:
         return {"rho": rho, "pi": torch.full((F, C), 1.0 / C, dtype=torch.float64, device=device), "mu": mu, "s2": s2}
 
     def log_k(self, p, g_out, g_in, w_out):
-        """NOT renormalised on the grid (as MixtureInnovationKernel): the density is analytic."""
+        """NOT renormalised on the grid (as MixtureInnovationKernel): the density is analytic, and every component is resolved."""
         return torch.logsumexp(_mix_comp(p, g_out, g_in), dim=1)
 
     def m_step(self, p, xi, g):
@@ -212,7 +218,8 @@ class Mixture:
             e = go - new["rho"][:, :, None, None] * gi
             new["pi"] = mass / w_tot[:, None]
             new["mu"] = (wr * e).sum((2, 3)) / mass
-            new["s2"] = ((wr * (e - new["mu"][:, :, None, None]) ** 2).sum((2, 3)) / mass).clamp_min(VAR_FLOOR)
+            new["s2"] = ((wr * (e - new["mu"][:, :, None, None]) ** 2).sum((2, 3)) / mass)
+            new["s2"] = torch.maximum(new["s2"], _cell(g).clamp_min(VAR_FLOOR))
             wi = torch.softmax(_mix_comp(new, g, g), 1) * xi[:, None] / new["s2"][:, :, None, None]
             num = (wi * gi * (go - new["mu"][:, :, None, None])).sum((1, 2, 3))
             new["rho"] = (num / (wi * gi ** 2).sum((1, 2, 3)))[:, None]
