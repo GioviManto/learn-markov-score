@@ -155,14 +155,16 @@ def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1
     gg, ww, tag = g, w, "full"
     laws[tag] = laws_full = Laws(stat, g, w)
     out = dict(dsm=[], ev=[], tr=[], saved=[])
-    rungs, plan = set(ladder), dict(schedule or [])
+    rungs, plan, safe = set(ladder), dict(schedule or []), False
     for it in range(max(ladder) + 1):
         if it in plan:
             tag = plan[it]
             gg, ww = regrid(tag)
             laws[tag] = Laws(stat, gg, ww)
         lk = family.log_k(params, gg, gg, ww)
-        r = estep_chunked(lk, gg, ww, X, al, va, m, laws[tag](lk), check=check, seq_chunk=choose_seq_chunk(F, n, L, gg.shape[1], budget))
+        r = estep_chunked(lk, gg, ww, X, al, va, m, laws[tag](lk), check=check, seq_chunk=choose_seq_chunk(F, n, L, gg.shape[1], budget),
+                          safe=safe and it % 25 > 0)                         # data with spikes: straight to the safe pass, looking again now and then
+        safe = r.safe
         if it in rungs:
             lkv = lk if gg is g else family.log_k(params, g, g, w)
             v = score(lkv, g, w, laws_full(lkv, 2000 if gg is not g else None), [p.val for p in problems], budget)

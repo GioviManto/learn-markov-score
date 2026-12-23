@@ -118,7 +118,7 @@ def _spike(spread):
     return g, w, lk
 
 
-@pytest.mark.parametrize("spread", [0.44, 0.31])
+@pytest.mark.parametrize("spread", [0.44, 0.31, 0.2])
 def test_a_long_spike_under_a_narrow_kernel(spread):
     """Calcium transients: sites near 12 under a kernel that expects much less, seen through an observation noise of 0.05. A site can cost
     more than 745 nats, beyond the smallest double, and products of two such factors go much earlier."""
@@ -129,6 +129,24 @@ def test_a_long_spike_under_a_narrow_kernel(spread):
     np.testing.assert_allclose(r.means[0, 0].numpy(), m, rtol=1e-9)
     np.testing.assert_allclose(float(r.per_seq[0, 0]), ev, rtol=1e-10)
     np.testing.assert_allclose(r.xi[0].numpy(), xi, atol=1e-9)
+
+
+def test_the_fast_pass_is_used_unless_a_sum_gets_tiny():
+    """Rescaling every message costs 15 to 30% on a GPU, so it happens only when an unscaled pass comes near underflow. Ordinary data: the fast
+    pass, with the answer of the safe one. A hard enough spike: the safe pass, on its own, and also when it is asked for from the start."""
+    g, w, lk = _spike(0.2)                               # the jump 0.3 -> 6.4 costs 490 nats: too much for the fast pass, exact in the safe one
+    X = np.stack([0.5 * SPIKE / SPIKE.max(), SPIKE])
+    args = lambda x: (torch.tensor(lk)[None], torch.tensor(g), torch.tensor(w), torch.tensor(x)[None], 1.0, 0.0025)      # noqa: E731
+    calm, forced = (engine.estep(*args(X[:1]), return_means=True, safe=s) for s in (False, True))
+    assert not calm.safe and forced.safe
+    for k in ("xi", "site1", "means", "per_seq"):
+        torch.testing.assert_close(getattr(calm, k), getattr(forced, k), rtol=1e-12, atol=1e-13)
+    both, asked = engine.estep(*args(X), return_means=True), engine.estep(*args(X), return_means=True, safe=True)
+    assert both.safe and torch.equal(both.xi, asked.xi) and torch.equal(both.means, asked.means)
+    # in chunks, one spike among ordinary sequences must not leave the others behind
+    parts = engine.estep_chunked(*args(X), return_means=True, seq_chunk=1)
+    assert parts.safe
+    torch.testing.assert_close(parts.xi, asked.xi, rtol=1e-12, atol=1e-13)
 
 
 def test_a_jump_beyond_double_precision_stays_finite():

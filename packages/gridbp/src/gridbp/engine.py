@@ -34,6 +34,7 @@ from dataclasses import dataclass
 import torch
 
 LOG_2PI = math.log(2.0 * math.pi)
+TINY = 1e-200                # a sum above this has lost nothing that a double could have kept (its lost terms are below 1e-308)
 LOG_FLOOR = -690.0          # a transition e^-690 less likely than the best way into the same point counts as e^-690: no message can be all zeros
 
 
@@ -56,6 +57,7 @@ class EStepResult:
     n_edges: torch.Tensor
     means: torch.Tensor | None = None
     per_seq: torch.Tensor | None = None
+    safe: bool = False                     # whether the messages had to be rescaled before every product
 
 
 def _as_fit_tensor(v, F: int, B: int, like: torch.Tensor) -> torch.Tensor:
@@ -91,8 +93,23 @@ def _unit(v: torch.Tensor, dim=-1) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mask=None, log_mu=None,
-          *, return_means: bool = False, check: bool = True, stats: bool = True) -> EStepResult:
-    """Exact grid-BP E-step for F fits at once. See the module docstring for shapes."""
+          *, return_means: bool = False, check: bool = True, stats: bool = True, safe: bool = False) -> EStepResult:
+    """Exact grid-BP E-step for F fits at once. See the module docstring for shapes. A plain sweep first; if any of its sums came near the
+    smallest double (a long spike under a narrow kernel), a second one that rescales the messages before every product. `safe=True` goes
+    straight to the second: worth it when the last call on the same data needed it (`EStepResult.safe`)."""
+    args = (log_K, grid, weights, X, alpha, delta, mask, log_mu, return_means, stats)
+    if not safe:
+        r, sums = _sweep(*args, safe=False, check=False)
+        if bool(torch.stack([s.amin() for s in sums]).amin() > TINY):              # the only synchronisation with the device; nan fails it
+            return r
+        del r, sums
+    return _sweep(*args, safe=True, check=check)[0]
+
+
+def _sweep(log_K, grid, weights, X, alpha, delta, mask, log_mu, return_means, stats, *, safe, check) -> tuple[EStepResult, list]:
+    """One forward-backward sweep, and every sum it divided by."""
+    unit = _unit if safe else (lambda v: (v, None))
+    sums = []
     F, N, _ = log_K.shape
     _, B, L = X.shape
     if L < 2:
@@ -124,11 +141,14 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
     fwd[0] = 1.0                                                                 # the first site's law sits in ell, like every row's scale
     scale = 0.0
     for i in range(L - 1):
-        seen, c = _unit(fwd[i] * ell[:, :, i, :])
+        seen, c = unit(fwd[i] * ell[:, :, i, :])
         out = torch.bmm(seen * wb, KT)                                          # (F, B, N)
         mass = (out * wb).sum(-1)
         _guard(mass, f"forward message {i + 1}", check)
-        fmass[i], scale = mass, scale + torch.log(c[..., 0])
+        sums.append(mass)
+        fmass[i] = mass
+        if safe:
+            scale = scale + torch.log(c[..., 0])
         fwd[i + 1] = out / mass[..., None]
 
     C = torch.zeros(F, N, N, dtype=like.dtype, device=like.device) if stats else None
@@ -137,44 +157,47 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
     gw = g * w
     for i in range(L - 1, 0, -1):
         if return_means:
-            raw = _unit(fwd[i] * ell[:, :, i, :])[0] * bwd
-            means[:, :, i] = (raw * gw[:, None, :]).sum(-1) / (raw * wb).sum(-1)
-        G = _unit(bwd * ell[:, :, i, :])[0] * wb                                 # (F, B, N)
+            raw = unit(fwd[i] * ell[:, :, i, :])[0] * bwd
+            sums.append((raw * wb).sum(-1))
+            means[:, :, i] = (raw * gw[:, None, :]).sum(-1) / sums[-1]
+        G = unit(bwd * ell[:, :, i, :])[0] * wb                                  # (F, B, N)
         # edge (i-1, i): unnormalised pairwise belief F_{i-1}(j) K(k, j) G_i(k); its partition is
         # sum_k G_i(k) (F_{i-1} K^T)(k) = fmass[i-1] * sum_k G_i(k) fwd_i(k); each factor divides the array it belongs to
         if stats:
             part = (G * fwd[i]).sum(-1)                                          # (F, B)
             _guard(part, f"pairwise belief {i}", check)
-            Fprev = _unit(fwd[i - 1] * ell[:, :, i - 1, :])[0] * wb / fmass[i - 1][..., None]
+            sums.append(part)
+            Fprev = unit(fwd[i - 1] * ell[:, :, i - 1, :])[0] * wb / fmass[i - 1][..., None]
             C += torch.bmm((G * (m / part)[..., None]).transpose(1, 2), Fprev)   # (F, N, N)
         out = torch.bmm(G, K)
         mass = (out * wb).sum(-1)
         _guard(mass, f"backward message {i - 1}", check)
+        sums.append(mass)
         bwd = out / mass[..., None]
-    raw1 = _unit(fwd[0] * ell[:, :, 0, :])[0] * bwd
+    raw1 = unit(fwd[0] * ell[:, :, 0, :])[0] * bwd
     mass1 = (raw1 * wb).sum(-1)
     if return_means:
         means[:, :, 0] = (raw1 * gw[:, None, :]).sum(-1) / mass1
     site1 = ((raw1 / mass1[..., None]) * wb * m[..., None]).sum(1) if stats else None   # (F, N)
 
     tail = (fwd[L - 1] * ell[:, :, L - 1, :] * wb).sum(-1)                       # (F, B)
+    sums += [mass1, tail]
     log_const = shift.sum(-1) + L * (-0.5 * torch.log(2.0 * math.pi * d))
     per_seq = torch.log(fmass).sum(0) + scale + torch.log(tail) + log_const              # (F, B)
     log_ev = (m * per_seq).sum(-1)
     xi = C * K if stats else None
     n_edges = m.sum(-1) * (L - 1)
-    return EStepResult(xi=xi, site1=site1, log_ev=log_ev, n_edges=n_edges, means=means,
-                       per_seq=per_seq)
+    return EStepResult(xi=xi, site1=site1, log_ev=log_ev, n_edges=n_edges, means=means, per_seq=per_seq, safe=safe), sums
 
 
 def estep_chunked(log_K, grid, weights, X, alpha, delta, mask=None, log_mu=None, *, seq_chunk: int | None = None,
-                  return_means: bool = False, check: bool = True, stats: bool = True) -> EStepResult:
+                  return_means: bool = False, check: bool = True, stats: bool = True, safe: bool = False) -> EStepResult:
     """`estep` over blocks of sequences, summed. The statistics are additive over sequences, so the
     result equals the unchunked one to round-off; `seq_chunk` is purely a memory knob."""
     F, B, L = X.shape
     if seq_chunk is None or seq_chunk >= B:
         return estep(log_K, grid, weights, X, alpha, delta, mask, log_mu, return_means=return_means, check=check,
-                     stats=stats)
+                     stats=stats, safe=safe)
     like = log_K
     a = _as_fit_tensor(alpha, F, B, like)
     d = _as_fit_tensor(delta, F, B, like)
@@ -185,7 +208,8 @@ def estep_chunked(log_K, grid, weights, X, alpha, delta, mask=None, log_mu=None,
     for s in range(0, B, seq_chunk):
         sl = slice(s, s + seq_chunk)
         r = estep(log_K, grid, weights, X[:, sl], a[:, sl], d[:, sl], m[:, sl], log_mu,
-                  return_means=return_means, check=check, stats=stats)
+                  return_means=return_means, check=check, stats=stats, safe=safe)
+        safe = r.safe                                      # one spike is a sign of others
         means.append(r.means)
         per.append(r.per_seq)
         if total is None:
@@ -193,6 +217,7 @@ def estep_chunked(log_K, grid, weights, X, alpha, delta, mask=None, log_mu=None,
         else:
             total = EStepResult(xi=total.xi + r.xi if stats else None, site1=total.site1 + r.site1 if stats else None,
                                 log_ev=total.log_ev + r.log_ev, n_edges=total.n_edges + r.n_edges)
+        total.safe = safe
     total.per_seq = torch.cat(per, dim=1)
     total.means = torch.cat(means, dim=1) if return_means else None
     return total
