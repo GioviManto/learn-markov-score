@@ -156,10 +156,11 @@ def choose_block(F, N, hidden, budget) -> int:
 ARRAYS = 12         # arrays of N^3 numbers per fit that one EM step holds: the table, the E-step's copies, the counts, the M-step's columns
 
 
-def passes(F, N, budget) -> list:
-    """The fits, cut into groups whose N^3 arrays fit the budget."""
+def passes(F, N, budget, see=None) -> list:
+    """The fits, cut into groups whose N^3 arrays fit the budget. With `see` (one 0 or 1 per fit) no group mixes the two kinds."""
     k = int(max(1, budget // (ARRAYS * 8 * N ** 3)))
-    return [slice(s, min(s + k, F)) for s in range(0, F, k)]
+    ends = [0, *(i for i in range(1, F) if see is not None and float(see[i]) != float(see[i - 1])), F]
+    return [slice(s, min(s + k, b)) for a, b in zip(ends, ends[1:]) for s in range(a, b, k)]
 
 
 def _take(d, c):
@@ -170,9 +171,17 @@ def _join(ds):
     return ds[0] if len(ds) == 1 else {k: torch.cat([d[k] for d in ds]) for k in ds[0]}
 
 
+def _blind(p):
+    """Only controls in this group: their kernel does not depend on the older site."""
+    return not bool(p["see"].any())
+
+
 def table(fam, p, g, w, budget=8 * 2 ** 30):
     """log K2 on every pair of grid points, evaluated in blocks: (F, N, N * N)."""
     F, N = g.shape
+    if _blind(p):                                                       # the same for every a: one column per b
+        one = fam.log_k(p, g, torch.arange(0, N * N, N, dtype=g.dtype, device=g.device).expand(F, -1), w)
+        return one.detach()[..., None].expand(F, N, N, N).reshape(F, N, N * N)
     pairs = torch.arange(N * N, dtype=g.dtype, device=g.device).expand(F, -1)
     with torch.no_grad():
         return torch.cat([fam.log_k(p, g, x, w) for x in pairs.split(choose_block(F, N, fam.hidden, budget), 1)], 2)
@@ -202,9 +211,12 @@ def _em_step(fam, params, st, lk1, mu, g, w, X, al, va, m, val, budget, move):
         r = estep_chunked(lk1, lk2, g, w, X, al, va, m, mu, seq_chunk=choose_seq_chunk(F, X.shape[1], X.shape[2], N, budget), stats=move)
         v = score(lk1, lk2, g, w, mu, val, budget) if val else None
     if move:
-        on = torch.nonzero((r.xi.sum(1) / r.n_edges[:, None]).amax(0) > 1e-15)[:, 0]     # pairs that carry any mass: a band round the diagonal
-        xi, lk2, r.xi = r.xi[:, :, on], lk2[:, :, on], None
-        pairs = on.to(g.dtype).expand(F, -1)
+        xi, step, r.xi = r.xi, 1, None
+        if _blind(params):                                              # Q needs only the counts summed over a
+            xi, lk2, step = xi.reshape(F, N, N, N).sum(3), lk2[:, :, ::N], N
+        on = torch.nonzero((xi.sum(1) / r.n_edges[:, None]).amax(0) > 1e-15)[:, 0]       # pairs that carry any mass: a band round the diagonal
+        xi, lk2 = xi[:, :, on], lk2[:, :, on]
+        pairs = (on * step).to(g.dtype).expand(F, -1)
         params, st = gem_step(fam, params, st, xi, r.n_edges, g, w, log_k0=lk2, g_in=pairs, block=choose_block(F, N, fam.hidden, budget))
     return params, st, (r.log_ev / r.n_edges).cpu().numpy(), v
 
@@ -220,7 +232,7 @@ def fit(first, first_params, problems, g, w, ladder, *, hidden=16, budget=8 * 2 
     params = fam.init([p.seed for p in problems], first_params, dev, see)
     lk1 = fam.first_log_k(params, g, w)
     mu = em.Laws([p.stationary for p in problems], g, w)(lk1)
-    st, begin, before, groups = GEMState.fresh(params, lr), 0, 0.0, passes(F, N, budget)
+    st, begin, before, groups = GEMState.fresh(params, lr), 0, 0.0, passes(F, N, budget, params["see"][:, 0].tolist())
     out, rungs = dict(dsm=[], ev=[], tr=[], saved=[]), sorted(ladder)
     if keep.get("second"):
         old = keep.get("second")
@@ -268,7 +280,7 @@ def choose_order(first, first_params, fold_problems, all_problem, g, w, *, ladde
     fam = Pair(first, hidden, float(g.abs().max()))
     lk1, mu_s = fam.first_log_k(p, G, W), [q.stationary for q in probs]
     mu, per = em.Laws(mu_s, G, W)(lk1), []
-    for c in passes(len(pick), g.shape[1], budget):
+    for c in passes(len(pick), g.shape[1], budget, see):
         per += list(score(lk1[c], table(fam, _take(p, c), G[c], W[c], budget), G[c], W[c], mu[c], [q.val for q in probs[c]], budget, keep=True)["per_seq"])
     d = np.concatenate([per[k][: int(size[k])] - per[K + k][: int(size[k])] for k in range(K)]) / probs[0].X.shape[1]
     gain, se = float(d.mean()), float(d.std(ddof=1) / math.sqrt(len(d)))

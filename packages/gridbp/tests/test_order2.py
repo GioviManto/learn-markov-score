@@ -159,6 +159,20 @@ def test_fits_in_several_passes_give_the_same_numbers(setup, monkeypatch):
         assert abs(whole[3][k] - small[3][k]) < 1e-10, k
 
 
+def test_the_control_costs_one_column_per_point_and_gives_the_same_numbers(setup, monkeypatch):
+    _, p, probs, g, w = setup["memory"]
+    args, kw = (Energy(8, 5.0), p, probs, g.expand(3, -1), w.expand(3, -1), (0, 3, 6)), dict(hidden=8, see=[1.0, 0.0, 0.0])
+    columns, step = [], order2.gem_step
+    monkeypatch.setattr(order2, "gem_step", lambda fam, q, st, xi, *a, **k: (columns.append((xi.shape[0], xi.shape[2])), step(fam, q, st, xi, *a, **k))[1])
+    short = order2.fit(*args, **kw)
+    assert max(c for F, c in columns if F == 2) <= 31 < max(c for F, c in columns if F == 1)
+    monkeypatch.setattr(order2, "_blind", lambda q: False)
+    whole = order2.fit(*args, **kw)
+    np.testing.assert_allclose(short.val_ev, whole.val_ev, atol=1e-11)
+    for k in whole.saved[-1]:
+        assert torch.allclose(short.saved[-1][k], whole.saved[-1][k], rtol=1e-7, atol=1e-9), k
+
+
 def test_a_stopped_second_order_fit_goes_on_where_it_was(setup, tmp_path):
     _, p, probs, g, w = setup["memory"]
     args, kw = (Energy(8, 5.0), p, probs, g.expand(3, -1), w.expand(3, -1), (0, 3, 6)), dict(hidden=8)

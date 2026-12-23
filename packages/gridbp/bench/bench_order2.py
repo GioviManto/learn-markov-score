@@ -32,9 +32,10 @@ for N in a.points:
     first = em.fit(fam, probs[:1], g[:1], w[:1], (0, 40)).params_at([1], a.device)
     first = {k: v.expand(11, *v.shape[1:]).clone() for k, v in first.items()}
     b = a.budget_gb * 2 ** 30
-    order2.fit(fam, first, probs, g, w, (0, 1), budget=b)                       # warm-up
+    see = [1.0] * 5 + [0.0] * 5 + [1.0]
+    order2.fit(fam, first, probs, g, w, (0, 1), budget=b, see=see)              # warm-up
     if a.device == "cuda":
         torch.cuda.reset_peak_memory_stats()
-    f = order2.fit(fam, first, probs, g, w, (a.steps,), budget=b)
+    f = order2.fit(fam, first, probs, g, w, (a.steps,), budget=b, see=see)
     peak = torch.cuda.max_memory_allocated() / 2 ** 30 if a.device == "cuda" else float("nan")
-    print(f"{N} points, n {a.n}: {f.seconds / (a.steps + 1):.2f} s a step, {len(order2.passes(11, N, b))} passes, peak {peak:.1f} of {a.budget_gb:g} GB", flush=True)
+    print(f"{N} points, n {a.n}: {f.seconds / (a.steps + 1):.2f} s a step, {len(order2.passes(11, N, b, see))} passes, peak {peak:.1f} of {a.budget_gb:g} GB", flush=True)
