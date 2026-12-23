@@ -1,0 +1,89 @@
+# gridbp
+
+Exact denoising of Markov chains under diffusion noise. A clean chain `a_1, ..., a_L` with transition kernel `K` is seen as
+`x_i = alpha a_i + sqrt(delta) z_i`; belief propagation on a grid gives `E[a | x]`, and so the score, without a trained network.
+When `K` is unknown, EM learns it from the noisy sequences alone.
+
+```bash
+pip install -e packages/gridbp        # numpy and torch
+```
+
+## Use
+
+```python
+import gridbp
+
+model = gridbp.fit_auto(X, alpha, delta)      # X (n, L) noisy sequences; alpha, delta: one number, or one per sequence
+a_hat = model.denoise(Y, alpha, delta)        # posterior means
+score = model.score(Y, alpha, delta)          # (alpha E[a | y] - y) / delta
+model.report                                  # what was chosen, and the evidence of every candidate
+```
+
+`delta` is the total noise variance: with measurement noise of variance `s2` on the clean values, pass `delta + alpha**2 * s2`.
+
+| Choice | How it is made |
+|---|---|
+| half-width of the grid | range of the least noisy quarter of the sequences, plus a margin; widened later if a sequence to denoise leaves it |
+| number of points | one step per noise width, three per typical jump of the chain; doubled until the held-out evidence stops moving |
+| kernel family and size | highest evidence of held-out sequences, five folds |
+| number of EM steps | the same evidence, at a ladder of steps |
+| shared grid or one window per site | per call: windows when the noise is too small for a shared grid |
+
+Kernel families (`gridbp.families.make`): `mixtureC` (autoregressive, C Gaussian components), `energyH` (neural kernel, two layers of H
+units), `mdnC`, `fourierM` and `splineM` (free shift densities), `tiltCxH` (a fitted mixture times a neural factor).
+
+## Many fits at once
+
+`em.fit` takes a list of problems (datasets, seeds, training sizes, folds) and runs them as one batch, each with its own grid and
+parameters. The results are the same as one by one.
+
+**One GPU: stack.** A small fit cannot fill a GPU. Time of one E-step per fit, 401 points, 32 sites, double precision, on an H200:
+
+| Training sequences | alone | stacked |
+|---|---|---|
+| 32 | 4.65 ms | 0.16 ms (128 fits) |
+| 512 | 4.66 ms | 1.19 ms (128 fits) |
+| 2,048 | 7.1 ms | 4.6 ms (32 fits) |
+
+**Several GPUs: one process per device**, each taking the next stack nobody has claimed (a lock file in a shared folder). Two H200s
+running side by side each kept the speed of one alone, 1.19 ms per fit. Workers can join, leave or restart at any time.
+`experiments/e139_kernel_choice.py` and `hpc/gridbp.sbatch` are a complete example.
+
+**CPU: one process per core, one thread each.** Stacking does not help there. Four cores of a laptop (Apple M1), neural kernel, 32
+training sequences, EM iterations per second:
+
+| Points | 1 process x 4 threads | 4 processes x 1 thread |
+|---|---|---|
+| 101 | 27 | 60 |
+| 401 | 2.2 | 3.4 |
+
+The number of points matters more than anything else: the cost grows with its square.
+
+Memory: `engine.choose_seq_chunk` splits the sequences so that an E-step fits a given number of bytes; results do not depend on it.
+Apple GPUs have no double precision, so the package uses the CPU there.
+
+## Small noise
+
+A shared grid needs a spacing below the noise width `sqrt(delta) / alpha`. `local.posterior` gives each site its own window instead,
+centred on its observation. Error of the predicted noise for a Laplace chain (1 is the size of the noise; pilot of 4 sequences):
+
+| Diffusion time | 401 shared points | 65 points per site |
+|---|---|---|
+| 1e-4 | 0.3 | 2e-7 |
+| 1e-3 | 5e-4 | 1e-6 |
+| 0.05 | 6e-6 | 6e-5 |
+| 0.5 | 4e-7 | 3e-3 |
+
+## Limits
+
+Chains of scalars, first order, the same kernel at every step. The cost grows as (points)^2, so a grid over vectors of more than two
+components is out of reach.
+
+## Tests
+
+```bash
+cd packages/gridbp && python -m pytest -q
+```
+
+They check the E-step and the EM steps against the project's original code, stacked fits against single ones, local windows against fine
+shared grids, and `fit_auto` against the true kernel.
