@@ -96,11 +96,11 @@ def estep(log_K: torch.Tensor, grid, weights, X: torch.Tensor, alpha, delta, mas
     K = torch.exp(log_K)
     KT = K.transpose(1, 2)
     # likelihood tables, row-shifted per (fit, sequence, site); shifts return in the evidence
-    z = X[:, :, :, None] - a[:, :, None, None] * g[:, None, None, :]           # (F, B, L, N)
-    log_ell = -0.5 * z ** 2 / d[:, :, None, None]
-    shift = log_ell.amax(dim=3)                                                  # (F, B, L)
-    ell = torch.exp(log_ell - shift[..., None])
-    del z, log_ell
+    # built in place: this is the largest array of the call, and temporaries of its size would double the peak memory
+    ell = X[:, :, :, None] - a[:, :, None, None] * g[:, None, None, :]         # (F, B, L, N)
+    ell.square_().mul_(-0.5).div_(d[:, :, None, None])
+    shift = ell.amax(dim=3)                                                      # (F, B, L)
+    ell.sub_(shift[..., None]).exp_()
     wb = w[:, None, :]                                                           # (F, 1, N)
 
     fwd = torch.empty(L, F, B, N, dtype=like.dtype, device=like.device)

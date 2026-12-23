@@ -181,6 +181,8 @@ def main():
         raise SystemExit("--device cuda, but no CUDA device is visible: refusing to run on the CPU")
     free = torch.cuda.mem_get_info(dev)[0] if dev.type == "cuda" else 2 * 2 ** 30
     budget = a.budget_gb * 2 ** 30 or 0.6 * free
+    if dev.type == "cuda":                               # the card may be shared: never hold much more than the budget
+        torch.cuda.set_per_process_memory_fraction(min(1.0, 1.5 * budget / torch.cuda.mem_get_info(dev)[1]), torch.cuda.current_device())
     out = Path(a.out)
     (out / "stacks").mkdir(parents=True, exist_ok=True)
     entries = plan(a.plan)
@@ -193,7 +195,7 @@ def main():
     jobs = []
     for e in entries:
         jobs += split_stack(e, fits_per_stack(e[0], ad.reference_grid(e[2][0][0])[1]))
-    t0 = time.time()
+    t0, done = time.time(), 0
     info = dict(vars(a), torch=torch.__version__, device_name=torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu", n_stacks=len(jobs))
     (out / f"params_{a.plan}_{WORKER}.json").write_text(json.dumps(info, indent=1))
     print(json.dumps(info), flush=True)
@@ -223,13 +225,14 @@ def main():
         tmp.write_text(json.dumps(dict(rows=rows, curves=curves, cells=e[2])))
         tmp.replace(f)
         (out / "stacks" / f"{name}.failed").unlink(missing_ok=True)
+        done += 1
         best = [r["test_dsm"] for r in rows if r["by"] == "dsm"]
         print(f"{name}: {time.time() - t1:.1f} s, {1e3 * rows[0]['stack_seconds'] / max(curves['ladder']) / len(e[2]):.2f} ms/iter/fit, "
               f"median test {np.median(best):.5f}", flush=True)
     bad = sorted((out / "stacks").glob("*.failed"))
     if bad:
         print(f"{len(bad)} failed stacks", flush=True)
-        raise SystemExit(1)
+        raise SystemExit(0 if done else 1)                # a chain of jobs goes on as long as each one gets something done
 
 
 if __name__ == "__main__":

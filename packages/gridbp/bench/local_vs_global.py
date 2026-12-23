@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from gridbp import engine, grids, local
-from markov_score.priors import CombAR1, GaussianAR1, LaplaceAR1
+from markov_score.priors import GaussianAR1, LaplaceAR1
 
 A = 8.0
 

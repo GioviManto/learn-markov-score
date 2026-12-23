@@ -6,9 +6,10 @@
 What is chosen, and how:
     half-width and points of the training grid    from the data (grids.data_half_width, grids.start_points), then doubled
                                                   until the held-out answer stops moving
-    kernel family, its size, number of EM steps   the highest held-out evidence among `candidates`
-    how to denoise                                per call: the global grid, or per-site windows when the noise is so small
-                                                  that a global grid would need more points
+    kernel family, its size, number of EM steps   the highest evidence of held-out sequences among `candidates`, by
+                                                  cross-validation: the folds and the final fit run as one stack
+    how to denoise                                per call: the training grid, widened when a sequence leaves its range;
+                                                  per-site windows when the noise is too small for a shared grid
 """
 from __future__ import annotations
 
@@ -44,10 +45,17 @@ class AutoModel:
         g, w = self._tensors(G or self.grid)
         return self.family.log_k(self.params, g, g, w), g, w
 
-    def _global_grid(self, delta, alpha):
-        r = float(np.min(np.sqrt(delta) / alpha))
-        h = min(self.grid.points[1] - self.grid.points[0], r)
-        return grids.uniform(self.grid.half_width, int(np.ceil(2 * self.grid.half_width / h)) + 1 | 1)
+    def grid_for(self, Y, alpha, delta) -> grids.Grid:
+        """The training grid, widened to cover the sequences at hand and refined to resolve their smallest noise. Only a sequence
+        whose noise is small against the range can show a value outside it; a noisy one points far away without meaning it."""
+        A, h = self.grid.half_width, self.grid.points[1] - self.grid.points[0]
+        r = np.sqrt(delta) / alpha
+        sharp = r <= A / 5
+        if sharp.any():
+            A = max(A, float((np.abs(Y[sharp]).max(1) / alpha[sharp] + 3 * r[sharp]).max()))
+        if A == self.grid.half_width and r.min() >= h:
+            return self.grid
+        return grids.uniform(A, int(np.ceil(2 * A / min(h, float(r.min())) - 1e-9)) + 1 | 1)
 
     def denoise(self, Y, alpha, delta, *, method="auto", budget=2 * 2 ** 30):
         """E[a | y] for every site. `method`: 'global', 'local', or 'auto' (whichever needs fewer kernel evaluations and
@@ -55,18 +63,21 @@ class AutoModel:
         Y = np.atleast_2d(np.asarray(Y, float))
         B = len(Y)
         al, de = (np.broadcast_to(np.asarray(v, float), (B,)) for v in (alpha, delta))
-        G = self._global_grid(de, al)
+        G = self.grid_for(Y, al, de)
+        coarse = grids.uniform(G.half_width, int(np.ceil(2 * G.half_width / (self.grid.points[1] - self.grid.points[0]) - 1e-9)) + 1 | 1)
         if method == "auto":
-            method = "local" if G.n > 2 * self.grid.n - 1 else "global"
+            method = "local" if G.n > 2 * coarse.n else "global"
         Yt, at, dt = (torch.as_tensor(np.array(v), device=self.device) for v in (Y, al, de))
-        lk, g, w = self.log_kernel(G if method == "global" else None)
-        mu = em.Laws([self.stationary], g, w)(lk, 2000)
         if method == "global":
+            lk, g, w = self.log_kernel(G)
+            mu = em.Laws([self.stationary], g, w)(lk, 2000)
             chunk = engine.choose_seq_chunk(1, B, Y.shape[1], G.n, budget)
             return engine.posterior_mean(lk, g, w, Yt[None], at[None], dt[None], mu, seq_chunk=chunk)[0].cpu().numpy()
-        k = local.kernel_function(self.family, self.params, self.grid.points, self.grid.weights)
+        lk, g, w = self.log_kernel(coarse)                          # the coarse grid carries the normaliser and the first-site law
+        mu = em.Laws([self.stationary], g, w)(lk, 2000)
+        k = local.kernel_function(self.family, self.params, coarse.points, coarse.weights)
         first = _interpolator(g[0], mu[0])
-        out = [local.posterior(k, Yt[i:i + 32], at[i:i + 32], dt[i:i + 32], self.grid.half_width, self.local_points, log_mu=first)[0]
+        out = [local.posterior(k, Yt[i:i + 32], at[i:i + 32], dt[i:i + 32], G.half_width, self.local_points, log_mu=first)[0]
                for i in range(0, B, 32)]
         return torch.cat(out).cpu().numpy()
 
@@ -92,8 +103,30 @@ def _plain_set(X, al, de):
     return em.ScoreSet(X, al, de, de, np.zeros_like(X), np.zeros(len(X), int))
 
 
-def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, val_frac=0.2, stationary=False, grid=None, tol=1e-3,
+def _cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget):
+    """One stack of K + 1 fits: K that each leave one part out, and one on everything. The parts choose the number of EM
+    iterations; the last fit, stopped there, is the kernel. Returns (family, fold and final parameters, summary)."""
+    K, size = len(parts), np.array([len(p) for p in parts], float)
+    probs = []
+    for k in range(K + 1):
+        out = parts[k] if k < K else parts[0][:1]                       # the last fit's own score is never read
+        t = np.setdiff1d(np.arange(len(X)), out) if k < K else np.arange(len(X))
+        val = _plain_set(X[out], al[out], de[out])
+        probs.append(em.Problem((name, k), X[t], al[t], de[t], val, val, seed, stationary=stationary))
+    pooled = lambda ev: (ev[:, :K] * size).sum(1) / size.sum()          # noqa: E731  mean log-density per held-out site
+    fam = families.make(name, G.half_width)
+    g, w = (torch.as_tensor(np.tile(x, (K + 1, 1)), device=device) for x in (G.points, G.weights))
+    f = em.fit(fam, probs, g, w, ladder, budget=budget, stop=lambda ev: len(ev) - 1 - int(np.nanargmax(pooled(ev))) >= patience)
+    ev = pooled(f.val_ev)
+    r = int(np.nanargmax(ev))
+    p = f.params_at([r] * (K + 1), device)
+    info = dict(family=name, cv_evidence=float(ev[r]), em_steps=int(f.ladder[r]), n_params=fam.n_params, seconds=f.seconds)
+    return fam, p, info, [q.val for q in probs[:K]], pooled
+
+
+def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, patience=3, stationary=False, grid=None, tol=1e-3,
              max_points=801, device=None, budget=None, seed=0) -> AutoModel:
+    """`alpha`, `delta`: one number, or one per sequence (delta: the total noise variance of the sequence)."""
     X = np.atleast_2d(np.asarray(X, float))
     n = len(X)
     if n < 5 or X.shape[1] < 2 or not np.isfinite(X).all():
@@ -101,36 +134,28 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, val_frac=
     al, de = (np.array(np.broadcast_to(np.asarray(v, float), (n,))) for v in (alpha, delta))
     if (al <= 0).any() or (de <= 0).any():
         raise ValueError("alpha and delta must be positive")
-    device = device or default_device()
+    device = str(device or default_device())
     budget = budget or (0.5 * torch.cuda.mem_get_info()[0] if device.startswith("cuda") else 1.0 * 2 ** 30)
-    ix = np.random.default_rng(seed).permutation(n)
-    nv = max(1, int(round(val_frac * n)))
-    v, t = ix[:nv], ix[nv:]
-    val = _plain_set(X[v], al[v], de[v])
+    # folds balanced in noise: sort by noise level, deal the sequences out in shuffled groups of K
+    K, rng = min(folds, n), np.random.default_rng(seed)
+    order = np.lexsort((rng.random(n), de / al ** 2))
+    label = np.concatenate([rng.permutation(K) for _ in range(-(-n // K))])[:n]
+    parts = [np.sort(order[label == k]) for k in range(K)]
     A = grids.data_half_width(X, al, de)
     G = grid or grids.uniform(A, grids.start_points(A, X, al, de))
 
-    def run(name, G):
-        fam = families.make(name, G.half_width)
-        p = em.Problem((name,), X[t], al[t], de[t], val, val, seed, stationary=stationary)
-        g, w = (torch.as_tensor(x[None], device=device) for x in (G.points, G.weights))
-        f = em.fit(fam, [p], g, w, ladder, budget=budget)
-        r = f.pick("ev")
-        return fam, f.params_at(r, device), dict(family=name, val_evidence=float(f.val_ev[r[0], 0]), em_steps=int(f.ladder[r[0]]), n_params=fam.n_params)
-
-    def held_out(fam, params, G):
-        g, w = (torch.as_tensor(x[None], device=device) for x in (G.points, G.weights))
-        lk = fam.log_k(params, g, g, w)
-        return float(em.score(lk, g, w, em.Laws([stationary], g, w)(lk), [val], budget)["ev"][0])
-
     trace = []
     while True:
-        fits = [run(name, G) for name in candidates]
-        fam, params, info = max(fits, key=lambda x: x[2]["val_evidence"])
+        fits = [_cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget) for name in candidates]
+        fam, p, info, held, pooled = max(fits, key=lambda x: x[2]["cv_evidence"])
         finer = grids.uniform(G.half_width, 2 * G.n - 1)
-        gap = abs(held_out(fam, params, finer) - info["val_evidence"])
+        g, w = (torch.as_tensor(np.tile(x, (len(held), 1)), device=device) for x in (finer.points, finer.weights))
+        lk = fam.log_k({k: v[:-1] for k, v in p.items()}, g, g, w)
+        again = em.score(lk, g, w, em.Laws([stationary] * len(held), g, w)(lk), held, budget)["ev"]
+        gap = abs(float(pooled(again[None])[0]) - info["cv_evidence"])
         trace.append(dict(points=G.n, gap=gap, best=info["family"]))
         if grid is not None or gap <= tol or finer.n > max_points:
             break
         G = finer
-    return AutoModel(fam, params, G, device, stationary, dict(chosen=info, candidates=[f[2] for f in fits], grid_trace=trace))
+    final = {k: v[-1:] for k, v in p.items()}
+    return AutoModel(fam, final, G, device, stationary, dict(chosen=info, candidates=[f[2] for f in fits], grid_trace=trace))

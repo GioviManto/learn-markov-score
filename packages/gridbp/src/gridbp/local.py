@@ -6,7 +6,9 @@ is x_i / alpha and whose width is r = sqrt(delta) / alpha. So site i only needs 
     [x_i / alpha - c r, x_i / alpha + c r]   cut to the global range [-A, A],
 
 and N_l points there resolve it at EVERY noise level: the window shrinks with the noise. At large noise the window is the
-whole range and this is the ordinary global grid. A global grid must keep its spacing below r, so its size grows as 1/r
+whole range and this is the ordinary global grid. The bound assumes the kernel does not pull the other way: a jump the kernel
+finds nearly impossible can move the posterior out of the window, so sequences with mass at a window's edge are run again
+with windows twice as wide and as many more points. A global grid must keep its spacing below r, so its size grows as 1/r
 and its cost as 1/r^2; the local grid's does not grow at all.
 
 The price: the kernel is evaluated between the windows of neighbouring sites, once per link and sequence, instead of once
@@ -33,8 +35,23 @@ def windows(X, alpha, delta, half_width: float, n: int, c: float = 7.0):
     return g, w
 
 
-def posterior(log_k, X, alpha, delta, half_width: float, n: int, c: float = 7.0, log_mu=None):
-    """(means (B, L), log evidence (B,)) of a batch of sequences on per-site windows."""
+def posterior(log_k, X, alpha, delta, half_width: float, n: int, c: float = 7.0, log_mu=None, *, edge_tol: float = 1e-8, widen: int = 4):
+    """(means (B, L), log evidence (B,)) of a batch of sequences on per-site windows. A sequence whose posterior density at a
+    cut edge exceeds `edge_tol` of its peak is redone with wider windows, up to `widen` times."""
+    al, de = (torch.as_tensor(v, dtype=X.dtype, device=X.device).expand(X.shape[0]) for v in (alpha, delta))
+    means, ev, edge = _posterior(log_k, X, al, de, half_width, n, c, log_mu)
+    for _ in range(widen):
+        bad = torch.nonzero(~(edge <= edge_tol))[:, 0]
+        if not len(bad):
+            break
+        c, n = 2 * c, 2 * n - 1
+        parts = [_posterior(log_k, X[i], al[i], de[i], half_width, n, c, log_mu) for i in bad.split(max(1, 32 * 65 ** 2 // n ** 2))]
+        means, ev, edge = means.clone(), ev.clone(), edge.clone()
+        means[bad], ev[bad], edge[bad] = (torch.cat(x) for x in zip(*parts))
+    return means, ev
+
+
+def _posterior(log_k, X, alpha, delta, half_width, n, c, log_mu):
     B, L = X.shape
     g, w = windows(X, alpha, delta, half_width, n, c)
     al, de = (torch.as_tensor(v, dtype=X.dtype, device=X.device).expand(B)[:, None, None] for v in (alpha, delta))
@@ -50,16 +67,19 @@ def posterior(log_k, X, alpha, delta, half_width: float, n: int, c: float = 7.0,
         m = (out * w[:, i + 1]).sum(-1)
         f[i + 1], lz = out / m[:, None], lz + torch.log(m)
     b = torch.ones(B, n, dtype=X.dtype, device=X.device)
-    means = torch.empty_like(X)
+    means, edge = torch.empty_like(X), torch.zeros(B, dtype=X.dtype, device=X.device)
     for i in range(L - 1, -1, -1):
         raw = f[i] * e[:, i] * b
+        dens = raw / w[:, i]
+        cut = torch.stack([dens[:, 0] * (g[:, i, 0] > -half_width), dens[:, -1] * (g[:, i, -1] < half_width)]).amax(0)
+        edge = torch.maximum(edge, torch.where(dens.amax(-1) > 0, cut / dens.amax(-1), torch.inf))
         means[:, i] = (raw * g[:, i]).sum(-1) / raw.sum(-1)
         if i:
             out = torch.einsum("bkj,bk->bj", K[:, i - 1], b * e[:, i])
             b = out / (out * w[:, i - 1]).sum(-1)[:, None]
     tail = (f[-1] * e[:, -1]).sum(-1)
     ev = lz + torch.log(tail) + shift.sum(-1) - 0.5 * L * torch.log(2 * math.pi * de[:, 0, 0])
-    return means, ev
+    return means, ev, edge
 
 
 def kernel_function(family, params, norm_grid, norm_weights, *, table: int = 4097):

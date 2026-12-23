@@ -138,10 +138,10 @@ class Fit:
         return {k: torch.stack([self.saved[r][k][f] for f, r in enumerate(rung)]).to(device) for k in self.saved[0]}
 
 
-def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1e-2, schedule=None, regrid=None, check=False):
+def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1e-2, schedule=None, regrid=None, check=False, stop=None):
     """Stacked EM. `ladder`: iterations at which the kernel is saved and validated. `schedule`: [(start_iter, n_points)],
     a grid that is refined during the fit, with `regrid(n_points) -> (g, w)` giving the stack's grids at that size;
-    validation always uses the grid passed in as (g, w)."""
+    validation always uses the grid passed in as (g, w). `stop(val_ev (rungs so far, F)) -> bool` ends the fit early."""
     import time
     t0 = time.perf_counter()
     dev = g.device
@@ -169,9 +169,11 @@ def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1
             out["dsm"].append(v["dsm"]); out["ev"].append(v["ev"])
             out["tr"].append((r.log_ev / r.n_edges).cpu().numpy())
             out["saved"].append({k: x.cpu().clone() for k, x in params.items()})
+            if stop is not None and stop(np.stack(out["ev"])):
+                break
         if it < max(ladder):
             if family.closed_form:
                 params = family.m_step(params, r.xi, gg)
             else:
                 params, st = gem_step(family, params, st, r.xi, r.n_edges, gg, ww, log_k0=lk)
-    return Fit(sorted(rungs), np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], time.perf_counter() - t0)
+    return Fit(sorted(rungs)[: len(out["dsm"])], np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], time.perf_counter() - t0)

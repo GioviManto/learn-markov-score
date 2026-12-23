@@ -11,10 +11,11 @@ PY="$HOME/msd-icml/venv-cuda/bin/python"
 export PYTHONPATH=packages/gridbp/src:src:experiments
 NG=$(nvidia-smi -L | wc -l)
 export OMP_NUM_THREADS=$(( SLURM_CPUS_PER_TASK / NG ))
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 nvidia-smi -L
 fail=0; pids=()
 for ((g=0; g<NG; g++)); do
-  CUDA_VISIBLE_DEVICES=$g $PY experiments/e139_kernel_choice.py --out "$OUTDIR" --plan "$PLAN" --device cuda \
+  CUDA_VISIBLE_DEVICES=$g $PY experiments/${SCRIPT:-e139_kernel_choice.py} --out "$OUTDIR" --plan "$PLAN" --device cuda \
     --max-hours "${HOURS_MAX:-1000}" ${EXTRA:-} &
   pids+=($!)
 done
