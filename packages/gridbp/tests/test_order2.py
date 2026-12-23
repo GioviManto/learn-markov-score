@@ -162,6 +162,7 @@ def test_fits_in_several_passes_give_the_same_numbers(setup, monkeypatch):
 def test_the_control_costs_one_column_per_point_and_gives_the_same_numbers(setup, monkeypatch):
     _, p, probs, g, w = setup["memory"]
     args, kw = (Energy(8, 5.0), p, probs, g.expand(3, -1), w.expand(3, -1), (0, 3, 6)), dict(hidden=8, see=[1.0, 0.0, 0.0])
+    monkeypatch.setattr(order2, "APART", 30)
     columns, step = [], order2.gem_step
     monkeypatch.setattr(order2, "gem_step", lambda fam, q, st, xi, *a, **k: (columns.append((xi.shape[0], xi.shape[2])), step(fam, q, st, xi, *a, **k))[1])
     short = order2.fit(*args, **kw)
@@ -171,6 +172,14 @@ def test_the_control_costs_one_column_per_point_and_gives_the_same_numbers(setup
     np.testing.assert_allclose(short.val_ev, whole.val_ev, atol=1e-11)
     for k in whole.saved[-1]:
         assert torch.allclose(short.saved[-1][k], whole.saved[-1][k], rtol=1e-7, atol=1e-9), k
+
+
+def test_groups_by_size_and_kind():
+    see, big = [1.0] * 5 + [0.0] * 5 + [1.0], 1e15
+    assert order2.passes(11, 101, big, see) == [slice(0, 11)]
+    assert order2.passes(11, 301, big, see) == [slice(0, 5), slice(5, 10), slice(10, 11)]
+    assert order2.passes(11, 301, 3 * order2.ARRAYS * 8 * 301 ** 3, see) == [slice(0, 3), slice(3, 5), slice(5, 8), slice(8, 10), slice(10, 11)]
+    assert len(order2.passes(11, 301, 1.0)) == 11
 
 
 def test_a_stopped_second_order_fit_goes_on_where_it_was(setup, tmp_path):

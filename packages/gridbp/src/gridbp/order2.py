@@ -156,10 +156,13 @@ def choose_block(F, N, hidden, budget) -> int:
 ARRAYS = 12         # arrays of N^3 numbers per fit that one EM step holds: the table, the E-step's copies, the counts, the M-step's columns
 
 
+APART = 150         # points above which the controls go apart: on an H200 a step then takes 0.6 to 0.7 of the time, at 101 points 1.5 times
+
+
 def passes(F, N, budget, see=None) -> list:
-    """The fits, cut into groups whose N^3 arrays fit the budget. With `see` (one 0 or 1 per fit) no group mixes the two kinds."""
+    """The fits, cut into groups whose N^3 arrays fit the budget. With `see` (one 0 or 1 per fit) no group mixes the two kinds on a fine grid."""
     k = int(max(1, budget // (ARRAYS * 8 * N ** 3)))
-    ends = [0, *(i for i in range(1, F) if see is not None and float(see[i]) != float(see[i - 1])), F]
+    ends = [0, *(i for i in range(1, F) if see is not None and N > APART and float(see[i]) != float(see[i - 1])), F]
     return [slice(s, min(s + k, b)) for a, b in zip(ends, ends[1:]) for s in range(a, b, k)]
 
 
