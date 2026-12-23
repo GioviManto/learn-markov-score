@@ -83,11 +83,11 @@ class AutoModel:
         Yt, at, dt = (torch.as_tensor(np.array(v), device=self.device) for v in (Y, al, de))
         if method == "global":
             lk, g, w = self.log_kernel(G)
-            mu = em.Laws([self.stationary], g, w)(lk, 2000)
+            mu = em.Laws([self.stationary], g, w)(lk)
             chunk = engine.choose_seq_chunk(1, B, Y.shape[1], G.n, budget)
             return engine.posterior_mean(lk, g, w, Yt[None], at[None], dt[None], mu, seq_chunk=chunk)[0].cpu().numpy()
         lk, g, w = self.log_kernel(coarse)                          # the coarse grid carries the normaliser and the first-site law
-        mu = em.Laws([self.stationary], g, w)(lk, 2000)
+        mu = em.Laws([self.stationary], g, w)(lk)
         k = local.kernel_function(self.family, self.params, coarse.points, coarse.weights)
         first = _interpolator(g[0], mu[0])
         out = [local.posterior(k, Yt[i:i + 32], at[i:i + 32], dt[i:i + 32], G.half_width, self.local_points, log_mu=first)[0]

@@ -67,31 +67,31 @@ def _mask(arrays, device):
     return torch.as_tensor(np.stack([(np.arange(n) < len(a)).astype(float) for a in arrays]), device=device)
 
 
-def invariant_log_density(log_K, w, start=None, iters=64):
-    """Power iteration pi <- K (pi w) for every fit; `start` (F, N) densities make it a warm start."""
-    K = torch.exp(log_K)
-    F, N = w.shape
-    pi = torch.full((F, N), 1.0, dtype=w.dtype, device=w.device) if start is None else start
-    pi = pi / (pi * w).sum(-1, keepdim=True)
-    for _ in range(iters):
-        pi = torch.bmm(K, (pi * w)[..., None])[..., 0]
-        pi = pi / (pi * w).sum(-1, keepdim=True)
-    return pi
+def stationary_density(log_K, w, polish=20):
+    """The density pi with pi = K (pi w) for every fit, by one linear solve: exact however slowly the chain mixes. The solve is
+    accurate to rounding of the largest value; the few power steps after it make the far tails accurate relative to themselves."""
+    A = torch.exp(log_K) * w[:, None, :]
+    one = torch.ones_like(w)[..., None]
+    pi = torch.linalg.solve(torch.eye(w.shape[1], dtype=w.dtype, device=w.device) - A + one * w[:, None, :], one).clamp_min(0)
+    for _ in range(polish):
+        pi = torch.bmm(A, pi)
+        pi = pi / (pi[..., 0] * w).sum(-1)[:, None, None]
+    return pi[..., 0]
 
 
 class Laws:
-    """First-site laws of a stack: standard normal, or the kernel's own stationary law, tracked across iterations."""
+    """First-site laws of a stack: standard normal, or the kernel's own stationary law."""
 
     def __init__(self, stationary, g, w):
         self.s = torch.as_tensor(np.asarray(stationary, bool), device=g.device)
-        self.normal, self.w, self.pi = -0.5 * g ** 2 - 0.5 * math.log(2 * math.pi), w, None
+        self.normal, self.w = -0.5 * g ** 2 - 0.5 * math.log(2 * math.pi), w
 
-    def __call__(self, log_K, iters=None):
+    def __call__(self, log_K):
         if not bool(self.s.any()):
             return self.normal
-        start = self.pi if self.pi is not None and self.pi.shape == self.w.shape else torch.exp(self.normal)
-        self.pi = invariant_log_density(log_K, self.w, start, iters or (64 if self.pi is not None else 2000))
-        return torch.where(self.s[:, None], torch.log(self.pi.clamp_min(1e-300)), self.normal)
+        out, on = self.normal.clone(), torch.nonzero(self.s)[:, 0]
+        out[on] = torch.log(stationary_density(log_K[on], self.w[on]).clamp_min(1e-300))
+        return out
 
 
 def score(log_K, g, w, log_mu, sets, budget, *, keep=False, best=None):
@@ -167,7 +167,7 @@ def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1
         safe = r.safe
         if it in rungs:
             lkv = lk if gg is g else family.log_k(params, g, g, w)
-            v = score(lkv, g, w, laws_full(lkv, 2000 if gg is not g else None), [p.val for p in problems], budget)
+            v = score(lkv, g, w, laws_full(lkv), [p.val for p in problems], budget)
             out["dsm"].append(v["dsm"]); out["ev"].append(v["ev"])
             out["tr"].append((r.log_ev / r.n_edges).cpu().numpy())
             out["saved"].append({k: x.cpu().clone() for k, x in params.items()})
