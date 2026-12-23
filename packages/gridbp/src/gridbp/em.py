@@ -115,9 +115,10 @@ def score(log_K, g, w, log_mu, sets, budget, *, keep=False, best=None):
     n_lev = int(lev.max().item()) + 1
     per = torch.stack([(loss * (lev == j)).sum(1) / (lev == j).sum(1) for j in range(n_lev)], 1)
     dsm, ev = per.mean(1), (m * r.per_seq).sum(1) / (m.sum(1) * L)
+    evl = torch.stack([(r.per_seq * (lev == j)).sum(1) / ((lev == j).sum(1) * L) for j in range(n_lev)], 1)
     bad = ~torch.isfinite(dsm)                                                      # BP lost all mass somewhere
     out = dict(dsm=torch.where(bad, math.inf, dsm).cpu().numpy(), ev=torch.where(torch.isfinite(ev), ev, -math.inf).cpu().numpy(),
-               per_level=per.cpu().numpy())
+               per_level=torch.where(torch.isfinite(per), per, math.inf).cpu().numpy(), ev_level=torch.where(torch.isfinite(evl), evl, -math.inf).cpu().numpy())
     if best is not None:
         zero = [np.zeros_like(x.eps) if b is None else b for b, x in zip(best, sets)]
         gap = ((pred - _pad(zero, 0.0, dev)) ** 2).mean(-1)
@@ -136,6 +137,7 @@ class Fit:
     train_ev: np.ndarray                 # per edge
     saved: list = field(repr=False)      # params at every rung, on the CPU
     seconds: float = 0.0
+    val: dict = field(repr=False, default_factory=dict)     # per_level and ev_level, each (rungs, F, levels)
 
     def pick(self, by="dsm"):
         return np.nanargmin(self.val_dsm, 0) if by == "dsm" else np.nanargmax(self.val_ev, 0)
@@ -147,7 +149,8 @@ class Fit:
 def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1e-2, schedule=None, regrid=None, check=False, stop=None):
     """Stacked EM. `ladder`: iterations at which the kernel is saved and validated. `schedule`: [(start_iter, n_points)],
     a grid that is refined during the fit, with `regrid(n_points) -> (g, w)` giving the stack's grids at that size;
-    validation always uses the grid passed in as (g, w). `stop(val_ev (rungs so far, F)) -> bool` ends the fit early."""
+    validation always uses the grid passed in as (g, w). `stop(val) -> bool` ends the fit early; val: what `score` returned at the rungs
+    so far, stacked."""
     import time
     t0 = time.perf_counter()
     dev = g.device
@@ -160,7 +163,8 @@ def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1
     laws, stat = {}, [p.stationary for p in problems]
     gg, ww, tag = g, w, "full"
     laws[tag] = laws_full = Laws(stat, g, w)
-    out = dict(dsm=[], ev=[], tr=[], saved=[])
+    out, val = dict(tr=[], saved=[]), []
+    stacked = lambda: {k: np.stack([v[k] for v in val]) for k in val[0]}                 # noqa: E731
     rungs, plan, safe = set(ladder), dict(schedule or []), False
     for it in range(max(ladder) + 1):
         if it in plan:
@@ -173,15 +177,15 @@ def fit(family, problems, g, w, ladder, *, budget=8 * 2 ** 30, params=None, lr=1
         safe = r.safe
         if it in rungs:
             lkv = lk if gg is g else family.log_k(params, g, g, w)
-            v = score(lkv, g, w, laws_full(lkv), [p.val for p in problems], budget)
-            out["dsm"].append(v["dsm"]); out["ev"].append(v["ev"])
+            val.append(score(lkv, g, w, laws_full(lkv), [p.val for p in problems], budget))
             out["tr"].append((r.log_ev / r.n_edges).cpu().numpy())
             out["saved"].append({k: x.cpu().clone() for k, x in params.items()})
-            if stop is not None and stop(np.stack(out["ev"])):
+            if stop is not None and stop(stacked()):
                 break
         if it < max(ladder):
             if family.closed_form:
                 params = family.m_step(params, r.xi, gg)
             else:
                 params, st = gem_step(family, params, st, r.xi, r.n_edges, gg, ww, log_k0=lk)
-    return Fit(sorted(rungs)[: len(out["dsm"])], np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], time.perf_counter() - t0)
+    v = stacked()
+    return Fit(sorted(rungs)[: len(val)], v["dsm"], v["ev"], np.stack(out["tr"]), out["saved"], time.perf_counter() - t0, v)

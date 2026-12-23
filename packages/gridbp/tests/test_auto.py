@@ -70,7 +70,7 @@ def test_a_fit_that_has_peaked_stops_early():
     G = grids.uniform(6.0, 61)
     g, w = torch.tensor(G.points)[None], torch.tensor(G.weights)[None]
     f = em.fit(families.make("mixture1", 6.0), [em.Problem((0,), X, np.ones(6), np.full(6, .09), val, val, 0)], g, w, (1, 2, 3, 4, 5),
-               stop=lambda ev: len(ev) >= 2)
+               stop=lambda val: len(val["ev"]) >= 2)
     assert f.ladder == [1, 2] and f.val_ev.shape == (2, 1) and len(f.saved) == 2
 
 

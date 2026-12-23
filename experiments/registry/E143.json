@@ -1,0 +1,31 @@
+{
+  "id": "E143",
+  "script": "experiments/e143_criteria.py (automatic fits), experiments/e139_kernel_choice.py --plan fresh (comparison arms)",
+  "hypothesis": "With noisy training sequences only, the kernel can be chosen as well as with a validation set, once every mixture component is resolved by the grid. The candidates for the criterion: the evidence of held-out sequences, the denoising loss after noising them once more, the evidence of those noisier copies.",
+  "design": "188 problems on seeds that E139 to E142 did not use: the Gaussian and Laplace AR(1) chains and the Allen-Cahn field at T 1 and T 0.3 (n 32, 128, 512, 2048, seeds 8-15), the DNA hairpin (n 16, 64, 256, seeds 8-15), calcium 3, 7 and 8 (n 16, 128, 512, seeds 4-7: other test neurons). gridbp.fit_auto with five folds and nine candidates: mixture1, mixture2, mixture4, mixture8, energy8, energy16, energy32, mdn4, tilt4x16 (started from the fitted mixture4). All three criteria are read from the same fits; each chooses its own family, number of EM steps (ladder 10 to 1200, given up three rungs after the best) and grid (points doubled until the criterion moves by less than 1e-3 per site, 1e-4 for the denoising loss; at most 801). Noising once more: a held-out sequence X = alpha a + noise of variance delta becomes a_t X / alpha + sqrt(d_t) eps at the twelve test levels (a_t, d_t), and the loss is the mean squared error of the predicted eps; one draw per sequence and level, the same for every candidate. Comparison arms, on the same training and test sequences and the paper's grid, with 256 validation sequences seen at twelve levels: the hand-set kernel (energy16 stopped by validation DSM) and the best of the same nine families by validation DSM.",
+  "metrics": "As in E139 and E141: excess (mean squared distance to the true kernel's noise prediction, averaged over the twelve levels) on the synthetic chains, test DSM on real data; a cell is a (dataset, n), its value the median over seeds. The kernel is scored on its own grid, widened to the range of the sequences it is given (the result), and on the paper's grid (a check).",
+  "gates": {
+    "G1": "All 188 problems have a finite loss for all three criteria, and all 3384 comparison values (188 problems, nine families, two stopping rules) are finite.",
+    "G2": "The test DSM on the kernel's own grid is within 0.2% of the one on the paper's grid in at least 95% of the fits."
+  },
+  "predeclared_predictions": {
+    "P1": "Denoising criterion: the median excess is at or below the hand-set kernel's in at least 10 of the 16 synthetic cells.",
+    "P2": "Denoising criterion: the median test DSM is within 1% of the hand-set kernel's in at least 10 of the 12 real cells.",
+    "P3": "Evidence works on real data once the mixtures are resolved: within 1% of the hand-set kernel's in at least 9 of the 12 real cells (E141: 4).",
+    "P4": "On the synthetic chains the two criteria are about equal: the geometric mean over the 16 cells of excess(evidence) / excess(denoising) is between 0.85 and 1.15.",
+    "P5": "The automatic grid settles in at least 95% of the synthetic and 80% of the real fits.",
+    "P6": "The price of having no validation set: the geometric mean over the synthetic cells of excess(denoising) / excess(best of the nine families by 256 validation sequences) is at most 1.5."
+  },
+  "descriptive": {
+    "D1": "Median loss per cell for the three criteria and the two comparison arms.",
+    "D2": "Families, grids and EM steps chosen, by cell and criterion.",
+    "D3": "Seconds per problem."
+  },
+  "predeclared_analysis": "tools/core/read_e143.py, committed with this file before any run. A missing or non-finite value counts against the gate or prediction it enters.",
+  "seeds": "8-15 (synthetic, hairpin), 4-7 (calcium)",
+  "budget_rule": "Nothing extended after the read.",
+  "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 30 to 60 share-hours.",
+  "provenance_note": "Designed after reading E139 and E141, whose results it follows up: the evidence had chosen mixtures with components narrower than the grid spacing. Seen before registration: those two readings; the exploratory finding that without the unresolved mixtures the choice by evidence is within 1.4% of the choice by denoising loss on E139's real data; two smoke runs with 40 EM steps on seed 8 (Gaussian and Laplace, n 32), of which only the chosen family and grid size were looked at; the grids and seconds, no losses, of the corrected fit on seeds 0-3.",
+  "registered": "2026-12-23",
+  "status": "REGISTERED 2026-12-23 (before any run)"
+}

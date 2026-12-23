@@ -6,8 +6,12 @@
 What is chosen, and how:
     half-width and points of the training grid    from the data (grids.data_half_width, grids.start_points), then doubled
                                                   until the held-out answer stops moving
-    kernel family, its size, number of EM steps   the highest evidence of held-out sequences among `candidates`, by
-                                                  cross-validation: the folds and the final fit run as one stack
+    kernel family, its size, number of EM steps   the best of `candidates` on held-out sequences, by cross-validation (the folds
+                                                  and the final fit run as one stack). `criterion` says what best means:
+        "evidence"         the probability the kernel gives the held-out noisy sequences
+        "denoising"        noise them once more, to every one of `levels`, and predict the noise that was added: the loss a
+                           denoiser is judged by, computed without clean data
+        "noisy evidence"   the probability of those noisier copies
     order of the chain, with max_order=2          a neural correction that sees one more step back must beat the same correction
                                                   without it by two standard errors of held-out evidence (gridbp.order2)
     how to denoise                                per call: the training grid, widened when a sequence leaves its range;
@@ -27,6 +31,11 @@ from gridbp.checkpoint import Checkpoint
 
 CANDIDATES = ("mixture1", "mixture4", "mixture8", "energy8", "energy16", "energy32")
 LADDER = (10, 20, 40, 80, 160, 300, 600, 1200)
+# what a held-out score says about a kernel, larger is better; level 0: the sequences as given, levels 1, 2, ...: noised once more
+CRITERIA = {"evidence": lambda s: s["ev_level"][..., 0], "denoising": lambda s: -s["per_level"][..., 1:].mean(-1),
+            "noisy evidence": lambda s: s["ev_level"][..., 1:].mean(-1)}
+TOLERANCE = {"evidence": 1e-3, "denoising": 1e-4, "noisy evidence": 1e-3}       # how far a finer grid may move it: per site
+LEVELS = tuple((float(1 / np.sqrt(1 + r * r)), float(r * r / (1 + r * r))) for r in np.geomspace(0.1, 3.0, 8))      # unit total variance
 
 
 def default_device() -> str:
@@ -133,46 +142,104 @@ def _at_the_floor(p, G) -> bool:
     return bool(((s2 <= 1.01 * (G.points[1] - G.points[0]) ** 2) & (pi > 1e-3)).any())
 
 
-def _plain_set(X, al, de):
-    """A validation set read only through its evidence (eps unknown, so zeros)."""
-    return em.ScoreSet(X, al, de, de, np.zeros_like(X), np.zeros(len(X), int))
+def _held_out_set(X, al, de, levels, eps):
+    """The sequences as given (level 0: read through their evidence, so no noise to predict) and, for each (a, d) of `levels`,
+    a / alpha times the sequence plus sqrt(d) eps: a sequence with emission variance a^2 delta / alpha^2 + d, whose added noise is known."""
+    W, v = X / al[:, None], de / al ** 2
+    sets = [(X, al, de, de, np.zeros_like(X))]
+    sets += [(a * W + np.sqrt(d) * e, np.full(len(X), a), np.full(len(X), d), a * a * v + d, e) for (a, d), e in zip(levels, eps)]
+    return em.ScoreSet(*(np.concatenate([s[i] for s in sets]) for i in range(5)), np.repeat(np.arange(len(sets)), len(X)))
 
 
-def _folds(name, X, al, de, parts, stationary, seed):
+def _folds(name, X, al, de, parts, stationary, seed, levels=(), eps=()):
+    """One problem per part left out, then one on everything (whose own score is never read)."""
     K, probs = len(parts), []
     for k in range(K + 1):
-        out = parts[k] if k < K else parts[0][:1]                       # the last fit's own score is never read
+        out = parts[k] if k < K else parts[0][:1]
         t = np.setdiff1d(np.arange(len(X)), out) if k < K else np.arange(len(X))
-        val = _plain_set(X[out], al[out], de[out])
+        val = _held_out_set(X[out], al[out], de[out], levels, [e[out] for e in eps])
         probs.append(em.Problem((name, k), X[t], al[t], de[t], val, val, seed, stationary=stationary))
     return probs
 
 
-def _cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget, keep):
-    """One stack of K + 1 fits: K that each leave one part out, and one on everything. The parts choose the number of EM
-    iterations; the last fit, stopped there, is the kernel. Returns (family, fold and final parameters, summary)."""
-    K, size = len(parts), np.array([len(p) for p in parts], float)
-    probs = _folds(name, X, al, de, parts, stationary, seed)
-    pooled = lambda ev: (ev[:, :K] * size).sum(1) / size.sum()          # noqa: E731  mean log-density per held-out site
-    fam, key = families.make(name, G.half_width), ("fit", name, G.n)
-    if keep.get(key):
-        p, info = keep.get(key)
-        return fam, {k: v.to(device) for k, v in p.items()}, info, probs, pooled
-    g, w = (torch.as_tensor(np.tile(x, (K + 1, 1)), device=device) for x in (G.points, G.weights))
-    f = em.fit(fam, probs, g, w, ladder, budget=budget, stop=lambda ev: len(ev) - 1 - int(np.nanargmax(pooled(ev))) >= patience)
-    ev = pooled(f.val_ev)
-    r = int(np.nanargmax(ev))
-    p = f.params_at([r] * (K + 1), device)
-    info = dict(family=name, cv_evidence=float(ev[r]), em_steps=int(f.ladder[r]), n_params=fam.n_params, seconds=f.seconds)
-    keep.put(key, ({k: v.cpu() for k, v in p.items()}, info))
-    return fam, p, info, probs, pooled
+def _best_rung(curve, patience) -> int:
+    """The best rung as a search that gives up after `patience` rungs without progress would find it."""
+    best = 0
+    for r, v in enumerate(curve):
+        if v > curve[best]:
+            best = r
+        elif r - best >= patience and np.isfinite(curve[best]):
+            break
+    return best
 
 
-def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, patience=3, stationary=False, grid=None, tol=1e-3,
-             max_points=801, max_order=1, device=None, budget=None, seed=0, checkpoint=None) -> AutoModel:
+@dataclass
+class _Search:
+    """What every candidate is fitted and compared with."""
+    X: np.ndarray
+    alpha: np.ndarray
+    delta: np.ndarray
+    parts: list
+    levels: tuple
+    eps: np.ndarray
+    watch: tuple
+    ladder: tuple
+    patience: int
+    stationary: bool
+    seed: int
+    device: str
+    budget: float
+    keep: Checkpoint
+
+    def problems(self, name, levels=True):
+        extra = (self.levels, self.eps) if levels else ()
+        return _folds(name, self.X, self.alpha, self.delta, self.parts, self.stationary, self.seed, *extra)
+
+    def pooled(self, criterion, val):
+        """The criterion per held-out sequence, from the scores of the folds; val: arrays (..., fits, levels)."""
+        size = np.array([len(p) for p in self.parts], float)
+        return (CRITERIA[criterion](val)[..., : len(size)] * size).sum(-1) / size.sum()
+
+    def tensors(self, G, copies):
+        return (torch.as_tensor(np.tile(x, (copies, 1)), device=self.device) for x in (G.points, G.weights))
+
+    def fit(self, name, G, criterion):
+        """One stack of K + 1 fits: K that each leave one part out, and one on everything. The parts choose the number of EM
+        iterations; the last fit, stopped there, is the kernel. Returns (family, fold and final parameters, summary)."""
+        fam, key = families.make(name, G.half_width), ("fit", name, G.n)
+        if not self.keep.get(key):
+            start = self.fit(f"mixture{fam.components}", G, self.watch[0])[1] if name.startswith("tilt") else None       # it bends a fitted mixture
+            probs, (g, w) = self.problems(name), self.tensors(G, len(self.parts) + 1)
+            params = None if start is None else fam.init([p.seed for p in probs], self.device, mixture=start)
+            curves = lambda val: {c: self.pooled(c, val) for c in self.watch}                                            # noqa: E731
+            done = lambda val: all(len(v) - 1 - _best_rung(v, self.patience) >= self.patience for v in curves(val).values())   # noqa: E731
+            f = em.fit(fam, probs, g, w, self.ladder, budget=self.budget, params=params, stop=done)
+            kept = {}
+            for c, v in curves(f.val).items():
+                r = _best_rung(v, self.patience)
+                info = dict(family=name, score=float(v[r]), cv_evidence=float(self.pooled("evidence", f.val)[r]), em_steps=int(f.ladder[r]),
+                            n_params=fam.n_params, seconds=f.seconds)
+                kept[c] = (f.params_at([r] * len(probs)), info)
+            self.keep.put(key, kept)
+        p, info = self.keep.get(key)[criterion]
+        return fam, {k: v.to(self.device) for k, v in p.items()}, info
+
+    def gap(self, fam, p, info, G, criterion):
+        """How far the criterion moves when the same kernels are scored on a grid twice as fine."""
+        held = [q.val for q in self.problems(info["family"])[:-1]]
+        g, w = self.tensors(G, len(held))
+        lk = fam.log_k({k: v[:-1] for k, v in p.items()}, g, g, w)
+        again = em.score(lk, g, w, em.Laws([self.stationary] * len(held), g, w)(lk), held, self.budget)
+        return abs(float(self.pooled(criterion, again)) - info["score"])
+
+
+def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, criterion="evidence", levels=LEVELS, watch=None, ladder=LADDER, folds=5, patience=3,
+             stationary=False, grid=None, tol=None, max_points=801, max_order=1, device=None, budget=None, seed=0, checkpoint=None) -> AutoModel:
     """`alpha`, `delta`: one number, or one per sequence (delta: the total noise variance of the sequence). `max_order=2` also asks
     whether the chain remembers two steps; it costs (points)^3 per site, so keep the grid near a hundred points if you can.
-    `checkpoint`: a file (or a checkpoint.Checkpoint) that keeps the finished parts, so that an interrupted call can be repeated."""
+    `levels`: the (alpha, delta) at which the model will denoise, for the criteria that noise the held-out sequences once more.
+    `checkpoint`: a file (or a checkpoint.Checkpoint) that keeps the finished parts, so that an interrupted call can be repeated.
+    `watch`: every criterion the fits should be followed by; calls that share it and a checkpoint, and differ in `criterion`, share their fits."""
     X = np.atleast_2d(np.asarray(X, float))
     n = len(X)
     if n < 5 or X.shape[1] < 2 or not np.isfinite(X).all():
@@ -180,13 +247,25 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
     al, de = (np.array(np.broadcast_to(np.asarray(v, float), (n,))) for v in (alpha, delta))
     if (al <= 0).any() or (de <= 0).any():
         raise ValueError("alpha and delta must be positive")
+    watch = (criterion,) if watch is None else tuple(watch)
+    if not set(watch) <= set(CRITERIA) or criterion not in CRITERIA:
+        raise ValueError(f"criterion must be one of {', '.join(CRITERIA)}")
+    if criterion not in watch:
+        raise ValueError(f"watch must contain the criterion, {criterion!r}")
+    levels = tuple((float(a), float(d)) for a, d in levels)
+    if len(watch) > 1 or criterion != "evidence":
+        if not levels or min(min(a, d) for a, d in levels) <= 0:
+            raise ValueError("levels must be pairs (alpha, delta) of positive numbers")
+    else:
+        levels = ()                                                     # the evidence reads the sequences as they are
+    tol = TOLERANCE[criterion] if tol is None else tol
     device = str(device or default_device())
     budget = budget or (0.5 * torch.cuda.mem_get_info()[0] if device.startswith("cuda") else 1.0 * 2 ** 30)
     # folds balanced in noise: sort by noise level, deal the sequences out in shuffled groups of K
     K, rng = min(folds, n), np.random.default_rng(seed)
     order = np.lexsort((rng.random(n), de / al ** 2))
     keep = checkpoint if isinstance(checkpoint, Checkpoint) else Checkpoint(checkpoint)
-    setup = repr((candidates, ladder, folds, patience, stationary, grid and (grid.half_width, grid.n), tol, max_points, max_order, seed))
+    setup = repr((candidates, levels, watch, ladder, folds, patience, stationary, grid and (grid.half_width, grid.n), max_order, seed))
     of = hashlib.sha256(b"".join(v.tobytes() for v in (X, al, de)) + setup.encode()).hexdigest()
     if keep.get("of") not in (None, of):
         raise ValueError(f"{keep.path} belongs to other data or other settings")
@@ -196,30 +275,30 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
     A = grids.data_half_width(X, al, de)
     G = grid or grids.uniform(A, grids.start_points(A, X, al, de))
 
+    eps = np.random.default_rng([seed, 1]).standard_normal((len(levels), *X.shape))
+    search = _Search(X, al, de, parts, levels, eps, watch, tuple(ladder), patience, stationary, seed, device, budget, keep)
+
     trace, last = [], None
     while True:
-        fits = [_cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget, keep) for name in candidates]
-        fam, p, info, probs, pooled = max(fits, key=lambda x: x[2]["cv_evidence"])
-        held = [q.val for q in probs[:-1]]
+        fits = [search.fit(name, G, criterion) for name in candidates]
+        fam, p, info = max(fits, key=lambda x: x[2]["score"])
         finer = grids.uniform(G.half_width, 2 * G.n - 1)
-        g, w = (torch.as_tensor(np.tile(x, (len(held), 1)), device=device) for x in (finer.points, finer.weights))
-        lk = fam.log_k({k: v[:-1] for k, v in p.items()}, g, g, w)
-        again = em.score(lk, g, w, em.Laws([stationary] * len(held), g, w)(lk), held, budget)["ev"]
-        gap = abs(float(pooled(again[None])[0]) - info["cv_evidence"])
-        gain, last = float("inf") if last is None else info["cv_evidence"] - last, info["cv_evidence"]
+        gap = search.gap(fam, p, info, finer, criterion)
+        gain, last = float("inf") if last is None else info["score"] - last, info["score"]
         held_back = _at_the_floor(p, G)                                 # a component as narrow as the grid allows: would a finer one pay?
         settled = gap <= tol and not (held_back and gain > tol)
-        trace.append(dict(points=G.n, gap=gap, best=info["family"], evidence=info["cv_evidence"], held_back=held_back))
+        trace.append(dict(points=G.n, gap=gap, best=info["family"], evidence=info["cv_evidence"], score=info["score"], held_back=held_back))
         if grid is not None or settled or finer.n > max_points:
             break
         G = finer
     if grid is None and not settled:
-        warnings.warn(f"the answer still depends on the grid at {G.n} points (held-out evidence moves by {gap:.1e} per site on a finer one); "
+        warnings.warn(f"the answer still depends on the grid at {G.n} points ({criterion} on held-out sequences moves by {gap:.1e} on a finer one); "
                       f"raise max_points or leave out the narrowest family", stacklevel=2)
-    report = dict(chosen=info, candidates=[f[2] for f in fits], grid_trace=trace, grid_settled=settled)
+    report = dict(criterion=criterion, chosen=info, candidates=[f[2] for f in fits], grid_trace=trace, grid_settled=settled)
     model = AutoModel(fam, {k: v[-1:] for k, v in p.items()}, G, device, stationary, report)
     if max_order >= 2:
         g, w = (torch.as_tensor(x[None], device=device) for x in (G.points, G.weights))
+        probs = search.problems(info["family"], levels=False)
         order, pair, p2, report["order"] = order2.choose_order(fam, p, probs[:-1], probs[-1], g, w, patience=patience, budget=budget, checkpoint=keep)
         report["order"].update(order=order, fitted=(pair, p2))
         model.second = (pair, p2) if order == 2 else None

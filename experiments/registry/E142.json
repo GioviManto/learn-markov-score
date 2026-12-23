@@ -1,32 +1,33 @@
 {
- "id": "E142",
- "script": "experiments/e142_order.py",
- "hypothesis": "How far back a chain remembers can be read from held-out evidence. A neural correction that also sees a_{i-2}, on top of the fitted first-order kernel, should beat the same correction without a_{i-2} on second-order chains and not on first-order ones; and where the memory is real the second-order kernel should denoise better.",
- "design": "gridbp.fit_auto(max_order=2), training sequences only. Known first order: Gaussian and Laplace AR(1) at rho 0.85, the Allen-Cahn field at T 0.3 (E139's problems). Known second order: a_i = 0.5 a_{i-1} + 0.4 a_{i-2} + noise, unit variance, lag-one correlation 0.83, Gaussian and Laplace innovations. n 32, 128, 512. Unknown: the DNA hairpin, n 16, 64, 256. 32 sites, seeds 0-7: 144 problems. The first-order kernel, its size and the grid are chosen as in E141 (five folds). Then K(c | b, a) proportional to K1(c | b) exp(-E(c, b, a)), E a network of two layers of 16 units that starts at zero, K1 frozen, by exact BP on pairs of sites; steps 0, 10, 20, 40, 80, 160, 300. The control is the same network from the same start with a_{i-2} switched off. Second order is called when the mean difference in held-out log-density per site, sequence by sequence, exceeds two standard errors.",
- "metrics": "The order called. On the 512 test sequences at twelve noise levels: DSM of the first- and second-order kernels, and on synthetic chains their excess (mean squared distance to the exact denoiser's prediction). Cells are medians over seeds.",
- "gates": {
-  "G1": "All 144 problems have a finite result.",
-  "G2": "No kernel's test DSM is below the true kernel's by more than 0.2% (synthetic chains)."
- },
- "predeclared_predictions": {
-  "P1": "First-order chains are called first order in at least 65 of 72 fits.",
-  "P2": "Second-order chains are called second order in at least 29 of 32 fits at n >= 128.",
-  "P3": "At n = 32 there is not always enough evidence: second-order chains are called second order in 4 to 13 of 16 fits.",
-  "P4": "On both second-order chains at n = 512 the second-order kernel's median excess is at most half the first-order one's.",
-  "P5": "The correction does no harm where there is nothing to find: on first-order chains at n >= 128 the second-order kernel's test DSM is above the first-order one's by less than 0.1% in the median and by less than 1% at most.",
-  "P6": "The hairpin is called first order in at least 18 of 24 fits."
- },
- "descriptive": {
-  "D1": "By cell: orders called, median gain and standard error, losses, grid points, seconds."
- },
- "predeclared_analysis": "tools/core/read_e142.py with tests/test_e142_reader.py, committed with this file before any run.",
- "seeds": "0-7",
- "budget_rule": "Nothing extended after the read.",
- "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 4 to 8 GPU-hours.",
- "scope_note": "Calcium is left out: its grid needs 241 to 401 points, and a second-order step costs the cube of that. E99 and E107 look at longer memory with other tools.",
- "provenance_note": "Registered in the night of 22-23 Dec 2026 (automatic choices, asked for by the user). Seen before registration: unit tests on small Gaussian chains with other coefficients, and laptop smoke runs with a coarse grid and two folds at n = 32, seed 0 (gauss2: gain 0.0065 +- 0.0062, called first order, DSM 0.2832 first, 0.2729 second, 0.2707 true; gauss: gain 0). P3 was written with the first of these in mind.",
- "registered": "2026-12-23",
- "status": "REGISTERED 2026-12-23 (before any run)",
- "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any reading. The engine fix of E139's amendment (27c6cf1) and the blocked second-order M-step (48a6f72, same numbers to 2e-15) were deployed after the first 60 problems. laplace_s5_n128 had run out of memory and is redone with the blocked version.",
- "amendment_2026-12-23_memory": "Made while the run was under way (118 of 144 problems done, none read, no hairpin finished). The hairpin's automatic grids have 241 to 737 points, which was not foreseen: a second-order stack then holds 105 GB, and hairpin_s1_n16 ran out of memory. The jobs were stopped and all 24 hairpin problems start afresh with ad2bf17: the fits go through in groups that fit the memory, and a problem can be continued by a later job. Nothing else changes: same data, seeds, grids, steps and rule; the tests show the same numbers (to 1e-10 for the groups, exactly for a continued fit). About 3.3 s per EM step at 285 points and growing with the cube, so the hairpin takes an estimated 12 to 16 GPU-hours instead of the 4 to 8 planned for everything. Seconds of a continued problem are summed over its jobs. From about 07:00 jobs use 309fea1, where the control's M-step costs the square of the points instead of the cube (same numbers, by test; 1.8 times faster at 449 points); a problem begun with ad2bf17 may be continued with it."
+  "id": "E142",
+  "script": "experiments/e142_order.py",
+  "hypothesis": "How far back a chain remembers can be read from held-out evidence. A neural correction that also sees a_{i-2}, on top of the fitted first-order kernel, should beat the same correction without a_{i-2} on second-order chains and not on first-order ones; and where the memory is real the second-order kernel should denoise better.",
+  "design": "gridbp.fit_auto(max_order=2), training sequences only. Known first order: Gaussian and Laplace AR(1) at rho 0.85, the Allen-Cahn field at T 0.3 (E139's problems). Known second order: a_i = 0.5 a_{i-1} + 0.4 a_{i-2} + noise, unit variance, lag-one correlation 0.83, Gaussian and Laplace innovations. n 32, 128, 512. Unknown: the DNA hairpin, n 16, 64, 256. 32 sites, seeds 0-7: 144 problems. The first-order kernel, its size and the grid are chosen as in E141 (five folds). Then K(c | b, a) proportional to K1(c | b) exp(-E(c, b, a)), E a network of two layers of 16 units that starts at zero, K1 frozen, by exact BP on pairs of sites; steps 0, 10, 20, 40, 80, 160, 300. The control is the same network from the same start with a_{i-2} switched off. Second order is called when the mean difference in held-out log-density per site, sequence by sequence, exceeds two standard errors.",
+  "metrics": "The order called. On the 512 test sequences at twelve noise levels: DSM of the first- and second-order kernels, and on synthetic chains their excess (mean squared distance to the exact denoiser's prediction). Cells are medians over seeds.",
+  "gates": {
+    "G1": "All 144 problems have a finite result.",
+    "G2": "No kernel's test DSM is below the true kernel's by more than 0.2% (synthetic chains)."
+  },
+  "predeclared_predictions": {
+    "P1": "First-order chains are called first order in at least 65 of 72 fits.",
+    "P2": "Second-order chains are called second order in at least 29 of 32 fits at n >= 128.",
+    "P3": "At n = 32 there is not always enough evidence: second-order chains are called second order in 4 to 13 of 16 fits.",
+    "P4": "On both second-order chains at n = 512 the second-order kernel's median excess is at most half the first-order one's.",
+    "P5": "The correction does no harm where there is nothing to find: on first-order chains at n >= 128 the second-order kernel's test DSM is above the first-order one's by less than 0.1% in the median and by less than 1% at most.",
+    "P6": "The hairpin is called first order in at least 18 of 24 fits."
+  },
+  "descriptive": {
+    "D1": "By cell: orders called, median gain and standard error, losses, grid points, seconds."
+  },
+  "predeclared_analysis": "tools/core/read_e142.py with tests/test_e142_reader.py, committed with this file before any run.",
+  "seeds": "0-7",
+  "budget_rule": "Nothing extended after the read.",
+  "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 4 to 8 GPU-hours.",
+  "scope_note": "Calcium is left out: its grid needs 241 to 401 points, and a second-order step costs the cube of that. E99 and E107 look at longer memory with other tools.",
+  "provenance_note": "Registered in the night of 22-23 Dec 2026 (automatic choices, asked for by the user). Seen before registration: unit tests on small Gaussian chains with other coefficients, and laptop smoke runs with a coarse grid and two folds at n = 32, seed 0 (gauss2: gain 0.0065 +- 0.0062, called first order, DSM 0.2832 first, 0.2729 second, 0.2707 true; gauss: gain 0). P3 was written with the first of these in mind.",
+  "registered": "2026-12-23",
+  "status": "REGISTERED 2026-12-23 (before any run)",
+  "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any reading. The engine fix of E139's amendment (27c6cf1) and the blocked second-order M-step (48a6f72, same numbers to 2e-15) were deployed after the first 60 problems. laplace_s5_n128 had run out of memory and is redone with the blocked version.",
+  "amendment_2026-12-23_memory": "Made while the run was under way (118 of 144 problems done, none read, no hairpin finished). The hairpin's automatic grids have 241 to 737 points, which was not foreseen: a second-order stack then holds 105 GB, and hairpin_s1_n16 ran out of memory. The jobs were stopped and all 24 hairpin problems start afresh with ad2bf17: the fits go through in groups that fit the memory, and a problem can be continued by a later job. Nothing else changes: same data, seeds, grids, steps and rule; the tests show the same numbers (to 1e-10 for the groups, exactly for a continued fit). About 3.3 s per EM step at 285 points and growing with the cube, so the hairpin takes an estimated 12 to 16 GPU-hours instead of the 4 to 8 planned for everything. Seconds of a continued problem are summed over its jobs. From about 07:00 jobs use 309fea1, where the control's M-step costs the square of the points instead of the cube (same numbers, by test; 1.8 times faster at 449 points); a problem begun with ad2bf17 may be continued with it.",
+  "amendment_2026-12-23_resolved_mixtures": "Made with no result read: of the 24 hairpin problems 2 had finished, 3 were under way, and only their grid sizes had been looked at. The hairpin's huge automatic grids (241 to 737 points) come from a fault found while reading E139 and E141: a mixture component narrower than the grid spacing has a mass of up to 20 instead of 1, its evidence is too high, and the grid is then refined without end. All 24 hairpin problems are run again from the start with 439c2bb or later, which keeps every component at least one spacing wide; the two finished results and the three checkpoints are set aside in a folder superseded_unresolved and will not be used. The 120 synthetic problems stay: in the 119 finished so far the grid has settled (the held-out evidence moves by at most 4.4e-4 per site on a grid twice as fine, tolerance 1e-3), which an unresolved component would prevent; the same is checked for the last one. Data, seeds, steps and the decision rule do not change."
 }

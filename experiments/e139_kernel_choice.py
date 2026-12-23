@@ -39,12 +39,18 @@ GRID_POLICIES = ("ref", "u201", "u101", "u65", "auto", "c2f")
 
 CELLS = [(d, s, n) for n in SYN_SIZES for d in ad.SYNTHETIC for s in SEEDS] + [("hairpin", s, n) for n in (16, 64, 256) for s in SEEDS]
 CALCIUM = [(f"calcium{k}", s, n) for n in (16, 128, 512) for k in (3, 7, 8) for s in range(4)]
+# E143: the same cells on seeds E139 to E142 did not use, for the nine families fit_auto chooses from there
+FRESH_SEEDS = {False: tuple(range(8, 16)), True: tuple(range(4, 8))}                       # synthetic chains and hairpin; calcium
+FRESH_FAMILIES = ("mixture1", "mixture2", "mixture4", "mixture8", "energy8", "energy16", "energy32", "mdn4", "tilt4x16")
+FRESH = [(d, s, n) for d, n in sorted({(c[0], c[2]) for c in CELLS + CALCIUM}) for s in FRESH_SEEDS[d.startswith("calcium")]]
 
 
 def plan(name: str):
     """[(family, training grid policy, [(dataset, seed, n), ...])]: one entry per family, policy and scoring grid."""
     if name == "repro":
         return [("energy16", "ref", [c for c in CELLS if c[0] == "hairpin"]), ("energy16", "ref", [c for c in CALCIUM if c[1] == 0 and c[2] < 512])]
+    if name == "fresh":
+        return [(f, "ref", [c for c in FRESH if c[0].startswith("calcium") == k]) for f in FRESH_FAMILIES for k in (False, True)]
     if name == "all":
         return plan("main") + plan("grid")
     pairs = [(f, "ref") for f in FAMILIES] if name == "main" else [(f, g) for f in ("energy16", "mixture8") for g in GRID_POLICIES[1:]]
@@ -167,7 +173,7 @@ def claim(lock: Path, stale_hours: float = 1.5) -> bool:
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--plan", default="main", choices=("repro", "main", "grid", "all"))
+    ap.add_argument("--plan", default="main", choices=("repro", "main", "grid", "all", "fresh"))
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--families", default="")
     ap.add_argument("--policies", default="")
