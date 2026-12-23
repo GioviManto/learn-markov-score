@@ -26,5 +26,6 @@
  "scope_note": "Calcium is left out: its grid needs 241 to 401 points, and a second-order step costs the cube of that. E99 and E107 look at longer memory with other tools.",
  "provenance_note": "Registered in the night of 22-23 Dec 2026 (automatic choices, asked for by the user). Seen before registration: unit tests on small Gaussian chains with other coefficients, and laptop smoke runs with a coarse grid and two folds at n = 32, seed 0 (gauss2: gain 0.0065 +- 0.0062, called first order, DSM 0.2832 first, 0.2729 second, 0.2707 true; gauss: gain 0). P3 was written with the first of these in mind.",
  "registered": "2026-12-23",
- "status": "REGISTERED 2026-12-23 (before any run)"
+ "status": "REGISTERED 2026-12-23 (before any run)",
+ "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any reading. The engine fix of E139's amendment (27c6cf1) and the blocked second-order M-step (48a6f72, same numbers to 2e-15) were deployed after the first 60 problems. laplace_s5_n128 had run out of memory and is redone with the blocked version."
 }
