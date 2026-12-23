@@ -23,6 +23,7 @@ import numpy as np
 import torch
 
 from gridbp import em
+from gridbp.checkpoint import Checkpoint
 from gridbp.engine import EStepResult, _as_fit_tensor, _unit, split_rows
 from gridbp.families import _normalise
 from gridbp.mstep import GEMState, gem_step
@@ -96,13 +97,15 @@ def estep_chunked(log_K1, log_K2, g, w, X, alpha, delta, mask=None, log_mu=None,
     F, B = X.shape[:2]
     a, d = _as_fit_tensor(alpha, F, B, X), _as_fit_tensor(delta, F, B, X)
     m = torch.ones(F, B, dtype=X.dtype, device=X.device) if mask is None else mask
-    parts = []
+    parts, xi = [], None                                               # xi is N^3 per fit: a running sum, never one per chunk
     for s in range(0, B, seq_chunk or B):
         sl = slice(s, s + (seq_chunk or B))
-        parts.append(estep(log_K1, log_K2, g, w, X[:, sl], a[:, sl], d[:, sl], m[:, sl], log_mu, **kw))
+        r = estep(log_K1, log_K2, g, w, X[:, sl], a[:, sl], d[:, sl], m[:, sl], log_mu, **kw)
+        xi, r.xi = r.xi if xi is None else xi.add_(r.xi), None
+        parts.append(r)
     cat = lambda k: None if getattr(parts[0], k) is None else torch.cat([getattr(p, k) for p in parts], 1)      # noqa: E731
-    add = lambda k: None if getattr(parts[0], k) is None else sum(getattr(p, k) for p in parts)                 # noqa: E731
-    return EStepResult(xi=add("xi"), site1=None, log_ev=add("log_ev"), n_edges=add("n_edges"), means=cat("means"), per_seq=cat("per_seq"))
+    add = lambda k: sum(getattr(p, k) for p in parts)                  # noqa: E731
+    return EStepResult(xi=xi, site1=None, log_ev=add("log_ev"), n_edges=add("n_edges"), means=cat("means"), per_seq=cat("per_seq"))
 
 
 @dataclass(frozen=True)
@@ -150,6 +153,23 @@ def choose_block(F, N, hidden, budget) -> int:
     return int(max(1, budget // (8 * 8 * F * N * hidden)))
 
 
+ARRAYS = 12         # arrays of N^3 numbers per fit that one EM step holds: the table, the E-step's copies, the counts, the M-step's columns
+
+
+def passes(F, N, budget) -> list:
+    """The fits, cut into groups whose N^3 arrays fit the budget."""
+    k = int(max(1, budget // (ARRAYS * 8 * N ** 3)))
+    return [slice(s, min(s + k, F)) for s in range(0, F, k)]
+
+
+def _take(d, c):
+    return {k: v[c] for k, v in d.items()}
+
+
+def _join(ds):
+    return ds[0] if len(ds) == 1 else {k: torch.cat([d[k] for d in ds]) for k in ds[0]}
+
+
 def table(fam, p, g, w, budget=8 * 2 ** 30):
     """log K2 on every pair of grid points, evaluated in blocks: (F, N, N * N)."""
     F, N = g.shape
@@ -174,41 +194,63 @@ def score(log_K1, log_K2, g, w, log_mu, sets, budget, *, keep=False):
     return out
 
 
-def fit(first, first_params, problems, g, w, ladder, *, hidden=16, budget=8 * 2 ** 30, lr=1e-2, stop=None, tol=1e-15,
-        see=None) -> em.Fit:
-    """EM for the second-order kernel, started at a fitted first-order one. Rung 0 in `ladder` is the first-order kernel itself."""
+def _em_step(fam, params, st, lk1, mu, g, w, X, al, va, m, val, budget, move):
+    """One E-step and, if `move`, one M-step for a group of fits; with `val` also the held-out score of the kernel as it was."""
+    F, N = g.shape
+    with torch.no_grad():
+        lk2 = table(fam, params, g, w, budget)
+        r = estep_chunked(lk1, lk2, g, w, X, al, va, m, mu, seq_chunk=choose_seq_chunk(F, X.shape[1], X.shape[2], N, budget), stats=move)
+        v = score(lk1, lk2, g, w, mu, val, budget) if val else None
+    if move:
+        on = torch.nonzero((r.xi.sum(1) / r.n_edges[:, None]).amax(0) > 1e-15)[:, 0]     # pairs that carry any mass: a band round the diagonal
+        xi, lk2, r.xi = r.xi[:, :, on], lk2[:, :, on], None
+        pairs = on.to(g.dtype).expand(F, -1)
+        params, st = gem_step(fam, params, st, xi, r.n_edges, g, w, log_k0=lk2, g_in=pairs, block=choose_block(F, N, fam.hidden, budget))
+    return params, st, (r.log_ev / r.n_edges).cpu().numpy(), v
+
+
+def fit(first, first_params, problems, g, w, ladder, *, hidden=16, budget=8 * 2 ** 30, lr=1e-2, stop=None, see=None, checkpoint=None) -> em.Fit:
+    """EM for the second-order kernel, started at a fitted first-order one. Rung 0 in `ladder` is the first-order kernel itself.
+    The fits advance together, in as many passes as the budget asks for; `checkpoint` keeps the state between steps."""
     t0 = time.perf_counter()
     dev, (F, N) = g.device, g.shape
-    fam = Pair(first, hidden, float(g.abs().max()))
+    fam, keep = Pair(first, hidden, float(g.abs().max())), checkpoint or Checkpoint()
     X, al, va = (em._pad([getattr(p, k) for p in problems], f, dev) for k, f in (("X", 0.0), ("alpha", 1.0), ("var", 1.0)))
     m = em._mask([p.X for p in problems], dev)
     params = fam.init([p.seed for p in problems], first_params, dev, see)
     lk1 = fam.first_log_k(params, g, w)
     mu = em.Laws([p.stationary for p in problems], g, w)(lk1)
-    st, pairs = GEMState.fresh(params, lr), torch.arange(N * N, dtype=g.dtype, device=dev).expand(F, -1)
-    chunk = choose_seq_chunk(F, X.shape[1], X.shape[2], N, budget)
+    st, begin, before, groups = GEMState.fresh(params, lr), 0, 0.0, passes(F, N, budget)
     out, rungs = dict(dsm=[], ev=[], tr=[], saved=[]), sorted(ladder)
-    for it in range(rungs[-1] + 1):
-        with torch.no_grad():
-            lk2 = table(fam, params, g, w, budget)
-            r = estep_chunked(lk1, lk2, g, w, X, al, va, m, mu, seq_chunk=chunk)
+    if keep.get("second"):
+        old = keep.get("second")
+        begin, before, out = old["it"], old["seconds"], {k: list(x) for k, x in old["out"].items()}
+        params = {k: x.to(dev) for k, x in old["params"].items()}
+        st = GEMState(*({k: x.to(dev) for k, x in d.items()} for d in old["moments"]), *(x.to(dev) for x in old["rates"]))
+    cpu = lambda d: {k: x.cpu().clone() for k, x in d.items()}          # noqa: E731
+    seconds = lambda: before + time.perf_counter() - t0                 # noqa: E731
+    for it in range(begin, rungs[-1] + 1):
+        keep.put("second", lambda: dict(it=it, seconds=seconds(), out=out, params=cpu(params), moments=(cpu(st.m), cpu(st.v)), rates=(st.step.cpu(), st.lr.cpu())),
+                 now=False)
+        done = [_em_step(fam, _take(params, c), GEMState(_take(st.m, c), _take(st.v, c), st.step[c], st.lr[c]), lk1[c], mu[c], g[c], w[c], X[c], al[c], va[c], m[c],
+                         [p.val for p in problems[c]] if it in rungs else None, budget, it < rungs[-1]) for c in groups]
         if it in rungs:
-            v = score(lk1, lk2, g, w, mu, [p.val for p in problems], budget)
-            for k, x in (("dsm", v["dsm"]), ("ev", v["ev"]), ("tr", (r.log_ev / r.n_edges).cpu().numpy()), ("saved", {k: x.cpu().clone() for k, x in params.items()})):
-                out[k].append(x)
+            for k, x in (("dsm", [d[3]["dsm"] for d in done]), ("ev", [d[3]["ev"] for d in done]), ("tr", [d[2] for d in done])):
+                out[k].append(np.concatenate(x))
+            out["saved"].append(cpu(params))
             if stop is not None and stop(np.stack(out["ev"])):
                 break
-        if it < rungs[-1]:
-            on = torch.nonzero((r.xi.sum(1) / r.n_edges[:, None]).amax(0) > tol)[:, 0]     # pairs that carry any mass: a band round the diagonal
-            params, st = gem_step(fam, params, st, r.xi[:, :, on], r.n_edges, g, w, log_k0=lk2[:, :, on], g_in=pairs[:, on],
-                                  block=choose_block(F, N, hidden, budget))
-    return em.Fit(rungs[: len(out["dsm"])], np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], time.perf_counter() - t0)
+        states = [d[1] for d in done]
+        params = _join([d[0] for d in done])
+        st = GEMState(_join([s.m for s in states]), _join([s.v for s in states]), torch.cat([s.step for s in states]), torch.cat([s.lr for s in states]))
+    return em.Fit(rungs[: len(out["dsm"])], np.stack(out["dsm"]), np.stack(out["ev"]), np.stack(out["tr"]), out["saved"], seconds())
 
 
 LADDER = (0, 10, 20, 40, 80, 160, 300)
 
 
-def choose_order(first, first_params, fold_problems, all_problem, g, w, *, ladder=LADDER, hidden=16, patience=3, budget=8 * 2 ** 30, z=2.0):
+def choose_order(first, first_params, fold_problems, all_problem, g, w, *, ladder=LADDER, hidden=16, patience=3, budget=8 * 2 ** 30, z=2.0,
+                 checkpoint=None):
     """`first_params`: K + 1 fitted first-order kernels, one per fold and one on all the data, as `auto` leaves them; g, w (1, N).
     Returns (order, Pair family, its parameters fitted on all the data, report)."""
     K, dev = len(fold_problems), g.device
@@ -219,14 +261,16 @@ def choose_order(first, first_params, fold_problems, all_problem, g, w, *, ladde
     size = np.array([len(q.val.Y) for q in fold_problems], float)
     pooled = lambda ev: np.stack([(ev[:, :K] * size).sum(1), (ev[:, K:2 * K] * size).sum(1)], 1) / size.sum()       # noqa: E731
     G, W = g.expand(len(pick), -1), w.expand(len(pick), -1)
-    f = fit(first, p1, probs, G, W, ladder, hidden=hidden, budget=budget, see=see,
+    f = fit(first, p1, probs, G, W, ladder, hidden=hidden, budget=budget, see=see, checkpoint=checkpoint,
             stop=lambda ev: len(ev) - 1 - int(np.argmax(pooled(ev), 0).max()) >= patience)
     r2, r1 = np.argmax(pooled(f.val_ev), 0)
     p = f.params_at([r2] * K + [r1] * K + [r2], dev)
     fam = Pair(first, hidden, float(g.abs().max()))
     lk1, mu_s = fam.first_log_k(p, G, W), [q.stationary for q in probs]
-    v = score(lk1, table(fam, p, G, W, budget), G, W, em.Laws(mu_s, G, W)(lk1), [q.val for q in probs], budget, keep=True)
-    d = np.concatenate([v["per_seq"][k, : int(size[k])] - v["per_seq"][K + k, : int(size[k])] for k in range(K)]) / probs[0].X.shape[1]
+    mu, per = em.Laws(mu_s, G, W)(lk1), []
+    for c in passes(len(pick), g.shape[1], budget):
+        per += list(score(lk1[c], table(fam, _take(p, c), G[c], W[c], budget), G[c], W[c], mu[c], [q.val for q in probs[c]], budget, keep=True)["per_seq"])
+    d = np.concatenate([per[k][: int(size[k])] - per[K + k][: int(size[k])] for k in range(K)]) / probs[0].X.shape[1]
     gain, se = float(d.mean()), float(d.std(ddof=1) / math.sqrt(len(d)))
     report = dict(gain_per_site=gain, se=se, em_steps=int(f.ladder[r2]), control_steps=int(f.ladder[r1]), seconds=f.seconds,
                   first_evidence=float(pooled(f.val_ev)[0, 0]), second_evidence=float(pooled(f.val_ev)[r2, 0]), control_evidence=float(pooled(f.val_ev)[r1, 1]))

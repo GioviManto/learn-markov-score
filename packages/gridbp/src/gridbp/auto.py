@@ -15,12 +15,14 @@ What is chosen, and how:
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 
 import numpy as np
 import torch
 
 from gridbp import em, engine, families, grids, local, order2
+from gridbp.checkpoint import Checkpoint
 
 CANDIDATES = ("mixture1", "mixture4", "mixture8", "energy8", "energy16", "energy32")
 LADDER = (10, 20, 40, 80, 160, 300, 600, 1200)
@@ -127,31 +129,41 @@ def _plain_set(X, al, de):
     return em.ScoreSet(X, al, de, de, np.zeros_like(X), np.zeros(len(X), int))
 
 
-def _cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget):
-    """One stack of K + 1 fits: K that each leave one part out, and one on everything. The parts choose the number of EM
-    iterations; the last fit, stopped there, is the kernel. Returns (family, fold and final parameters, summary)."""
-    K, size = len(parts), np.array([len(p) for p in parts], float)
-    probs = []
+def _folds(name, X, al, de, parts, stationary, seed):
+    K, probs = len(parts), []
     for k in range(K + 1):
         out = parts[k] if k < K else parts[0][:1]                       # the last fit's own score is never read
         t = np.setdiff1d(np.arange(len(X)), out) if k < K else np.arange(len(X))
         val = _plain_set(X[out], al[out], de[out])
         probs.append(em.Problem((name, k), X[t], al[t], de[t], val, val, seed, stationary=stationary))
+    return probs
+
+
+def _cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget, keep):
+    """One stack of K + 1 fits: K that each leave one part out, and one on everything. The parts choose the number of EM
+    iterations; the last fit, stopped there, is the kernel. Returns (family, fold and final parameters, summary)."""
+    K, size = len(parts), np.array([len(p) for p in parts], float)
+    probs = _folds(name, X, al, de, parts, stationary, seed)
     pooled = lambda ev: (ev[:, :K] * size).sum(1) / size.sum()          # noqa: E731  mean log-density per held-out site
-    fam = families.make(name, G.half_width)
+    fam, key = families.make(name, G.half_width), ("fit", name, G.n)
+    if keep.get(key):
+        p, info = keep.get(key)
+        return fam, {k: v.to(device) for k, v in p.items()}, info, probs, pooled
     g, w = (torch.as_tensor(np.tile(x, (K + 1, 1)), device=device) for x in (G.points, G.weights))
     f = em.fit(fam, probs, g, w, ladder, budget=budget, stop=lambda ev: len(ev) - 1 - int(np.nanargmax(pooled(ev))) >= patience)
     ev = pooled(f.val_ev)
     r = int(np.nanargmax(ev))
     p = f.params_at([r] * (K + 1), device)
     info = dict(family=name, cv_evidence=float(ev[r]), em_steps=int(f.ladder[r]), n_params=fam.n_params, seconds=f.seconds)
+    keep.put(key, ({k: v.cpu() for k, v in p.items()}, info))
     return fam, p, info, probs, pooled
 
 
 def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, patience=3, stationary=False, grid=None, tol=1e-3,
-             max_points=801, max_order=1, device=None, budget=None, seed=0) -> AutoModel:
+             max_points=801, max_order=1, device=None, budget=None, seed=0, checkpoint=None) -> AutoModel:
     """`alpha`, `delta`: one number, or one per sequence (delta: the total noise variance of the sequence). `max_order=2` also asks
-    whether the chain remembers two steps; it costs (points)^3 per site, so keep the grid near a hundred points."""
+    whether the chain remembers two steps; it costs (points)^3 per site, so keep the grid near a hundred points if you can.
+    `checkpoint`: a file (or a checkpoint.Checkpoint) that keeps the finished parts, so that an interrupted call can be repeated."""
     X = np.atleast_2d(np.asarray(X, float))
     n = len(X)
     if n < 5 or X.shape[1] < 2 or not np.isfinite(X).all():
@@ -164,6 +176,12 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
     # folds balanced in noise: sort by noise level, deal the sequences out in shuffled groups of K
     K, rng = min(folds, n), np.random.default_rng(seed)
     order = np.lexsort((rng.random(n), de / al ** 2))
+    keep = checkpoint if isinstance(checkpoint, Checkpoint) else Checkpoint(checkpoint)
+    setup = repr((candidates, ladder, folds, patience, stationary, grid and (grid.half_width, grid.n), tol, max_points, max_order, seed))
+    of = hashlib.sha256(b"".join(v.tobytes() for v in (X, al, de)) + setup.encode()).hexdigest()
+    if keep.get("of") not in (None, of):
+        raise ValueError(f"{keep.path} belongs to other data or other settings")
+    keep.kept["of"] = of
     label = np.concatenate([rng.permutation(K) for _ in range(-(-n // K))])[:n]
     parts = [np.sort(order[label == k]) for k in range(K)]
     A = grids.data_half_width(X, al, de)
@@ -171,7 +189,7 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
 
     trace = []
     while True:
-        fits = [_cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget) for name in candidates]
+        fits = [_cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget, keep) for name in candidates]
         fam, p, info, probs, pooled = max(fits, key=lambda x: x[2]["cv_evidence"])
         held = [q.val for q in probs[:-1]]
         finer = grids.uniform(G.half_width, 2 * G.n - 1)
@@ -187,7 +205,7 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
     model = AutoModel(fam, {k: v[-1:] for k, v in p.items()}, G, device, stationary, report)
     if max_order >= 2:
         g, w = (torch.as_tensor(x[None], device=device) for x in (G.points, G.weights))
-        order, pair, p2, report["order"] = order2.choose_order(fam, p, probs[:-1], probs[-1], g, w, patience=patience, budget=budget)
+        order, pair, p2, report["order"] = order2.choose_order(fam, p, probs[:-1], probs[-1], g, w, patience=patience, budget=budget, checkpoint=keep)
         report["order"].update(order=order, fitted=(pair, p2))
         model.second = (pair, p2) if order == 2 else None
     return model

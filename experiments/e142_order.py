@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adaptive_data as ad  # noqa: E402
 import e139_kernel_choice as e139  # noqa: E402
 from gridbp import auto, em, grids, order2  # noqa: E402
+from gridbp.checkpoint import Checkpoint, OutOfTime  # noqa: E402
 
 A1, A2 = 0.5, 0.4                                       # a_i = A1 a_{i-1} + A2 a_{i-2} + noise, unit variance, lag-one correlation 0.83
 R1 = A1 / (1 - A2)
@@ -85,13 +86,13 @@ def level_mean(x, level):
     return float(np.mean([x[level == j].mean() for j in range(int(level.max()) + 1)]))
 
 
-def run(cell, a, device, budget):
+def run(cell, a, device, budget, keep):
     prob = problem(*cell, **(dict(n_val=8, n_test=16) if a.quick else {}))
     kw = dict(ladder=(5, 20), candidates=("mixture1",), folds=2, grid=grids.uniform(6.0, 41)) if a.quick else {}
-    t0 = time.perf_counter()
-    m = auto.fit_auto(prob.X, prob.alpha, prob.var, stationary=prob.stationary, max_order=2, device=str(device), budget=budget, seed=prob.seed, **kw)
+    m = auto.fit_auto(prob.X, prob.alpha, prob.var, stationary=prob.stationary, max_order=2, device=str(device), budget=budget, seed=prob.seed,
+                      checkpoint=keep, **kw)
     out = dict(dataset=cell[0], seed=cell[1], n=cell[2], order=m.order, points=m.grid.n, half_width=m.grid.half_width, family=m.report["chosen"]["family"],
-               seconds=time.perf_counter() - t0)
+               seconds=keep.spent())
     pair = m.report["order"].pop("fitted")
     out["report"] = m.report
     out.update({k: m.report["order"][k] for k in ("gain_per_site", "se", "em_steps", "control_steps")})
@@ -115,6 +116,7 @@ def main():
     ap.add_argument("--datasets", default="")
     ap.add_argument("--budget-gb", type=float, default=0.0)
     ap.add_argument("--max-hours", type=float, default=1e9)
+    ap.add_argument("--stop-hours", type=float, default=1e9, help="save the problem under way and leave, for a later worker to go on with")
     ap.add_argument("--quick", action="store_true")
     a = ap.parse_args()
     dev = torch.device(a.device)
@@ -132,8 +134,13 @@ def main():
         f = out / f"{c[0]}_s{c[1]}_n{c[2]}.json"
         if f.exists() or time.time() - t0 > 3600 * a.max_hours or not e139.claim(f.with_suffix(".lock")):
             continue
+        keep = Checkpoint(f.with_suffix(".ckpt"), deadline=t0 + 3600 * a.stop_hours)
         try:
-            r = run(c, a, dev, budget)
+            r = run(c, a, dev, budget, keep)
+        except OutOfTime as exc:
+            f.with_suffix(".lock").unlink(missing_ok=True)
+            print(f"{f.stem}: {exc}", flush=True)
+            break
         except Exception as exc:                          # one problem failing must not end the worker; the exit code reports it
             f.with_suffix(".failed").write_text(repr(exc))
             f.with_suffix(".lock").unlink(missing_ok=True)
@@ -144,6 +151,7 @@ def main():
         tmp.write_text(json.dumps(r))
         tmp.replace(f)
         f.with_suffix(".failed").unlink(missing_ok=True)
+        keep.clear()
         print(f"{f.stem}: {r['seconds']:.0f} s, {r['points']} points, order {r['order']} (gain {r['gain_per_site']:+.4f} +- {r['se']:.4f}), "
               f"DSM first {r['dsm_first']:.5f} second {r['dsm_second']:.5f} true {r['dsm_true'] or float('nan'):.5f}", flush=True)
     if failed:

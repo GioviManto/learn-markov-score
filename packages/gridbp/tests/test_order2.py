@@ -5,6 +5,7 @@ import pytest
 import torch
 
 from gridbp import em, engine, grids, order2
+from gridbp.checkpoint import Checkpoint, OutOfTime
 from gridbp.families import Energy
 
 
@@ -141,3 +142,33 @@ def test_blocks_only_bound_the_memory(setup):
         assert torch.allclose(a[k], b[k], rtol=1e-9, atol=1e-12), k
         if k.startswith("first/") or k == "see":
             assert torch.equal(a[k], q[k]), k
+
+
+def test_fits_in_several_passes_give_the_same_numbers(setup, monkeypatch):
+    _, p, probs, g, w = setup["memory"]
+    kw = dict(ladder=(0, 3, 6), hidden=8)
+    whole = order2.choose_order(Energy(8, 5.0), p, probs[:2], probs[2], g, w, **kw)
+    seen = []
+    table = order2.table
+    monkeypatch.setattr(order2, "table", lambda fam, q, G, W, *a: (seen.append(G.shape[0]), table(fam, q, G, W, *a))[1])
+    small = order2.choose_order(Energy(8, 5.0), p, probs[:2], probs[2], g, w, budget=2 * order2.ARRAYS * 8 * 31 ** 3, **kw)
+    assert max(seen) == 2 and whole[0] == small[0]
+    for k in whole[2]:
+        assert torch.allclose(whole[2][k], small[2][k], rtol=1e-8, atol=1e-10), k
+    for k in ("gain_per_site", "se", "second_evidence", "control_evidence"):
+        assert abs(whole[3][k] - small[3][k]) < 1e-10, k
+
+
+def test_a_stopped_second_order_fit_goes_on_where_it_was(setup, tmp_path):
+    _, p, probs, g, w = setup["memory"]
+    args, kw = (Energy(8, 5.0), p, probs, g.expand(3, -1), w.expand(3, -1), (0, 3, 6)), dict(hidden=8)
+    whole = order2.fit(*args, **kw)
+    ticks = iter(range(100))
+    with pytest.raises(OutOfTime):                                    # the clock passes the deadline in the fourth or fifth step
+        order2.fit(*args, **kw, checkpoint=Checkpoint(tmp_path / "c.pt", deadline=5, clock=lambda: next(ticks)))
+    back = Checkpoint(tmp_path / "c.pt")
+    assert 0 < back.get("second")["it"] < 6
+    again = order2.fit(*args, **kw, checkpoint=back)
+    np.testing.assert_array_equal(whole.val_ev, again.val_ev)
+    np.testing.assert_array_equal(whole.train_ev, again.train_ev)
+    assert all(torch.equal(a[k], b[k]) for a, b in zip(whole.saved, again.saved) for k in a)
