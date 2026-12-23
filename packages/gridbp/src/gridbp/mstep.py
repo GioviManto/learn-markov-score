@@ -42,11 +42,11 @@ def active_columns(xi: torch.Tensor, tol: float = 1e-15) -> slice:
     return slice(int(ix[0]), int(ix[-1]) + 1)
 
 
-def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max_halvings=6, lr_max=1e-2, log_k0=None):
+def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max_halvings=6, lr_max=1e-2, log_k0=None, g_in=None):
     """One generalised M-step for every fit. Returns (params, state). `log_k0`: the kernel matrices at `params`, if the
-    E-step already has them, which saves one evaluation."""
+    E-step already has them, which saves one evaluation. `g_in`: the inputs, one per column of xi, if they are not the grid."""
     js = active_columns(xi)
-    xj, gj = xi[:, :, js] / n_edges[:, None, None], g[:, js]
+    xj, gj = xi[:, :, js] / n_edges[:, None, None], (g if g_in is None else g_in)[:, js]
 
     def q(p, ix):
         return (xj[ix] * family.log_k(p, g[ix], gj[ix], w[ix])).sum((1, 2))
@@ -65,11 +65,13 @@ def gem_step(family, params, st: GEMState, xi, n_edges, g, w, *, n_inner=10, max
         else:
             m, v, step = {k: torch.zeros_like(x) for k, x in p.items()}, {k: torch.zeros_like(x) for k, x in p.items()}, torch.zeros_like(st.step[todo])
         for _ in range(n_inner):
-            grads = torch.autograd.grad(-q(p, todo).sum(), list(p.values()))
+            grads = torch.autograd.grad(-q(p, todo).sum(), list(p.values()), allow_unused=True)      # None: frozen
             step = step + 1
             c1, c2 = 1 - B1 ** step, torch.sqrt(1 - B2 ** step)
             with torch.no_grad():
                 for (k, x), gr in zip(p.items(), grads):
+                    if gr is None:
+                        continue
                     m[k].mul_(B1).add_(gr, alpha=1 - B1)
                     v[k].mul_(B2).addcmul_(gr, gr, value=1 - B2)
                     x.sub_(_v(lr[todo] / c1, x) * m[k] / (v[k].sqrt() / _v(c2, x) + EPS))

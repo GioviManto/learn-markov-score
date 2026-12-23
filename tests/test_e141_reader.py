@@ -29,7 +29,8 @@ def table(ref):
 
 def test_a_good_table_passes_everything(ref):
     v = rd.judge(table(ref), ref)
-    assert all(ok for k, (ok, _) in v.items() if k[0] in "GP"), v
+    v.pop("_tables")
+    assert all(ok for ok, _ in v.values()), v
 
 
 @pytest.mark.parametrize("key,change", [

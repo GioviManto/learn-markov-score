@@ -8,6 +8,8 @@ What is chosen, and how:
                                                   until the held-out answer stops moving
     kernel family, its size, number of EM steps   the highest evidence of held-out sequences among `candidates`, by
                                                   cross-validation: the folds and the final fit run as one stack
+    order of the chain, with max_order=2          a neural correction that sees one more step back must beat the same correction
+                                                  without it by two standard errors of held-out evidence (gridbp.order2)
     how to denoise                                per call: the training grid, widened when a sequence leaves its range;
                                                   per-site windows when the noise is too small for a shared grid
 """
@@ -18,7 +20,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import torch
 
-from gridbp import em, engine, families, grids, local
+from gridbp import em, engine, families, grids, local, order2
 
 CANDIDATES = ("mixture1", "mixture4", "mixture8", "energy8", "energy16", "energy32")
 LADDER = (10, 20, 40, 80, 160, 300, 600, 1200)
@@ -37,6 +39,11 @@ class AutoModel:
     stationary: bool
     report: dict = field(repr=False, default_factory=dict)
     local_points: int = 65
+    second: tuple | None = field(repr=False, default=None)      # (order2.Pair, parameters) when the chain is second order
+
+    @property
+    def order(self) -> int:
+        return 1 if self.second is None else 2
 
     def _tensors(self, G):
         return (torch.as_tensor(x[None], device=self.device) for x in (G.points, G.weights))
@@ -64,6 +71,10 @@ class AutoModel:
         B = len(Y)
         al, de = (np.broadcast_to(np.asarray(v, float), (B,)) for v in (alpha, delta))
         G = self.grid_for(Y, al, de)
+        if self.second is not None:
+            if method == "local":
+                raise ValueError("per-site windows are first order only")
+            return self._denoise_pairs(Y, al, de, G, budget)
         coarse = grids.uniform(G.half_width, int(np.ceil(2 * G.half_width / (self.grid.points[1] - self.grid.points[0]) - 1e-9)) + 1 | 1)
         if method == "auto":
             method = "local" if G.n > 2 * coarse.n else "global"
@@ -80,6 +91,20 @@ class AutoModel:
         out = [local.posterior(k, Yt[i:i + 32], at[i:i + 32], dt[i:i + 32], G.half_width, self.local_points, log_mu=first)[0]
                for i in range(0, B, 32)]
         return torch.cat(out).cpu().numpy()
+
+    def pair_tables(self, G, second=None):
+        """(log K1, log K2, grid, weights, first-site law) of the second-order kernel on a grid."""
+        fam, p = second or self.second
+        g, w = self._tensors(G)
+        lk1 = fam.first_log_k(p, g, w)
+        pairs = torch.arange(G.n ** 2, dtype=g.dtype, device=g.device)[None]
+        return lk1, fam.log_k(p, g, pairs, w), g, w, em.Laws([self.stationary], g, w)(lk1)
+
+    def _denoise_pairs(self, Y, al, de, G, budget):
+        lk1, lk2, g, w, mu = self.pair_tables(G)
+        Yt, at, dt = (torch.as_tensor(np.array(v), device=self.device)[None] for v in (Y, al, de))
+        chunk = order2.choose_seq_chunk(1, *Y.shape, G.n, budget)
+        return order2.estep_chunked(lk1, lk2, g, w, Yt, at, dt, log_mu=mu, seq_chunk=chunk, return_means=True, stats=False).means[0].cpu().numpy()
 
     def score(self, Y, alpha, delta, **kw):
         """grad log p(y) = (alpha E[a | y] - y) / delta."""
@@ -121,12 +146,13 @@ def _cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, see
     r = int(np.nanargmax(ev))
     p = f.params_at([r] * (K + 1), device)
     info = dict(family=name, cv_evidence=float(ev[r]), em_steps=int(f.ladder[r]), n_params=fam.n_params, seconds=f.seconds)
-    return fam, p, info, [q.val for q in probs[:K]], pooled
+    return fam, p, info, probs, pooled
 
 
 def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, patience=3, stationary=False, grid=None, tol=1e-3,
-             max_points=801, device=None, budget=None, seed=0) -> AutoModel:
-    """`alpha`, `delta`: one number, or one per sequence (delta: the total noise variance of the sequence)."""
+             max_points=801, max_order=1, device=None, budget=None, seed=0) -> AutoModel:
+    """`alpha`, `delta`: one number, or one per sequence (delta: the total noise variance of the sequence). `max_order=2` also asks
+    whether the chain remembers two steps; it costs (points)^3 per site, so keep the grid near a hundred points."""
     X = np.atleast_2d(np.asarray(X, float))
     n = len(X)
     if n < 5 or X.shape[1] < 2 or not np.isfinite(X).all():
@@ -147,7 +173,8 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
     trace = []
     while True:
         fits = [_cross_validate(name, X, al, de, G, parts, ladder, patience, stationary, seed, device, budget) for name in candidates]
-        fam, p, info, held, pooled = max(fits, key=lambda x: x[2]["cv_evidence"])
+        fam, p, info, probs, pooled = max(fits, key=lambda x: x[2]["cv_evidence"])
+        held = [q.val for q in probs[:-1]]
         finer = grids.uniform(G.half_width, 2 * G.n - 1)
         g, w = (torch.as_tensor(np.tile(x, (len(held), 1)), device=device) for x in (finer.points, finer.weights))
         lk = fam.log_k({k: v[:-1] for k, v in p.items()}, g, g, w)
@@ -157,5 +184,11 @@ def fit_auto(X, alpha, delta, *, candidates=CANDIDATES, ladder=LADDER, folds=5, 
         if grid is not None or gap <= tol or finer.n > max_points:
             break
         G = finer
-    final = {k: v[-1:] for k, v in p.items()}
-    return AutoModel(fam, final, G, device, stationary, dict(chosen=info, candidates=[f[2] for f in fits], grid_trace=trace))
+    report = dict(chosen=info, candidates=[f[2] for f in fits], grid_trace=trace)
+    model = AutoModel(fam, {k: v[-1:] for k, v in p.items()}, G, device, stationary, report)
+    if max_order >= 2:
+        g, w = (torch.as_tensor(x[None], device=device) for x in (G.points, G.weights))
+        order, pair, p2, report["order"] = order2.choose_order(fam, p, probs[:-1], probs[-1], g, w, patience=patience, budget=budget)
+        report["order"].update(order=order, fitted=(pair, p2))
+        model.second = (pair, p2) if order == 2 else None
+    return model

@@ -87,3 +87,20 @@ def test_the_denoising_grid_covers_values_the_training_set_never_reached(model):
         assert np.abs(model.denoise(Y, al, de, method=method) - ref).max() < 0.02, method
     # noisy sequences point far away without meaning it: they must not widen the grid
     assert model.grid_for(30 * np.ones((1, 12)), np.array([0.05]), np.array([0.9975])).half_width == model.grid.half_width
+
+
+def test_order_two_is_found_and_used():
+    r = np.random.default_rng(6)
+    a, b, L, n = 0.1, 0.75, 12, 120
+    s = np.sqrt((1 - b ** 2) * (1 - (a / (1 - b)) ** 2))
+    x = np.zeros((n + 100, L + 60))
+    for i in range(2, L + 60):
+        x[:, i] = a * x[:, i - 1] + b * x[:, i - 2] + s * r.standard_normal(n + 100)
+    x = x[:, 60:]
+    Y = x + 0.3 * r.standard_normal(x.shape)
+    m = gridbp.fit_auto(Y[:n], 1.0, 0.09, candidates=("mixture1",), ladder=(5, 20), folds=2, grid=grids.uniform(5.0, 31), max_order=2, device="cpu")
+    assert m.order == 2 and m.report["order"]["gain_per_site"] > 0
+    second = m.denoise(Y[n:], 1.0, 0.09)
+    m.second = None
+    first = m.denoise(Y[n:], 1.0, 0.09)
+    assert ((second - x[n:]) ** 2).mean() < 0.95 * ((first - x[n:]) ** 2).mean()

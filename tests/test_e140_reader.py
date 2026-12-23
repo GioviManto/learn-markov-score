@@ -26,7 +26,8 @@ def table():
 
 def test_a_good_table_passes():
     v = rd.judge(table())
-    assert all(ok for k, (ok, _) in v.items() if k[0] in "GP"), v
+    v.pop("_tables")
+    assert all(ok for ok, _ in v.values()), v
 
 
 LOC = lambda d: (d.method == "local") & (d.points == 65)  # noqa: E731
