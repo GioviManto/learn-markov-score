@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-143 entries: 4 run, 26 frozen, 113 read.
+143 entries: 3 run, 26 frozen, 114 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -126,7 +126,7 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E104](../experiments/registry/E104.json) | `experiments/e104_sigma_estimator.py` | read | G1-G3 PASS; P1 CONFIRMED; P2-P4 FALSIFIED |
 | [E105](../experiments/registry/E105.json) | `experiments/e105_fgn_kernels.py` | read | G1 G2 G4 PASS; G3 coverage complete (0 of 864 cells failed or missing); P1-P3 P5-P8 CONFIRMED; P4 FALSIFIED |
 | [E106](../experiments/registry/E106.json) | `experiments/e106_real_chains.py` | read | G1-G4 PASS; P1 P3 P4 CONFIRMED; P2 FALSIFIED |
-| [E107](../experiments/registry/E107.json) | `experiments/e107_order_ladder.py` | read | part A: G1-G3 PASS; P2-P6 CONFIRMED; P1 FALSIFIED; part B (G4, P7, P8) not run |
+| [E107](../experiments/registry/E107.json) | `experiments/e107_order_ladder.py` | read | G4 PASS; P7, P8 FALSIFIED |
 | [E108](../experiments/registry/E108.json) | `experiments/e108_fgn_transformer.py` | read | P1-P5 CONFIRMED |
 | [E109](../experiments/registry/E109.json) | `experiments/e109_generation_paper.py` | read | G1 PASS; G2 FAILED on pair_sw2 -> synthetic generation verdicts provisional; P3 P4 CONFIRMED; P1 P2 P5 P6 FALSIFIED |
 | [E110](../experiments/registry/E110.json) | `experiments/e110_long_sequences.py` | read | G1 PASS; G2 FAIL on laplace and field; P1-P6 CONFIRMED, generation verdicts at L 2048 provisional under G2 |
@@ -155,4 +155,4 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E135](../experiments/registry/E135.json) | `experiments/e135_three_fits.py` | read | G1-G3 PASS; P1-P4 CONFIRMED |
 | [E136](../experiments/registry/E136.json) | `experiments/e136_least_squares_correction.py` | read |  |
 | [E137](../experiments/registry/E137.json) | `experiments/e137_global_correctors.py` | read |  |
-| [E138](../experiments/registry/E138.json) | `experiments/e138_calcium_hybrid_gen_mem.py` | run |  |
+| [E138](../experiments/registry/E138.json) | `experiments/e138_calcium_hybrid_gen_mem.py` | read | G1-G4 PASS; P1 P2 P5 P7 CONFIRMED; P3 P4 P6 FALSIFIED |
