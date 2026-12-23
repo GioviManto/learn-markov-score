@@ -50,3 +50,5 @@ calls/
 outputs/hpc_E22c/shapes.csv
 outputs/hpc_E23/representation.csv
 .overleaf-paper/
+# Fitted parameters of E139 (50 MB): on the cluster and in the worktree; their checksums are in the tracked manifest.csv
+outputs/hpc_E139/stacks/*.npz

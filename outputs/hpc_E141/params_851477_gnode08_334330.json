@@ -1,0 +1,29 @@
+{
+ "out": "results/E141",
+ "plan": "all",
+ "device": "cuda",
+ "datasets": "",
+ "budget_gb": 14.0,
+ "max_hours": 0.65,
+ "quick": false,
+ "torch": "2.6.0+cu124",
+ "candidates": [
+  "mixture1",
+  "mixture4",
+  "mixture8",
+  "energy8",
+  "energy16",
+  "energy32"
+ ],
+ "ladder": [
+  10,
+  20,
+  40,
+  80,
+  160,
+  300,
+  600,
+  1200
+ ],
+ "device_name": "NVIDIA H100 NVL"
+}

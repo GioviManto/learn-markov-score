@@ -30,7 +30,57 @@
  "resources": "Bocconi HPC, H100 and H200 GPUs (whole cards or shards), about 13 GPU-hours from the timing profile of 22-23 Dec (2.6 to 16 ms per iteration and fit on the 401-point grid).",
  "provenance_note": "Registered in the night of 22-23 Dec 2026 at the user's request (a good experiment on different choices of kernels, adaptive grids and parameters, on GPUs). Seen before registration: laptop smoke runs (2-4 iterations), and the reproduction run (plan repro: energy16 on the hairpin, all 24 fits, compared with E98's frozen rows, median relative difference about 5e-5, largest 0.2%), which are cells of plan main and enter G1; no other family, no synthetic cell and no other grid had been fitted.",
  "registered": "2026-12-23",
- "status": "REGISTERED 2026-12-23 (before any run of plans main or grid)",
+ "status": "FROZEN hpc_E139 2026-12-23T06:34:12Z; READ 2026-12-23; REGISTERED 2026-12-23 (before any run of plans main or grid)",
  "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any comparison between families was read. The engine lost sequences whose spikes cost a narrow kernel more than about 700 nats: products of two small factors fell below the smallest double. Every mdn stack with calcium failed on this, and five calcium mixture stacks had checkpoints with non-finite validation losses, which the choice of checkpoint skips without a word. Fixed in 27c6cf1 (exact; ordinary results change by 1e-14). Rule, set without looking at the losses: every calcium stack of a family with Gaussian tails (mixture, mdn, tilt) made by a job started before 03:20 on 23 December is redone (11 finished mixture stacks, kept in results/E139/superseded_underflow; later ones likewise); every other stack is scored again on the fixed engine by experiments/e139_rescore.py and must give its recorded test values to 1e-8, or it is redone too. (First written for the validation values as well. Those differ by up to 1e-5 on field chains whose fitted wells barely mix: during a fit the stationary law follows the kernel by 64 power steps per iteration and lags a little. The lag was there before the fix, is not part of it, and is left as it is for all stacks.)",
- "amendment_2026-12-23_rescoring": "Written after all 212 stacks had finished and before any comparison between families was read. Scored again on the fixed engine, all 212 give their recorded test values to 4e-16. (1) Three calcium stacks made by jobs started before the fix have validation checkpoints that are not finite: fourier12 and spline11 (n 16-128) and fourier4 (n 16-512), with calcium3 seed 0. It is the same underflow, in families the rule above did not name; matching test values cannot show it, because the choice of checkpoint skips such values without a word. They are redone too (the old ones kept in results/E139/superseded_underflow), which extends the rule to every stack of a job started before 03:20 with a curve value that is not finite. No loss was looked at. (2) The lag of the stationary law is larger than the 1e-5 given above in one stack: mixture8 trained on 65 points, field_T1 seed 2 (validation evidence 1.5e-3, validation DSM 1.5e-4); in every other stack it is below 1e-5. It is left as it is, by the rule above. Test values use 2,000 power steps from the normal law; e139_rescore with the exact law (1388cb4) says how much that matters, and the result is given with the reading."
+ "amendment_2026-12-23_rescoring": "Written after all 212 stacks had finished and before any comparison between families was read. Scored again on the fixed engine, all 212 give their recorded test values to 4e-16. (1) Three calcium stacks made by jobs started before the fix have validation checkpoints that are not finite: fourier12 and spline11 (n 16-128) and fourier4 (n 16-512), with calcium3 seed 0. It is the same underflow, in families the rule above did not name; matching test values cannot show it, because the choice of checkpoint skips such values without a word. They are redone too (the old ones kept in results/E139/superseded_underflow), which extends the rule to every stack of a job started before 03:20 with a curve value that is not finite. No loss was looked at. (2) The lag of the stationary law is larger than the 1e-5 given above in one stack: mixture8 trained on 65 points, field_T1 seed 2 (validation evidence 1.5e-3, validation DSM 1.5e-4); in every other stack it is below 1e-5. It is left as it is, by the rule above. Test values use 2,000 power steps from the normal law; e139_rescore with the exact law (1388cb4) says how much that matters, and the result is given with the reading.",
+ "outcome": "Read 23 Dec 2026 with tools/core/read_e139.py, 212/212 stacks, stacking 752/752 rows. G1 FAIL: 58 of 60 energy16 fits are within 1% of the paper's fits on the same data (median difference 5.1e-5); two are not, calcium3 at n 16, seed 2 (5.2e-2) and seed 1 (1.1e-2). Their validation curves agree to about 5 decimals up to step 60; then rounding flips a line-search decision and, on a flat curve, the best checkpoint falls elsewhere. The other cells are unaffected and the predictions are read, with this caveat for calcium3 at n 16. G2 PASS (3384 main and 1880 grid fits, all finite). G3 PASS (lowest synthetic excess -1.6e-4). P1 CONFIRMED (choice by denoising loss at or below energy16 in 16/16 synthetic cells). P2 CONFIRMED (12 different winners over 28 cells). P3 FALSIFIED (choice by evidence over choice by denoising loss, geometric mean 1.128; limit 1.1). P4 FALSIFIED (Gaussian, n 32: 0.555 of energy16; limit 0.5). P5 FALSIFIED (101 points: 15/16 synthetic, 8/12 real; needed 14 and 10). P6 CONFIRMED (automatic grid: 15/16 and 10/12). P7 FALSIFIED (tilt4x16 11/16; needed 12). D4: weights fitted by evidence over the 18 kernels, against the single choice by denoising loss: geometric mean 0.982 on the synthetic cells, 1.044 on calcium and hairpin; equal weights 2.40 and 1.05.",
+ "after_the_read_2026_12_23": "Exploratory, not predeclared. (1) The analytic mixture density is not normalised on the grid: a component narrower than the spacing has mass up to about 20 instead of 1, and the evidence is then too high. On calcium 13-48% of the mixture fits stopped by denoising loss and 60-80% of those stopped by evidence are affected (mass error above 1e-3), on the hairpin 42% of those stopped by evidence, on the synthetic chains none. So the auto-ev rows on calcium and hairpin are not valid evidence choices. Leaving out the 247 affected fits of 6768, evidence over denoising loss is 1.014 on the real cells (1.345 with them) and 1.128 on the synthetic ones (unchanged); auto-dsm does not change. (2) The package now keeps every component at least one grid spacing wide (439c2bb, after this run). (3) The exact stationary law (80eb6b8) changes 2 of the 138 stacks on the paper's grid by more than 1e-8, by at most 7.3e-4 in test loss; larger changes only in mixture8 on the coarser and automatic grids. (4) read_e139.py: the timing column and the table of chosen families were wrong (a pandas name clash and an overwritten label) and are corrected in 439c2bb; no gate or prediction is computed from them.",
+ "frozen_outputs": {
+  "outputs/hpc_E139/manifest.csv": "86de6c76aaa0752487c32a57125ee0588cf97c88ccf69028400f16dc6ac37dea",
+  "outputs/hpc_E139/rescore.csv": "19162da033e8c187062b4332975ed87c0a777ed19f901da2bb90b5adaf25140d",
+  "outputs/hpc_E139/rescore_before_redo.csv": "9aa6bfcabb1dba301fd22b2c6132ba2f21b3717ee8f7fa4eb931d750b2aa6548",
+  "outputs/hpc_E139/stacking.csv": "f3bcbe7f371cc8a363cc5642f7e612a790063286f8c39bcc858c85c8d313ab78",
+  "outputs/hpc_E139/params_all_851227_gnode06_2106768.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851233_gnode06_2107204.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851249_gnode07_2589139.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851256_gnode14_1363197.json": "9a24b06946ff949473d28c5f226495b1740c9253cf6e5439d2eced980da9ba3b",
+  "outputs/hpc_E139/params_all_851278_gnode07_2593722.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851279_gnode07_2598207.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851280_gnode07_2604531.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851281_gnode08_292913.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851282_gnode08_316345.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851283_gnode08_331398.json": "ce47e9f90fba51e98548f32e048327ea792a0014029520e5a302267a28a5b1a6",
+  "outputs/hpc_E139/params_all_851284_gnode16_3652685.json": "9a24b06946ff949473d28c5f226495b1740c9253cf6e5439d2eced980da9ba3b",
+  "outputs/hpc_E139/params_all_851285_gnode16_3654481.json": "9a24b06946ff949473d28c5f226495b1740c9253cf6e5439d2eced980da9ba3b",
+  "outputs/hpc_E139/params_all_851286_gnode16_3714921.json": "9a24b06946ff949473d28c5f226495b1740c9253cf6e5439d2eced980da9ba3b",
+  "outputs/hpc_E139/params_all_851287_gnode13_69845.json": "9a24b06946ff949473d28c5f226495b1740c9253cf6e5439d2eced980da9ba3b",
+  "outputs/hpc_E139/params_all_851288_gnode13_71414.json": "9a24b06946ff949473d28c5f226495b1740c9253cf6e5439d2eced980da9ba3b",
+  "outputs/hpc_E139/params_all_851289_gnode13_72681.json": "9a24b06946ff949473d28c5f226495b1740c9253cf6e5439d2eced980da9ba3b",
+  "outputs/hpc_E139/params_all_851416_gnode07_2606815.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851417_gnode08_335673.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851418_gnode13_73998.json": "cb8faba1cbf2d4d6542c8f4339168335627a3a0cb6ec1445232b975b0a5a82d6",
+  "outputs/hpc_E139/params_all_851419_gnode13_81660.json": "cb8faba1cbf2d4d6542c8f4339168335627a3a0cb6ec1445232b975b0a5a82d6",
+  "outputs/hpc_E139/params_all_851452_gnode08_333397.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851453_gnode11_2431849.json": "cb8faba1cbf2d4d6542c8f4339168335627a3a0cb6ec1445232b975b0a5a82d6",
+  "outputs/hpc_E139/params_all_851491_gnode06_2122620.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851492_gnode07_2609019.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851532_gnode05_311686.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851533_gnode06_2124911.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851601_gnode07_2611422.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851602_gnode05_319845.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851603_gnode06_2134049.json": "80cbc53a3e22897df8ac114354c90eb3dfa2089be550cfd69429855f99c9fa81",
+  "outputs/hpc_E139/params_all_851712_gnode05_322608.json": "661be17518ebf7edd7b5d5c13f1860d9f7a118c4051e2a3fba3231e2f930882f",
+  "outputs/hpc_E139/params_provenance.json": "59af284c90314dec8fb2de0223641ba3902b18433e9470cbd1edb945606b0c12"
+ },
+ "frozen_at": {
+  "hpc_E139": "2026-12-23T06:34:12Z"
+ },
+ "frozen_commit": {
+  "hpc_E139": "439c2bb098cc9831153c1d35910bca45b2288b0a"
+ },
+ "frozen_run_commits": {
+  "hpc_E139": [
+   "32a8253"
+  ]
+ }
 }

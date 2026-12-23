@@ -26,6 +26,67 @@
  "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 4 to 8 GPU-hours.",
  "provenance_note": "Registered in the night of 22-23 Dec 2026 (all automatic choices, asked for by the user). Seen before registration: two-candidate smoke runs of 40 EM steps on six problems (Gaussian, field T 0.3, hairpin, calcium 3 and 8 at the smallest n, seed 0), whose calcium 8 result led to the widening of the denoising grid; the timing of two fits on the Gaussian chain. From E139 only log lines with the median test DSM of whole stacks of mixture1 and mixture2 had been seen, no comparison between families.",
  "registered": "2026-12-23",
- "status": "REGISTERED 2026-12-23 (before any run)",
- "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any reading. The engine fix of E139's amendment (27c6cf1) was deployed before the first calcium problem was started; the job running at that moment was restarted. The synthetic problems done before it used the earlier engine, which gives the same numbers to 1e-14 there."
+ "status": "FROZEN hpc_E141 2026-12-23T06:34:12Z; READ 2026-12-23; REGISTERED 2026-12-23 (before any run)",
+ "amendment_2026-12-23_engine_fix": "Made while the run was under way, before any reading. The engine fix of E139's amendment (27c6cf1) was deployed before the first calcium problem was started; the job running at that moment was restarted. The synthetic problems done before it used the earlier engine, which gives the same numbers to 1e-14 there.",
+ "outcome": "Read 23 Dec 2026 with tools/core/read_e141.py, 188/188 fits. G1 PASS. G2 FAIL (the chosen kernel scored on its own grid is within 0.2% of its score on the paper's grid in 87.2% of the fits; largest difference 0.77). All five predictions FALSIFIED. P1: 8/16 synthetic cells at or below the hand-set kernel (needed 10). P2: 4/12 real cells within 1% (needed 9). P3: 1.75 times the excess of E139's choice with 256 validation sequences (limit 1.25). P4: mixture1 on the Gaussian chain in 47% (needed 75%). P5: grid at most half the paper's in 69% (needed 75%). The real cells are bad because the evidence preferred mixtures with components narrower than the grid spacing, whose evidence is too high (see E139, after_the_read); calcium7 at n 512: 0.335 against 0.163 hand-set. The same artefact kept the grid from settling: 33 of the 60 real fits reached the size limit, none of the 128 synthetic ones. The code gave no warning; since 439c2bb it does, and components are at least one spacing wide. These fits are kept as they are; the corrected method is a new experiment on new seeds.",
+ "frozen_outputs": {
+  "outputs/hpc_E141/manifest.csv": "7b9613a50c3a85a57d94a4742048c25ac779a556c3e379ad44589e224b29c59d",
+  "outputs/hpc_E141/params_851294_gnode12_3644838.json": "d170853440cc56206e22a89c15853d904ac4f44c31cbc0f92ca5005435d78455",
+  "outputs/hpc_E141/params_851296_gnode12_3644839.json": "d170853440cc56206e22a89c15853d904ac4f44c31cbc0f92ca5005435d78455",
+  "outputs/hpc_E141/params_851324_gnode10_284702.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851324_gnode10_284703.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851324_gnode10_284704.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851324_gnode10_284705.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851325_gnode09_524218.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851325_gnode09_524219.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851325_gnode09_524220.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851325_gnode09_524221.json": "8d57ff8b268eeb51b83fb5fbb1b4c0664d6999becc509f00091510645acddc8f",
+  "outputs/hpc_E141/params_851413_gnode08_330873.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851413_gnode08_330874.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851413_gnode08_330875.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851414_gnode08_333841.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851414_gnode08_333842.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851414_gnode08_333843.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851477_gnode08_334330.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851477_gnode08_334331.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851477_gnode08_334332.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851478_gnode08_336153.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851478_gnode08_336154.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851478_gnode08_336155.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851502_gnode07_2609632.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851502_gnode07_2609633.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851502_gnode07_2609634.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851503_gnode16_3779074.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851503_gnode16_3779075.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851503_gnode16_3779076.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851535_gnode15_1037292.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851535_gnode15_1037293.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851535_gnode15_1037294.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851575_gnode09_531547.json": "2b48bf07fb9d9eb59f1d0e2ef6f48cecc8f379258e1a443cfe7de30849cb48cd",
+  "outputs/hpc_E141/params_851575_gnode09_531548.json": "2b48bf07fb9d9eb59f1d0e2ef6f48cecc8f379258e1a443cfe7de30849cb48cd",
+  "outputs/hpc_E141/params_851575_gnode09_531549.json": "2b48bf07fb9d9eb59f1d0e2ef6f48cecc8f379258e1a443cfe7de30849cb48cd",
+  "outputs/hpc_E141/params_851635_gnode10_304538.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851635_gnode10_304539.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851635_gnode10_304540.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851636_gnode08_338067.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851636_gnode08_338068.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851636_gnode08_338069.json": "b82fbea5b4bdba869bb4d1efaa17fc345131a7e521ba0d4a6654962afef2a212",
+  "outputs/hpc_E141/params_851653_gnode16_3788030.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851653_gnode16_3788031.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851653_gnode16_3788032.json": "a3ea2e544cc316646f35dccdda4617eb7ae88b81ad2e11769453253e7fa8364f",
+  "outputs/hpc_E141/params_851716_gnode10_317828.json": "2b48bf07fb9d9eb59f1d0e2ef6f48cecc8f379258e1a443cfe7de30849cb48cd",
+  "outputs/hpc_E141/params_851716_gnode10_317829.json": "2b48bf07fb9d9eb59f1d0e2ef6f48cecc8f379258e1a443cfe7de30849cb48cd",
+  "outputs/hpc_E141/params_provenance.json": "56d7c97c3caffff2d87f590ac91d1e745e3d303e021a92553a98b6207315a6df"
+ },
+ "frozen_at": {
+  "hpc_E141": "2026-12-23T06:34:12Z"
+ },
+ "frozen_commit": {
+  "hpc_E141": "439c2bb098cc9831153c1d35910bca45b2288b0a"
+ },
+ "frozen_run_commits": {
+  "hpc_E141": [
+   "27c6cf1"
+  ]
+ }
 }

@@ -1,0 +1,14 @@
+{
+ "out": "results/E139",
+ "plan": "all",
+ "device": "cuda",
+ "families": "",
+ "policies": "",
+ "top": 2400,
+ "budget_gb": 45.0,
+ "max_hours": 0.62,
+ "quick": false,
+ "torch": "2.6.0+cu124",
+ "device_name": "NVIDIA H200 NVL",
+ "n_stacks": 212
+}

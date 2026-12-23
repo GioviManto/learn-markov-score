@@ -1,0 +1,359 @@
+{
+ "git_commit": "27c6cf175407a776aed268cadbbe0feddecfcb65",
+ "written": "after the run, from the checksums of the files on the cluster",
+ "note": "Cluster folder gridbp2 as it stood at the end of the run. The engine changed during it (27c6cf1, 23 Dec 03:20); see amendment_2026-12-23_engine_fix in the registry.",
+ "files_that_differ_at_this_commit": [
+  "packages/gridbp/src/gridbp/auto.py"
+ ],
+ "files_in_no_commit": [],
+ "files": {
+  "packages/gridbp/src/gridbp/auto.py": {
+   "sha256": "755f42eb980cd7fe7e79fa52e5126160768663abef5b27ff04a401a4b8de1e2f",
+   "commit": "830439d"
+  },
+  "packages/gridbp/src/gridbp/em.py": {
+   "sha256": "3e7cdc11c8e3bce4eae71b0e134cb2a62709882eeec5d9fd6de75d5354dc5202",
+   "commit": "830439d"
+  },
+  "packages/gridbp/src/gridbp/engine.py": {
+   "sha256": "70b19895bb34ad9e15272c0a6715c14086165acbc843090263d008be69351d96",
+   "commit": "27c6cf1"
+  },
+  "packages/gridbp/src/gridbp/families.py": {
+   "sha256": "2e240f0c1c8c9d1f451ad430cb79b2246a39d6e2ad70d87c123e8d257140f847",
+   "commit": "4b87c72"
+  },
+  "packages/gridbp/src/gridbp/grids.py": {
+   "sha256": "96f9324427ed9ab3dda2035953c16094ff676d2f6264782fda10cc11673a0a08",
+   "commit": "27a7da6"
+  },
+  "packages/gridbp/src/gridbp/__init__.py": {
+   "sha256": "1181ef31a5eb04fdff19789440c7b288a52d07e215a43daf4b3a3de155056c5d",
+   "commit": "523266d"
+  },
+  "packages/gridbp/src/gridbp/local.py": {
+   "sha256": "035117adecc86214be134f7d87c859d4eed7b895d9d711635a28e2ee07344652",
+   "commit": "27c6cf1"
+  },
+  "packages/gridbp/src/gridbp/mstep.py": {
+   "sha256": "f2cbfbddc249072ca4a09c4c14bb88bcdbc8eb2f7ae94f1e7043b2ffafab6c3a",
+   "commit": "27c6cf1"
+  },
+  "packages/gridbp/src/gridbp/select.py": {
+   "sha256": "617923fc916c16ce846c0447a6377bfc0e03d95486d3353faa1bea19030f85a7",
+   "commit": "27a7da6"
+  },
+  "src/markov_score/allen_cahn.py": {
+   "sha256": "70d4516585db0633f3e3812dd8d248dfbf1c2b593f92cbaca5a6d73748a77f1e",
+   "commit": "34e8d3a"
+  },
+  "src/markov_score/ancestral.py": {
+   "sha256": "3fa509e8e79b202c3811574a73d2ceb84c4a235e79b4e347c0615d7d06843b5e",
+   "commit": "7e2cc9e"
+  },
+  "src/markov_score/ar2_kernel.py": {
+   "sha256": "9eada4dd53fa792f3c2798b4d403c44e62d85bb263c0598d568d4bf037d82613",
+   "commit": "2d567a1"
+  },
+  "src/markov_score/augmented.py": {
+   "sha256": "647956a49ea09e843c61a929815cadd194b9f70340e02635213e620bb32b1cd9",
+   "commit": "6539b34"
+  },
+  "src/markov_score/backend.py": {
+   "sha256": "3cba1a6f5fc18e70ec0d1de7c9c5a243e8940a35179d90cb9560d289bbbb6511",
+   "commit": "bd7ad42"
+  },
+  "src/markov_score/bp_fft.py": {
+   "sha256": "b7583fd53f65e774718a42fadafa9d5c4ae98e80e6839166cd13cdf03cd29770",
+   "commit": "c3528c2"
+  },
+  "src/markov_score/bp_gaussian.py": {
+   "sha256": "c8f5b2fdc8661c74f6f5099e924f08abea54d8cbdc6d26b72a8c0960688c0765",
+   "commit": "6539b34"
+  },
+  "src/markov_score/bp_grid.py": {
+   "sha256": "88c28352c91a4dfbfdb2f14d14e3dc7a004120026b780a16d6337323a3a6b0e4",
+   "commit": "454fcad"
+  },
+  "src/markov_score/bp_minimal.py": {
+   "sha256": "03b7836988ccdc7d016377822d89f9c83d6a50371b4f68f4276d6463d179f919",
+   "commit": "5863eeb"
+  },
+  "src/markov_score/bp_mixture.py": {
+   "sha256": "40e20f50271c0e824980d4140ef037e39249661d11ffb719a63117b867692769",
+   "commit": "6539b34"
+  },
+  "src/markov_score/bp_torch.py": {
+   "sha256": "a305f7159f3c38d375e410ada6b69ebc872074ecc28adeb52f7111128141fef1",
+   "commit": "aeec9eb"
+  },
+  "src/markov_score/calcium_ladder.py": {
+   "sha256": "1dede0eb6af6f716e6b78c89f50f0d9338924ee3f30bf802acf12cab2a7c8e8e",
+   "commit": "8f6d711"
+  },
+  "src/markov_score/calcium.py": {
+   "sha256": "6f831f072864d4ad82d35b9d2a01ffd18caab36e7958c643b03278066d184222",
+   "commit": "80bb2e6"
+  },
+  "src/markov_score/clean_mle.py": {
+   "sha256": "8b249fb8db257df8b187b54d794d27ed2dfef6c3b476c3a4260623e58ebf0dfb",
+   "commit": "6539b34"
+  },
+  "src/markov_score/commitment.py": {
+   "sha256": "9675fd4a3ce32e5ce8fd62e4a533a22f9a2c182a234bcee9b843970a8b0900fa",
+   "commit": "454fcad"
+  },
+  "src/markov_score/coupled_chain.py": {
+   "sha256": "273ad56658fbceaa7f3f889ad9359036c757fa3ce66244f3a09cadbf6100b16a",
+   "commit": "21504cd"
+  },
+  "src/markov_score/denoiser.py": {
+   "sha256": "e69813409bf97931323882e4c87dc745a8cf6c406e0a63740f9fbc62cf0cff85",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/em.py": {
+   "sha256": "46c74a22d57ba0ce635ee9086d0f9fdd65609ee8bccf8d0e81e3bcec51c5697b",
+   "commit": "6539b34"
+  },
+  "src/markov_score/energy_kernel.py": {
+   "sha256": "0734ab79e5c05fa0acd9f0e6238b02d690ab662c861f22a4730dba103aa4af48",
+   "commit": "bf55e2c"
+  },
+  "src/markov_score/exact_scores.py": {
+   "sha256": "76b73d9a970c54b7255778d0c15f51b8d0821af8c3a484e4410622cef1c6f12a",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/ffbs.py": {
+   "sha256": "993401f0c0a47fbec0db219846b786d3a2bc96ab92f794f7663d2c83af7ae643",
+   "commit": "da399a6"
+  },
+  "src/markov_score/field.py": {
+   "sha256": "54bc561a0f8bcc07afa8fc9738829abb6a8287612e245c0b77b2ded4d0ec82c6",
+   "commit": "6539b34"
+  },
+  "src/markov_score/forecast.py": {
+   "sha256": "8888ab52e79780ab0002d78e0392f864680b4891db5aeb7e41f49710f198c838",
+   "commit": "e78204c"
+  },
+  "src/markov_score/free_mixture_kernel.py": {
+   "sha256": "4fef5a741c134a62cd9960f26221b3e8afe7a44a22a4ad2fd82dcc34743faf18",
+   "commit": "c02513a"
+  },
+  "src/markov_score/gen_metrics.py": {
+   "sha256": "99348b432b1ef75542d8752e30dc4d764ee449febfc42168470244b589b1ce06",
+   "commit": "6539b34"
+  },
+  "src/markov_score/grid_condition.py": {
+   "sha256": "448fb421c5fed9038c8ddfa0daed78a4a6e2554a5cb3483e1b3b2f4d08135279",
+   "commit": "31389e0"
+  },
+  "src/markov_score/grid_nd.py": {
+   "sha256": "079ccb23c1438bd09cb3a7fe85a55d66ab6aedb88b4ec51627ded1e34f8ce3b9",
+   "commit": "60acb38"
+  },
+  "src/markov_score/grid_pair_chain.py": {
+   "sha256": "06cd7d661391b7019d3858ee290ee0281dd3fb23247488229fe3e9c1960cfa2c",
+   "commit": "962bb5d"
+  },
+  "src/markov_score/hybrid.py": {
+   "sha256": "354406c066afbd8f69885407b3c25636123cd10d3f81c6e5b4cc4649622f1745",
+   "commit": "cdae0b0"
+  },
+  "src/markov_score/information.py": {
+   "sha256": "0fc4a3a683c0d084522c9927ccff018993e60a961b88367e3db3f522e35fa6b3",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/__init__.py": {
+   "sha256": "d8e426b9cb728ba2504534c50ab50bbe850a017c9ff6b966f08a7eb070da7975",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/kalman.py": {
+   "sha256": "26c34af2ccc107b2f77835991071fca6a20f336544723c7856a6aa2404cfefb7",
+   "commit": "e5f32ff"
+  },
+  "src/markov_score/kernel_readings.py": {
+   "sha256": "5c184a4450719334fe16e6f86ebd67d2621ca6ac8006836d0e62ae3beb91d7b4",
+   "commit": "983b760"
+  },
+  "src/markov_score/kernels.py": {
+   "sha256": "7bf6c115b823e8e3d747697508cc4e15a4c8a1f8f5315e32bd7dab752cb3cb62",
+   "commit": "6539b34"
+  },
+  "src/markov_score/latent2_bp.py": {
+   "sha256": "2b46f790d76616c68f641c9603e7f90b3c895c7a22f7afedadb9228bb9882d2d",
+   "commit": "5408e38"
+  },
+  "src/markov_score/latent2_kernel.py": {
+   "sha256": "60f6c18d74f0eb5498616b69363d5f998856b4c427172909bc704ae7f6cb71b8",
+   "commit": "5408e38"
+  },
+  "src/markov_score/loglinear_kernel.py": {
+   "sha256": "4198de4bcde8aa5049b8e161c2d920c8eef63229f0f754242206c003ba8948eb",
+   "commit": "962bb5d"
+  },
+  "src/markov_score/markov_approx.py": {
+   "sha256": "d9251fc8a69ad3f60146d7fd1bb447a9d530cdef2b0ff9784ce93a2700a15c73",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/metrics.py": {
+   "sha256": "86bc32d0f62a7ad314e248e33d7b1c6bcf0cd4ab547dc94fb11147560ca8e5cc",
+   "commit": "6539b34"
+  },
+  "src/markov_score/neural_pair_kernel.py": {
+   "sha256": "b62e87894240791b58831fdfd08bf147bfa667dad3b52d9c22035dac2b40189c",
+   "commit": "00c0ac3"
+  },
+  "src/markov_score/neural_triple_kernel.py": {
+   "sha256": "6f65b7bc8ad55de6cce7ed15e0194709feb7de087774f3abf4f329505197d9e6",
+   "commit": "647fd82"
+  },
+  "src/markov_score/nnet.py": {
+   "sha256": "150c9fa8196ca07c66ce4bc2903bde652bc1d2d6fec1e04fe1760cec0074ed13",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/nn_torch.py": {
+   "sha256": "56ac9e9cc97a36656be99d0056ffefba3192b05828e87ac44307f5ca812c0fac",
+   "commit": "4a6ada1"
+  },
+  "src/markov_score/noising.py": {
+   "sha256": "cffd02083087907eaa9d5387cd1a084da650f7c3bedde27d7eb88acc7e01cc31",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/nonstationary.py": {
+   "sha256": "68b4efaf7124d9b15a56308feef18202800274dc77370d07c952d78a5bd68be7",
+   "commit": "31389e0"
+  },
+  "src/markov_score/order_hmm.py": {
+   "sha256": "840951b375935bd45b578e99c86574753c70892a119c8ef0681033153bc149fb",
+   "commit": "48b4d44"
+  },
+  "src/markov_score/pair_bp.py": {
+   "sha256": "0b8d936ae57a9e56e6db308b98a36021c110461a1d456e844d3ba2e4c645ca7a",
+   "commit": "5763fe3"
+  },
+  "src/markov_score/pair_energy_kernel.py": {
+   "sha256": "aa77cf589a098ad4dc76f58d99060f8b6ca03dda4f0b431451f28376952303f2",
+   "commit": "32448fe"
+  },
+  "src/markov_score/panel_chains.py": {
+   "sha256": "4b6eb1d332caa3075dae51f521a3ce700afcf1b96d010200d720ca580713323a",
+   "commit": "92744ee"
+  },
+  "src/markov_score/plotting.py": {
+   "sha256": "6ee48ffa1908fdfdc9c016b6f3fe55b51448e2792fec7cc7cfcbd293d22c26c2",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/priors.py": {
+   "sha256": "1b8df6cc36681538c5ae1cc9f7647038d83756f4b46b054e6a6f0bd91ae042c5",
+   "commit": "f6e3309"
+  },
+  "src/markov_score/protocols.py": {
+   "sha256": "f69b2bcab4c421ef56c554c8e6022b7623b07ebc93008eb45f59c4cd163ff969",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/quantile_nets.py": {
+   "sha256": "cda63302be95bc21819fc20b59d18489bb97e64a5193480429c1c32e9c5131c2",
+   "commit": "e78204c"
+  },
+  "src/markov_score/regime_kernel.py": {
+   "sha256": "cad81783a408ba01f6e0ccfa9fecbe38c8ca22ac1ee7e4c68562c023f7e5105c",
+   "commit": "9746d86"
+  },
+  "src/markov_score/reverse.py": {
+   "sha256": "3193e120c6adbe13d471ca5c11f3dcaba35e8d6e53183d5c674885cbc3632e19",
+   "commit": "6bee54e"
+  },
+  "src/markov_score/scale_kernel.py": {
+   "sha256": "afc8ce20f7e254a3ec822ab99f2907ef82581c93de6564f4812e469312f7a626",
+   "commit": "6539b34"
+  },
+  "src/markov_score/shape_kernel.py": {
+   "sha256": "0901cfd73d25e5299e31c272b569e6d7f356411e5ec79d74053ab144783c59b1",
+   "commit": "6539b34"
+  },
+  "src/markov_score/shift_kernel.py": {
+   "sha256": "6239b67775b7dc0e3858bcdca76c0fc5f1535d1e5dbc9f9e37e8485b8edbd6f6",
+   "commit": "32d0da9"
+  },
+  "src/markov_score/site_bp.py": {
+   "sha256": "be020a7b82d755047febf15a7bca480ce3ddaaa0b74a74091f94a0d73805d9e9",
+   "commit": "1d68d23"
+  },
+  "src/markov_score/site_energy_kernel.py": {
+   "sha256": "47309e8aedcc35b8ab0ea6cba79f0767451ecb57fab86e26425dcd4269f3d871",
+   "commit": "31389e0"
+  },
+  "src/markov_score/sliding.py": {
+   "sha256": "7d1aa669c090327910288436fe0284414e9661285bfd5d03d08a3b2906301e0a",
+   "commit": "4a6ada1"
+  },
+  "src/markov_score/stationary.py": {
+   "sha256": "7a56664a2610772d4e09112a24881d6af8e1e977ad496041f8f55e4ab035b2f7",
+   "commit": "6539b34"
+  },
+  "src/markov_score/theory.py": {
+   "sha256": "45bc68f1c46088473891725d1109af8b5ee9ac40238fb7b6b07681b3e6e6d3df",
+   "commit": "6539b34"
+  },
+  "src/markov_score/tilted_kernel.py": {
+   "sha256": "90f293223634ca360f52c025d65d683fd674a140e443954d45af0ba553f5024b",
+   "commit": "32448fe"
+  },
+  "src/markov_score/tree_bp.py": {
+   "sha256": "7c83e7925ded0c9cd577b8e60409d9d7ff03ae0e9d32cce99d83f0c0845ac405",
+   "commit": "cdae0b0"
+  },
+  "src/markov_score/triple_bp.py": {
+   "sha256": "4eba03b607c0bd50b721851e2e2cb3069b14bcefda03c7207f5c0d9d1d0b81c5",
+   "commit": "647fd82"
+  },
+  "src/markov_score/unet_ddpm.py": {
+   "sha256": "c67e8e16c71189513a3dcd8e34a59bb68367a46431ae972bc8a69b2e24b3a491",
+   "commit": "054875a"
+  },
+  "src/markov_score/utils.py": {
+   "sha256": "3ef1e77ff2ff0609d1167eb5eba8336b7e679043aa1a866e1017f5053e3d558d",
+   "commit": "ce5aef4"
+  },
+  "src/markov_score/vector_chain.py": {
+   "sha256": "f98973784105b2d3048045877a82b87ef450a9cd68af3972881dc3e42c860a2f",
+   "commit": "d7decc6"
+  },
+  "src/markov_score/vector_particle.py": {
+   "sha256": "072782b95042cab2b5c248fbda09b43732ee6393d5738bd7108cb3156e4a1b9f",
+   "commit": "21504cd"
+  },
+  "src/markov_score/vector_tree_bp.py": {
+   "sha256": "938446ec334cfb1c169444a2288691097dde2243f4c194a9df21fc7ea98d034f",
+   "commit": "21504cd"
+  },
+  "experiments/adaptive_data.py": {
+   "sha256": "df21e7e8bb32a60d5b8d91cb467c388fdcdc08f2f67f5fe81ec47a0f9d65ad26",
+   "commit": "4b87c72"
+  },
+  "experiments/common.py": {
+   "sha256": "42b6f7c44436748f16955f316321035f20a4039f1d3eda220e1a65ef3e15c67b",
+   "commit": "dbd6ed2"
+  },
+  "experiments/protocol.py": {
+   "sha256": "d16399dfd1e456895fc7d66a0303c5185d91e7d6d16d3d61f1efa632c6b0a245",
+   "commit": "3bb741e"
+  },
+  "experiments/e139_kernel_choice.py": {
+   "sha256": "0c44db553795e5fa12734128f1d578e757e9d1e71e5a59e5f94be598ab6c6532",
+   "commit": "830439d"
+  },
+  "experiments/e139_stacking.py": {
+   "sha256": "312c424510a43be496d0646b0208492609a38e14d2dd1cbb2963888c876fd04a",
+   "commit": "830439d"
+  },
+  "experiments/e140_local_grid.py": {
+   "sha256": "ecaa55c38fdc7db1967f76f5ccdb4d71c7bb345f3501fbbe0e189fc46252d246",
+   "commit": "f34f4c1"
+  },
+  "experiments/e141_auto_end_to_end.py": {
+   "sha256": "8978d56ced4fa47e5b62534741fb8892ba8cbf3efa10d99977d822f3efebe7f4",
+   "commit": "830439d"
+  }
+ }
+}
