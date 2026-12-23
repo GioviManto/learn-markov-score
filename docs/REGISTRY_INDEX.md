@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-137 entries: 11 registered, 1 run, 26 frozen, 99 read.
+137 entries: 11 registered, 26 frozen, 100 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -149,4 +149,4 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E128](../experiments/registry/E128.json) | `experiments/e128_hairpin_forces.py` | registered |  |
 | [E129](../experiments/registry/E129.json) | `experiments/e129_marc_benchmarks.py` | registered |  |
 | [E130](../experiments/registry/E130.json) | `experiments/e130_reruns.py` | registered |  |
-| [E134](../experiments/registry/E134.json) | `experiments/e134_turbulence.py` | run |  |
+| [E134](../experiments/registry/E134.json) | `experiments/e134_turbulence.py` | read | G1-G4 PASS; P1-P4 P7 P8 P10 P11 P13 P14 P17 CONFIRMED; P5 P6 P9 P12 P15 P16 P18 FALSIFIED |

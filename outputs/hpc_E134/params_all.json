@@ -1,0 +1,145 @@
+{
+  "quick": false,
+  "parts": [
+    "cells"
+  ],
+  "overrides": [],
+  "data_path": "/home/3164542/msd-icml/data/turb_lagr/turb_lagr_e134.npy",
+  "steps": [
+    10,
+    20,
+    50
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "n_test": 4096,
+  "n_train": 1536,
+  "n_val": 256,
+  "half_width": 6.0,
+  "grid1": 401,
+  "grid2": {
+    "10": 201,
+    "20": 121,
+    "50": 81
+  },
+  "hidden": 16,
+  "lr": 0.01,
+  "inner": 10,
+  "ladder1": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200,
+    1600,
+    2400
+  ],
+  "ladder2": [
+    5,
+    10,
+    20,
+    40,
+    80,
+    160
+  ],
+  "n_keep": 1024,
+  "n_diff1": 256,
+  "n_diff2": 32,
+  "gen_steps": 400,
+  "t_min": 0.005,
+  "t_max": 3.0,
+  "knn": 64,
+  "max_train": 6000000,
+  "lag_samples": [
+    10,
+    20,
+    30,
+    50,
+    70,
+    100,
+    150,
+    200,
+    300,
+    500,
+    700,
+    1000
+  ],
+  "pair_mem": 1000000000.0,
+  "n_em": 4096,
+  "em_sites": 32,
+  "em_tol": 1e-12,
+  "torch_threads": 1,
+  "pair_em_steps": [
+    10,
+    20,
+    50
+  ],
+  "pair_em_windows": {
+    "10": 1024,
+    "20": 4096,
+    "50": 4096
+  },
+  "ladder2_em": {
+    "10": [
+      5,
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "20": [
+      5,
+      10,
+      20,
+      40,
+      80,
+      160,
+      320,
+      640
+    ],
+    "50": [
+      5,
+      10,
+      20,
+      40,
+      80,
+      160,
+      320,
+      640
+    ]
+  },
+  "timestamp": "2026-12-22 05:39:56",
+  "git_commit": "eb4499d6b5f570b64a1a88f68cf8978a539b3b95",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "09bdeab0bcd3e7bde798229ee372ec3d679bf806909e1a220dfe7e4886681a7c",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "gnode06",
+  "slurm_job_id": "848198",
+  "slurm_array_task_id": "",
+  "cpu_count": "32",
+  "blas_threads": "1",
+  "resolved_config_hash": "3a1a8d1c41a8"
+}
