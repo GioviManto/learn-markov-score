@@ -67,6 +67,18 @@ either: run several worker processes on it (`WORKERS=4` in `hpc/gridbp.sbatch`).
 
 The number of points matters more than anything else: the cost grows with its square.
 
+**Engines tried.** Time of one E-step, 512 sequences of 32 sites, 401 points, double precision:
+
+| Engine | Time |
+|---|---|
+| torch, 4 CPU threads (Apple M1) | 153 ms |
+| JAX, compiled, same laptop | 146 ms |
+| the project's earlier CuPy path on a GPU | 142 to 163 ms, whatever the size |
+| torch on an H200, one fit | 4.7 ms |
+| torch on an H200, 128 fits stacked | 1.19 ms per fit |
+
+JAX gives the same numbers to 13 digits and is not faster on the CPU (not tried on a GPU), so the package stays with torch.
+
 Memory: `engine.choose_seq_chunk` splits the sequences so that an E-step fits a given number of bytes; results do not depend on it.
 Apple GPUs have no double precision, so the package uses the CPU there.
 
