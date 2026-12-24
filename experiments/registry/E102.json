@@ -24,7 +24,7 @@
  "seeds": "0-3",
  "budget_rule": "Ladders as named. If the p = 3 dense grid at G = 101 does not fit memory, it is omitted for p = 3 and the amendment says so before deployment.",
  "registered": "2026-11-27",
- "status": "RESUBMITTED 2026-12-23 as one job on one node (job 852842); REGISTERED 2026-11-27; AMENDED 2026-12-22 (before any code); SUBMITTED 2026-12-22 (jobs 850992, 850993)",
+ "status": "READ 2026-12-24 (G1-G3 PASS; P1 CONFIRMED; P2 P4 P5 FALSIFIED; P3 withdrawn); FROZEN hpc_E102 2026-12-24T10:43:52Z; RESUBMITTED 2026-12-23 as one job on one node (job 852842); REGISTERED 2026-11-27; AMENDED 2026-12-22 (before any code); SUBMITTED 2026-12-22 (jobs 850992, 850993)",
  "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
  "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts.",
  "amendment_2026-12-22": {
@@ -52,5 +52,23 @@
  "predeployment_note_2026-12-22": "Code 48b4d44 (src/markov_score/order_hmm.py, experiments/e102_order_scaling.py), 21 tests: the order-q HMM's forward-backward, log-likelihood, EM step and posterior means equal brute-force enumeration (7 tests); the order-2 and order-3 true kernels have the AR conditional mean in the newest-first layout and unit variance (4 tests). Reader tools/core/read_e102.py (sha256 f071f0edc37754b5...) and its 10 fixture tests were written before any output: G1 by exit code both ways, each of P1, P2, P4, P5 can fail, a missing cell fails G3 and P4 and cannot be P2's qualifying C. The --quick run completed end to end (ref 36 rows, arms 192 rows, 0 failed; values not read). Laptop timing, one core: EM at C = 32, q = 3 costs about 12 s per step at n = 512, so a 200-iteration fit at n = 2048 takes about 2.2-2.7 h (the longest single cell); C = 16, q = 3, n = 2048 about 0.17 h; dense p = 3 at G = 101 about 6 s per chain-level. Total estimate 16-20 core-hours; G1 at p = 3, G = 151 needs about 20 GB.",
  "job_note_2026-12-22": "Deploy 48b4d44-20261222T213302Z. Job 850992 on medium_cpu (16 cpus, 128G, 6 h limit; the partition with the earliest start, defq and gpunew estimated 24-25 Dec), with an afterany resume 850993 (same deploy and output directory E102/; run_cells resumes cell by cell). Arm cells run G1 first, then the costliest quarter of the HMM fits. Output: ~/msd-icml/outputs/48b4d44-20261222T213302Z/E102/{ref.csv, arms.csv, refs/}.",
  "job_note_2026-12-23": "Job 850992 timed out at 6 h with 9 of the 12 reference cells and no arm cell: one p = 3 reference at G = 101 takes 21,516 s on the cluster (7.0 s per chain and level; the pre-deployment note's 16-20 core-hours left out these references), so only one of the four finished and the resume 850993 restarts the other three from zero. Cells carry no result that was looked at. The amended G2 asks for every cell in one job on one node, which 6 h pieces cannot give, so the same code (deploy 48b4d44-20261222T213302Z) is resubmitted whole as job 852842: long_gpunew, CPU only, 8 cpus, 128G, 23:59 h, a new output folder E102_one. That run, fetched to outputs/hpc_E102, is the one to be frozen and read. 850993 stays as a fallback until 852842 has started, and is then cancelled; the folder E102/ is not read. Decided before any E102 value was opened.",
- "job_note_2026-12-23_move": "852842 was moved in place from long_gpunew to gpunew while pending (same limit, 23:59 h) and started on 23 Dec at 17:07 CET on gnode07. 850993 was cancelled at about 17:15, after the new run had written its first 8 reference cells; the folder E102/ is not read."
+ "job_note_2026-12-23_move": "852842 was moved in place from long_gpunew to gpunew while pending (same limit, 23:59 h) and started on 23 Dec at 17:07 CET on gnode07. 850993 was cancelled at about 17:15, after the new run had written its first 8 reference cells; the folder E102/ is not read.",
+ "frozen_outputs": {
+  "outputs/hpc_E102/arms.csv": "968f30f4de472235bfa53c96ff7c1ae46c9fff2fdd9fb3ba1679f140fce1a4d2",
+  "outputs/hpc_E102/ref.csv": "fd9cd8a9d4fa1fa8558bdd62b4fcdbaa4cc1b393b213b74ca3ff220e2806eb13",
+  "outputs/hpc_E102/params_all.json": "f6b83cd3bf109104726a5f9ed89b93d9f1b8c7f4e38f8dddac25090a84039310"
+ },
+ "frozen_at": {
+  "hpc_E102": "2026-12-24T10:43:52Z"
+ },
+ "frozen_commit": {
+  "hpc_E102": "0dc6b644a44403c37443176f4019e2811de5edb5"
+ },
+ "frozen_run_commits": {
+  "hpc_E102": [
+   "48b4d44"
+  ]
+ },
+ "outcome": "Read on 24 Dec 2026 with tools/core/read_e102.py (sha256 f071f0ed, committed before any output) on the frozen outputs/hpc_E102 (job 852842, output folder E102_one, 10 h 43 min in one job on one node, 218 cells, 0 failed). G1 PASS (p = 2: 3.0e-10; p = 3: 9.1e-7), G2 as amended (one core per cell, one job, one node, not exclusive), G3 PASS. P1 CONFIRMED: coarse grids suffice for the true kernel, L(61)/L(141) = 1.0000 at p = 2 and L(41)/L(101) = 1.0089 at p = 3. P2 FALSIFIED: at p = 3 and n = 2048 the discrete-state model is 17 to 15,000 times cheaper per site than the dense grid at G = 61 but its relative error is 0.116 at best (C = 32) against 0.0046. P4 FALSIFIED: the order-(p-1) state model has 1.51 times the order-p error at p = 2 (0.130 against 0.086) and 0.90 times at p = 3 (0.104 against 0.116). P5 FALSIFIED: the slope of wall time against G is 1.09 at p = 1, below the band [1.33, 3.00]; 2.37 at p = 2 and 4.31 at p = 3 are inside. P3 withdrawn before the run. Reading: for a known smooth kernel, a coarse dense grid is the way to afford longer memory: G = 41 at order 3 costs 2.8 ms per site for 0.9% more DSM loss. The comparison in P2 is of a true kernel on a grid against a model learned from 2048 chains, so it bounds what the discrete state costs in accuracy and does not say how a learned dense order-3 kernel would do.",
+ "post_hoc_2026-12-24": "Not registered, from the frozen arms.csv after the read. At p = 3, q = 3, C = 32 the transition table has 32^3 x 31 = 1.0 million free entries for 65,536 training sites, and validation selects 10 EM steps in 4/4 seeds: it overfits, which is why order 2 beats it. At p = 2 (q = 1 and 2) and p = 3, q = 2 the selected checkpoint at C = 32 is the last one (200) in 4/4 seeds, so those errors could still fall with more steps."
 }

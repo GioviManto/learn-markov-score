@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-143 entries: 3 run, 26 frozen, 114 read.
+143 entries: 2 run, 26 frozen, 115 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -121,7 +121,7 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E99](../experiments/registry/E99.json) | `experiments/e99_calcium_ladder.py` | read | G1 G3 PASS; G2 FAIL (R0 differs from E84 by 6-11%, limit 5%), so the verdicts are provisional; P1-P3 CONFIRMED; P4 P5 FALSIFIED |
 | [E100](../experiments/registry/E100.json) | `experiments/e100_calcium_residual.py` | read |  |
 | [E101](../experiments/registry/E101.json) | `experiments/e101_latent_two_state.py` | run |  |
-| [E102](../experiments/registry/E102.json) | `experiments/e102_order_scaling.py` | run |  |
+| [E102](../experiments/registry/E102.json) | `experiments/e102_order_scaling.py` | read | G1-G3 PASS; P1 CONFIRMED; P2 P4 P5 FALSIFIED; P3 withdrawn |
 | [E103](../experiments/registry/E103.json) | `experiments/e103_dim_scaling.py` | run |  |
 | [E104](../experiments/registry/E104.json) | `experiments/e104_sigma_estimator.py` | read | G1-G3 PASS; P1 CONFIRMED; P2-P4 FALSIFIED |
 | [E105](../experiments/registry/E105.json) | `experiments/e105_fgn_kernels.py` | read | G1 G2 G4 PASS; G3 coverage complete (0 of 864 cells failed or missing); P1-P3 P5-P8 CONFIRMED; P4 FALSIFIED |
