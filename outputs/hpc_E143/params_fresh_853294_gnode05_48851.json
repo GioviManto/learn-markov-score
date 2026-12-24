@@ -1,0 +1,14 @@
+{
+ "out": "results/E143",
+ "plan": "fresh",
+ "device": "cuda",
+ "families": "",
+ "policies": "",
+ "top": 2400,
+ "budget_gb": 45.0,
+ "max_hours": 0.7,
+ "quick": false,
+ "torch": "2.6.0+cu124",
+ "device_name": "NVIDIA H100 NVL",
+ "n_stacks": 61
+}

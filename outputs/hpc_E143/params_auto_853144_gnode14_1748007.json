@@ -1,0 +1,43 @@
+{
+ "out": "results/E143",
+ "plan": "all",
+ "device": "cuda",
+ "datasets": "",
+ "budget_gb": 8.0,
+ "max_hours": 0.9,
+ "stop_hours": 0.95,
+ "quick": false,
+ "torch": "2.6.0+cu124",
+ "candidates": [
+  "mixture1",
+  "mixture2",
+  "mixture4",
+  "mixture8",
+  "energy8",
+  "energy16",
+  "energy32",
+  "mdn4",
+  "tilt4x16"
+ ],
+ "ladder": [
+  10,
+  20,
+  40,
+  80,
+  160,
+  300,
+  600,
+  1200
+ ],
+ "watch": [
+  "evidence",
+  "denoising",
+  "noisy evidence"
+ ],
+ "tolerance": {
+  "evidence": 0.001,
+  "denoising": 0.0001,
+  "noisy evidence": 0.001
+ },
+ "device_name": "NVIDIA H200 NVL"
+}

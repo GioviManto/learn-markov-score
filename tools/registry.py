@@ -311,7 +311,8 @@ for _id, _csv, _script in (("E131", "e131.csv", "e131_calcium_sampler.py"),
 for _id, _csv, _script in (("E139", "manifest.csv", "e139_kernel_choice.py"),
                            ("E140", "local_grid_cuda.csv", "e140_local_grid.py"),
                            ("E141", "manifest.csv", "e141_auto_end_to_end.py"),
-                           ("E142", "manifest.csv", "e142_order.py")):
+                           ("E142", "manifest.csv", "e142_order.py"),
+                           ("E143", "manifest_problems.csv", "e143_criteria.py")):
     OUTPUT_DIRS[_id] = f"hpc_{_id}"
     MAIN_CSV[f"hpc_{_id}"] = _csv
     SCRIPTS[f"hpc_{_id}"] = _script
