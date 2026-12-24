@@ -1,0 +1,26 @@
+{
+ "id": "E144",
+ "script": "experiments/e143_criteria.py --plan uncovered",
+ "hypothesis": "The automatic fits of E143 that failed on calcium did so partly because their grid did not cover the training data. With a grid that covers it, the automatic fit comes close to the hand-set kernel on these problems too.",
+ "design": "The ten problems of E143 (all calcium 7 and 8) in which a training value lies off the grid by more than five noise standard deviations: calcium7 seed 6 n 16, calcium7 seed 7 n 16, calcium7 seed 7 n 128, calcium7 seed 4 n 512, calcium7 seed 5 n 512, calcium8 seed 4 n 16, calcium8 seed 4 n 128, calcium8 seed 7 n 128, calcium8 seed 4 n 512, calcium8 seed 5 n 512. gridbp.fit_auto exactly as in E143, except that grids.data_half_width now also counts values that stand clear of their noise (|x|/alpha - 5 sqrt(delta)/alpha), whatever the noise level of their sequence. Comparison: E143's fits on the same problems and its hand-set kernel (energy16 stopped by 256 validation sequences), both frozen. On the other 178 problems of E143 the new rule gives the same grid, so their fits do not change.",
+ "metrics": "Test DSM on the kernel's own grid, as in E143; ratios per problem to the hand-set kernel's and to E143's, summarised by geometric means.",
+ "gates": {
+  "G1": "All ten problems have a finite loss for all three criteria.",
+  "G2": "Every fit uses a wider grid than in E143."
+ },
+ "predeclared_predictions": {
+  "P1": "The outlier of E143 (calcium7, n 128, seed 7) is repaired: all three criteria within 10% of the hand-set kernel's loss (E143: evidence 1.01, denoising 1.62, noisy evidence 4.21).",
+  "P2": "Geometric mean over the ten problems of the loss over the hand-set kernel's: at most 1.03 for evidence and 1.04 for denoising (E143: 1.059 and 1.070).",
+  "P3": "The wider grid costs nothing elsewhere: with evidence, the loss is at most 2% above E143's in at least 8 of the 10 problems."
+ },
+ "descriptive": {
+  "D1": "Per problem and criterion: loss, half-width, points and family before and after."
+ },
+ "predeclared_analysis": "tools/core/read_e144.py, committed with this file before any run. A missing or non-finite value counts against the gate or prediction it enters.",
+ "seeds": "The seeds of the ten problems (4-7).",
+ "budget_rule": "Nothing extended after the read.",
+ "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 3 to 6 share-hours.",
+ "provenance_note": "Designed after reading E143, on problems chosen for a property of their training data (not for their loss) but whose E143 losses were known. It tests a repair; it does not change E143's verdicts.",
+ "registered": "2026-12-24",
+ "status": "REGISTERED 2026-12-24 (before any run)"
+}

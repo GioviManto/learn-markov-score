@@ -9,6 +9,10 @@ same problems:
     python experiments/e139_kernel_choice.py --out outputs/E143 --plan fresh --device cuda
     python experiments/e143_criteria.py --out outputs/E143 --device cuda
 
+E144 repeats the ten problems whose grid did not cover their training data, after the repair of that rule:
+
+    python experiments/e143_criteria.py --out outputs/E144 --plan uncovered --device cuda
+
 One JSON per problem; workers share the folder, and a problem stopped by a time limit is continued from its checkpoint.
 """
 from __future__ import annotations
@@ -29,6 +33,11 @@ from gridbp.checkpoint import Checkpoint, OutOfTime  # noqa: E402
 
 WATCH = ("evidence", "denoising", "noisy evidence")
 PROBLEMS = sorted(e139.FRESH, key=lambda c: (c[2], c[1]))           # small ones first; the seeds of a cell spread over the workers
+# E144: the problems of E143 whose grid left out a training value that stands clear of its noise (grids.data_half_width before 24 Dec 2026)
+UNCOVERED = [('calcium7', 6, 16), ('calcium7', 7, 16), ('calcium7', 7, 128), ('calcium7', 4, 512),
+             ('calcium7', 5, 512), ('calcium8', 4, 16), ('calcium8', 4, 128), ('calcium8', 7, 128),
+             ('calcium8', 4, 512), ('calcium8', 5, 512)]
+PLANS = {"all": PROBLEMS, "uncovered": sorted(UNCOVERED, key=lambda c: (-c[2], c[1]))}      # E144 fits its ten at once: the long ones first
 
 
 def run(cell, a, device, budget, keep):
@@ -56,7 +65,7 @@ def run(cell, a, device, budget, keep):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--plan", default="all", help="unused: hpc/gridbp.sbatch passes it")
+    ap.add_argument("--plan", default="all", choices=PLANS, help="all: E143; uncovered: E144")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--datasets", default="")
     ap.add_argument("--budget-gb", type=float, default=0.0)
@@ -74,7 +83,7 @@ def main():
         vars(a), torch=torch.__version__, candidates=e139.FRESH_FAMILIES, ladder=auto.LADDER, watch=WATCH, tolerance=auto.TOLERANCE,
         device_name=torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu"), indent=1))
     t0, failed = time.time(), 0
-    for c in PROBLEMS:
+    for c in PLANS[a.plan]:
         if (a.datasets and c[0] not in a.datasets.split(",")) or (a.quick and (c[1] != e139.FRESH_SEEDS[c[0].startswith("calcium")][0] or c[2] > 32)):
             continue
         f = out / f"{c[0]}_s{c[1]}_n{c[2]}.json"

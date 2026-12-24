@@ -23,7 +23,7 @@ model.report                                  # what was chosen, and the evidenc
 
 | Choice | How it is made |
 |---|---|
-| half-width of the grid | range of the least noisy quarter of the sequences, plus a margin; widened later if a sequence to denoise leaves it |
+| half-width of the grid | range of the least noisy quarter of the sequences and of any value that stands clear of its noise, plus a margin; widened later if a sequence to denoise leaves it |
 | number of points | one step per noise width, three per typical jump of the chain; doubled until the held-out score stops moving, at most `max_points` |
 | kernel family and size | best score on held-out sequences, five folds; `criterion` says which score |
 | number of EM steps | the same score, at a ladder of steps |
@@ -37,7 +37,9 @@ Three scores, none of which needs clean data:
   predict the noise that was added.
 - `"noisy evidence"`: the probability of those noisier copies.
 
-Experiment E143 compares them. `model.report["grid_settled"]` is false, with a warning, when the answer still depended on the grid at `max_points`.
+Experiment E143 compared them on the same fits. Evidence and denoising choose equally well on the synthetic chains, and no score is clearly
+better on real data, so the default is the evidence, which needs no levels. A hand-set kernel that stops its training on 256 validation
+sequences is still a little better: 6% of the excess loss on the synthetic chains, 2% of the loss on real data. `model.report["grid_settled"]` is false, with a warning, when the answer still depended on the grid at `max_points`.
 
 No mixture component may be narrower than the grid spacing. A narrower one no longer has mass one on the grid (up to 20 was seen), so its
 evidence is too high, and data with long flat stretches drive EM exactly there. The other families are normalised on the grid itself.

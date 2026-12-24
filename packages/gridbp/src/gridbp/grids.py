@@ -4,8 +4,9 @@ Two numbers describe a global grid: the half-width A and the number of points N.
 choices, so a rule can set them and a convergence check can confirm them:
 
 * A covers the clean values the data can come from. A noisy value x = alpha a + sqrt(delta) z points at a = x / alpha with
-  uncertainty r = sqrt(delta) / alpha, so only the sharpest quarter of the sequences is asked for the range, and the
-  standard deviation of a (noise subtracted) guards the case where every sequence is noisy.
+  uncertainty r = sqrt(delta) / alpha, so the sharpest quarter of the sequences gives the range. The other sequences count
+  where a value stands clear of its noise, |x| / alpha - 5 r: data with rare large spikes may have the largest one there.
+  The standard deviation of a (noise subtracted) guards the case where every sequence is noisy.
 * the spacing h has to resolve the two factors that are integrated: the likelihood at the smallest noise level, of width
   r_min, and the transition, of width q (the standard deviation of a step given the previous value, read from the lag-one
   covariance). The trapezoid rule converges faster than any power of h on smooth integrands that vanish at the ends: one
@@ -40,13 +41,14 @@ def uniform(half_width: float, n: int) -> Grid:
     return Grid(g, w)
 
 
-def data_half_width(X, alpha, delta, *, sharp_frac=0.25, margin=1.25, n_sd=5.0, round_to=0.5) -> float:
+def data_half_width(X, alpha, delta, *, sharp_frac=0.25, margin=1.25, n_sd=5.0, clear=5.0, round_to=0.5) -> float:
     X = np.atleast_2d(np.asarray(X, float))
     al = np.broadcast_to(np.asarray(alpha, float), (len(X),))
     de = np.broadcast_to(np.asarray(delta, float), (len(X),))
     r = np.sqrt(de) / al
     sharp = r <= np.quantile(r, sharp_frac) + 1e-12
-    reach = float(np.max(np.abs(X[sharp]) / al[sharp][:, None]))
+    size = np.abs(X) / al[:, None]
+    reach = float(max(np.max(size[sharp]), np.max(size - clear * r[:, None])))
     var = float(np.sum((X ** 2 - de[:, None]) * (al ** 2)[:, None]) / np.sum(np.broadcast_to((al ** 4)[:, None], X.shape)))
     a = max(margin * reach, n_sd * np.sqrt(max(var, 1e-6)))
     return float(np.ceil(a / round_to) * round_to)
