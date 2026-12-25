@@ -39,7 +39,9 @@ Three scores, none of which needs clean data:
 
 Experiment E143 compared them on the same fits. Evidence and denoising choose equally well on the synthetic chains, and no score is clearly
 better on real data, so the default is the evidence, which needs no levels. A hand-set kernel that stops its training on 256 validation
-sequences is still a little better: 6% of the excess loss on the synthetic chains, 2% of the loss on real data. `model.report["grid_settled"]` is false, with a warning, when the answer still depended on the grid at `max_points`.
+sequences is still a little better: 6% of the excess loss on the synthetic chains, 1% of the loss on real data (0.4% above 16 training
+sequences; E143 with the ten refits of E144). With such a validation set, choosing among the same families by its denoising loss is better
+than either: 39% below the hand-set kernel's excess on the synthetic chains, 1% below its loss on real data. `model.report["grid_settled"]` is false, with a warning, when the answer still depended on the grid at `max_points`.
 
 No mixture component may be narrower than the grid spacing. A narrower one no longer has mass one on the grid (up to 20 was seen), so its
 evidence is too high, and data with long flat stretches drive EM exactly there. The other families are normalised on the grid itself.

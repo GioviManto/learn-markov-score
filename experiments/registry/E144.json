@@ -22,5 +22,43 @@
  "resources": "Bocconi HPC, shares of H100 and H200 GPUs, an estimated 3 to 6 share-hours.",
  "provenance_note": "Designed after reading E143, on problems chosen for a property of their training data (not for their loss) but whose E143 losses were known. It tests a repair; it does not change E143's verdicts.",
  "registered": "2026-12-24",
- "status": "REGISTERED 2026-12-24 (before any run)"
+ "status": "FROZEN hpc_E144 2026-12-25T09:08:30Z; READ 2026-12-25; REGISTERED 2026-12-24 (before any run)",
+ "outcome": "Read 25 Dec 2026 with tools/core/read_e144.py, 10/10 problems. G1 PASS. G2 PASS (wider grid in 30/30 fits). P1 CONFIRMED (the outlier of E143, loss over the hand-set kernel's: evidence 1.001, denoising 0.998, noisy evidence 0.998). P2 CONFIRMED (geometric mean over the ten problems: evidence 1.023, denoising 1.003; E143 1.059 and 1.070). P3 CONFIRMED (evidence at most 2% above E143's loss in 9/10 problems; the exception is calcium7, n 16, seed 7, 10% above it). Exploratory: E143 with these ten fits put in, the other 178 problems being unchanged by the repair, has a mean loss over the hand-set kernel's on real data of 1.013 (evidence), 1.019 (denoising) and 1.020 (noisy evidence), and of 1.004, 1.001 and 1.007 above 16 training sequences; its own grid and the paper's agree in 95.0% of the fits. P1, P2, P3 and P6 of E143 would still be falsified (denoising within 1% in 9/12 real cells, evidence in 8/12).",
+ "frozen_outputs": {
+  "outputs/hpc_E144/manifest.csv": "b5c114b806a328995f501c9304fb64ad4be084b78406fe133e07752b0b802007",
+  "outputs/hpc_E144/params_auto_857739_gnode12_3988955.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857739_gnode12_3988956.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857739_gnode12_3988957.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857739_gnode12_3988958.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857740_gnode12_3989036.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857740_gnode12_3989037.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857740_gnode12_3989038.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857740_gnode12_3989039.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857741_gnode07_119477.json": "7b3c35ddb8405238b5836070e827587f81c6bd68b89e01370d2a9a496a260f7f",
+  "outputs/hpc_E144/params_auto_857741_gnode07_119478.json": "7b3c35ddb8405238b5836070e827587f81c6bd68b89e01370d2a9a496a260f7f",
+  "outputs/hpc_E144/params_auto_857741_gnode07_119479.json": "7b3c35ddb8405238b5836070e827587f81c6bd68b89e01370d2a9a496a260f7f",
+  "outputs/hpc_E144/params_auto_857742_gnode12_3991089.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857742_gnode12_3991090.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857742_gnode12_3991091.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857742_gnode12_3991092.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857743_gnode12_3991497.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857743_gnode12_3991498.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857743_gnode12_3991499.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857743_gnode12_3991500.json": "735b95241b136b0c22f0d0d0f48dc53ee7ddfaccf9023ba06c23768c84538cd3",
+  "outputs/hpc_E144/params_auto_857744_gnode07_120526.json": "7b3c35ddb8405238b5836070e827587f81c6bd68b89e01370d2a9a496a260f7f",
+  "outputs/hpc_E144/params_auto_857744_gnode07_120527.json": "7b3c35ddb8405238b5836070e827587f81c6bd68b89e01370d2a9a496a260f7f",
+  "outputs/hpc_E144/params_auto_857744_gnode07_120528.json": "7b3c35ddb8405238b5836070e827587f81c6bd68b89e01370d2a9a496a260f7f",
+  "outputs/hpc_E144/params_provenance.json": "2e3ef3059aebf0bbf4c22d40c1d14379647d0ec80471f2451a73827cdebbe3c6"
+ },
+ "frozen_at": {
+  "hpc_E144": "2026-12-25T09:08:30Z"
+ },
+ "frozen_commit": {
+  "hpc_E144": "2c13d0149ef86fee3829c7306a3a9cf8559ffedf"
+ },
+ "frozen_run_commits": {
+  "hpc_E144": [
+   "2c13d01"
+  ]
+ }
 }
