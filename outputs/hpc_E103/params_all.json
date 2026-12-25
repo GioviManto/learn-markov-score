@@ -1,0 +1,123 @@
+{
+  "n_sites": 32,
+  "t_schedule": [
+    0.05,
+    0.0725,
+    0.1053,
+    0.1527,
+    0.2216,
+    0.3215,
+    0.4665,
+    0.6769,
+    0.9821,
+    1.425,
+    2.0676,
+    3.0
+  ],
+  "quick": false,
+  "parts": [
+    "ref",
+    "arms"
+  ],
+  "overrides": [],
+  "rho": 0.9,
+  "lams": [
+    0.0,
+    0.2,
+    0.5
+  ],
+  "dims": [
+    1,
+    2,
+    3
+  ],
+  "pf_dims": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "sizes": [
+    256,
+    2048
+  ],
+  "n_test": 256,
+  "n_val": 256,
+  "burn": 200,
+  "half_width": 5.0,
+  "ref_grid": [
+    61,
+    61,
+    31
+  ],
+  "prod_grid": 61,
+  "tree_grid": 31,
+  "g1_half_width": 6.0,
+  "g1_grid": [
+    0,
+    109,
+    55
+  ],
+  "g1_chains": 64,
+  "g1_lam": 0.5,
+  "pf_M": [
+    256,
+    1024,
+    4096
+  ],
+  "pf_chains": 32,
+  "pf_burn": 100,
+  "g2_M": 16384,
+  "g2_chains": 16,
+  "nk1_ladder": [
+    10,
+    20,
+    40,
+    60,
+    80,
+    120,
+    160,
+    220,
+    300,
+    400,
+    600,
+    800,
+    1200,
+    1600,
+    2400
+  ],
+  "nk3_ladder": [
+    5,
+    10,
+    20,
+    40,
+    80,
+    160
+  ],
+  "hidden": 32,
+  "lr": 0.01,
+  "inner": 10,
+  "threads": 1,
+  "timestamp": "2026-12-25 09:09:42",
+  "git_commit": "21504cdc941b6b757177b9680770a6c737b0446b",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "5bb5d0e4d1dea2ac3dd4a5f42af9ba0a17016494d03d53cab765c2e68e1d12d0",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode03",
+  "slurm_job_id": "850933",
+  "slurm_array_task_id": "",
+  "cpu_count": "24",
+  "blas_threads": "1",
+  "resolved_config_hash": "641e5640a8f2"
+}

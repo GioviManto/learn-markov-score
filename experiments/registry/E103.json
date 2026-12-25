@@ -23,7 +23,7 @@
  "seeds": "0-3",
  "budget_rule": "Ladders as named; particle counts are not extended after the read.",
  "registered": "2026-11-27",
- "status": "REGISTERED 2026-11-27; AMENDED 2026-12-22; SUBMITTED 2026-12-22 (jobs 850930, 850933; 850933 moved to gpunew on 23 Dec to long_gpunew on 24 Dec and to defq on 25 Dec)",
+ "status": "READ 2026-12-25 (G1-G3 PASS; P1 P4 CONFIRMED; P2 P3 FALSIFIED); FROZEN hpc_E103 2026-12-25T16:55:05Z; REGISTERED 2026-11-27; AMENDED 2026-12-22; SUBMITTED 2026-12-22 (jobs 850930, 850933; 850933 moved to gpunew on 23 Dec to long_gpunew on 24 Dec and to defq on 25 Dec)",
  "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
  "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts.",
  "amendment_2026-12-22": {
@@ -61,5 +61,22 @@
  "job_note_2026-12-23": "Job 850930 timed out at 6 h with 28/28 reference cells and 41/227 arm cells (G1 at d = 2 and the 40 particle cells at M = 4096), 0 failed; no value was opened, only wall times. Two gate cells cannot finish inside 6 h: G1 at d = 2 took 61 min, and d = 3 (55 points against 31) needs about 10 times the work, 10-11 h; G2 (M = 16384, 16 chains) needs about 7 h by the M^2 scaling of the M = 4096 cells. The pending resume 850933 was therefore moved in place to long_gpunew (CPU only, 24 cpus, 96G) with a 36 h limit. Same deploy, same output directory E103/, cells resumed; no change to any cell.",
  "job_note_2026-12-23_move": "850933 moved again while pending, from long_gpunew (no start estimate, low priority) to gpunew with a 23:59 h limit, which still holds the longest gate cell (10-11 h). Start estimate 23 Dec 21:44 CET.",
  "job_note_2026-12-24_move": "850933 had not started in gpunew by 24 Dec 11:45 CET (new requests there estimated 29 Dec), so it was moved in place to long_gpunew, 24 cpus, 96G, 36 h limit.",
- "job_note_2026-12-25_move": "850933 had not started in long_gpunew after 21 h, so on 25 Dec 2026 at about 09:08 CET it was moved in place to defq with 16 cpus instead of 24 and a 23:59 h limit (start estimate 09:35). Same deploy, same output directory; the number of workers changes only the order in which cells finish. The M = 4096 particle cells, whose wall times the reader compares, all come from job 850930."
+ "job_note_2026-12-25_move": "850933 had not started in long_gpunew after 21 h, so on 25 Dec 2026 at about 09:08 CET it was moved in place to defq with 16 cpus instead of 24 and a 23:59 h limit (start estimate 09:35). Same deploy, same output directory; the number of workers changes only the order in which cells finish. The M = 4096 particle cells, whose wall times the reader compares, all come from job 850930.",
+ "frozen_outputs": {
+  "outputs/hpc_E103/arms.csv": "669240b837a80abd08d4a5352d947209f141837ea021e700acbb14cdddbb52e5",
+  "outputs/hpc_E103/ref.csv": "6cf55107b25dc213b26fc09fd8a4110290a84b3eddb17afacbf9ff6e99f4b27e",
+  "outputs/hpc_E103/params_all.json": "b3b83cddbe84512138342a46e84bf90f20f81d84f357b6aace9d902410c31f6a"
+ },
+ "frozen_at": {
+  "hpc_E103": "2026-12-25T16:55:05Z"
+ },
+ "frozen_commit": {
+  "hpc_E103": "0901858ed5f4afd36c07ea5b6ba4525703c19396"
+ },
+ "frozen_run_commits": {
+  "hpc_E103": [
+   "21504cd"
+  ]
+ },
+ "outcome": "Read on 25 Dec 2026 with tools/core/read_e103.py (sha256 5646a0c5, committed 21504cd before any output) on the frozen outputs/hpc_E103 (jobs 850930 and 850933, 28 reference and 227 arm cells, 0 failed; 454 files identical to the cluster by sha256). G1 PASS (reference against a finer and wider grid: 1.4e-7 at d = 2, 6.7e-4 at d = 3), G2 PASS (16384 particles at d = 1: 8.5e-3), G3 PASS (252/252). P1 CONFIRMED: scalar BP per coordinate is exact at lambda = 0 (at most 6.6e-4) and its error grows with slope 1.01 between lambda = 0.2 and 0.5 at d = 2 and 3. P2 FALSIFIED: at lambda = 0.5, d = 3, n = 2048 the learned coupled kernel has 0.384 of the product kernel's relative error (needed at most 1/3). P3 FALSIFIED: M = 4096 particles are well below 3x the tree's error (0.022 against 0.076), but error(1024)/error(4096) is 2.014 (limit 2): the error still falls as 1/sqrt(M), without diminishing returns. P4 CONFIRMED: particle time per site against d has slope 0.87. Descriptive, in excess DSM (not predeclared; ~/Code/Thesis/explain/2026-12-25-since-16-december/dsm_e103.py, reproduces the stored errors to 1e-13), x 1e-3, d = 3, n = 2048, lambda = 0 / 0.2 / 0.5: product 0.10 / 2.27 / 14.5, tree 1.24 / 1.32 / 1.82, 4096 particles with the true kernel 0.25 / 0.24 / 0.24 (Bayes loss 0.239 / 0.237 / 0.226). The tree barely improves with n (0.0020 at n = 256, 0.0018 at n = 2048, lambda = 0.5) and is worse than the product kernel at lambda = 0, and 31 of its 36 triple factors at n = 2048 selected the last checkpoint of their ladder (160): its floor is probably the training budget, not checked. Reading: BP with the whole vector as the state is exact and affordable up to d = 3 when the transition factorises (d G^(d+2) per site); ignoring a real coupling costs up to 6% of the Bayes loss."
 }
