@@ -23,7 +23,7 @@
  "seeds": "0-3",
  "budget_rule": "Ladders as named; particle counts are not extended after the read.",
  "registered": "2026-11-27",
- "status": "REGISTERED 2026-11-27; AMENDED 2026-12-22; SUBMITTED 2026-12-22 (jobs 850930, 850933; 850933 moved to gpunew on 23 Dec and to long_gpunew on 24 Dec)",
+ "status": "REGISTERED 2026-11-27; AMENDED 2026-12-22; SUBMITTED 2026-12-22 (jobs 850930, 850933; 850933 moved to gpunew on 23 Dec to long_gpunew on 24 Dec and to defq on 25 Dec)",
  "resources": "Bocconi HPC, CPU only (laptop for the dev pilots); cluster: lnode01, partitions as in E96.",
  "provenance_note": "Registered on 27 Nov 2026 at the user's request ('register all these kind of experiments') after the E88/E96 real-calcium failures were diagnosed (partial autocorrelation, kurtosis, sigma at its floor in 7/10 datasets; one diagnostic on the real traces, nothing else read). Before any code for this experiment. NOT blind with respect to E88/E96 (read 24 and 26 Nov: kernels flat in n, nets win from n = 64); E97 outputs not yet seen. The predictions below are hypotheses of the diagnosis, not tested facts.",
  "amendment_2026-12-22": {
@@ -60,5 +60,6 @@
  "job_note_2026-12-22": "Deploy 21504cd-20261222T210521Z. Job 850930 on medium_cpu (24 cpus, 96G, 6 h limit, the partition with the earliest start; defq and gpunew estimated 24-25 Dec), with an afterany resume 850933 (same deploy and output directory E103/; run_cells resumes cell by cell). Output: ~/msd-icml/outputs/21504cd-20261222T210521Z/E103/{ref.csv, arms.csv, refs/, pmeans/, weights/}.",
  "job_note_2026-12-23": "Job 850930 timed out at 6 h with 28/28 reference cells and 41/227 arm cells (G1 at d = 2 and the 40 particle cells at M = 4096), 0 failed; no value was opened, only wall times. Two gate cells cannot finish inside 6 h: G1 at d = 2 took 61 min, and d = 3 (55 points against 31) needs about 10 times the work, 10-11 h; G2 (M = 16384, 16 chains) needs about 7 h by the M^2 scaling of the M = 4096 cells. The pending resume 850933 was therefore moved in place to long_gpunew (CPU only, 24 cpus, 96G) with a 36 h limit. Same deploy, same output directory E103/, cells resumed; no change to any cell.",
  "job_note_2026-12-23_move": "850933 moved again while pending, from long_gpunew (no start estimate, low priority) to gpunew with a 23:59 h limit, which still holds the longest gate cell (10-11 h). Start estimate 23 Dec 21:44 CET.",
- "job_note_2026-12-24_move": "850933 had not started in gpunew by 24 Dec 11:45 CET (new requests there estimated 29 Dec), so it was moved in place to long_gpunew, 24 cpus, 96G, 36 h limit."
+ "job_note_2026-12-24_move": "850933 had not started in gpunew by 24 Dec 11:45 CET (new requests there estimated 29 Dec), so it was moved in place to long_gpunew, 24 cpus, 96G, 36 h limit.",
+ "job_note_2026-12-25_move": "850933 had not started in long_gpunew after 21 h, so on 25 Dec 2026 at about 09:08 CET it was moved in place to defq with 16 cpus instead of 24 and a 23:59 h limit (start estimate 09:35). Same deploy, same output directory; the number of workers changes only the order in which cells finish. The M = 4096 particle cells, whose wall times the reader compares, all come from job 850930."
 }
