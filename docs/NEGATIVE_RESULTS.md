@@ -619,3 +619,24 @@ What we did. E145-E147 retrain every network of the paper with seeded starts, av
 on validation data; E148 and E149 redo generation, forecasts, longer sequences and timings with them. `nn_torch.build` takes
 `init_seed`, and tests/test_nn_torch_seeding.py fails for any driver from E147 on that builds a network without one.
 Lesson: a baseline deserves the care of the method. "Same recipe for all" is not enough if the recipe is a poor one.
+
+## N-36 — learned calcium kernels with a second, empty region (26 December 2026)
+
+Of the 240 neural kernels learned from calcium recordings (E96), 11 put more than 1% of a 32-site chain started from N(0, 1) on
+values below -4, down to -14, the edge of the grid; 6 of these are among the 40 learned from 512 windows, where the share
+reaches 40%. No recording goes there. The training windows never visit the lower tail of N(0, 1), so nothing fixes the kernel
+in that region, and its normalisation lets it send a chain away for good. It is N-33's parked mass again, through another door.
+
+What it touches. Any chain or diffusion sample that starts from N(0, 1) or from the kernel's stationary law: E126's calcium
+samples (stationary start), E130's plain chain (seed 1: 14% of the sequences), E129's and E131's direct arm (a few sequences, even
+from the data's first values), and above all E138's `base` arm (up to 42% of a run), against which its hybrids looked closer to
+the data: without the lost sequences, 6 and 2 datasets of 10 instead of 8 and 7. It also changes a stationary law computed by
+power iteration, hence `figs_v8.fig_kernel_vs_data_v2`, where every seed has the same weight in the drawn range.
+
+What it does not touch. The DSM loss of the calcium kernels (0.1603 at n = 512, 0.1604 with the grid cut at -4: BP rules the region
+out as soon as it sees the data), the diffusion samples of E130 that the paper shows (none below -3), and the kernels of the
+Laplace chain and the field (no mass beyond the data from n = 128 up; one Laplace fit of 16 at n = 32 leaks slowly, 0.6% after 32
+sites). On the hairpin 2 of 40 fits, at n = 16 and 64, put about 1% there.
+
+Remedies, not tried: the initial law estimated from the data instead of N(0, 1), as E131's chain does; or a grid that ends a little
+beyond the data. Lesson: look at the smallest and largest generated values before comparing correlations.

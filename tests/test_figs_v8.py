@@ -139,3 +139,28 @@ def test_applications_runs(fake, tmp_path):
 def test_every_figure_of_the_module_is_tested():
     import figs_v8
     assert set(figs_v8.NAMES) == {n for n, _ in PAIRS} | {"fig_other_real_v3", "fig_d128_v3", "fig_applications_v5"}
+
+
+def test_the_pair_law_has_exact_cells_and_equal_seeds():
+    """A kernel with a trap near -14 weighs as much as one without it and gives the same law; with noise wide against a
+    cell the law is v7's midpoint rule, with narrow noise it is not."""
+    import figs_v7 as v7
+    import figs_v8 as v8
+    import numpy as np
+    grid = np.linspace(-14.0, 14.0, 281)
+    w = np.full(281, 0.1)
+    good = -0.5 * ((grid[:, None] - 0.8 * grid[None, :]) / 0.6) ** 2
+    low = grid < -8
+    trap = good.copy()
+    trap[:, low] = -0.5 * ((grid[:, None] + 12.0) / 0.5) ** 2 * np.ones((1, int(low.sum())))
+    bins = np.linspace(-3.0, 6.0, 31)
+    a = (grid, w, [(0.3, 1.0)], bins)
+    one = v8.pair_law_drawn([good], *a)
+    assert abs(one.sum() - 1) < 1e-12
+    assert np.abs(v7._pair_law([trap], *a) - v7._pair_law([good], *a)).max() > 1e-3
+    assert np.abs(v8.pair_law_drawn([good, trap], *a) - one).max() < 1e-6
+    unit = lambda P: P / P.sum()  # noqa: E731
+    wide = (grid, w, [(0.8, 1.0)], np.linspace(-3.0, 3.0, 121))
+    assert np.abs(v8.pair_law_drawn([good], *wide) / unit(v7._pair_law([good], *wide)) - 1).max() < 5e-3
+    thin = (grid, w, [(0.04, 1.0)], np.arange(-3.03, 3.0, 0.25))
+    assert np.abs(v8.pair_law_drawn([good], *thin) / unit(v7._pair_law([good], *thin)) - 1).max() > 0.1

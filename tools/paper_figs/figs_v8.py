@@ -27,7 +27,7 @@ from figs_v7 import _patched, _Renamed
 
 NAMES = ("fig_summary_v11", "fig_results_all_v3", "fig_nonmarkov_fgn_v3", "fig_other_laplace_v3", "fig_other_real_v3",
          "fig_d128_v3", "fig_wall_v3", "fig_length_dsm_v3", "fig_generation_v3", "fig_forecast_v8", "fig_applications_v5",
-         "fig_memorization_v8", "fig_nn_distributions_v3")
+         "fig_memorization_v8", "fig_nn_distributions_v3", "fig_kernel_vs_data_v2")
 NETS3 = ("mlp", "window", "transformer")
 KEY = {"mlp": "mlp", "cnn": "window", "tfm": "transformer", "bigru": "bigru", "tcn": "tcn", "unet": "unet"}
 
@@ -354,3 +354,27 @@ def fig_nn_distributions_v3(ctx) -> None:
 
 
 _dyn_frozen, _nn_frozen = v7.e120_dyn_rows, v7._nn_pooled
+
+
+# ------------------------------------------------------------------------------------------------ kernel against data
+def pair_law_drawn(lks, grid, w, sig, bins) -> np.ndarray:
+    """The law of v7._pair_law with two changes. (1) The probability of a cell is the normal law's mass in it, not its
+    density at the centre times the width: some calcium neurons have sigma = 0.05, half a cell. (2) Every seed has the
+    same weight in the drawn range. One of the four calcium kernels has a second region near -14 that no recording visits
+    and a chain cannot leave; how much of its long-run law sits there depends on where the power iteration starts, and
+    with it, in v7, the weight of that seed (NEGATIVE_RESULTS N-36). Rows: y_{k+1}."""
+    from scipy.special import ndtr
+    cells = [np.diff(ndtr((np.asarray(bins)[:, None] - grid[None, :]) / s), axis=0) for s, _ in sig]
+    tot = sum(wt for _, wt in sig)
+    P = 0.0
+    for lk in lks:
+        K = app._norm_cols(lk, w)
+        J = K * app._stationary(K, w)[None, :] * w[None, :] * w[:, None]
+        p = sum(wt / tot * (A @ J @ A.T) for A, (_, wt) in zip(cells, sig))
+        P = P + p / p.sum() / len(lks)
+    return P
+
+
+def fig_kernel_vs_data_v2(ctx) -> None:
+    with _patched(v7, _pair_law=pair_law_drawn):
+        v7.fig_kernel_vs_data(_Renamed(ctx, "fig_kernel_vs_data_v2"))
