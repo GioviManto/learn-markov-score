@@ -1,0 +1,35 @@
+{
+ "id": "E146",
+ "script": "experiments/e146_nets_averaged.py",
+ "hypothesis": "Do the other comparisons with networks in the 25 Dec explainer survive when the networks are trained properly? E145 redoes Figure 5. The same two problems sit behind the hairpin at 16 forces (E128, whose G2 failed) and the calcium networks (E96): the network is built before torch is seeded, and the raw weights of a constant-step Adam run are kept. The hybrids (E100) and the memorization networks (E117, E120, E121) are seeded, but they also keep raw weights, so the statement that the transformer's samples are 7-10% too narrow may be an effect of the recipe.",
+ "pilot_disclosed": "None for these data. Known before writing: E145's pilot (averaged weights divide the transformer's excess loss by about 2 to 6 on fractional noise) and every frozen number below. Frozen seed medians of the test DSM loss: hairpin, n = 32, the kernel is below every network at 16/16 forces, by 0.0006 to 0.0126 to the closest network; n = 934, by -0.0030 to 0.0028. Calcium, n = 16: the kernel is below every network in 7/10 datasets, hybrid BiGRU in 10/10; n = 512: hybrid BiGRU below the best network in 8/10. Memorization, selected checkpoint: the transformer's samples have standard deviation 0.90-0.93 (Laplace, n 32-2048).",
+ "design": "Part nets: the networks of E128 (transformer, window CNN, MLP; 16 forces; n = 32, 934; seeds 0-7) and of E96 (the same and the BiGRU; 10 datasets; n = 16, 512; seeds 0-3), on the same training, validation and test windows and noise (their functions, imported), under E145's recipe: initial weights seeded before the build and hashed, Adam with 1000 warm-up steps, clip 1, batch 128, averaged weights (decay 0.999), learning rates 3e-3, 1e-3, 3e-4, half-octave checkpoints from 64 steps to 16384 (n <= 32), 65536 (transformer, BiGRU) or 131072 (window CNN, MLP); learning rate and checkpoint chosen by the validation DSM loss. Part ref: their linear denoiser again, to certify the windows and the noise. Part hybrid: E100's cells on calcium (n = 16, 512) and fractional noise (n = 2048, H = 0.6, 0.7, 0.8), arms base, hybrid_bigru, hybrid_window: the same training runs, but the running average of the weights (decay 0.999, ramp of E80) is what is validated, tested and used to generate. One learning rate, 32000 steps: the hybrids get less tuning than the networks. Part memo: E120's cells (Laplace n = 32, 128, 512, 2048; hairpin n = 16, 64, 256; seeds 0-3; transformer, window CNN, MLP; 128000 steps): the same training runs with the running average kept, 256 windows generated at the selected and at the last checkpoint; and, as a check of the code, the raw weights for Laplace n = 32, seed 0. Part check: one hairpin force (13.24, seed 0, n = 32) and one calcium dataset (7, seed 0, n = 16), every network, learning rate 1e-3, in a separate job.",
+ "gates": {
+  "G1": "Same windows and noise: the linear denoiser's test DSM equals the frozen one (E128, E96) within 1e-9 relative at every force or dataset and seed.",
+  "G2": "The check job has the same initial-weight hashes as the main job and the same test loss within 1e-6 relative.",
+  "G3": "Every cell of the four parts is present, none failed, every loss finite.",
+  "G4": "The added averaging does not change the training: the hybrids' base arm equals E100's frozen value within 1e-9 relative, and the raw weights of part memo reproduce E120's frozen test DSM at every checkpoint within 1e-4 relative."
+ },
+ "predeclared_predictions": {
+  "P1": "Hairpin, n = 32: the kernel (E128, frozen) is below every network in at least 7 of 8 seeds at 12 or more of the 16 forces.",
+  "P2": "Hairpin, n = 934: the kernel's seed median is below every network's at fewer than 12 of the 16 forces (it was 13 or more with the old recipe).",
+  "P3": "Calcium, n = 16: hybrid_bigru (averaged) has a lower seed median than every network in at least 7 of 10 datasets.",
+  "P4": "Calcium, n = 512: hybrid_bigru (averaged) has a lower seed median than the best network in at least 5 of 10 datasets, and than its kernel in 10 of 10.",
+  "P5": "The transformer's samples stop being too narrow: on Laplace, n = 512 and 2048, selected checkpoint, the seed median of the samples' standard deviation is between 0.96 and 1.04.",
+  "P6": "Long training on few windows still pulls the models that see the whole window: Laplace n = 32, last checkpoint, the pull (median distance ratio to the training windows over the same to unseen windows) is below 0.9 for the MLP and the transformer and between 0.97 and 1.03 for the window CNN."
+ },
+ "descriptive": {
+  "D1": "Seed medians per force or dataset, n and model; margin of the kernel over the best network; old over new for each network.",
+  "D2": "Hybrids, raw (E100, E138) against averaged: test loss, C(8) on fractional noise.",
+  "D3": "Memorization: standard deviation, divergence to the training windows and to unseen windows, pull, per n and model, raw (E120, E121) against averaged.",
+  "D4": "Learning rates chosen, share of selected fits on the last checkpoint."
+ },
+ "predeclared_analysis": "tools/core/read_e146.py, committed before any E146 output exists: G1-G4 (exit status 1 if one fails), P1-P6 as worded, D1-D4. The pull uses the 24 unseen sets of the 25 Dec control (tools/core/nn_control.py).",
+ "use_in_the_paper": "If the gates pass, every comparison with networks on the hairpin and on calcium takes the networks from E146, whatever the verdicts.",
+ "seeds": "hairpin and fractional noise 0-7; calcium and memorization 0-3",
+ "budget_rule": "Ladders and learning rates as stated; nothing is extended after the read.",
+ "resources": "Bocconi HPC, CPU only: nets about 340 CPU-hours, hybrid about 300, memo about 30, check below 1.",
+ "provenance_note": "Giovanni, 26 Dec 2026: 'We do need reliable numbers for the networks too', and 'if we need any job to be submitted, do it now'.",
+ "status": "REGISTERED 2026-12-26 (before any E146 code)",
+ "registered": "2026-12-26"
+}
