@@ -20,6 +20,22 @@
  "use_in_the_paper": "The time axis of fig_wall and the sentences on cost in the appendix take these numbers, whatever the verdicts.",
  "resources": "Bocconi HPC: one CPU node reserved, under one hour.",
  "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
- "status": "REGISTERED 2026-12-26, before the driver was written",
- "registered": "2026-12-26"
+ "status": "FROZEN hpc_E149 2026-12-26T18:28:53Z; READ in part 2026-12-26 (G1 G2 PASS; P1 CONFIRMED; P2 P3 wait for E147); SUBMITTED 2026-12-26 (job 861026); REGISTERED 2026-12-26, before the driver was written",
+ "registered": "2026-12-26",
+ "frozen_outputs": {
+  "outputs/hpc_E149/timing.csv": "cc84899ed1f233b77b3a892af59a071f3c70117d04f9acdaa09555c928791ad4",
+  "outputs/hpc_E149/params_all.json": "f812c4ab7c30ef921631d9c31211140f31dfab12f28297fd9a366b8c216cdccc"
+ },
+ "frozen_at": {
+  "hpc_E149": "2026-12-26T18:28:53Z"
+ },
+ "frozen_commit": {
+  "hpc_E149": "5003a573ae15cc3028eda63d6ef9927c7aea9cc2"
+ },
+ "frozen_run_commits": {
+  "hpc_E149": [
+   "1f441ec"
+  ]
+ },
+ "outcome": "First part read 26 Dec 2026 with tools/core/read_e149.py (committed 1f441ec before any output); job 861026 COMPLETED 26 Dec (55 min of 60, cnode08 alone). G1 PASS (largest spread of the three repeats 1.09 over every update and use time; the reader leaves out the one-off set-up of the clean fit, 6 ms, whose spread is 1.46). G2 PASS (medians over E63's 1.05 to 1.26; EM iteration over transformer step 1.05 times E63's ratio). P1 CONFIRMED (batch 128 over batch 64: 1.12 to 1.92). Milliseconds per update at batch 128, sizes S/M/L: MLP 1.2/1.5/3.6, window CNN 2.6/4.0/7.9, transformer 18/24/41, BiGRU 16/19/34, TCN 19/35/75, U-Net 20/34/65; an EM iteration 3.57 s (mixture) and 2.80 s (neural kernel); a clean-data step 0.51 s; BP 8.6 ms per sequence for all twelve levels. P2 and P3 need E147's curves."
 }

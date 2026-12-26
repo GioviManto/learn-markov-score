@@ -1,0 +1,92 @@
+{
+  "quick": false,
+  "overrides": [],
+  "seed": 10000,
+  "sizes": [
+    32,
+    128,
+    512,
+    2048
+  ],
+  "n_val": 1024,
+  "n_test": 2048,
+  "grid_size": 401,
+  "half_width": 8.0,
+  "em_init_rho": 0.3,
+  "em_init_var": 0.8,
+  "components": 8,
+  "shift_W": 4.0,
+  "shift_lr": 0.01,
+  "shift_inner": 10,
+  "energy_lr": 0.01,
+  "energy_inner": 10,
+  "energy_hidden": 16,
+  "em_arms": [
+    "em_bp",
+    "spline",
+    "energy"
+  ],
+  "clean_arms": [
+    "clean_energy"
+  ],
+  "nets": [
+    "transformer",
+    "window",
+    "mlp",
+    "bigru",
+    "tcn",
+    "unet"
+  ],
+  "em_reps": 10,
+  "clean_reps": 10,
+  "net_warmup": 20,
+  "net_steps": 200,
+  "batch_size": 64,
+  "grad_clip": 1.0,
+  "use_batch": 2048,
+  "use_reps": 3,
+  "torch_threads": 1,
+  "device": "cpu",
+  "n": 2048,
+  "repeats": 3,
+  "kernels": [
+    "em_bp",
+    "energy",
+    "clean_energy",
+    "bp"
+  ],
+  "batches": [
+    [
+      "S",
+      128
+    ],
+    [
+      "M",
+      128
+    ],
+    [
+      "L",
+      128
+    ],
+    [
+      "M",
+      64
+    ]
+  ],
+  "timestamp": "2026-12-26 18:31:19",
+  "git_commit": "1f441ecf8c8ebf9cc7413c4079015e63b2577b8d",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "48cb185d7a8e2f518b590cfb2c34d61446e78b4938dd1f8cfa58fd3fac666dee",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode08",
+  "slurm_job_id": "861026",
+  "slurm_array_task_id": "",
+  "cpu_count": "40",
+  "blas_threads": "1",
+  "resolved_config_hash": "922260cc2730"
+}
