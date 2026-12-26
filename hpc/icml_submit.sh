@@ -502,6 +502,12 @@ cmd_for() {
     e146-hybrid)  echo "e146_nets_averaged.py --only hybrid --output-dir {OUT}/E146_hybrid";;
     e146-memo)    echo "e146_nets_averaged.py --only memo --output-dir {OUT}/E146_memo";;
     e146-check)   echo "e146_nets_averaged.py --only check --output-dir {OUT}/E146_check";;
+    # E147 (26 Dec 2026; registry E147.json): every network of the paper. prep on the CPU, then train on a GPU partition with
+    # MSD_HPC_GRES=gpu:1 MSD_HPC_VENV=venv-cuda; several e147-train jobs may share the folder (stacks are claimed by lock
+    # files; MSD_JOB_ENV sets MSD_STOP_AT, after which no new stack is started); then merge and rescore on the CPU.
+    e147-prep)    echo "e147_paper_nets.py --only prep --output-dir {OUT}/E147";;
+    e147-train)   echo "e147_paper_nets.py --only train --output-dir {OUT}/E147";;
+    e147-end)     echo "e147_paper_nets.py --only merge,rescore --output-dir {OUT}/E147";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.

@@ -41,5 +41,8 @@
  "resources": "Bocconi HPC: data on the CPU (about 20 CPU-hours), training on H100 or H200 GPUs (about 30 GPU-hours).",
  "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
  "status": "REGISTERED 2026-12-26 (before the E147 driver was written; the stacked trainer and its timing probe existed)",
- "registered": "2026-12-26"
+ "registered": "2026-12-26",
+ "notes_before_data": [
+  "26 Dec 2026, 17:15, before any E147 output exists. Measured on an H200: about 75 GPU-hours in all, not the 30 first written; several workers share a GPU and several identical train jobs share the folder. A probe with four workers lost two of them to a crash of the compiler's helper processes; compilation now runs inside each worker, and a stack that raises is reported and left for a later job. Neither changes the design, the gates or the predictions."
+ ]
 }
