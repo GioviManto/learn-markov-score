@@ -36,7 +36,7 @@
  "budget_rule": "Ladders are fixed above. A cell that still binds (P3) is reported as an upper bound; no further extension without a new registration.",
  "resources": "Bocconi HPC, GPU nodes, several processes per GPU: about 15-30 GPU-hours. After E147's training in the queue.",
  "seen_before_registration": "All old outputs named above (frozen). No E152 number exists.",
- "status": "REGISTERED 2026-12-26 (before any E152 code was written and before any E152 number exists)",
+ "status": "SUBMITTED 26 December 2026: deployment d3a6eb3; job 861572 (gpuh200, one H200 shared by 16 workers with MPS, 24 h), job 861573 behind it (afterany: finishes what a time limit cuts off). Three 15-minute jobs on a debug node (861483, 861500, 861525) measured times only and ran the 14 tests of tests/test_em_torch.py on the GPU: all pass.",
  "registered": "2026-12-26",
  "amended_before_data": [
   "26 December 2026, before any E152 output existed: the Fourier kernel of the kernel-shape comparison is not refitted and stays from E56. Neither fault touches it: none of its 64 fits chose the last checkpoint, and its M-step has no step size that can collapse. The job fits 1,896 kernels: 8 (check), 352 (main), 32 (curves), 768 (shapes), 96 (temperatures), 280 (hairpin), 360 (calcium).",
