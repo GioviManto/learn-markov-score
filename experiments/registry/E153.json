@@ -1,0 +1,31 @@
+{
+ "id": "E153",
+ "script": "experiments/e153_alanine_budget.py",
+ "hypothesis": "The paper's neural kernel on alanine dipeptide (E106, arm ours; refitted for the generated sequences in E109) is trained by maximum likelihood for 4,000 Adam steps, with a learning rate that falls to zero along a cosine at step 4,000. Validation chose the last step in every fit with n >= 256. That alone does not show an unfinished fit, because the cosine ends there; but the budget was never varied, while E147 lets each network choose size, learning rate and up to 262,144 steps on validation. Does a longer budget change the kernel's loss, and does the comparison with the transformer depend on it?",
+ "design": {
+  "data": "E106's own functions and tags: alanine, 32-frame clips, n in (16, 64, 256, 1024, 4096), seeds 0-7, the same initial weights, the 48 x 48 grid, the validation bundle (128 clips) and the test bundles (512 clips of 32 frames, 128 clips of 96 frames, two noise draws each), twelve noise levels.",
+  "arms": "The same kernel and fit (grid_nd.fit_clean: energy of two layers of 64, Adam at 3e-3, batch 256) with total budgets S = 4,000, 16,000 and 64,000 steps, each with its own cosine down to zero at S. Checkpoints 250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000 up to S. The mini-batches are drawn by the same CPU generator, so the first draws agree across budgets.",
+  "selection": "Per budget: the checkpoint with the lowest validation DSM loss (E106's rule). Then per (seed, n): the budget with the lowest validation loss, ties to the shorter. Test bundles are scored once per budget, at its chosen checkpoint.",
+  "check": "Budget 4,000 repeats E106 on another processor. For seed 0 at every n, the chosen kernel of every budget is scored again on the 64 x 64 grid over the first 128 test clips (E106's G2)."
+ },
+ "gates": {
+  "G1": "Budget 4,000 against E106's frozen test loss (32 frames), per (seed, n) with n >= 256: median relative difference at most 0.05 per cent and largest at most 0.3 per cent. For n <= 64, where the fit overfits and the choice jumps between checkpoints, the differences are listed without a gate.",
+  "G2": "Grid: every rescored kernel changes the loss by at most 0.05 per cent.",
+  "G3": "Every one of the 120 fits present with a finite test loss; failures are listed."
+ },
+ "predeclared_predictions": {
+  "P1": "n <= 64: the seed median of the chosen kernel's test loss changes by less than 1 per cent against E106 at n = 64 and at n = 16 (the fit already overfits; early checkpoints are kept).",
+  "P2": "n >= 256: the chosen kernel's median test loss is lower than E106's at each of the three n, by less than 0.5 per cent.",
+  "P3": "64,000 steps against 16,000 (each at its chosen checkpoint): the medians differ by less than 0.1 per cent at n >= 1024, that is, the budget no longer matters.",
+  "P4": "Against E147's chosen transformer (read after E147 is frozen): the chosen kernel is lower in at least 6 of 8 seeds at every n >= 256."
+ },
+ "descriptive": "D1 medians and quartiles of the test loss per (n, budget) at 32 and 96 frames, with E106's. D2 chosen checkpoints and budgets. D3 the share of the stationary law with phi > 0 (standardised phi > 2) under the chosen kernel, seed 0-3 at n = 4096, against the share in the training clips and in the trajectories (about 3 per cent): the audit found that the E109 kernel almost never visits it.",
+ "predeclared_analysis": "tools/core/read_e153.py, written and tested (exit code both ways) before any output exists: G1-G3, P1-P4, D1-D3.",
+ "use_in_the_paper": "If G1-G3 pass, the chosen kernel (budget and checkpoint on validation) replaces E106's in the figure of the results on real data and in every sentence with alanine's numbers, whatever the direction. If the median test loss at n = 4096 changes by more than 0.2 per cent, or D3 changes the share of phi > 0 by more than a factor 1.5, the alanine arms of the generation and length figures (E109, E110, E126) are rerun with the chosen kernels; the selected log-kernels are saved for that.",
+ "seeds": "0-7",
+ "budget_rule": "No budget beyond 64,000 steps without a new registration.",
+ "resources": "One GPU (about 1.5 GPU-hours if the fits run one after another), in one job.",
+ "seen_before_registration": "E106's frozen outputs, including validation curves: from step 2,000 to 4,000 the validation loss falls by 0.54, 0.54 and 0.47 per cent in the median at n = 256, 1,024 and 4,096. The old networks at n = 4,096: transformer 0.25743, U-Net 0.26106, kernel 0.25652. No fit beyond 4,000 steps has ever been run.",
+ "status": "REGISTERED 2026-12-26 (before any E153 code)",
+ "registered": "2026-12-26"
+}
