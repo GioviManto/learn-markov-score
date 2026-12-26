@@ -306,6 +306,11 @@ for _id, _csv, _script in (("E131", "e131.csv", "e131_calcium_sampler.py"),
     OUTPUT_DIRS[_id] = f"hpc_{_id}"
     MAIN_CSV[f"hpc_{_id}"] = _csv
     SCRIPTS[f"hpc_{_id}"] = _script
+# E145 (26 Dec 2026): Figure 5's networks with seeded, averaged weights: the fits, and an independent check job.
+_E145_DIRS = {"hpc_E145": "nets.csv", "hpc_E145_check": "check.csv"}
+OUTPUT_DIRS["E145"] = "hpc_E145"
+MAIN_CSV.update(_E145_DIRS)
+SCRIPTS.update({d: "e145_fgn_nets_at_best.py" for d in _E145_DIRS})
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})

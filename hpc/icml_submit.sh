@@ -493,6 +493,9 @@ cmd_for() {
     e127-h055)    echo "e127_fgn_near_half.py --only arms --set \"hurst=(0.55,)\" --output-dir {OUT}/E127_h055";;
     e127-h065)    echo "e127_fgn_near_half.py --only arms --set \"hurst=(0.65,)\" --output-dir {OUT}/E127_h065";;
     e127-check)   echo "e127_fgn_near_half.py --only check --output-dir {OUT}/E127_check";;
+    # E145 (26 Dec 2026; registry E145.json): Figure 5's networks at every H, one job, and the check on another node type.
+    e145)         echo "e145_fgn_nets_at_best.py --only nets --output-dir {OUT}/E145";;
+    e145-check)   echo "e145_fgn_nets_at_best.py --only check --output-dir {OUT}/E145_check";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.
