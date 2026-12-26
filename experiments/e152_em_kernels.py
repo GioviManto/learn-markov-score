@@ -16,6 +16,7 @@ from __future__ import annotations
 import multiprocessing
 import sys
 import time
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 
@@ -36,6 +37,7 @@ from markov_score.utils import ensure_dir, rng_for, write_csv, write_json  # noq
 import e03_baselines as e03  # noqa: E402
 import e14_regime_baselines as e14  # noqa: E402
 import e33_field_learning as e33  # noqa: E402
+import e55_unet_energy as e55  # noqa: E402
 import e56_kernel_families as e56  # noqa: E402
 import e58_clean_kernel as e58  # noqa: E402
 import e88_spikefinder as e88  # noqa: E402
@@ -84,20 +86,49 @@ def _bp(dev):
     return lambda grid, w, lk, X, al, de, log_mu=None, **k: (em_torch.posterior_mean(grid, w, lk, X, al, de, log_mu, dev), None)
 
 
+class Bundle(dict):
+    """A noisy bundle {t: (X, exact posterior mean)} that remembers its clean sequences."""
+    clean = None
+
+
+@contextmanager
+def clean_kept():
+    """The sources draw a bundle's clean sequences and drop them; inside this, they stay on the bundle (same draws)."""
+    old = {m: m._bundle for m in (e03, e55)}
+
+    def keep(f):
+        def g(*a, **k):
+            A, out = f(*a, **k)
+            b = Bundle(out)
+            b.clean = A
+            return A, b
+        return g
+    for m, f in old.items():
+        m._bundle = keep(f)
+    try:
+        yield
+    finally:
+        for m, f in old.items():
+            m._bundle = f
+
+
 def fit(kernel, grid, w, groups, ladder, *, dev, tol, log_mu, val, every=None):
-    """EM at a ladder of iterations; `val(kernel)` scores each, the lowest is kept (ties: the earlier), as in the sources."""
+    """EM at a ladder of iterations; `val(kernel)` scores each, the lowest is kept (ties: the earlier), as in the sources.
+    On synthetic data `val` returns two numbers: the loss against the exact score, which chooses, as in the sources and for
+    the networks, and the DSM loss against the noise itself, the only one a user has; its choice is kept as row["_other"]."""
     t0 = time.time()
     em_torch.use(dev)
     try:
         _, trace, saved = fit_em(kernel, grid, w, groups, n_iters=max(ladder), tol=tol, checkpoints=set(ladder), log_mu=log_mu)
     finally:
         em_torch.use(None)
-    curve = {}
+    curve, plain = {}, {}
     for it in sorted(saved):
         try:
-            curve[it] = float(val(saved[it]))
+            v = np.atleast_1d(val(saved[it]))
         except FloatingPointError:
-            curve[it] = np.inf
+            v = np.array([np.inf])
+        curve[it], plain[it] = float(v[0]), float(v[-1])
     best = min(curve, key=curve.get)
     if not np.isfinite(curve[best]):
         raise FloatingPointError("no checkpoint could be scored")
@@ -107,8 +138,10 @@ def fit(kernel, grid, w, groups, ladder, *, dev, tol, log_mu, val, every=None):
                val_curve=";".join(f"{a}:{b:.8g}" for a, b in curve.items()), wall_fit=time.time() - t0,
                drop=float(max(0.0, -np.min(np.diff(ev)))) if len(ev) > 1 else 0.0,
                theta=";".join(f"{x:.12g}" for x in np.asarray(k.theta, float).ravel()), n_params=int(np.asarray(k.theta).size))
+    other = min(plain, key=plain.get)
+    row.update(checkpoint_dsm=other, val_dsm_curve=";".join(f"{a}:{b:.8g}" for a, b in plain.items()), _other=saved[other])
     if every is not None:
-        row["test_curve"] = ";".join(f"{it}:{every(saved[it]):.8g}" for it in sorted(saved))
+        row["test_curve"] = ";".join(f"{it}:{np.atleast_1d(every(saved[it]))[0]:.8g}" for it in sorted(saved))
     return k, row
 
 
@@ -127,12 +160,26 @@ def _mean(data, k, dev):
 
 
 def _synthetic(data, bundle, dev):
-    return lambda k: float(e93.excess_levels(_mean(data, k, dev), bundle)[0].mean())
+    """The excess DSM loss against the exact score; on a bundle with its clean sequences, also the DSM loss itself:
+    (alpha^2 / Delta) mean (m_hat - a)^2 per level."""
+    def score(k):
+        m, exact, plain = _mean(data, k, dev), [], []
+        for t in e93.T_SCHEDULE:
+            (X, ref), (al, de) = bundle[t], alpha_delta(t)
+            hat = m(X, t)
+            exact.append(al ** 2 / de * float(((hat - ref) ** 2).sum()) / X.size)
+            if getattr(bundle, "clean", None) is not None:
+                plain.append(al ** 2 / de * float(((hat - bundle.clean) ** 2).mean()))
+        return (float(np.mean(exact)), float(np.mean(plain))) if plain else float(np.mean(exact))
+    return score
 
 
-def _test(data, k, dev):
+def _finish(data, k, row, dev):
+    """The row with the test loss of the chosen kernel, and of the one that the DSM loss on validation would have chosen."""
     ex, bay = e93.excess_levels(_mean(data, k, dev), data["test"])
-    return dict(excess=float(ex.mean()), bayes=float(bay.mean()), dsm=float(ex.mean() + bay.mean()), levels=";".join(f"{v:.8g}" for v in ex))
+    other = e93.excess_levels(_mean(data, row["_other"], dev), data["test"])[0] if row["checkpoint_dsm"] != row["checkpoint"] else ex
+    return {**{a: b for a, b in row.items() if a != "_other"}, "excess": float(ex.mean()), "bayes": float(bay.mean()),
+            "dsm": float(ex.mean() + bay.mean()), "levels": ";".join(f"{v:.8g}" for v in ex), "excess_dsm_choice": float(other.mean())}
 
 
 # --------------------------------------------------------------------------------------------- the parts' cells
@@ -143,7 +190,8 @@ def _neural93(cfg, tag, seed, n, arm, dev, fresh=True):
 
 def cell_main(cfg, dev, c):
     ds, d, n, seed = c["dataset"], c["d"], c["n"], c["seed"]
-    data = e93.make_data(cfg["cells93"], ds, d, seed, n)
+    with clean_kept():
+        data = e93.make_data(cfg["cells93"], ds, d, seed, n)
     groups = [(X, *alpha_delta(t)) for X, t in e14._one_view_groups(data["A"], f"e93-em-{data['tag']}-M{n}", seed, d)]
     if c["arm"] == "neural":
         k0 = _neural93(cfg, data["tag"], seed, n, "em", dev, c.get("fresh", True))
@@ -151,13 +199,14 @@ def cell_main(cfg, dev, c):
         k0 = _mixture(8, e58.SETTINGS["em_init_rho"], e58.SETTINGS["em_init_var"], rng_for("e93-mix-init", data["tag"], seed, n), dev)
     k, row = fit(k0, data["grid"], data["w"], groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=data["em_mu"],
                  val=_synthetic(data, data["val"], dev))
-    return {**row, **_test(data, k, dev)}
+    return _finish(data, k, row, dev)
 
 
 def cell_curves(cfg, dev, c):
     n, seed = c["n"], c["seed"]
     c93 = dict(cfg["cells93"], n_val=min(64, cfg["cells93"]["n_val"]))
-    data = e93.make_data(c93, "laplace", c["d"], seed, n)
+    with clean_kept():
+        data = e93.make_data(c93, "laplace", c["d"], seed, n)
     groups = [(X, *alpha_delta(t)) for X, t in e14._one_view_groups(data["A"], f"e94-em-{data['tag']}", seed, c["d"])]
     if c["arm"] == "neural":
         k0 = _neural93(cfg, data["tag"], seed, n, "e94em", dev)
@@ -166,7 +215,7 @@ def cell_curves(cfg, dev, c):
                       rng_for("e94-mix-init", data["tag"], seed), dev)
     k, row = fit(k0, data["grid"], data["w"], groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=None,
                  val=_synthetic(data, data["val"], dev), every=_synthetic(data, data["test"], dev))
-    return {**row, **_test(data, k, dev)}
+    return _finish(data, k, row, dev)
 
 
 def cell_shapes(cfg, dev, c):
@@ -174,7 +223,8 @@ def cell_shapes(cfg, dev, c):
     q = cfg["cells93"]["grid_size"] != FROZEN.n_grid
     c56 = {**e56.SETTINGS, **(e56.QUICK if q else {})}
     grid, w = make_grid(c56["half_width"], c56["grid_size"])
-    A, val, test, _ = e03._cell_common(c56, seed, n)
+    with clean_kept():
+        A, val, test, _ = e03._cell_common(c56, seed, n)
     groups = [(X, *alpha_delta(t)) for X, t in e03._one_view_groups(A, seed)]
     if c["arm"] == "neural":
         s = int(rng_for("e56-energy-init", seed, n).integers(0, 2**31 - 1))
@@ -189,18 +239,20 @@ def cell_shapes(cfg, dev, c):
     def risk(k, bundle):
         m = _mean(data, k, dev)
         return e03._risk([e03._sq(m(X, t), ref, X, t, e03.REGIONS["all"]) for t, (X, ref) in bundle.items()])
-    k, row = fit(k0, grid, w, groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=None, val=lambda k: risk(k, val))
+    k, row = fit(k0, grid, w, groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=None,
+                 val=(lambda k: risk(k, val)) if c.get("rule") == "risk" else _synthetic(data, val, dev))      # E56's rule: check only
     lk = k.log_transition_matrix(grid)
     out = Path(cfg["_out"]) / "kernels"
     np.savez_compressed(ensure_dir(out) / f"{seed}_{n}_{c['name']}.npz", theta=np.asarray(k.theta), grid=grid,
                         log_k=e56._normalised(lk, w)[:, [int(np.argmin(np.abs(grid - a))) for a in (-1.0, 0.0, 1.0)]].T)
-    return {**row, **_test(data, k, dev), "risk": risk(k, test),
+    return {**_finish(data, k, row, dev), "risk": risk(k, test),
             "hellinger": e56.kernel_hellinger(lk, LaplaceAR1(FROZEN.rho).log_transition_matrix(grid), grid, w)}
 
 
 def cell_temps(cfg, dev, c):
     n, seed = c["n"], c["seed"]
-    data = e95.field_data(cfg["cells93"], c["dataset"], seed, n)
+    with clean_kept():
+        data = e95.field_data(cfg["cells93"], c["dataset"], seed, n)
     groups = [(X, *alpha_delta(t)) for X, t in e14._one_view_groups(data["A"], f"e95-em-{data['tag']}-M{n}", seed, data["d"])]
     if c["arm"] == "neural":
         k0 = _neural93(cfg, data["tag"], seed, n, "e95", dev)
@@ -209,7 +261,7 @@ def cell_temps(cfg, dev, c):
                                 rng_for("e95-init", "mdn", data["tag"], seed, n)), c["version"], dev)
     k, row = fit(k0, data["grid"], data["w"], groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=data["em_mu"],
                  val=_synthetic(data, data["val"], dev))
-    return {**row, **_test(data, k, dev)}
+    return _finish(data, k, row, dev)
 
 
 def _recording(dev, k0, grid, w, W, S, ladder, val, test):
@@ -220,6 +272,7 @@ def _recording(dev, k0, grid, w, W, S, ladder, val, test):
     k, row = fit(k0, grid, w, e88.em_groups(W, S), ladder, dev=dev, tol=1e-12, log_mu=None,
                  val=lambda k: np.mean(list(dsm(k, val).values())))
     per = list(dsm(k, test).values())
+    del row["_other"]                                                   # here the DSM loss itself is what chooses
     return {**row, "dsm": float(np.mean(per)), "levels": ";".join(f"{v:.8g}" for v in per), "n_train": len(W)}
 
 
@@ -311,8 +364,8 @@ def cells(cfg, part) -> list[dict]:
     else:                                                               # old cells, old settings
         L30, L56 = e56.LADDER[:13], e56.LADDER
         out = [one("main", "laplace", 32, 512, 1, "neural", L93, fresh=False), one("main", "field", 32, 128, 2, "neural", L93, fresh=False),
-               one("main", "laplace", 32, 2048, 0, "mixture", L93), one("shapes", "laplace", 32, 128, 0, "mixture", L30),
-               one("shapes", "laplace", 32, 128, 0, "mdn", L30, 4, "own"), one("temps", "T1_iso_L32", 32, 2048, 0, "mdn", L93, 4, "own"),
+               one("main", "laplace", 32, 2048, 0, "mixture", L93), one("shapes", "laplace", 32, 128, 0, "mixture", L30, rule="risk"),
+               one("shapes", "laplace", 32, 128, 0, "mdn", L30, 4, "own", rule="risk"), one("temps", "T1_iso_L32", 32, 2048, 0, "mdn", L93, 4, "own"),
                one("hairpin", "hairpin", 32, 64, 0, "neural", L56), one("calcium", 7, 32, 128, 0, "neural", L56)]
         if cfg["_quick"]:
             out = [dict(c, d=8 if c["kind"] == "main" else 32, n=16 if c["kind"] != "shapes" else 32, ladder=(2, 4)) for c in out]

@@ -48,7 +48,7 @@ def _fake(root: Path, spoil=None):
                 dsm = (hp[c["n"]] if c["kind"] == "hairpin" else ca[(int(c["dataset"]), c["n"], c["seed"])]) * (1 + 1e-4 * r.standard_normal() + 2e-4 * (c["arm"] == "mdn"))
             dsm = 0.2 + ex if np.isnan(dsm) else dsm
             rows.append({**{k: c.get(k, "") for k in e152.KEYS}, "excess": ex, "dsm": dsm, "val": dsm, "hellinger": hell, "checkpoint": 400,
-                         "last": max(c["ladder"]), "top": max(c["ladder"]), "at_cap": 0, "final_lr": 1e-2, "failed": 0, "stop": "censored"})
+                         "checkpoint_dsm": 400, "excess_dsm_choice": 1.1 * ex, "last": max(c["ladder"]), "top": max(c["ladder"]), "at_cap": 0, "final_lr": 1e-2, "failed": 0, "stop": "censored"})
         d = pd.DataFrame(rows)
         if spoil == "stall" and p == "main":
             d.loc[3, ["final_lr", "val"]] = [1e-12, 9.0]

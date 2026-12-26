@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reads E152 (EM kernels repaired and run long enough) as registered in experiments/registry/E152.json: gates G1-G4, then
-P1-P9, then D1-D4. Written before any E152 output existed. Exit 0 if every gate passes, 1 if one fails, 2 if files are missing.
+P1-P10, then D1-D5. Written before any E152 output existed. Exit 0 if every gate passes, 1 if one fails, 2 if files are missing.
 
     PYTHONPATH=src python3 tools/core/read_e152.py [--new outputs/hpc_E152] [--old outputs]
 """
@@ -209,6 +209,14 @@ def below(theta, half=14.0, size=561, cut=-4.0, L=32) -> float:
     return tot / L
 
 
+def dsm_choice(new: dict) -> pd.DataFrame:
+    """Synthetic parts: the test excess of the kernel that the plain DSM loss on validation would have kept, over the one kept
+    (validation against the exact score, the rule of the sources and of the networks)."""
+    d = pd.concat([new[p] for p in ("main", "curves", "shapes", "temps")])
+    d = d[(d.failed == 0) & (d.arm != "mdn")]
+    return d.assign(ratio=d.excess_dsm_choice / d.excess, other=d.checkpoint_dsm != d.checkpoint)
+
+
 def descriptive(new: dict, old: Path) -> None:
     m, o = new["main"][new["main"].failed == 0], old_main(old)
     print("\nD1 median excess (new | old)")
@@ -238,6 +246,20 @@ def descriptive(new: dict, old: Path) -> None:
           "-> the generation, forecast and memorization figures", "keep their kernels" if all(abs(v) < 0.01 for _, v in s) else "need their kernel arms rerun")
 
 
+def choice_table(new: dict) -> bool:
+    d = dsm_choice(new)
+    g = d.groupby(["part", "arm", "dataset", "d", "n"])
+    t = g.agg(kept=("excess", "median"), dsm_choice=("excess_dsm_choice", "median"), median_ratio=("ratio", "median"),
+              largest_ratio=("ratio", "max"), other_checkpoint=("other", "sum"), fits=("ratio", "size"))
+    print("\nD5 choosing by the plain DSM loss on validation instead of the distance to the exact score")
+    print(t.to_string(float_format="{:.3g}".format))
+    m = t.reset_index()
+    m = m[(m.part == "main") & (m.arm == "neural") & (m.d == 32)]
+    ok = bool((m.median_ratio < 1.25).all() and len(m) == 12)
+    print(f"P10 {'CONFIRMED' if ok else 'FALSIFIED'}  largest median ratio, neural kernel, d = 32: {m.median_ratio.max():.3f} over {len(m)} cells")
+    return ok
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--new", default=str(REPO / "outputs/hpc_E152"))
@@ -247,6 +269,7 @@ def main() -> int:
     G = gates(new, old)
     P = predictions(new, old)
     descriptive(new, old)
+    P["P10"] = choice_table(new)
     print("\ngates", G, "\npredictions", P)
     return 0 if all(G.values()) else 1
 

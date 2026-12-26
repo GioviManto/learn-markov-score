@@ -50,7 +50,7 @@ def test_shapes_is_e30(tmp_path, arm):
     import e115_mdn_components as e115
     import e113_kernel_shapes as e113
     cfg = _cfg(tmp_path)
-    new = e152.cell_shapes(cfg, "cpu", _c("shapes", "laplace", 32, 32, arm, 4 if arm == "mdn" else "", "own"))
+    new = e152.cell_shapes(cfg, "cpu", _c("shapes", "laplace", 32, 32, arm, 4 if arm == "mdn" else "", "own", rule="risk"))
     q = e152.e56.QUICK
     base = {**e30.SETTINGS, "n_val": q["n_val"], "n_test": q["n_test"], "grid_size": q["grid_size"], "slice_a": (0.0,), "mdn_hidden": 32,
             "mdn_checkpoints": LADDER, "em_checkpoints": LADDER, "_out": str(tmp_path / "old")}
@@ -90,3 +90,32 @@ def test_the_list_of_cells_and_the_e_step_is_put_back():
     old = dict(main=e93._ladder(800), curves=e152.e94.EM_LADDER, shapes=e152.e56.LADDER, temps=e93._ladder(800), recordings=e152.e56.LADDER, own=e152.e56.LADDER)
     assert all(set(old[k]) <= set(v) and list(v) == sorted(set(v)) for k, v in cfg["ladders"].items())
     assert em.e_step_multi is em_torch._ORIGINAL
+
+
+@pytest.mark.parametrize("ds", ["laplace", "field"])
+def test_the_plain_validation_loss(tmp_path, ds):
+    """The bundle keeps its own clean sequences, and the DSM loss is the exact loss plus the Bayes loss, up to the noise."""
+    cfg = _cfg(tmp_path)
+    c93, before = dict(cfg["cells93"], n_val=256), (e93.e03._bundle, e93.e55._bundle)
+    with e152.clean_kept():
+        data = e93.make_data(c93, ds, 8, 1, 16)
+    plain = e93.make_data(c93, ds, 8, 1, 16)
+    assert (e93.e03._bundle, e93.e55._bundle) == before
+    val = data["val"]
+    for t, (X, m) in val.items():
+        assert np.array_equal(X, plain["val"][t][0]) and np.array_equal(m, plain["val"][t][1])
+        al, de = e152.alpha_delta(t)
+        xi = (X - al * val.clean) / np.sqrt(de)
+        assert abs(xi.mean()) < 0.1 and abs(xi.std() - 1) < 0.05
+    k = e93._energy_init(cfg["cells93"], data["tag"], 1, 16, "em")
+    exact, dsm = e152._synthetic(data, val, "cpu")(k)
+    ex, bay = e93.excess_levels(e152._mean(data, k, "cpu"), val)
+    assert exact == pytest.approx(ex.mean(), rel=1e-9) and dsm == pytest.approx(exact + bay.mean(), rel=0.05)
+
+
+def test_the_other_choice_is_recorded(tmp_path):
+    cfg = _cfg(tmp_path)
+    for row in (e152.cell_main(cfg, "cpu", _c("main", "laplace", 8, 24, "neural")),
+                e152.cell_shapes(cfg, "cpu", _c("shapes", "laplace", 32, 32, "mixture"))):
+        assert "_other" not in row and row["excess_dsm_choice"] > 0 and row["checkpoint_dsm"] in LADDER
+        assert row["checkpoint_dsm"] != row["checkpoint"] or row["excess_dsm_choice"] == row["excess"]
