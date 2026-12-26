@@ -1,7 +1,7 @@
 """The paper's figures with every network retrained (26 Dec 2026): E147's networks (size, learning rate and checkpoint
 chosen on validation data, averaged weights), used by E148 on longer sequences, generation, gaps and forecasts, and timed
-by E149. The kernels, the data, the layout and the statistics are those of figs_v7: each figure here is a v7 or v6
-builder whose network rows are swapped, nothing else.
+by E149. The kernels learned by EM are E152's (figs_kern152). The data, the layout and the statistics are those of figs_v7:
+each figure here is a v7 or v6 builder whose rows are swapped, nothing else.
 
     MSD_NSYM=n MSD_TIME=t/T PYTHONPATH=$PWD/src python tools/paper_figs/make_paper_figures.py \
         --layout twocol --font times fig_results_all_v3
@@ -12,10 +12,12 @@ folder (tests).
 """
 from __future__ import annotations
 
+import functools
 import os
 from pathlib import Path
 
 import figs_app as app
+import figs_kern152 as k152
 import figs_v5 as v5
 import figs_v6 as v6
 import figs_v6_gen as g6
@@ -27,13 +29,22 @@ from figs_v7 import _patched, _Renamed
 
 NAMES = ("fig_summary_v11", "fig_results_all_v3", "fig_nonmarkov_fgn_v3", "fig_other_laplace_v3", "fig_other_real_v3",
          "fig_d128_v3", "fig_wall_v3", "fig_length_dsm_v3", "fig_generation_v3", "fig_forecast_v8", "fig_applications_v5",
-         "fig_memorization_v8", "fig_nn_distributions_v3", "fig_kernel_vs_data_v2")
+         "fig_memorization_v8", "fig_nn_distributions_v3", "fig_kernel_vs_data_v2", "fig_clean_vs_em_v3", "fig_kernels_v10")
 NETS3 = ("mlp", "window", "transformer")
 KEY = {"mlp": "mlp", "cnn": "window", "tfm": "transformer", "bigru": "bigru", "tcn": "tcn", "unet": "unet"}
 
 
 def root(ctx) -> Path:
     return Path(os.environ.get("MSD_V8_ROOT", ctx.REPO / "outputs"))
+
+
+def em152(build):
+    """The builder with every kernel learned by EM taken from E152."""
+    @functools.wraps(build)
+    def f(ctx):
+        with k152.kernels(ctx):
+            return build(ctx)
+    return f
 
 
 # ------------------------------------------------------------------------------------------------ E147's networks
@@ -94,12 +105,14 @@ def patches(ctx) -> dict:
                 v7=dict(calcium_seeds=loader(ctx, "calcium", v7.calcium_seeds)))
 
 
+@em152
 def fig_results_all_v3(ctx) -> None:
     p = patches(ctx)
     with _patched(v6, **p["v6"]), _patched(v7, **p["v7"]):
         v7.fig_results_all_v2(_Renamed(ctx, "fig_results_all_v3"))
 
 
+@em152
 def fig_other_real_v3(ctx) -> None:
     """fig_other_real_v2 without the transformer with absolute positions, which was not retrained."""
     p = patches(ctx)
@@ -170,6 +183,7 @@ def fig_other_laplace_v3(ctx) -> None:
         v7.fig_other_laplace_v2(_Renamed(ctx, "fig_other_laplace_v3"))
 
 
+@em152
 def fig_d128_v3(ctx) -> None:
     """Every model at the smallest and the largest n of its panel (32 and 2,048; 16 and 256; 16 and 512)."""
     frozen = _e118_frozen(ctx)
@@ -210,12 +224,16 @@ _e94_frozen = v5._e94
 
 
 def ladder_arms(ctx, arms) -> tuple:
-    """figs_v5.E94_ARMS with the networks' own checkpoints."""
+    """figs_v5.E94_ARMS with the networks' own checkpoints, and E152's for the kernels learned by EM."""
     c = curves(ctx)
     steps = {a: tuple(sorted(int(s) for s in c[c.arm == a].step.unique())) for a in NETS3}
+    k = k152.part(ctx, "curves")
+    for arm, new in (("mixture_em", "mixture"), ("energy_em", "neural")):
+        steps[arm] = tuple(sorted({int(x.split(":")[0]) for t in k[k.arm == new].test_curve for x in t.split(";")}))
     return tuple(a[:6] + (steps[a[0]],) + a[7:] if a[0] in steps else a for a in arms)
 
 
+@em152
 def fig_summary_v11(ctx) -> None:
     def rows(ctx_):
         d = e93_rows(ctx_, 32)
@@ -228,6 +246,7 @@ def fig_summary_v11(ctx) -> None:
         v5.fig_summary_v9(_Renamed(ctx, "fig_summary_v11"))
 
 
+@em152
 def fig_wall_v3(ctx) -> None:
     """Seconds per update from E149: the networks at the size drawn, batch 128; the kernels on the same node."""
     s = pd.read_csv(root(ctx) / "E149_read" / "seconds.csv").fillna({"size": ""})
@@ -307,6 +326,7 @@ def fig_forecast_v8(ctx) -> None:
 _crps_frozen = g6._crps_rows
 
 
+@em152
 def fig_applications_v5(ctx) -> None:
     """E148's sequences have 512 sites, so the calcium column shows 512 frames in every row (v4: 750)."""
     def long(ctx_, ds, k=0):
@@ -375,6 +395,43 @@ def pair_law_drawn(lks, grid, w, sig, bins) -> np.ndarray:
     return P
 
 
+@em152
 def fig_kernel_vs_data_v2(ctx) -> None:
     with _patched(v7, _pair_law=pair_law_drawn):
         v7.fig_kernel_vs_data(_Renamed(ctx, "fig_kernel_vs_data_v2"))
+
+
+# ------------------------------------------------------------------------------------------------ kernels alone (E152)
+@em152
+def fig_clean_vs_em_v3(ctx) -> None:
+    v7.fig_clean_vs_em_v2(_Renamed(ctx, "fig_clean_vs_em_v3"))
+
+
+def fig_kernels_v10(ctx) -> None:
+    """fig_kernels_v9 with E152's kernels (the MDN chosen on validation data, as in the text); the Fourier kernel is E56's.
+    The v7 builder reads its curves from E113's files and E56's table: both are answered here."""
+    mdn = k152.chosen_mdn(k152.part(ctx, "shapes")).set_index(["n", "seed"]).name
+    folder = root(ctx) / "hpc_E152" / "kernels"
+
+    class Np:
+        def __getattr__(self, k):
+            return getattr(np, k)
+
+        def load(self, f, *a, **kw):
+            seed, n, arm = Path(str(f)).stem.split("_", 2)
+            z = np.load(folder / f"{seed}_{n}_{'mixture' if arm == 'em_bp' else mdn[int(n), int(seed)]}.npz")
+            return dict(grid=z["grid"], log_k_slices=z["log_k"], slice_a=np.array([-1.0, 0.0, 1.0]))
+
+    def densities(f, **kw):
+        t = pd_read(f, **kw)
+        rows = []
+        for n, seed in sorted(set(zip(t.n_chains[t.arm == "energy"], t.seed[t.arm == "energy"]))):
+            z = np.load(folder / f"{seed}_{n}_neural.npz")
+            rows.append(pd.DataFrame(dict(arm="energy", seed=seed, n_chains=n, what="log_K", a=0.0, x=z["grid"], value=z["log_k"][1])))
+        return pd.concat([t[t.arm != "energy"], *rows], ignore_index=True)
+    pd_read = pd.read_csv
+
+    def read_csv(f, *a, **kw):
+        return densities(f, **kw) if Path(str(f)).name == "densities.csv" else pd_read(f, *a, **kw)
+    with _patched(v7, np=Np()), _patched(pd, read_csv=read_csv):
+        v7.fig_kernels_v9(_Renamed(ctx, "fig_kernels_v10"))

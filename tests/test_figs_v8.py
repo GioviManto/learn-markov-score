@@ -87,6 +87,52 @@ def fake_root(dst: Path) -> None:
                e117[(e117.arm != "kernel") & (e117.n == 16) & (e117.kind != "mem")]]).to_csv(m / "memo.csv", index=False)
     for f in [*OUT.glob("hpc_E120_laplace/arrays/*_n32_*.npz"), *OUT.glob("hpc_E120_hairpin/arrays/*_n16_*.npz")]:
         os.symlink(f, m / "arrays_dyn" / f.name)
+    fake_e152(dst / "hpc_E152")
+
+
+def fake_e152(g: Path) -> None:
+    """The old kernels learned by EM, written as E152's tables."""
+    import numpy as np
+    import read_e115 as r115
+    (g / "kernels").mkdir(parents=True)
+    arm = {"kernel_em": "neural", "mixture_em": "mixture", "energy_em": "neural", "energy": "neural"}
+    keep = ["dataset", "d", "n", "seed", "arm", "excess", "bayes", "dsm", "theta", "failed"]
+    e = pd.concat([_read(f"hpc_E93_{c}_d{d}/rows.csv") for c in ("laplace", "field") for d in ("32", "32_n32768", "128")])
+    e = e[e.arm.isin(arm) & (e.failed.fillna(0) == 0)].assign(arm=lambda x: x.arm.map(arm), failed=0, theta="")
+    k55 = pd.read_csv(OUT / "hpc_E55_kern_T0.3_h1_L32/kernels.csv", low_memory=False)
+    k55 = k55[(k55.selection == "risk") & (k55.n_chains == 2048)].drop_duplicates("seed", keep="last").set_index("seed").theta
+    sel = (e.dataset == "field") & (e.d == 32) & (e.n == 2048) & (e.arm == "neural")
+    e.loc[sel, "theta"] = e.seed[sel].map(k55)
+    e[keep].to_csv(g / "main.csv", index=False)
+    c = _read("hpc_E94_s*/rows.csv")
+    c = c[(c.failed == 0) & c.arm.isin(["energy_em", "mixture_em"])].sort_values("checkpoint")
+    pd.DataFrame([dict(dataset="laplace", seed=s, arm=arm[a], failed=0, test_curve=";".join(f"{int(k)}:{v!r}" for k, v in zip(x.checkpoint, x.excess)))
+                  for (s, a), x in c.groupby(["seed", "arm"])]).to_csv(g / "curves.csv", index=False)
+    dens = _read("hpc_E56_s*/densities.csv")
+    dens = dens[(dens.arm == "energy") & (dens.what == "log_K") & (dens.a.abs() < 1e-9)].sort_values("x")
+    rows = []
+    for (s, n), x in dens.groupby(["seed", "n_chains"]):
+        np.savez(g / "kernels" / f"{s}_{n}_neural.npz", grid=x.x, log_k=np.stack([x.value * 0, x.value, x.value * 0]))
+        for old, new in (("em_bp", "mixture"), ("mdn", "mdn4own")):
+            z = np.load(OUT / f"hpc_E113/kernels/{s}_{n}_{old}.npz")
+            j = [int(np.argmin(np.abs(z["slice_a"] - a))) for a in (-1.0, 0.0, 1.0)]
+            np.savez(g / "kernels" / f"{s}_{n}_{new}.npz", grid=z["grid"], log_k=z["log_k_slices"][j])
+        rows.append(dict(dataset="laplace", n=n, seed=s, arm="mdn", name="mdn4own", C=4, version="own", val=1.0, failed=0))
+    pd.DataFrame(rows).to_csv(g / "shapes.csv", index=False)
+
+    def recording(d, extra):
+        d = d[(d.arm == "energy") & (d.metric == "dsm") & (d.failed.fillna(0) == 0)]
+        d = d[d.neuron == -1] if "neuron" in d else d
+        out = []
+        for key, x in d.groupby([*extra, "seed", "n_req"]):
+            lv = x[x.level >= 0].sort_values("level").value
+            out.append(dict(zip((*extra, "seed", "n"), key), arm="neural", C="", version="", val=0.0, failed=0, theta=x.theta.iloc[0], n_train=x.n_train.iloc[0],
+                            dsm=float(x[x.level == -1].value.iloc[0]), levels=";".join(repr(float(v)) for v in lv)))
+        return pd.DataFrame(out)
+    m = r115.choose(r115.real_cells(_read("hpc_E115_hairpin/hairpin.csv")))
+    mdn = pd.DataFrame(dict(seed=m.seed, n=m.n, arm="mdn", C=m.components, version="own", val=m.val, dsm=m.test, failed=0, theta="", levels=""))
+    pd.concat([recording(_read("hpc_E98_kern/kernels.csv"), []), mdn]).assign(dataset="hairpin").to_csv(g / "hairpin.csv", index=False)
+    recording(_read("hpc_E96_kern_*/kernels.csv"), ["dataset"]).to_csv(g / "calcium.csv", index=False)
 
 
 @pytest.fixture(scope="module")
@@ -111,7 +157,8 @@ PAIRS = (("fig_results_all_v3", "fig_results_all_v2"), ("fig_nonmarkov_fgn_v3", 
          ("fig_other_laplace_v3", "fig_other_laplace_v2"), ("fig_length_dsm_v3", "fig_length_dsm_v2"),
          ("fig_summary_v11", "fig_summary_v10"), ("fig_wall_v3", "fig_wall_v2"), ("fig_generation_v3", "fig_generation_v2"),
          ("fig_forecast_v8", "fig_forecast_v7"), ("fig_memorization_v8", "fig_memorization_v7"),
-         ("fig_nn_distributions_v3", "fig_nn_distributions_v2"))
+         ("fig_nn_distributions_v3", "fig_nn_distributions_v2"), ("fig_clean_vs_em_v3", "fig_clean_vs_em_v2"),
+         ("fig_kernels_v10", "fig_kernels_v9"))
 
 
 @pytest.mark.parametrize("new, old", PAIRS)
@@ -138,7 +185,37 @@ def test_applications_runs(fake, tmp_path):
 
 def test_every_figure_of_the_module_is_tested():
     import figs_v8
-    assert set(figs_v8.NAMES) == {n for n, _ in PAIRS} | {"fig_other_real_v3", "fig_d128_v3", "fig_applications_v5"}
+    assert set(figs_v8.NAMES) == {n for n, _ in PAIRS} | {"fig_other_real_v3", "fig_d128_v3", "fig_applications_v5", "fig_kernel_vs_data_v2"}
+
+
+def test_kernel_vs_data_runs(fake, tmp_path):
+    assert numbers("fig_kernel_vs_data_v2", tmp_path, fake)
+
+
+def test_the_kernel_switch_changes_only_the_em_kernels(fake, monkeypatch):
+    """Fed with the old kernels, every table comes back with the same values; a missing cell raises; outside, nothing is patched."""
+    import figs_kern152 as k152
+    monkeypatch.setenv("MSD_V8_ROOT", str(fake))
+
+    class Ctx:
+        REPO = ROOT
+    plain = pd.read_csv
+    for f, keys, val in (("hpc_E93_field_d32/rows.csv", ["dataset", "d", "n", "seed", "arm"], "excess"),
+                         ("hpc_E94_s3/rows.csv", ["seed", "arm", "checkpoint"], "excess"),
+                         ("hpc_E98_kern/kernels.csv", ["seed", "n_req", "arm", "metric", "level"], "value")):
+        a = plain(OUT / f, low_memory=False)
+        with k152.kernels(Ctx):
+            b = pd.read_csv(OUT / f, low_memory=False)
+        a, b = (x[(x.failed.fillna(0) == 0) & x[val].notna()].drop_duplicates(keys, keep="last").set_index(keys)[val].astype(float) for x in (a, b))
+        if "metric" in keys:
+            a = a[a.index.get_level_values("metric") == "dsm"]
+            b = b[b.index.get_level_values("metric") == "dsm"]
+        assert len(a) == len(b) and (a.reindex(b.index) / b - 1).abs().max() < 1e-12, f
+    assert pd.read_csv is plain
+    t = plain(OUT / "hpc_E93_field_d32/rows.csv", low_memory=False)
+    monkeypatch.setattr(k152, "part", lambda ctx, name: plain(fake / "hpc_E152" / f"{name}.csv").query("seed > 0"))
+    with pytest.raises(ValueError, match="lacks"):
+        k152._e93(Ctx, t)
 
 
 def test_the_pair_law_has_exact_cells_and_equal_seeds():
