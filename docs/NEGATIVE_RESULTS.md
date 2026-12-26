@@ -611,7 +611,7 @@ which seeds torch. The initial weights came from whatever state the generator wa
 (through E03), E87, E88, E96 (through E88) and E98 cannot be rebuilt: E127's check, the same cells on another node, moved by
 up to 6%. E55, E80, E93, E94, E106, E109, E110, E117, E118 and E100 seeded first. The kernels are not affected.
 
-(ii) Apart from E55's and E80's U-Nets and networks, every one of these networks keeps the weights of a single checkpoint of a
+(ii) Apart from E80's networks and the large U-Nets of E55 and E106, every one of these networks keeps the weights of a single checkpoint of a
 constant-step Adam run, at one size and one step size. Averaging the weights over the last steps, choosing the step size
 and the size on validation data, lowers their loss; by how much is what E145, E146 and E147 measure.
 

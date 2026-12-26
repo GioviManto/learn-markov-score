@@ -1,0 +1,27 @@
+{
+ "id": "E150",
+ "script": "experiments/e150_memorization_averaged.py",
+ "hypothesis": "The memorization figure follows the nearest-neighbour divergence of every model over training, at every checkpoint (E120 part dynamics, E130 for the kernel). Its networks keep raw weights. E146 part memo retrains them with averaged weights but generates only at the selected and at the last checkpoint. This generates at every checkpoint with averaged weights, so that the whole figure uses one recipe, and keeps every generated window, so that closeness to the training windows can be compared with closeness to windows no model has seen, at every checkpoint.",
+ "pilot_disclosed": "Known before writing, all with raw weights (E120, figure fig_memorization_v7), seed medians of the divergence at the selected checkpoint / its minimum over checkpoints / after 128000 steps: Laplace n = 32: window CNN 0.05 / 0.03 / 0.05, transformer 0.12 / 0.05 / 3.04, MLP 2.81 / 1.43 / 3.62; hairpin n = 16: window CNN 0.40 / 0.27 / 0.34, transformer 0.16 / 0.06 / 3.04, MLP 2.35 / 1.38 / 3.20. No output of E146 was read.",
+ "design": "E120's cells and functions, imported: Laplace n = 32 and hairpin n = 16, seeds 0-3, transformer, window CNN, MLP, E117's sizes, learning rates, seeds (weights seeded before the build) and checkpoints up to 128000 steps, 256 windows generated at every checkpoint. The only change is the one of E146: the running average of the weights (decay 0.999, E80's ramp) is what is scored and used to generate.",
+ "gates": {
+  "G1": "24 cells present, none failed, every loss and divergence finite, every checkpoint of the ladder generated.",
+  "G2": "Same runs as E146 part memo: for every data set and network, the seed median of the test DSM loss equals E146's within 5 per cent at the selected and at the last checkpoint, and the seed median of the divergence within a factor 1.5 or 0.1 absolute. (Not to round-off: the two jobs may land on different processors.)"
+ },
+ "predeclared_predictions": {
+  "P1": "After 128000 steps the seed median of the divergence of the transformer and of the MLP is above 1 on both data sets.",
+  "P2": "After 128000 steps the window CNN is below the transformer and below the MLP in 4 of 4 seeds on both data sets.",
+  "P3": "At the checkpoint selected on validation the transformer's seed median is below 0.25 on both data sets.",
+  "P4": "The MLP's seed median is above 0.5 at every checkpoint on both data sets."
+ },
+ "descriptive": {
+  "D1": "Divergence, share of copies and pull (median distance ratio to the training windows over the same to 24 unseen sets) per checkpoint, seed medians."
+ },
+ "predeclared_analysis": "tools/core/read_e150.py, committed before any E150 output exists.",
+ "use_in_the_paper": "If the gates pass, panels e-h of the memorization figure and the appendix figure of the distances take the networks from here, whatever the verdicts.",
+ "seeds": "0-3",
+ "resources": "Bocconi HPC, CPU: 24 cells of at most 30 minutes.",
+ "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
+ "status": "REGISTERED 2026-12-26, before the driver was written",
+ "registered": "2026-12-26"
+}
