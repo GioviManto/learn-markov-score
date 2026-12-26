@@ -116,6 +116,10 @@ def mdn(start, version, dev):
     return em_torch.MDNOwn.start(start, dev) if version == "own" else em_torch.MDNShared.start(start, device=dev)
 
 
+def _mixture(C, rho, var, rng, dev):
+    return em_torch.MixtureTorch.start(MixtureInnovationKernel.init(C, rho=rho, var=var, rng=rng), dev)
+
+
 def _mean(data, k, dev):
     mu = data["mu_fn"](k) if data["mu_fn"] is not None else None
     lk = k.log_transition_matrix(data["grid"])
@@ -144,8 +148,7 @@ def cell_main(cfg, dev, c):
     if c["arm"] == "neural":
         k0 = _neural93(cfg, data["tag"], seed, n, "em", dev, c.get("fresh", True))
     else:
-        k0 = MixtureInnovationKernel.init(8, rho=e58.SETTINGS["em_init_rho"], var=e58.SETTINGS["em_init_var"],
-                                          rng=rng_for("e93-mix-init", data["tag"], seed, n))
+        k0 = _mixture(8, e58.SETTINGS["em_init_rho"], e58.SETTINGS["em_init_var"], rng_for("e93-mix-init", data["tag"], seed, n), dev)
     k, row = fit(k0, data["grid"], data["w"], groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=data["em_mu"],
                  val=_synthetic(data, data["val"], dev))
     return {**row, **_test(data, k, dev)}
@@ -159,8 +162,8 @@ def cell_curves(cfg, dev, c):
     if c["arm"] == "neural":
         k0 = _neural93(cfg, data["tag"], seed, n, "e94em", dev)
     else:
-        k0 = MixtureInnovationKernel.init(e58.SETTINGS["components"], rho=e58.SETTINGS["em_init_rho"], var=e58.SETTINGS["em_init_var"],
-                                          rng=rng_for("e94-mix-init", data["tag"], seed))
+        k0 = _mixture(e58.SETTINGS["components"], e58.SETTINGS["em_init_rho"], e58.SETTINGS["em_init_var"],
+                      rng_for("e94-mix-init", data["tag"], seed), dev)
     k, row = fit(k0, data["grid"], data["w"], groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=None,
                  val=_synthetic(data, data["val"], dev), every=_synthetic(data, data["test"], dev))
     return {**row, **_test(data, k, dev)}
@@ -178,7 +181,7 @@ def cell_shapes(cfg, dev, c):
         k0 = e56.NeuralEnergyKernel.init(hidden=16, seed=s, half_width=c56["half_width"], lr=c56["energy_lr"],
                                          n_inner=c56["energy_inner"], device=dev, fresh_on_reject=True)
     elif c["arm"] == "mixture":
-        k0 = MixtureInnovationKernel.init(8, rho=0.3, var=0.8, rng=rng_for("e30-em-init", seed, n))
+        k0 = _mixture(8, 0.3, 0.8, rng_for("e30-em-init", seed, n), dev)
     else:
         k0 = mdn(MDNKernel.init(c["C"], cfg["mdn_hidden"], rng_for("e30-mdn-init", seed, n)), c["version"], dev)
     data = dict(grid=grid, w=w, mu_fn=None, test=test)

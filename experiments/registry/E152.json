@@ -40,6 +40,7 @@
  "registered": "2026-12-26",
  "amended_before_data": [
   "26 December 2026, before any E152 output existed: the Fourier kernel of the kernel-shape comparison is not refitted and stays from E56. Neither fault touches it: none of its 64 fits chose the last checkpoint, and its M-step has no step size that can collapse. The job fits 1,896 kernels: 8 (check), 352 (main), 32 (curves), 768 (shapes), 96 (temperatures), 280 (hairpin), 360 (calcium).",
-  "The reader tools/core/read_e152.py and its test were committed before any output. Where P1-P9 compare an MDN, it is the one with the lowest validation loss over C and the two M-steps, fits that failed excluded and listed."
+  "The reader tools/core/read_e152.py and its test were committed before any output. Where P1-P9 compare an MDN, it is the one with the lowest validation loss over C and the two M-steps, fits that failed excluded and listed.",
+  "The closed-form M-step of the mixture also runs on the GPU (em_torch.MixtureTorch: the same sweeps and stopping rule, tested against kernels.MixtureInnovationKernel over 40 EM iterations)."
  ]
 }

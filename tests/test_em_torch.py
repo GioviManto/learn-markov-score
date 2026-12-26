@@ -1,4 +1,4 @@
-"""The torch E-step, BP and MDN M-steps against the CPU originals (gate G2 of E152)."""
+"""The torch E-step, BP, mixture and MDN M-steps against the CPU originals (gate G2 of E152)."""
 import numpy as np
 import pytest
 import torch
@@ -68,6 +68,22 @@ def test_the_mdn_with_its_own_m_step_follows_the_original(device, C):
         ref, new = ref.m_step(st, grid), new.m_step(st, grid)
     np.testing.assert_allclose(new.theta, ref.theta, atol=1e-8)
     assert new.lr == ref.lr
+
+
+@pytest.mark.parametrize("device", DEVICES)
+@pytest.mark.parametrize("C", [1, 8])
+def test_the_mixture_follows_the_original_sweep_by_sweep(device, C):
+    grid, w = make_grid(8.0, 201)
+    ref, g = MixtureInnovationKernel.init(C, rho=0.3, var=0.8, rng=np.random.default_rng(2)), _groups()
+    new = em_torch.MixtureTorch.start(ref, device)
+    for _ in range(40):
+        lk = ref.log_transition_matrix(grid)
+        np.testing.assert_allclose(new.log_transition_matrix(grid), lk, rtol=1e-8, atol=1e-8)
+        st = em.e_step_multi(grid, w, lk, g)
+        ref, new = ref.m_step(st, grid), new.m_step(st, grid)
+        assert (new.inner_sweeps, new.inner_converged) == (ref.inner_sweeps, ref.inner_converged)
+    np.testing.assert_allclose(new.theta, ref.theta, rtol=1e-8, atol=1e-9)
+    assert type(new) is em_torch.MixtureTorch and new.name == ref.name
 
 
 def test_a_rejected_step_halves_the_rate_as_in_the_original():

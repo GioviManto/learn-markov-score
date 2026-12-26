@@ -1,4 +1,5 @@
-"""EM's expensive pieces in torch, for a GPU: the E-step, the batch BP of the scoring and the MDN kernel's M-steps (E152).
+"""EM's expensive pieces in torch, for a GPU: the E-step, the batch BP of the scoring and the M-steps of the
+mixture and of the MDN kernel (E152).
 
 The recursion is `em._e_step_chunk`'s and `bp_grid.grid_bp_batch`'s, line for line, in double precision; the noise level is
 a number per sequence, so that all levels go through in one pass. `tests/test_em_torch.py` holds each function against the
@@ -16,6 +17,7 @@ import torch.nn as nn
 from markov_score import em
 from markov_score.em import ExpectedStatistics
 from markov_score.energy_kernel import NeuralEnergyKernel
+from markov_score.kernels import _Q_GAIN_TOL, _VAR_FLOOR, MixtureInnovationKernel
 from markov_score.tilted_kernel import _quad_weights
 
 ROW_SITES = 2 ** 16                  # sites processed at once: 2048 sequences of 32
@@ -114,6 +116,59 @@ def use(device: str | None) -> None:
     """`em.fit_em` takes its E-step from here on `device`; None puts the original back."""
     em.e_step_multi = _ORIGINAL if device is None else \
         (lambda grid, w, log_K, groups, log_mu=None, chunk=None: e_step_multi(grid, w, log_K, groups, log_mu, chunk, device))
+
+
+# ---------------------------------------------------------------------------------------------- the mixture on a shift
+
+@dataclass(frozen=True)
+class MixtureTorch(MixtureInnovationKernel):
+    """`kernels.MixtureInnovationKernel` with its M-step (the same sweeps and the same stopping rule) and matrix on a GPU."""
+    device: str = "cpu"
+
+    @classmethod
+    def start(cls, kernel, device="cpu"):
+        return cls(rho=kernel.rho, pi=kernel.pi, mu=kernel.mu, s2=kernel.s2, device=device)
+
+    def _logs(self, g, rho, pi, mu, s2):
+        """(C, M, M) logs of pi_c N(a' - rho a; mu_c, s2_c), their sum over c, and the residuals."""
+        e = g[:, None] - rho * g[None, :]
+        c = torch.log(pi)[:, None, None] - 0.5 * (LOG_2PI + torch.log(s2))[:, None, None] \
+            - 0.5 * (e[None] - mu[:, None, None]) ** 2 / s2[:, None, None]
+        return c, torch.logsumexp(c, 0), e
+
+    def log_transition_matrix(self, grid, grid_out=None):
+        if grid_out is not None:
+            return super().log_transition_matrix(grid, grid_out)
+        p = [_t(v, self.device) for v in (self.rho, self.pi, self.mu, self.s2)]
+        return self._logs(_t(grid, self.device), *p)[1].cpu().numpy()
+
+    def m_step(self, stats, grid, grid_out=None, n_inner=16, inner_tol=1e-8):
+        if grid_out is not None:
+            raise NotImplementedError("one grid only")
+        g, xi = _t(grid, self.device), _t(stats.xi, self.device)
+        rho, pi, mu, s2 = (_t(v, self.device) for v in (self.rho, self.pi, self.mu, self.s2))
+        total = xi.sum()
+        comp, lk, e = self._logs(g, rho, pi, mu, s2)
+        q_prev, gain, sweeps, converged = float((xi * lk).sum() / total), float("inf"), 0, False
+        for _ in range(n_inner):
+            wr = torch.exp(comp - lk[None]) * xi[None]
+            mass = wr.sum((1, 2)).clamp(min=1e-300)
+            pi, mu = mass / total, (wr * e[None]).sum((1, 2)) / mass
+            s2 = ((wr * (e[None] - mu[:, None, None]) ** 2).sum((1, 2)) / mass).clamp(min=_VAR_FLOOR)
+            comp, lk, _ = self._logs(g, rho, pi, mu, s2)
+            wr = torch.exp(comp - lk[None]) * xi[None] / s2[:, None, None]
+            num = (wr * g[None, None, :] * (g[None, :, None] - mu[:, None, None])).sum()
+            rho = num / (wr * (g ** 2)[None, None, :]).sum()
+            comp, lk, e = self._logs(g, rho, pi, mu, s2)
+            q = float((xi * lk).sum() / total)
+            sweeps, gain, q_prev = sweeps + 1, q - q_prev, q
+            if gain < -_Q_GAIN_TOL:
+                raise FloatingPointError(f"mixture ECM sweep {sweeps} decreased Q by {-gain:.3e} per edge")
+            if gain <= inner_tol:
+                converged = True
+                break
+        return replace(self, rho=float(rho), pi=pi.cpu().numpy(), mu=mu.cpu().numpy(), s2=s2.cpu().numpy(),
+                       inner_sweeps=sweeps, inner_converged=converged, inner_q_gain=gain)
 
 
 # ---------------------------------------------------------------------------------------------- the MDN kernel
