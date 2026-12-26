@@ -601,3 +601,21 @@ goes through the driver's own bundle function and fails on the old code (error 0
 Lesson, again: test the code path the experiment runs, not a reimplementation of it.
 
 **N-29, resolved (5 October).** The exclusive reruns landed (sacct AllocCPUS = the whole node in all four). E24's Q7 ratio is unchanged: bp_grid / transformer = 12.5x on CPU (two different nodes) and 15.1x on the H200, against the contaminated 12.6x and 14.6x; contention moved the absolute times, not the ratio. E27's reverse_sde_400 / ancestral_true at B = 2048 is 1465x with 8 BLAS threads and 2343x single-threaded: two exclusive runs of the same cell differ by 1.8x because the SDE's network evaluations use the threads and the grid sampler barely does. The variable that matters is the declared thread count, which every cost citation must now carry.
+
+## N-35 — networks nobody can rebuild, and one last step instead of an average (26 December 2026)
+
+Two faults in the networks we compare against, both in our disfavour as scientists and in the kernels' favour as results.
+
+(i) E03's `_train_select` and the cell functions of E87, E88 and E98 built the network and only then called `nn_torch.train`,
+which seeds torch. The initial weights came from whatever state the generator was in, so the networks of E83, E108 and E127
+(through E03), E87, E88, E96 (through E88) and E98 cannot be rebuilt: E127's check, the same cells on another node, moved by
+up to 6%. E55, E80, E93, E94, E106, E109, E110, E117, E118 and E100 seeded first. The kernels are not affected.
+
+(ii) Apart from E55's and E80's U-Nets and networks, every one of these networks keeps the weights of a single checkpoint of a
+constant-step Adam run, at one size and one step size. Averaging the weights over the last steps, choosing the step size
+and the size on validation data, lowers their loss; by how much is what E145, E146 and E147 measure.
+
+What we did. E145-E147 retrain every network of the paper with seeded starts, averaged weights, and size and step size chosen
+on validation data; E148 and E149 redo generation, forecasts, longer sequences and timings with them. `nn_torch.build` takes
+`init_seed`, and tests/test_nn_torch_seeding.py fails for any driver from E147 on that builds a network without one.
+Lesson: a baseline deserves the care of the method. "Same recipe for all" is not enough if the recipe is a poor one.

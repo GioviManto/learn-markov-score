@@ -308,7 +308,15 @@ class UNet1D(nn.Module):
 ARCHS = {"mlp": MLP, "window": WindowHead, "window_pos": WindowPosHead, "tcn": TCN, "bigru": BiGRU, "transformer": Transformer, "unet": UNet1D}
 
 
-def build(arch: str, L: int, **hp) -> nn.Module:
+def build(arch: str, L: int, init_seed: int | None = None, **hp) -> nn.Module:
+    """A network with fresh weights. `init_seed` fixes them without touching torch's global generator; without it they
+    come from whatever state that generator is in, so two runs differ and `train` (which seeds AFTER the network exists)
+    does not repair it. That is how E98, E96 and E83 trained networks nobody can rebuild (docs/NEGATIVE_RESULTS.md, N-35):
+    every driver from E147 on passes a seed (tests/test_nn_torch_seeding.py)."""
+    if init_seed is not None:
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(int(init_seed))
+            return build(arch, L, **hp)
     if arch == "mlp":
         return MLP(L, **hp)
     return ARCHS[arch](**hp)
