@@ -47,6 +47,7 @@ PART=$(partition); [[ -n "$PART" ]] || { echo "no partition found; set MSD_HPC_P
 RHOME=$(ssh -o BatchMode=yes "$MSD_HPC_HOST" 'echo $HOME'); [[ -n "$RHOME" ]] || { echo "cannot resolve remote HOME" >&2; exit 2; }
 
 # name -> "script args" (relative to experiments/); {OUT} is replaced by the remote outputs dir
+DEFAULT_E147='{OUT}/E147'                                   # e148 reads E147's networks here unless MSD_E147_DIR is set
 cmd_for() {
   case "$1" in
     e02a)        echo "e02_capacity.py --only capacity --output-dir {OUT}/E02a";;
@@ -508,6 +509,9 @@ cmd_for() {
     e147-prep)    echo "e147_paper_nets.py --only prep --output-dir {OUT}/E147";;
     e147-train)   echo "e147_paper_nets.py --only train --output-dir {OUT}/E147";;
     e147-end)     echo "e147_paper_nets.py --only merge,rescore --output-dir {OUT}/E147";;
+    # E148 (26 Dec 2026; registry E148.json): E147's chosen networks on longer sequences, generation, gaps and forecasts.
+    # MSD_E147_DIR is E147's folder on the cluster when it belongs to another deployment.
+    e148)         echo "e148_paper_length_gen.py --set \"e147='${MSD_E147_DIR:-$DEFAULT_E147}'\" --output-dir {OUT}/E148";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.

@@ -320,6 +320,10 @@ SCRIPTS.update({d: "e146_nets_averaged.py" for d in _E146_DIRS})
 OUTPUT_DIRS["E147"] = "hpc_E147"
 MAIN_CSV["hpc_E147"] = "nets.csv"
 SCRIPTS["hpc_E147"] = "e147_paper_nets.py"
+# E148 (26 Dec 2026): longer sequences, generation, gaps and forecasts with E147's chosen networks; nothing is trained.
+OUTPUT_DIRS["E148"] = "hpc_E148"
+MAIN_CSV["hpc_E148"] = "dsm.csv"
+SCRIPTS["hpc_E148"] = "e148_paper_length_gen.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
