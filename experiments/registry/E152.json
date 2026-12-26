@@ -1,0 +1,41 @@
+{
+ "id": "E152",
+ "script": "experiments/e152_em_kernels.py",
+ "hypothesis": "The audit of 26 Dec 2026 found two faults in the paper's kernels learned by EM. (A) Early stops: E93, E94, E95 and E56 kept NeuralEnergyKernel.fresh_on_reject = False, the stale-Adam stall that E130 repaired for the clean-data fits only. In E93 at d = 32, 15 of 96 neural-kernel EM fits ended early with no further gain (one Laplace fit at n = 8192 at 4.2 times its cell median); in E56, 28 of 64 neural-kernel fits ended so, with step sizes down to 3e-12. (B) Caps that bind: at n = 2048 validation chose the last checkpoint in 8 of 16 mixture fits and 12 of 16 mixture-density-network (MDN) fits of the kernel-shape comparison (E113, E115; last checkpoint 1200), in 27 of 32 MDN fits on the field (E95; 800), in 7 of 8 neural-kernel fits on the hairpin at n = 256 (E98; 2400), and in most E93 cells at n >= 2048 (800). The MDN takes one Adam step per EM iteration, the neural kernel ten, so the caps cut the MDN shorter. Against the networks these faults work against our kernel; between kernels they do not cancel. With the repair and ladders long enough not to bind, what are the kernels' losses, and do the paper's statements on the MDN and the mixture hold?",
+ "design": {
+  "common": "Every cell calls the source experiment's own code for data, start, noise, validation, selection and test. What changes: fresh_on_reject = True for the neural kernel wherever it was False; longer ladders, each containing the old one; the E-step, the BP of the scoring and the gradient M-steps run in double precision on a GPU (src/markov_score/em_torch.py), tested against the original CPU code. Every row keeps the validation curve, the parameters, the stop reason and the last step size.",
+  "main": "E93: laplace and field, d = 32 with n in (32, 128, 512, 2048, 8192, 32768) and d = 128 with n in (32, 128, 512, 2048, 8192), seeds 0-7, arms kernel_em and mixture_em; ladder E93's plus 1600, 3200, 6400.",
+  "curves": "E94: laplace, n = 2048, seeds 0-15, arms energy_em and mixture_em, every checkpoint scored on the test bundle; ladders E94's, both up to 3200.",
+  "shapes": "E03's Laplace bundles, seeds 0-15, n in (32, 128, 512, 2048): mixture (E113's start), Fourier and neural kernel (E56's starts), ladder E56's plus 3200, 4800, 6400; MDN with C in (1, 2, 4, 8, 16) (E115's starts), in two versions: its own M-step (one Adam step at up to 5e-2, as in E115) and the neural kernel's M-step (ten Adam steps at up to 1e-2, Adam restarted after a rejected step); ladder up to 12800 for the first and 6400 for the second. Validation chooses C and the version for each seed and n.",
+  "temps": "E95: the field at its four temperatures, n = 2048, seeds 0-7: neural kernel, and the MDN (C = 4, E95's start) in the two versions; ladder up to 6400 (own M-step: 12800). Validation chooses the version.",
+  "hairpin": "E98/E115: neural kernel at n in (16, 32, 64, 128, 256), MDN (every C, both versions) at n in (16, 64, 256), seeds 0-7; ladder E98's up to 9600 (own M-step: 12800).",
+  "calcium": "E96/E115: neural kernel on the ten datasets, n in (16, 32, 64, 128, 256, 512), seeds 0-3, and the MDN (every C, both versions) on dataset 7 at n in (16, 128, 512), seeds 0-3; ladder E96's up to 9600 (own M-step: 12800).",
+  "check": "Eight old cells with the old settings through the new code: E93 kernel_em laplace d32 n512 s1 and field d32 n128 s2, mixture_em laplace d32 n2048 s0; E113 mixture n128 s0; E115 C = 4 laplace n128 s0; E95 mdn T1 s0; E98 energy n64 s0; E96 energy dataset 7 n128 s0."
+ },
+ "gates": {
+  "G1": "check: at least 7 of the 8 old cells give the frozen test number within 2 per cent of its excess (synthetic) or 0.1 per cent of its loss (recordings).",
+  "G2": "tests/test_em_torch.py: E-step against em.e_step_multi within 1e-10 relative; both M-steps of the MDN against the CPU code over several EM iterations.",
+  "G3": "every cell present; every loss finite, except fits that lose all mass, which are listed.",
+  "G4": "no stall: no fit whose last step size is below 1e-6 while its validation loss is above 1.5 times its cell's median."
+ },
+ "predeclared_predictions": {
+  "P1": "main: the seed median of the neural kernel's excess is at most 1.10 times the old one in at least 20 of the 22 (dataset, d, n) cells.",
+  "P2": "main: at d = 32 and n >= 2048 it falls by at least 10 per cent in at least 4 of the 6 cells.",
+  "P3": "caps: in at least 90 per cent of all (part, arm, n) cells, at most a quarter of the chosen fits sit on the last checkpoint.",
+  "P4": "shapes: at n = 2048 the median kernel errors of the mixture and the neural kernel are within 10 per cent of each other.",
+  "P5": "shapes: the neural kernel is closer to the true kernel than the chosen MDN in at least 12 of 16 seeds at n = 512 and at n = 2048.",
+  "P6": "temps: the chosen MDN's median excess is between 1.2 and 2.5 times the neural kernel's at least at 3 of the 4 temperatures (the draft says 2.2 to 3.1).",
+  "P7": "hairpin: the median paired difference between the neural kernel and the chosen MDN stays within 0.5 per cent of the loss at each n.",
+  "P8": "calcium, dataset 7: the neural kernel is below the chosen MDN in at least 8 of 12 pairs of seed and n.",
+  "P9": "recordings: the neural kernel's median test loss changes by less than 0.5 per cent at every n, on the hairpin and on calcium."
+ },
+ "descriptive": "D1 excess and loss, old against new, per cell. D2 the EM-to-ML gap at d = 32 with E130's clean fits. D3 share of a 32-site chain below -4 for the calcium kernels (N-36), old against new. D4 the change of the loss at the cells whose kernels generate, forecast and fill gaps in the paper (largest n).",
+ "predeclared_analysis": "tools/core/read_e152.py, written and tested (exit code both ways) before any output exists: gates, then P1-P9 as worded, then D1-D4.",
+ "use_in_the_paper": "If G1-G4 pass, E152 replaces the EM kernels of the results, summary, clean-against-EM, d = 128, time, kernel-shape and other-models figures, and every sentence on the MDN, the mixture and the EM-to-ML gap is rewritten from it, whatever the direction. The generation, forecast and memorization figures keep their kernels if D4 shows a change of less than 1 per cent of the loss at their cells; otherwise their kernel arms are rerun.",
+ "seeds": "as in the source experiments",
+ "budget_rule": "Ladders are fixed above. A cell that still binds (P3) is reported as an upper bound; no further extension without a new registration.",
+ "resources": "Bocconi HPC, GPU nodes, several processes per GPU: about 15-30 GPU-hours. After E147's training in the queue.",
+ "seen_before_registration": "All old outputs named above (frozen). No E152 number exists.",
+ "status": "REGISTERED 2026-12-26 (before any E152 code was written and before any E152 number exists)",
+ "registered": "2026-12-26"
+}
