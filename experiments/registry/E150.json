@@ -22,7 +22,24 @@
  "seeds": "0-3",
  "resources": "Bocconi HPC, CPU: 24 cells of at most 30 minutes.",
  "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
- "status": "SUBMITTED 2026-12-26 (job 861093); REGISTERED 2026-12-26, before the driver was written",
+ "status": "FROZEN hpc_E150 2026-12-26T17:54:10Z; READ 2026-12-26; SUBMITTED 2026-12-26 (job 861093); REGISTERED 2026-12-26, before the driver was written",
  "registered": "2026-12-26",
- "job_note": "Submitted 26 Dec 2026 from commit da22bc3 (deployment da22bc3-20261226T172203Z): job 861093, medium_cpu, 12 CPUs. Nothing read yet."
+ "job_note": "Submitted 26 Dec 2026 from commit da22bc3 (deployment da22bc3-20261226T172203Z): job 861093, medium_cpu, 12 CPUs. Nothing read yet.",
+ "frozen_outputs": {
+  "outputs/hpc_E150/memo.csv": "7863ae46aa84587300922351b5a0f198e2a2c361a36924626cebf9f439422246",
+  "outputs/hpc_E150/params_all.json": "6b71735f77a6ad42c0aab4be526947244542cda70c091ffec5c7876235f5d90c"
+ },
+ "frozen_at": {
+  "hpc_E150": "2026-12-26T17:54:10Z"
+ },
+ "frozen_commit": {
+  "hpc_E150": "b545fb84792d35b5d35a151250ef07174469fa1f"
+ },
+ "frozen_run_commits": {
+  "hpc_E150": [
+   "da22bc3"
+  ]
+ },
+ "manifest_sha256_2026-12-26": "abd055661b770f507c4a2bb5b738dd248c1dd201c80d01694371fc9db5ca230f",
+ "outcome": "Read 26 Dec 2026 with tools/core/read_e150.py (sha256 489840c8, committed da22bc3 before any output); job 861093 COMPLETED 26 Dec (24 min), empty .err. G1 PASS (24/24 cells, 228 generated sets). G2 PASS (test loss and divergence equal E146's at the selected and last checkpoints; seed medians). P1 CONFIRMED (after 128000 steps: transformer 3.02 Laplace, 3.11 hairpin; MLP 3.64, 3.14). P2 CONFIRMED (window CNN lowest in 4/4 seeds on both). P3 CONFIRMED (transformer at the selected checkpoint 0.18 Laplace, 0.11 hairpin). P4 CONFIRMED (MLP's lowest 1.54 and 1.34). D1: against 24 unseen sets the transformer's divergence only reaches 0.57-0.60 and its pull falls to 0.65 (Laplace) and 0.58 (hairpin), the MLP's to 0.46 and 0.41, the window CNN's stays 0.98-1.03; copies after 128000 steps: MLP 0.10 Laplace and 0.22 hairpin (peak 0.23 and 0.34 at 32000 steps), transformer 0.014 and 0.09, window CNN 0. No copies at any selected checkpoint."
 }
