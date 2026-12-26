@@ -1,0 +1,45 @@
+{
+ "id": "E147",
+ "script": "experiments/e147_paper_nets.py",
+ "hypothesis": "Do the paper's comparisons with networks survive when every network behind every figure is trained as well as we can? Two faults were found on 26 Dec 2026: some networks were built before torch was seeded, and all but E55's and E80's keep the raw last weights of a constant-step Adam run at one size and one learning rate. E145 and E146 redo part of the figures on the CPU at the paper's sizes. This redoes all of them under one rule, with the size and the learning rate of every network chosen on validation data.",
+ "pilot_disclosed": "Timing probe 860790 on random data (H200): 144 transformers of the paper's size take 11.7 ms per step together. No result of this experiment was computed. Known before writing: every frozen number of the experiments it repeats, in particular E93's seed medians of the excess DSM loss (x 1e-3; n = 32, 128, 512, 2048, 8192, 32768): Laplace, neural kernel by EM 4.42 1.76 0.38 0.17 0.09 0.06, transformer 17.2 7.58 3.43 1.70 1.45 1.45, window CNN 11.9 7.64 5.79 5.36 5.38 5.45, MLP 112 64.6 33.6 18.6 15.1 14.7; field, neural kernel by EM 7.76 2.18 0.76 0.22 0.08 0.06, transformer 15.5 6.99 3.10 1.46 1.34 1.43, window CNN 8.64 4.66 3.43 3.12 3.12 3.13, MLP 128 82 44 25.5 22.9 22.2. E80 (averaged weights, relative error, Laplace): the best network, a BiGRU, needs n = 32,768 to match the mixture kernel at n = 2,048. E145's pilot: averaged weights divide the transformer's excess loss by about 2 to 6 on fractional noise. E145 and E146 are running and unread.",
+ "design": "DATA, all imported from the experiments behind the paper, with their tags, so that every network sees the training, validation and test sequences of the frozen kernel arms: synth (E93: laplace and field, d = 32, n = 32, 128, 512, 2048, 8192, 32768, seeds 0-7; laplace n = 2048 also seeds 8-15, E94's), laplace03 (E87's Laplace data, n = 32, 128, 512, 2048, seeds 0-7), fgn (E83, eleven H, n = 2048, seeds 0-7), hairpin (E98, 13.24 pN, n = 16, 32, 64, 128, 256, seeds 0-7), calcium (E96, ten datasets, n = 16, 32, 64, 128, 256, 512, seeds 0-3), alanine (E106, n = 16, 64, 256, 1024, 4096, seeds 0-7, relative positions), long (windows of 128 sites: laplace and field E93 n = 32, 2048, seeds 0-7; hairpin E118 n = 16, 256, seeds 0-7; calcium E118 n = 16, 512, ten datasets, seeds 0-3), gen (the same data as synth, hairpin, calcium dataset 7 and alanine at E110's cells, trained at continuous noise levels, t log-uniform in [0.005, 3], as E109 and E110 did). NETWORKS: transformer, window CNN, global MLP everywhere (alanine: transformer only); BiGRU also on hairpin, calcium and laplace03; TCN and the small U-Net also on laplace03. Three sizes each, the paper's in the middle: transformer width 16, 32, 64 (4 heads, 2 layers); window CNN radius 2 width 32, radius 4 width 64, radius 8 width 128; MLP two layers of 32, 128, 512; BiGRU 16, 32, 64; TCN 16, 32, 64 channels; U-Net 8, 16, 32 channels. TRAINING: noise prediction at the twelve levels, Adam, 1000 warm-up steps, gradient norm clipped at 1, batch 128, weights averaged with decay 0.999 (E80's recipe), learning rates 3e-3, 1e-3, 3e-4, checkpoints every half octave from 64 steps to 32,768 (n <= 128), 131,072 (n <= 4096) or 262,144 (n >= 8192); twice as many for the window CNN and the MLP. Many networks are trained at once on a GPU (src/markov_score/stacked_nets.py), each with its own data, initial weights and learning rate. SELECTION: size, learning rate and checkpoint with the lowest validation loss, per network, data set, seed and n; then one evaluation on the test sequences. The kernels are not refitted. The averaged weights of the chosen network of every (cell, architecture, size) are saved, for the length, generation and forecasting figures.",
+ "gates": {
+  "G1": "Same data: the Bayes loss of the synth, long-synthetic, fgn and laplace03 test sets equals the frozen value of the same cell, and the linear denoiser recomputed on hairpin, calcium and alanine equals its frozen test loss, within 1e-6 relative.",
+  "G2": "The stacked trainer is the recipe: tests/test_stacked_nets.py (a stack equals networks trained one by one), and the saved weights of every chosen network, loaded into nn_torch's own modules on the CPU, give the recorded test loss within 1e-3 relative.",
+  "G3": "Every cell present, every loss finite, initial-weight hashes all different.",
+  "G4": "Agreement with the independent CPU runs: at the paper's size, the seed median of the excess (fgn, against E145) and of the loss (hairpin n = 32 at 13.24 pN and calcium n = 16, 512, against E146) agree within the larger of the two interquartile ranges in at least 90 per cent of the cells. Reported once E145 and E146 are read; not a condition for P1-P9.",
+  "G5": "Budget: where more than 20 per cent of the chosen fits of an (architecture, data set, n) end on the last checkpoint, that point is marked as limited by the budget."
+ },
+ "definitions": {
+  "network": "a network at the size, learning rate and checkpoint with the lowest validation loss",
+  "best network": "at each n, the architecture with the lowest seed median of the test loss (chosen on the test data, so in the networks' favour)",
+  "sequence ratio": "for the neural kernel learned by EM at n_k: the n at which the best network's seed-median excess loss, interpolated linearly in log n and log loss, first falls to the kernel's, divided by n_k; larger than 32768 / n_k if it never does"
+ },
+ "predeclared_predictions": {
+  "P1": "Laplace and field: at every n, the neural kernel learned by EM (E93) has a lower seed median than the best network, and is lower in at least 7 of 8 seeds.",
+  "P2": "Sequence ratio of at least 10 at n_k = 128, 512 and 2048 on both chains, and of at least 4 at n_k = 32. (This decides 'one to two orders of magnitude fewer training sequences'.)",
+  "P3": "The transformer's seed median at n = 32,768 falls by at least a factor 2 against E93 on both chains.",
+  "P4": "The window CNN still has a floor on the Laplace chain: its seed median at n = 32,768 is more than 0.5 times its value at n = 2,048.",
+  "P5": "Fractional noise: at H = 0.45 and 0.55 the first-order kernel (E127) is below every network in at least 7 of 8 seeds, and the transformer is below it at every H <= 0.35 and H >= 0.7.",
+  "P6": "Hairpin: the neural kernel (E98) has a lower seed median than every network at every n from 16 to 256.",
+  "P7": "Calcium, mean over the ten datasets: the neural kernel (E96) is below every network at n = 16 and above the best network at n = 512.",
+  "P8": "Alanine: the kernel (E106) has a lower seed median than the transformer at n = 16, 64 and 256.",
+  "P9": "Windows of 128 sites: the kernel learned from 128 sites (E93, E118) has a lower seed median than every network on laplace, field and hairpin at both n; on calcium at n = 512 the transformer or another network is below the kernel."
+ },
+ "descriptive": {
+  "D1": "Seed medians and quartiles per data set, n and network; size and learning rate chosen; share on the last checkpoint.",
+  "D2": "New over old excess (or loss) per figure and point.",
+  "D3": "The same with the size fixed at the paper's: how much the size choice matters.",
+  "D4": "Test loss against training steps at n = 2,048 on the Laplace chain, for the training-curve figure (16 seeds).",
+  "D5": "The six networks on laplace03 against the kernels of E56."
+ },
+ "predeclared_analysis": "tools/core/read_e147.py, committed before any E147 output is read: gates (exit status 1 if G1, G2 or G3 fails), P1-P9 as worded, D1-D5.",
+ "use_in_the_paper": "If G1-G3 pass, every network curve of the paper comes from here, whatever the verdicts, and every sentence comparing with networks is rewritten to the numbers found.",
+ "seeds": "0-7 (laplace n = 2048: 0-15); calcium 0-3",
+ "budget_rule": "Ladders, sizes and learning rates as stated. If G5 marks a point that a sentence of the paper relies on, that point is extended by a registered amendment; nothing else is added after the read.",
+ "resources": "Bocconi HPC: data on the CPU (about 20 CPU-hours), training on H100 or H200 GPUs (about 30 GPU-hours).",
+ "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
+ "status": "REGISTERED 2026-12-26 (before the E147 driver was written; the stacked trainer and its timing probe existed)",
+ "registered": "2026-12-26"
+}
