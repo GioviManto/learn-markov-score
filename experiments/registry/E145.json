@@ -1,0 +1,33 @@
+{
+ "id": "E145",
+ "script": "experiments/e145_fgn_nets_at_best.py",
+ "hypothesis": "Are the networks of Figure 5 (fractional Gaussian noise, excess DSM loss against H, n = 2048) as good as these architectures get? E127's gate G1 failed on the networks (0.3-5.8% off E83/E108 at H = 0.6, seed 0) and its verdicts stayed provisional. The cause was looked for on 26 Dec 2026 and is not the processor: experiments/e03_baselines._train_select builds the network before nt.train seeds torch, so the initial weights come from torch's default generator, which is seeded from the clock. With the seed set before the build, 600-step fits of the three networks are bit-identical on cnode06 and cnode08; without it they differ from the first step, also between nodes with the same CPU. A second problem matters more. The recipe keeps the raw weights of a constant-step Adam run, and its validation error moves up and down between checkpoints (for the transformer at H = 0.45, one seed: 0.045, 0.061, 0.038 at 8,000, 16,000 and 32,000 steps); E80 found on the Laplace chain that averaged weights and a longer budget halve the window CNN's relative error (0.119 to 0.062 at n = 2048). At the small excesses of Figure 5 this can change which model is lowest.",
+ "pilot_disclosed": "Run on the laptop on 26 Dec 2026 before this registration, stopped at 12,000 steps: the transformer only, learning rate 3e-3, batch 64, H = 0.45 and 0.65, development seed 100 (not a figure seed). Excess DSM loss on the test bundle, raw weights against a running average (decay 0.999): at 4,000 and 8,000 steps 1.07 and 1.01 against 0.276 and 0.167 (x 1e-3) at H = 0.45; 0.857 and 0.916 against 0.420 and 0.228 at H = 0.65; at 12,000 steps the averages are 0.188 and 0.231. A cosine decay of the step size gives the same averages within 0.01 from 8,000 steps on. Frozen seed medians for comparison: first-order kernel 0.238 and pair kernel 0.145 at H = 0.45, pair kernel 1.006 at H = 0.65. The predictions below were written after seeing these numbers. The driver was drafted before this file and run only at its --quick size.",
+ "design": "Data, bundles and seeds of E83 (imported): d = 32, n = 2048, eleven H (0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 0.9), seeds 0-7, 1024 validation and 2048 test chains. Networks: E03's architectures, unchanged (window CNN radius 4 width 64; MLP 128-128; transformer d 32, 4 heads, 2 layers). Recipe: E80's (unet_ddpm.train_dsm: Adam, 1000 warm-up steps, gradient clip 1, batch 128, averaged weights with decay 0.999), learning rates 3e-3, 1e-3 and 3e-4, half-octave checkpoints from 512 to 131072 steps (transformer: to 65536). The initial weights are seeded from (arm, H, seed, n, learning rate) before the network is built, and their hash is stored. Selection: per (H, seed, network) the (learning rate, checkpoint) with the lowest DSM loss on the validation bundle, scored against the exact denoiser as for every arm of the figure. The kernels are not rerun: they are float64 and E127's G1 reproduced E83 exactly; their frozen E83 and E127 rows are used. Part nets: 792 fits, one job. Part check: H = 0.6, seed 0, learning rate 1e-3, the three networks again, a separate job on a node of the other type.",
+ "gates": {
+  "G1": "Every cell has the frozen validation and test bundle hashes of E83 (old H) or E127 (new H).",
+  "G2": "The independent check job has the same initial-weight hashes as the main job and the same test excess within 1e-6 relative, for the three networks.",
+  "G3": "All 792 cells are present, none failed, every excess finite.",
+  "G4": "The reader's DSM function reproduces E89's excess on E83's window rows within 1e-12 relative (E127's G2)."
+ },
+ "predeclared_predictions": {
+  "P1": "At H = 1/2 the first-order kernel is below each of the three networks in at least 7 of 8 seeds.",
+  "P2": "The region where the first-order kernel beats every network shrinks: at H = 0.45 and at H = 0.55 the transformer is below the first-order kernel in at least 6 of 8 seeds. (E127's P1 said the opposite for the old recipe.)",
+  "P3": "The pair kernel still has the lowest seed median of the five models at H = 0.45 and at H = 0.55.",
+  "P4": "At H = 0.4 and at H = 0.6 the transformer is below the pair kernel in at least 7 of 8 seeds.",
+  "P5": "The seed median of the transformer and of the window CNN is below the old one (E83, E108, E127) at every H.",
+  "P6": "The budget is enough for the transformer: at most 10% of its selected fits are on their last checkpoint."
+ },
+ "descriptive": {
+  "D1": "Seed medians and quartiles of the five models at the eleven H (Figure 5's data).",
+  "D2": "Old over new seed median for each network and H; learning rates chosen; share of selected fits on the last checkpoint for the window CNN and the MLP."
+ },
+ "predeclared_analysis": "tools/core/read_e145.py, committed before any E145 output exists: G1-G4 (exit status 1 if one fails), P1-P6 as worded, D1-D2; writes outputs/E145_dsm/dsm.csv in E89's columns.",
+ "use_in_the_paper": "If the gates pass, Figure 5 and the sentences about it take the networks from E145 at all eleven H, whatever the verdicts, and the old network rows are not used there.",
+ "seeds": "0-7",
+ "budget_rule": "The ladder and the learning rates as stated; nothing is extended after the read.",
+ "resources": "Bocconi HPC, CPU only: one job of 16 CPUs, about 200 CPU-hours (transformer about 30 min per fit, window CNN 11, MLP 3), and one check job of 3 CPUs.",
+ "provenance_note": "Asked for by Giovanni on 26 Dec 2026 on reading the explainer of 25 Dec ('We do need reliable numbers for the networks too').",
+ "status": "REGISTERED 2026-12-26 (after the disclosed pilot, before any cluster run)",
+ "registered": "2026-12-26"
+}
