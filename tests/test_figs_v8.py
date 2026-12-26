@@ -80,6 +80,13 @@ def fake_root(dst: Path) -> None:
         os.symlink(f, g / "samples" / f.name)
     for f in OUT.glob("hpc_E112_*/samples/*.npz"):
         os.symlink(f, g / "cond_samples" / f.name)
+    m = dst / "hpc_E150"
+    (m / "arrays_dyn").mkdir(parents=True)
+    dyn, e117 = _read("hpc_E120_dyn_*/*_dyn.csv"), _read("hpc_E117_hairpin/hairpin.csv")
+    pd.concat([dyn[(dyn.arm != "kernel") & ((dyn.dataset == "laplace") | (dyn.kind == "mem"))],
+               e117[(e117.arm != "kernel") & (e117.n == 16) & (e117.kind != "mem")]]).to_csv(m / "memo.csv", index=False)
+    for f in [*OUT.glob("hpc_E120_laplace/arrays/*_n32_*.npz"), *OUT.glob("hpc_E120_hairpin/arrays/*_n16_*.npz")]:
+        os.symlink(f, m / "arrays_dyn" / f.name)
 
 
 @pytest.fixture(scope="module")
@@ -103,7 +110,8 @@ def numbers(name: str, out: Path, root: Path | None = None) -> list[str]:
 PAIRS = (("fig_results_all_v3", "fig_results_all_v2"), ("fig_nonmarkov_fgn_v3", "fig_nonmarkov_fgn_v2"),
          ("fig_other_laplace_v3", "fig_other_laplace_v2"), ("fig_length_dsm_v3", "fig_length_dsm_v2"),
          ("fig_summary_v11", "fig_summary_v10"), ("fig_wall_v3", "fig_wall_v2"), ("fig_generation_v3", "fig_generation_v2"),
-         ("fig_forecast_v8", "fig_forecast_v7"))
+         ("fig_forecast_v8", "fig_forecast_v7"), ("fig_memorization_v8", "fig_memorization_v7"),
+         ("fig_nn_distributions_v3", "fig_nn_distributions_v2"))
 
 
 @pytest.mark.parametrize("new, old", PAIRS)

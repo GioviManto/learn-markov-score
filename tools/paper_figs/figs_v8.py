@@ -7,7 +7,8 @@ builder whose network rows are swapped, nothing else.
         --layout twocol --font times fig_results_all_v3
 
 Inputs: the readers' tables outputs/E147_read/chosen.csv (one row per data set, seed, n and network) and
-outputs/E149_read/curves.csv, and the frozen outputs/hpc_E148. MSD_V8_ROOT points all three at another folder (tests).
+outputs/E149_read/curves.csv, and the frozen outputs/hpc_E148 and outputs/hpc_E150. MSD_V8_ROOT points them all at another
+folder (tests).
 """
 from __future__ import annotations
 
@@ -25,7 +26,8 @@ from figs_v6 import q
 from figs_v7 import _patched, _Renamed
 
 NAMES = ("fig_summary_v11", "fig_results_all_v3", "fig_nonmarkov_fgn_v3", "fig_other_laplace_v3", "fig_other_real_v3",
-         "fig_d128_v3", "fig_wall_v3", "fig_length_dsm_v3", "fig_generation_v3", "fig_forecast_v8", "fig_applications_v5")
+         "fig_d128_v3", "fig_wall_v3", "fig_length_dsm_v3", "fig_generation_v3", "fig_forecast_v8", "fig_applications_v5",
+         "fig_memorization_v8", "fig_nn_distributions_v3")
 NETS3 = ("mlp", "window", "transformer")
 KEY = {"mlp": "mlp", "cnn": "window", "tfm": "transformer", "bigru": "bigru", "tcn": "tcn", "unet": "unet"}
 
@@ -322,3 +324,33 @@ def fig_applications_v5(ctx) -> None:
 
 
 _calcium_frozen = app._calcium
+
+
+# ------------------------------------------------------------------------------------------------ E150
+def e150(ctx) -> pd.DataFrame:
+    return pd.read_csv(root(ctx) / "hpc_E150" / "memo.csv", low_memory=False)
+
+
+@v7.boxed
+def fig_memorization_v8(ctx) -> None:
+    """fig_memorization_v7 with E150's networks (averaged weights) in both rows; the kernel from E117 and E130."""
+    n, old = e150(ctx), pd.read_csv(ctx.REPO / "outputs/hpc_E117_hairpin/hairpin.csv", low_memory=False)
+    fig = ctx.plt.figure(figsize=(ctx.W["full"], 4.3))
+    g1 = fig.add_gridspec(1, 4, left=0.075, right=0.995, top=0.88, bottom=0.63, wspace=0.3)
+    with _patched(g6, MEM_ARMS=v7.MEM_ARMS_EM), _patched(v7, e120_dyn_rows=lambda c: swap(_dyn_frozen(c), n)):
+        v7._memorization_rows(ctx, fig, g1, swap(old, n[n.dataset == "hairpin"]))
+    ctx.save(fig, "fig_memorization_v8")
+
+
+def fig_nn_distributions_v3(ctx) -> None:
+    def pooled(ctx_, ds, n, arm):
+        if arm == "kernel":
+            return _nn_frozen(ctx_, ds, n, arm)
+        z = [np.load(root(ctx) / "hpc_E150/arrays_dyn" / f"{ds}_n{n}_s{s}_{arm}.npz") for s in (0, 1, 2, 3)]
+        return {k: np.concatenate([x[f] for x in z]) / np.sqrt(32)
+                for k, f in (("selected", "selected_d1"), ("last", "last_d1"), ("held", "selected_h1"))}
+    with _patched(v7, _nn_pooled=pooled):
+        v7.fig_nn_distributions_v2(_Renamed(ctx, "fig_nn_distributions_v3"))
+
+
+_dyn_frozen, _nn_frozen = v7.e120_dyn_rows, v7._nn_pooled
