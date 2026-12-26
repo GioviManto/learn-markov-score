@@ -324,6 +324,10 @@ SCRIPTS["hpc_E147"] = "e147_paper_nets.py"
 OUTPUT_DIRS["E148"] = "hpc_E148"
 MAIN_CSV["hpc_E148"] = "dsm.csv"
 SCRIPTS["hpc_E148"] = "e148_paper_length_gen.py"
+# E149 (26 Dec 2026): seconds per update of E147's networks, of an EM iteration and of BP, on one CPU thread.
+OUTPUT_DIRS["E149"] = "hpc_E149"
+MAIN_CSV["hpc_E149"] = "timing.csv"
+SCRIPTS["hpc_E149"] = "e149_net_timing.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})

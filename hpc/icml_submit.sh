@@ -512,6 +512,8 @@ cmd_for() {
     # E148 (26 Dec 2026; registry E148.json): E147's chosen networks on longer sequences, generation, gaps and forecasts.
     # MSD_E147_DIR is E147's folder on the cluster when it belongs to another deployment.
     e148)         echo "e148_paper_length_gen.py --set \"e147='${MSD_E147_DIR:-$DEFAULT_E147}'\" --output-dir {OUT}/E148";;
+    # E149 (26 Dec 2026; registry E149.json): timings on one CPU thread; submit with MSD_HPC_EXCLUSIVE=1.
+    e149)         echo "e149_net_timing.py --output-dir {OUT}/E149";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.
