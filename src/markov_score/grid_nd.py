@@ -170,22 +170,23 @@ def _cosine(opt, steps):
     return torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
 
 
-def fit_clean(A: np.ndarray, U: np.ndarray, cfg: FitConfig) -> tuple[EnergyKernel, dict]:
-    """Clean ML on the transitions of windows A (n, L, D). Returns (model, {step: state_dict})."""
+def fit_clean(A: np.ndarray, U: np.ndarray, cfg: FitConfig, device: str = "cpu") -> tuple[EnergyKernel, dict]:
+    """Clean ML on the transitions of windows A (n, L, D). Returns (model, {step: state_dict}), both on the CPU. The initial
+    weights and the mini-batches are drawn on the CPU whatever the device."""
     A = np.asarray(A, float)
     if A.ndim == 2:
         A = A[:, :, None]
     torch.manual_seed(cfg.seed)
-    ker = EnergyKernel(U, cfg.hidden)
+    ker = EnergyKernel(U, cfg.hidden).to(device)
     steps = max(cfg.checkpoints)
     opt = torch.optim.Adam(ker.parameters(), lr=cfg.lr)
     sch = _cosine(opt, steps)
-    src = torch.as_tensor(A[:, :-1].reshape(-1, A.shape[2]), dtype=torch.float32)
-    dst = torch.as_tensor(A[:, 1:].reshape(-1, A.shape[2]), dtype=torch.float32)
+    src = torch.as_tensor(A[:, :-1].reshape(-1, A.shape[2]), dtype=torch.float32, device=device)
+    dst = torch.as_tensor(A[:, 1:].reshape(-1, A.shape[2]), dtype=torch.float32, device=device)
     g = torch.Generator().manual_seed(cfg.seed)
     saved = {}
     for step in range(1, steps + 1):
-        j = torch.randint(len(src), (min(cfg.batch, len(src)),), generator=g)
+        j = torch.randint(len(src), (min(cfg.batch, len(src)),), generator=g).to(device)
         z, zp = src[j], dst[j]
         loss = -(ker.energy_pairs(z, zp) - torch.logsumexp(ker.energy_rows(z), 1)).mean()
         opt.zero_grad(set_to_none=True)
@@ -193,8 +194,9 @@ def fit_clean(A: np.ndarray, U: np.ndarray, cfg: FitConfig) -> tuple[EnergyKerne
         opt.step()
         sch.step()
         if step in cfg.checkpoints:
-            saved[step] = (copy.deepcopy(ker.state_dict()), {"sigma2": 0.0, "loss": float(loss.detach())})
-    return ker, saved
+            saved[step] = ({k: v.detach().cpu().clone() for k, v in ker.state_dict().items()},
+                           {"sigma2": 0.0, "loss": float(loss.detach())})
+    return ker.cpu(), saved
 
 
 def fit_noise(A: np.ndarray, U: np.ndarray, log_pi: np.ndarray, cfg: FitConfig) -> tuple[EnergyKernel, dict]:

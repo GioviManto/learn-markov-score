@@ -525,6 +525,8 @@ cmd_for() {
     # E152 (26 Dec 2026; registry E152.json): the paper's EM kernels, repaired and run long enough; one job on a GPU node with
     # MSD_HPC_GRES=gpu:1 MSD_HPC_VENV=venv-cuda, several workers per GPU (needs the hairpin and Spikefinder data).
     e152)         echo "e152_em_kernels.py --output-dir {OUT}/E152";;
+    # E153 (26 Dec 2026; registry E153.json): the alanine kernel's training budget; one GPU, several workers (needs the clips).
+    e153)         echo "e153_alanine_budget.py --output-dir {OUT}/E153";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.
