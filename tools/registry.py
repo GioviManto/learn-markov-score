@@ -332,6 +332,10 @@ SCRIPTS["hpc_E149"] = "e149_net_timing.py"
 OUTPUT_DIRS["E150"] = "hpc_E150"
 MAIN_CSV["hpc_E150"] = "memo.csv"
 SCRIPTS["hpc_E150"] = "e150_memorization_averaged.py"
+# E151 (26 Dec 2026): near-copies at the selected checkpoint, E147's networks.
+OUTPUT_DIRS["E151"] = "hpc_E151"
+MAIN_CSV["hpc_E151"] = "copies.csv"
+SCRIPTS["hpc_E151"] = "e151_copies_selected.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
