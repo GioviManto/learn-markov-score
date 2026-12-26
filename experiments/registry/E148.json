@@ -1,0 +1,31 @@
+{
+ "id": "E148",
+ "script": "experiments/e148_paper_length_gen.py",
+ "hypothesis": "The figures on longer sequences (fig:length), generation (fig:generation), filling gaps and forecasting (fig:forecast), and the d = 128 panels that run 32-site networks in sliding windows (fig:d128) use networks of one size and one learning rate, read off at raw last weights (E110, E118, E119). E147 trains every network again under one rule. This experiment repeats those figures with E147's chosen networks and nothing else changed.",
+ "design": "No training. Networks: for every (dataset, k, seed, n) of E110's cells, E147's gen_* networks (transformer, window CNN, global MLP; alanine transformer only), the size and learning rate with the lowest validation loss; for d = 128, E147's networks of the families synth, hairpin and calcium at E118's n, chosen the same way. Kernels are not refitted and their rows stay the frozen ones of E110, E112, E118 and E126. Parts. dsm: test DSM loss at L = 32, 128, 512, 2048 with E119's test sequences, noise and scorers; arms tfm_slide (windows of 32 every 16 sites, the nearest centre), tfm_plain (all sites at once), window (direct), mlp_slide. gen: 512 sites, E126's counts, sampler, noise and references, the largest n, every seed; arms window, tfm_slide, mlp_slide, and the kernel once per synthetic and hairpin dataset (seed 0) for the gate; every sequence kept. cond: E112's tasks, cases, 16 samples, sampler and noise; arms transformer_replace on impute (sites 12-19 of 32 hidden) and forecast (the last 16 of 32), tfm_slide_replace and mlp_slide_replace on forecast_long (96 after 32), window_replace on impute and forecast, and kernel_cond at hairpin seed 0 for the gate. slide128: E118's test windows of 128 sites; arms window (direct), transformer and mlp in sliding windows of 32.",
+ "gates": {
+  "G0": "E147's gates G1-G3 pass, and nets.csv holds every network of the cells used here.",
+  "G1": "The kernel's variance and correlation at distance 1 of the generated sequences (gen, seed 0, laplace, field, hairpin) equal E126's frozen rows within 1e-6 relative, and kernel_cond's CRPS (hairpin, seed 0, n = 256, impute and forecast) equals E112's frozen row within 1e-6 relative.",
+  "G2": "At L = 32 the excess loss of every synthetic network equals E147's recorded test loss of the same network within 1e-3 relative (same bundle, float32 on another device).",
+  "G3": "Every cell and arm of the design is present and finite."
+ },
+ "predeclared_predictions": {
+  "P1": "Length: at the largest n, for tfm_slide, window and mlp_slide on every dataset where they run, the median DSM loss over seeds at 2,048 sites is at most 1.02 times that at 32 sites.",
+  "P2": "Length: at the largest n and 2,048 sites the kernel (E110) is below tfm_slide in at least 7 of 8 seeds on laplace, field and hairpin and in at least 3 of 4 on alanine, and above it in at least 3 of 4 on calcium.",
+  "P3": "Gaps and forecasts of 16: at the largest n the median CRPS of kernel_cond (E112) is below that of transformer_replace on all four datasets and both tasks.",
+  "P4": "Calibration: at the largest n, transformer_replace's coverage on impute and forecast lies between 0.83 and 0.90 on every dataset (15/17 = 0.88 expected).",
+  "P5": "Generation, laplace and field: the window CNN's correlation at distance 8 is below the kernel's (E126) in at least 6 of 8 seeds.",
+  "P6": "Generation, hairpin: the global MLP's sequences have at least 3 times the variance of the data in the median over seeds.",
+  "P7": "Generation, hairpin: the transformer's mean dwell time is between 0.8 and 1.0 of the data's in the median over seeds (E126: 0.86 with the old networks)."
+ },
+ "descriptive": {
+  "D1": "Medians, and the middle half over seeds, of every quantity shown in fig:length, fig:generation, fig:forecast and fig:d128.",
+  "D2": "The same tables for the old networks (E110, E112, E118, E119, E126) beside the new ones."
+ },
+ "predeclared_analysis": "tools/core/read_e148.py, committed before any output exists.",
+ "use_in_the_paper": "If the gates pass, fig:length, fig:generation, fig:forecast and the sliding-window curves of fig:d128 are redrawn from here, and their sentences follow the numbers found, whatever the verdicts.",
+ "seeds": "0-7 (laplace, field, hairpin); 0-3 (calcium, alanine)",
+ "resources": "Bocconi HPC, CPU, about 40 CPU-hours.",
+ "status": "REGISTERED 2026-12-26, before the driver was written and before any E147 output existed",
+ "registered": "2026-12-26"
+}
