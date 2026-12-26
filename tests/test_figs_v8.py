@@ -1,0 +1,133 @@
+"""figs_v8 swaps the networks of every figure for E147's and changes nothing else: fed with the OLD networks' frozen
+numbers in the new files' format, each figure must print exactly the numbers its figs_v7 (or v6) version prints."""
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "outputs"
+NEEDED = ["hpc_E93_laplace_d32/rows.csv", "hpc_E126/e126.csv", "E89/dsm.csv", "E127_dsm/dsm.csv", "hpc_E130/clean_laplace.csv",
+          "hpc_E94_s0/rows.csv", "hpc_E112_synth/samples/laplace_k0_s0_n2048.npz", "hpc_E119_real/e119.csv", "hpc_E96_nets/nets.csv"]
+pytestmark = [pytest.mark.slow, pytest.mark.skipif(not all((OUT / f).exists() for f in NEEDED), reason="frozen outputs not here")]
+sys.path[:0] = [str(ROOT / "tools" / "paper_figs"), str(ROOT / "tools" / "core"), str(ROOT / "experiments")]
+NETS3 = ("mlp", "window", "transformer")
+
+
+def _read(pattern):
+    return pd.concat([pd.read_csv(f, low_memory=False) for f in sorted(OUT.glob(pattern))], ignore_index=True)
+
+
+def fake_root(dst: Path) -> None:
+    """The old networks, written as E147_read/chosen.csv, E149_read/*.csv and hpc_E148/."""
+    import figs_v7 as v7
+    import read_e96 as r96
+    import read_e98 as r98
+    import read_e106 as r106
+
+    class Ctx:
+        REPO = ROOT
+    parts = []
+
+    def add(family, key, seed, n, arm, test):
+        parts.append(pd.DataFrame(dict(family=family, key=key, seed=seed, n=n, arm=arm, test=test)))
+    for d, fam, ns in ((32, "synth", None), (128, "long_synth", (32, 2048))):
+        e = _read(f"hpc_E93_*_d{d}*/rows.csv")
+        e = e[(e.d == d) & (e.failed.fillna(0) == 0) & e.arm.isin(NETS3) & (e.n.isin(ns) if ns else True)]
+        add(fam, e.dataset, e.seed, e.n, e.arm, e.excess)
+    f = v7.fgn_rows(Ctx)
+    f = f[f.arm.isin(NETS3)]
+    add("fgn", f.H.map(lambda h: f"{h:.2f}"), f.seed, 2048, f.arm, f.excess)
+    e = pd.read_csv(OUT / "E89/dsm.csv", low_memory=False)
+    e = e[(e.source == "E87") & (e.cell == "laplace") & e.arm.isin((*NETS3, "tcn", "bigru", "unet"))]
+    add("laplace03", "laplace", e.seed, e.n_chains, e.arm, e.excess)
+    t = r98.table(*r98.load()[:2])
+    t = t[(t.level == -1) & t.arm.isin((*NETS3, "bigru"))]
+    add("hairpin", "13.24", t.seed, t.n_req, t.arm, t.value)
+    t = r96.table(*r96.load()[:2]).value
+    rows = [(str(ds), sd, n, a, v) for (ds, sd, n, a), v in t.items() if a in (*NETS3, "bigru")]
+    add("calcium", *(list(x) for x in zip(*rows)))
+    t = r106.dsm_table(r106.load()[1])
+    rows = [(s, n, r106.val(t, "alanine", s, n, "tfm_rel", r106.D)) for s in r106.SEEDS for n in r106.SIZES]
+    add("alanine", "alanine", [r[0] for r in rows], [r[1] for r in rows], "transformer", [r[2] for r in rows])
+    for fam, pat in (("long_hairpin", "hpc_E118_hairpin/hairpin.csv"), ("long_calcium", "hpc_E118_calcium_*/calcium.csv")):
+        d = _read(pat)
+        d = d[(d.train_d == 128) & (d.test_d == 128) & (d["mode"] == "direct") & (d.failed.fillna(0) == 0) & d.arm.isin(NETS3)]
+        add(fam, "13.24" if fam == "long_hairpin" else d.k.astype(str), d.seed, d.n, d.arm, d.dsm)
+    (dst / "E147_read").mkdir(parents=True)
+    pd.concat(parts, ignore_index=True).to_csv(dst / "E147_read/chosen.csv", index=False)
+    tm = pd.read_csv(OUT / "hpc_E63/timing.csv")
+    tm = tm[tm.n_chains == 2048].assign(size="", batch=0)
+    (dst / "E149_read").mkdir()
+    tm[["what", "arm", "size", "batch", "seconds"]].to_csv(dst / "E149_read/seconds.csv", index=False)
+    e = _read("hpc_E94_s*/rows.csv")
+    e = e[(e.failed == 0) & e.arm.isin(NETS3)]
+    sec = tm[tm.what == "update"].set_index("arm").seconds
+    pd.DataFrame(dict(arm=e.arm, size="M", lr=1e-3, step=e.checkpoint, seconds=e.checkpoint * e.arm.map(sec), seed=e.seed,
+                      excess=e.excess)).to_csv(dst / "E149_read/curves.csv", index=False)
+    g = dst / "hpc_E148"
+    (g / "samples").mkdir(parents=True)
+    (g / "cond_samples").mkdir()
+    e110, e119, e112 = _read("hpc_E110_*/e110.csv"), _read("hpc_E119_*/e119.csv"), _read("hpc_E112_*/e112.csv")
+    pd.concat([e110[(e110.kind == "dsm") & (e110.arm == "window")], e119[(e119.kind == "dsm")]]).to_csv(g / "dsm.csv", index=False)
+    pd.concat([e112[(e112.kind == "cond") & (e112.arm == "transformer_replace") & (e112.task != "forecast_long")],
+               e119[(e119.kind == "cond") & (e119.task == "forecast_long") & (e119.arm == "tfm_slide_replace")]]).to_csv(g / "cond.csv", index=False)
+    for f in OUT.glob("hpc_E126/samples/*.npz"):
+        os.symlink(f, g / "samples" / f.name)
+    for f in OUT.glob("hpc_E112_*/samples/*.npz"):
+        os.symlink(f, g / "cond_samples" / f.name)
+
+
+@pytest.fixture(scope="module")
+def fake(tmp_path_factory):
+    d = tmp_path_factory.mktemp("v8") / "root"
+    fake_root(d)
+    return d
+
+
+def numbers(name: str, out: Path, root: Path | None = None) -> list[str]:
+    env = dict(os.environ, MSD_NSYM="n", MSD_TIME="t/T", PYTHONPATH=str(ROOT / "src"), OMP_NUM_THREADS="1")
+    if root:
+        env["MSD_V8_ROOT"] = str(root)
+    r = subprocess.run([sys.executable, "tools/paper_figs/make_paper_figures.py", "--layout", "twocol", "--font", "times", "--out",
+                        str(out), name], cwd=ROOT, env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-3000:]
+    return [line for line in r.stdout.splitlines() if line.startswith("  ") and not line.endswith(".pdf")]
+
+
+# fig_generation's panel (a) drew E110/E119's seed-0 sequences and now draws the same models' from E126/E148; it prints nothing
+PAIRS = (("fig_results_all_v3", "fig_results_all_v2"), ("fig_nonmarkov_fgn_v3", "fig_nonmarkov_fgn_v2"),
+         ("fig_other_laplace_v3", "fig_other_laplace_v2"), ("fig_length_dsm_v3", "fig_length_dsm_v2"),
+         ("fig_summary_v11", "fig_summary_v10"), ("fig_wall_v3", "fig_wall_v2"), ("fig_generation_v3", "fig_generation_v2"),
+         ("fig_forecast_v8", "fig_forecast_v7"))
+
+
+@pytest.mark.parametrize("new, old", PAIRS)
+def test_same_numbers_from_the_old_networks(new, old, fake, tmp_path):
+    a, b = numbers(new, tmp_path, fake), numbers(old, tmp_path)
+    assert a and a == b
+
+
+def test_other_real_only_loses_the_absolute_positions(fake, tmp_path):
+    a, b = numbers("fig_other_real_v3", tmp_path, fake), numbers("fig_other_real_v2", tmp_path)
+    assert a == [re.sub(r"'tfm_abs': \{[^}]*\}, ", "", x) for x in b]
+
+
+def test_d128_keeps_the_smallest_and_the_largest_n(fake, tmp_path):
+    a, b = numbers("fig_d128_v3", tmp_path, fake), numbers("fig_d128_v2", tmp_path)
+    keep = lambda x: re.sub(r"(128|512|8192): [\d.e-]+(, )?", "", x) if "Laplace" in x or "Allen" in x else x  # noqa: E731
+    assert [re.sub(r", \}", "}", x) for x in a] == [re.sub(r", \}", "}", keep(x)) for x in b]
+
+
+def test_applications_runs(fake, tmp_path):
+    numbers("fig_applications_v5", tmp_path, fake)
+    assert (tmp_path / "fig_applications_v5.pdf").exists()
+
+
+def test_every_figure_of_the_module_is_tested():
+    import figs_v8
+    assert set(figs_v8.NAMES) == {n for n, _ in PAIRS} | {"fig_other_real_v3", "fig_d128_v3", "fig_applications_v5"}
