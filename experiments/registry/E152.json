@@ -41,6 +41,7 @@
  "amended_before_data": [
   "26 December 2026, before any E152 output existed: the Fourier kernel of the kernel-shape comparison is not refitted and stays from E56. Neither fault touches it: none of its 64 fits chose the last checkpoint, and its M-step has no step size that can collapse. The job fits 1,896 kernels: 8 (check), 352 (main), 32 (curves), 768 (shapes), 96 (temperatures), 280 (hairpin), 360 (calcium).",
   "The reader tools/core/read_e152.py and its test were committed before any output. Where P1-P9 compare an MDN, it is the one with the lowest validation loss over C and the two M-steps, fits that failed excluded and listed.",
-  "The closed-form M-step of the mixture also runs on the GPU (em_torch.MixtureTorch: the same sweeps and stopping rule, tested against kernels.MixtureInnovationKernel over 40 EM iterations)."
+  "The closed-form M-step of the mixture also runs on the GPU (em_torch.MixtureTorch: the same sweeps and stopping rule, tested against kernels.MixtureInnovationKernel over 40 EM iterations).",
+  "E55's neural kernels have the same stall (35 of 208 fits ended with a step size below 1e-6; E70 repeated its field cell with the repair). Three things in the paper rest on its cell Theta = 0.3, h = 1, d = 32: the kernel drawn in the first figure, the kernel drawn for the field in the applications figure, and the number of sequences the large U-Net needs to match the neural kernel. All three will use E152's field kernels at d = 32 (the same law; seed 0 at n = 2048 is drawn), under the same gates."
  ]
 }

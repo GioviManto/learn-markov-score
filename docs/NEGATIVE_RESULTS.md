@@ -640,3 +640,26 @@ sites). On the hairpin 2 of 40 fits, at n = 16 and 64, put about 1% there.
 
 Remedies, not tried: the initial law estimated from the data instead of N(0, 1), as E131's chain does; or a grid that ends a little
 beyond the data. Lesson: look at the smallest and largest generated values before comparing correlations.
+
+## N-37 — the paper's EM kernels: a repaired stall that came back, and caps that bind (26 December 2026)
+
+(i) The stall. When an M-step of the neural kernel is rejected, its step size is halved; if Adam keeps its moments, the next
+steps are rejected too, the step size falls to nothing and `fit_em` reports "converged". E70 found this on 9 November and
+repaired it (`fresh_on_reject`), but the default stayed False, and E93, E94 and E95, written two weeks later for the paper's main
+figures, used the default. E130 repaired the fits on clean data only. In E93 at d = 32, 15 of 96 neural fits by EM stopped early;
+the worst are 4.2 times (Laplace, n = 8,192) and, at d = 64, 17 times (field, n = 8,192) the median of their cell. In E56 28 of 64
+fits stopped this way, in E95 7 of 32, and in E55, whose field kernel is drawn in the paper's first figure, 35 of 208 fits ended with a
+step size below 1e-6. E88, E96, E98 and E105 had the repair.
+
+(ii) The caps. Validation chose the last checkpoint, so the fit was still improving when it was stopped, in most cells of E93 with n of 2,048
+or more (cap 800), in 8 of 16 mixtures and 12 of 16 mixture density networks (MDN) of E113 and E115 at n = 2,048 (cap 1,200), in 27 of
+32 MDNs of E95, and in 7 of 8 neural kernels of the hairpin at n = 256 (cap 2,400). The MDN takes one Adam step per EM iteration and
+the neural kernel ten, so the same cap is not the same budget.
+
+What it touches. Against the networks both faults work against our kernels: those claims were conservative. Between kernels
+they do not cancel: the MDN's excess loss over the neural kernel's, the kernel errors on the Laplace chain, the tie on the
+hairpin and the factor between learning from noisy and from clean data all wait for E152, which refits every one of these kernels
+with the repair and with caps that do not bind.
+
+Lessons. A repair behind a switch that defaults to off is not a repair. And "the validation loss chose the checkpoint" says
+nothing when the chosen checkpoint is the last one: every reader should print that share.
