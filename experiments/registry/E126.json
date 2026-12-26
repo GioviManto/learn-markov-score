@@ -39,5 +39,6 @@
    "4fe6c0c"
   ]
  },
- "outcome": "Read 20 Dec 2026 with tools/core/read_e126.py (written before the data, 4fe6c0c); job 837879 COMPLETED. G2 PASS (152 rows reproduce E110/E119 within 1.2e-9 relative). G3 PASS (32/32 cells). P1 FALSIFIED on the field only (kernel seed band overlaps the data band at 5 of 6 distances; laplace 7/7). P2 CONFIRMED (window CNN at r = 8 below the data band on laplace and field, below the kernel on all four). P3 CONFIRMED (hairpin: kernel above the transformer and window CNN in 8/8 seeds at r = 8, 16, 32)."
+ "outcome": "Read 20 Dec 2026 with tools/core/read_e126.py (written before the data, 4fe6c0c); job 837879 COMPLETED. G2 PASS (152 rows reproduce E110/E119 within 1.2e-9 relative). G3 PASS (32/32 cells). P1 FALSIFIED on the field only (kernel seed band overlaps the data band at 5 of 6 distances; laplace 7/7). P2 CONFIRMED (window CNN at r = 8 below the data band on laplace and field, below the kernel on all four). P3 CONFIRMED (hairpin: kernel above the transformer and window CNN in 8/8 seeds at r = 8, 16, 32).",
+ "note_2026-12-26": "The recorded outcome says that on the field the bands overlap 'at 5 of 6 distances'. The reader prints (5 medians, 6 bands) of 7: the seed band overlaps the data band at 6 of 7 distances; the miss is r = 16 (kernel 0.07, data 0.02). Verdicts unchanged. The networks of this run are raw-weight fits of E110/E119; see E146."
 }
