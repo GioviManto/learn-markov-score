@@ -522,6 +522,9 @@ cmd_for() {
     e150)         echo "e150_memorization_averaged.py --output-dir {OUT}/E150";;
     # E151 (26 Dec 2026; registry E151.json): near-copies at the selected checkpoint; after E147, MSD_E147_DIR as for e148.
     e151)         echo "e151_copies_selected.py --set \"e147='${MSD_E147_DIR:-$DEFAULT_E147}'\" --output-dir {OUT}/E151";;
+    # E152 (26 Dec 2026; registry E152.json): the paper's EM kernels, repaired and run long enough; one job on a GPU node with
+    # MSD_HPC_GRES=gpu:1 MSD_HPC_VENV=venv-cuda, several workers per GPU (needs the hairpin and Spikefinder data).
+    e152)         echo "e152_em_kernels.py --output-dir {OUT}/E152";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.
