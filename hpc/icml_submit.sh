@@ -496,6 +496,12 @@ cmd_for() {
     # E145 (26 Dec 2026; registry E145.json): Figure 5's networks at every H, one job, and the check on another node type.
     e145)         echo "e145_fgn_nets_at_best.py --only nets --output-dir {OUT}/E145";;
     e145-check)   echo "e145_fgn_nets_at_best.py --only check --output-dir {OUT}/E145_check";;
+    # E146 (26 Dec 2026; registry E146.json): the hairpin, calcium, hybrid and memorization networks with averaged weights,
+    # one job per part (needs the hairpin and Spikefinder data on the cluster).
+    e146-nets)    echo "e146_nets_averaged.py --only ref,nets --output-dir {OUT}/E146_nets";;
+    e146-hybrid)  echo "e146_nets_averaged.py --only hybrid --output-dir {OUT}/E146_hybrid";;
+    e146-memo)    echo "e146_nets_averaged.py --only memo --output-dir {OUT}/E146_memo";;
+    e146-check)   echo "e146_nets_averaged.py --only check --output-dir {OUT}/E146_check";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.

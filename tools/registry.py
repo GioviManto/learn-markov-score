@@ -311,6 +311,11 @@ _E145_DIRS = {"hpc_E145": "nets.csv", "hpc_E145_check": "check.csv"}
 OUTPUT_DIRS["E145"] = "hpc_E145"
 MAIN_CSV.update(_E145_DIRS)
 SCRIPTS.update({d: "e145_fgn_nets_at_best.py" for d in _E145_DIRS})
+# E146 (26 Dec 2026): the hairpin, calcium, hybrid and memorization networks with averaged weights; one folder per part.
+_E146_DIRS = {"hpc_E146_nets": "nets.csv", "hpc_E146_hybrid": "hybrid.csv", "hpc_E146_memo": "memo.csv", "hpc_E146_check": "check.csv"}
+OUTPUT_DIRS["E146"] = "hpc_E146_nets"
+MAIN_CSV.update(_E146_DIRS)
+SCRIPTS.update({d: "e146_nets_averaged.py" for d in _E146_DIRS})
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
