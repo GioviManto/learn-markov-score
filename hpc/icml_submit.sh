@@ -514,6 +514,8 @@ cmd_for() {
     e148)         echo "e148_paper_length_gen.py --set \"e147='${MSD_E147_DIR:-$DEFAULT_E147}'\" --output-dir {OUT}/E148";;
     # E149 (26 Dec 2026; registry E149.json): timings on one CPU thread; submit with MSD_HPC_EXCLUSIVE=1.
     e149)         echo "e149_net_timing.py --output-dir {OUT}/E149";;
+    # E150 (26 Dec 2026; registry E150.json): divergence at every checkpoint with averaged weights; CPU, 12 workers.
+    e150)         echo "e150_memorization_averaged.py --output-dir {OUT}/E150";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.

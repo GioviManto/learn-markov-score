@@ -328,6 +328,10 @@ SCRIPTS["hpc_E148"] = "e148_paper_length_gen.py"
 OUTPUT_DIRS["E149"] = "hpc_E149"
 MAIN_CSV["hpc_E149"] = "timing.csv"
 SCRIPTS["hpc_E149"] = "e149_net_timing.py"
+# E150 (26 Dec 2026): the nearest-neighbour divergence at every checkpoint, networks with averaged weights.
+OUTPUT_DIRS["E150"] = "hpc_E150"
+MAIN_CSV["hpc_E150"] = "memo.csv"
+SCRIPTS["hpc_E150"] = "e150_memorization_averaged.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
