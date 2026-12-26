@@ -1,0 +1,26 @@
+{
+ "id": "E151",
+ "script": "experiments/e151_copies_selected.py",
+ "hypothesis": "The appendix says that at the checkpoints we use no model copies its training windows, and that only the transformer makes a few near-copies, on alanine from 16 clips (3 per cent against 1.5 per cent for held-out clips). For the data sets other than the Laplace chain and the hairpin this rests on E114, which used E110's networks: raw weights, one size, one learning rate, and no global MLP. This repeats E114's count with the networks of E147 that the length and generation figures use.",
+ "pilot_disclosed": "Known before writing, from E114 (share of copies, mean over seeds): every model and every held-out control 0 except alanine n = 16 (transformer 0.033, held-out 0.015, kernel 0.001) and calcium n = 16 (held-out 0.007, models 0); median distance ratio of the transformer 0.89 on calcium n = 16, 0.96 on the hairpin n = 16. E114 has no global MLP. No output of E147 exists yet.",
+ "design": "E114's cells, plus the field at n = 2048: Laplace and field (seeds 0-7, n = 32, 2048), hairpin (seeds 0-7, n = 16, 256), calcium dataset 7 (seeds 0-3, n = 16, 512), alanine (seeds 0-3, n = 16, 4096). Networks: E147's gen_* networks loaded as in E148 (size, learning rate and checkpoint with the lowest validation loss): transformer, window CNN, global MLP; alanine transformer only. E114's generation at 32 sites (E110's sampler, 1024 windows, 256 on alanine, the same noise tags), E114's metrics and tags: share of windows whose nearest training window is more than three times closer than the second nearest, and the median distance to the training windows over the median distance to as many new windows. The kernels are not run again: their rows are E114's.",
+ "gates": {
+  "G1": "The held-out control of every cell shared with E114 equals E114's row (share of copies and distance ratio within 1e-9): same data, same tags, same metric.",
+  "G2": "Every cell and arm present, none failed, every value finite."
+ },
+ "predeclared_predictions": {
+  "P1": "For the transformer and the window CNN the share of copies, averaged over seeds, is at most that of the held-out control plus 0.02 at every data set and n (E114's P2).",
+  "P2": "The window CNN makes no copy in any cell.",
+  "P3": "The global MLP's share of copies is at most the control plus 0.02 at every data set and n."
+ },
+ "descriptive": {
+  "D1": "Share of copies and distance ratio per data set, n and model, next to E114's old networks and kernels."
+ },
+ "predeclared_analysis": "tools/core/read_e151.py, committed before any E151 output exists.",
+ "use_in_the_paper": "The sentence on copies in the memorization paragraph takes these numbers, whatever the verdicts.",
+ "seeds": "0-7; calcium and alanine 0-3",
+ "resources": "Bocconi HPC, CPU, under an hour, after E147.",
+ "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
+ "status": "REGISTERED 2026-12-26, before the driver was written",
+ "registered": "2026-12-26"
+}

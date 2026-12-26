@@ -22,6 +22,7 @@
  "seeds": "0-3",
  "resources": "Bocconi HPC, CPU: 24 cells of at most 30 minutes.",
  "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
- "status": "REGISTERED 2026-12-26, before the driver was written",
- "registered": "2026-12-26"
+ "status": "SUBMITTED 2026-12-26 (job 861093); REGISTERED 2026-12-26, before the driver was written",
+ "registered": "2026-12-26",
+ "job_note": "Submitted 26 Dec 2026 from commit da22bc3 (deployment da22bc3-20261226T172203Z): job 861093, medium_cpu, 12 CPUs. Nothing read yet."
 }
