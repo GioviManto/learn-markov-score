@@ -30,7 +30,33 @@
  "budget_rule": "Ladders and learning rates as stated; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: nets about 340 CPU-hours, hybrid about 300, memo about 30, check below 1.",
  "provenance_note": "Giovanni, 26 Dec 2026: 'We do need reliable numbers for the networks too', and 'if we need any job to be submitted, do it now'.",
- "status": "SUBMITTED 2026-12-26 (jobs 860621, 860624, 860625, 860634); REGISTERED 2026-12-26 (before any E146 code)",
+ "status": "FROZEN hpc_E146_memo 2026-12-26T17:37:43Z; SUBMITTED 2026-12-26 (jobs 860621, 860624, 860625, 860634); REGISTERED 2026-12-26 (before any E146 code)",
  "registered": "2026-12-26",
- "job_note": "Submitted 26 Dec 2026 from commit 21e1ae7 (deployment 21e1ae7-20261226T140201Z): nets 860621 and hybrid 860624 (compute, 24 CPUs each), memo 860625 (defq, 12 CPUs), check 860634 (medium_cpu, restricted to the 24-core nodes, so that G2 compares two node types; a first check job, 860627, started on a 40-core node and was cancelled after about two minutes, its folder set aside unread as E146_check_cancelled_860627). Nothing read yet."
+ "job_note": "Submitted 26 Dec 2026 from commit 21e1ae7 (deployment 21e1ae7-20261226T140201Z): nets 860621 and hybrid 860624 (compute, 24 CPUs each), memo 860625 (defq, 12 CPUs), check 860634 (medium_cpu, restricted to the 24-core nodes, so that G2 compares two node types; a first check job, 860627, started on a 40-core node and was cancelled after about two minutes, its folder set aside unread as E146_check_cancelled_860627). Nothing read yet.",
+ "frozen_outputs": {
+  "outputs/hpc_E146_memo/memo.csv": "9973a9e0df24b8d3d03bf36163e65f619e5841cede1b7dfeced07288fb285119",
+  "outputs/hpc_E146_memo/params_memo.json": "f2f31fb8e09be3cd688b9eaddf89fb45a1cc3b6b93bbef7e9b97fc19723aabd1",
+  "outputs/hpc_E146_check/check.csv": "d4cce223b3e85552b7f047cd27e03f7b2043292e791c13861d76d16befff2b4b",
+  "outputs/hpc_E146_check/params_check.json": "79ecdb727cb65b1787861d988aec89aa55576a29c49adad831009f0a0c632953"
+ },
+ "frozen_at": {
+  "hpc_E146_memo": "2026-12-26T17:37:43Z",
+  "hpc_E146_check": "2026-12-26T17:37:45Z"
+ },
+ "frozen_commit": {
+  "hpc_E146_memo": "568362fbb9ff0f92805074e00db7cea4e92a1590",
+  "hpc_E146_check": "568362fbb9ff0f92805074e00db7cea4e92a1590"
+ },
+ "frozen_run_commits": {
+  "hpc_E146_memo": [
+   "21e1ae7"
+  ],
+  "hpc_E146_check": [
+   "21e1ae7"
+  ]
+ },
+ "arrays_manifest_2026-12-26": {
+  "files": 87,
+  "sha256_of_sorted_list": "da24f31aff544510dcb0f0e583470d1f59fed88e831ac077c0120e55d09fb279"
+ }
 }

@@ -1,0 +1,198 @@
+{
+  "quick": false,
+  "parts": [
+    "check"
+  ],
+  "overrides": [],
+  "t_schedule": [
+    0.05,
+    0.0725,
+    0.1053,
+    0.1527,
+    0.2216,
+    0.3215,
+    0.4665,
+    0.6769,
+    0.9821,
+    1.425,
+    2.0676,
+    3.0
+  ],
+  "families": [
+    "hairpin",
+    "calcium"
+  ],
+  "forces": [
+    12.35,
+    12.55,
+    12.59,
+    12.77,
+    12.81,
+    13.02,
+    13.03,
+    13.2,
+    13.24,
+    13.25,
+    13.43,
+    13.44,
+    13.69,
+    13.94,
+    14.19,
+    14.41
+  ],
+  "hairpin_sizes": [
+    934,
+    32
+  ],
+  "hairpin_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "hairpin_nets": [
+    "transformer",
+    "window",
+    "mlp"
+  ],
+  "calcium_sets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "calcium_sizes": [
+    512,
+    16
+  ],
+  "calcium_seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "calcium_nets": [
+    "transformer",
+    "bigru",
+    "window",
+    "mlp"
+  ],
+  "lrs": [
+    0.003,
+    0.001,
+    0.0003
+  ],
+  "ladder": [
+    64,
+    91,
+    128,
+    181,
+    256,
+    362,
+    512,
+    724,
+    1024,
+    1448,
+    2048,
+    2896,
+    4096,
+    5793,
+    8192,
+    11585,
+    16384,
+    23170,
+    32768,
+    46341,
+    65536,
+    92682,
+    131072
+  ],
+  "cap_small": 16384,
+  "small_n": 32,
+  "cap": {
+    "transformer": 65536,
+    "bigru": 65536,
+    "window": 131072,
+    "mlp": 131072
+  },
+  "batch_size": 128,
+  "warmup": 1000,
+  "ema_decay": 0.999,
+  "grad_clip": 1.0,
+  "torch_threads": 1,
+  "hybrid_families": {
+    "calcium": [
+      16,
+      512
+    ],
+    "fgn": [
+      2048
+    ]
+  },
+  "hybrid_arms": [
+    "hybrid_bigru",
+    "hybrid_window",
+    "base"
+  ],
+  "memo_sizes": {
+    "laplace": [
+      2048,
+      512,
+      128,
+      32
+    ],
+    "hairpin": [
+      256,
+      64,
+      16
+    ]
+  },
+  "memo_seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "memo_nets": [
+    "transformer",
+    "window",
+    "mlp"
+  ],
+  "raw_cells": [
+    [
+      "laplace",
+      32,
+      0
+    ]
+  ],
+  "e98_overrides": {},
+  "e96_overrides": {},
+  "e100_overrides": {},
+  "e120_overrides": {},
+  "timestamp": "2026-12-26 15:09:16",
+  "git_commit": "21e1ae7116520c7fadc23831c582f84f56b98098",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "d1092f59f03a62395e4f117f39f6114a030d95230bb96ce835634643e6b60491",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode02",
+  "slurm_job_id": "860634",
+  "slurm_array_task_id": "",
+  "cpu_count": "24",
+  "blas_threads": "1",
+  "resolved_config_hash": "f044d7ff6afa"
+}
