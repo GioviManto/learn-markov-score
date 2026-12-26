@@ -157,3 +157,34 @@ def test_a_failed_stack_does_not_stop_the_others(tmp_path, monkeypatch, capsys):
     assert sorted(p.stem for p in (tmp_path / "stacks").glob("*.csv")) == ["a", "c"]
     assert not list((tmp_path / "locks").glob("*.lock"))
     assert "FAILED bad" in capsys.readouterr().out
+
+
+def test_an_extension_trains_only_its_points_for_longer(tmp_path):
+    """The budget rule: listed points only, factor times the steps, the same starting weights, a name of their own."""
+    import json
+    cfg = {**e147.SETTINGS, **e147.QUICK, "families": ("synth",), "max_keys": 1, "max_seed": 1, "cap": 8}
+    e147.part_prep(cfg, tmp_path, 1)
+    e147.part_train(cfg, tmp_path, 1)
+    f = tmp_path / "ext.json"
+    f.write_text(json.dumps({"factor": 2, "points": [["synth", "laplace", 32, "mlp", "S"]]}))
+    ext = {**cfg, "extend": str(f), "cap": 16}
+    assert [(s[0], s[3]) for s in e147.stacks_of(ext)] == [("synth__mlp__S__c16__0__x2", [("synth", "laplace", 0, 32)])]
+    assert e147.ladder_of(ext, 16) == (4, 8, 11, 16)
+    rows, _ = e147.run_stack(ext, tmp_path, *e147.stacks_of(ext)[0], "cpu")
+    import pandas as pd
+    first = pd.read_csv(next((tmp_path / "stacks").glob("synth__mlp__S__c8*.csv")))
+    assert [r["init_hash"] for r in rows] == list(first.init_hash)
+    assert all(int(r["val_curve"].split(";")[-1].split(":")[0]) == 16 for r in rows)
+    f.write_text(json.dumps({"factor": 2, "points": [["synth", "laplace", 33, "mlp", "S"]]}))
+    with pytest.raises(SystemExit, match="not in the grid"):
+        e147.stacks_of(ext)
+
+
+def test_an_extension_of_the_full_grid_continues_the_ladder(tmp_path):
+    import json
+    f = tmp_path / "ext.json"
+    f.write_text(json.dumps({"factor": 4, "points": [["synth", "laplace", 32768, "mlp", "L"], ["synth", "field", 128, "mlp", "L"]]}))
+    cfg = {**e147.SETTINGS, "extend": str(f)}
+    assert [(s[0], len(s[3])) for s in e147.stacks_of(cfg)] == [("synth__mlp__L__c262144__0__x4", 8), ("synth__mlp__L__c2097152__0__x4", 8)]
+    assert e147.ladder_of(cfg, 2097152)[-5:] == (524288, 741455, 1048576, 1482910, 2097152)
+    assert e147.ladder_of(e147.SETTINGS, 2097152) == e147.LADDER

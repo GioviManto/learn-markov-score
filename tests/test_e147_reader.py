@@ -57,3 +57,26 @@ def test_g5_lists_points_on_the_last_checkpoint():
     d = pd.concat([_nets().assign(seed=s, at_cap=int(s < 3)) for s in range(8)])
     assert len(r.g5(r.choose(d))) == 1
     assert len(r.g5(r.choose(d.assign(at_cap=0)))) == 0
+
+
+def test_the_longer_runs_join_the_choice():
+    nets = pd.DataFrame(dict(family="synth", key="laplace", seed=[0, 0, 1], n=32768, arm="mlp", size=["M", "L", "M"], lr=1e-3,
+                             val=[0.5, 0.6, 0.5], test=[1.0, 2.0, 1.0], at_cap=1))
+    longer = nets.iloc[[0]].assign(val=0.4, test=0.7, at_cap=0)
+    both = r.pool(nets, longer)
+    best = r.choose(both)
+    assert best.set_index("seed").test.to_dict() == {0: 0.7, 1: 1.0}
+    assert both.at_cap.tolist() == [0, 1, 0, 0]                     # size L was not trained longer
+
+
+def test_g4_compares_the_paper_size_with_the_cpu_runs():
+    seeds = range(8)
+    paper = pd.DataFrame([dict(family=f, key=k, n=n, arm="mlp", seed=s, test=1.0 + 0.01 * s) for s in seeds
+                          for f, k, n in (("fgn", "0.45", 2048), ("hairpin", "13.24", 32), ("calcium", "7", 16))])
+    e145 = pd.DataFrame([dict(family="fgn:0.45", n_chains=2048, arm="mlp", seed=s, excess=1.01 + 0.01 * s) for s in seeds])
+    e146 = pd.DataFrame([dict(family=f, key=k, n=n, arm="mlp", seed=s, test=v + 0.01 * s) for s in seeds
+                         for f, k, n, v in (("hairpin", 13.24, 32, 1.0), ("hairpin", 12.35, 32, 9.0), ("calcium", 7.0, 16, 1.0))])
+    ok, text, off = r.gate_g4(paper, e145, e146)
+    assert ok and text.startswith("3/3") and off.empty
+    ok, text, off = r.gate_g4(paper, e145, e146.assign(test=e146.test * 1.2))
+    assert not ok and text.startswith("1/3") and len(off) == 2

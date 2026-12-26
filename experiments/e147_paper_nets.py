@@ -13,6 +13,9 @@ train     GPU: one stack at a time -> stacks/<stack>.csv (one row per network) a
 merge     every stack's rows -> nets.csv, once all stacks are there
 rescore   CPU: the saved weights through nn_torch's own modules (gate G2) -> rescore.csv
 
+With `--set "extend='FILE'"` only the points listed in FILE are trained, `factor` times longer, from the start (the budget
+rule of the registry): {"factor": 4, "points": [[family, key, n, architecture, size], ...]}.
+
 A bundle holds, per noise level, the noisy sequences X and the target Z: the exact noise prediction when the law is known
 (the loss is then the excess DSM loss), the noise itself on real data (the loss is the DSM loss).
 
@@ -79,7 +82,7 @@ SETTINGS = dict(
               "laplace03", "long_synth", "long_hairpin", "long_calcium"), sizes=("S", "M", "L"), lrs=(3e-3, 1e-3, 3e-4), ladder=LADDER, batch_size=128, warmup=1000,
     ema_decay=0.999, grad_clip=1.0, t_range=(0.005, 3.0), stack_cells=48, stack_cells_long=16, eval_rows=2_000_000,
     device="auto", compile=True, snapshot_minutes=8.0, max_n=10 ** 9, max_seed=10 ** 9, max_keys=10 ** 9, cap=10 ** 9, lock_hours=20.0,
-    source_overrides={})
+    source_overrides={}, extend="")
 QUICK = dict(families=("synth", "hairpin", "gen_synth"), sizes=("S",), lrs=(1e-3, 3e-4), ladder=(4, 8), batch_size=8, warmup=2,
              compile=False, max_n=32, max_seed=2, stack_cells=2,
              source_overrides=dict(e93=dict(grid_size=101, n_val=16, n_test=16), e98=dict(n_rep_val=1, n_rep_test=1)))
@@ -257,24 +260,45 @@ def part_prep(cfg, out, workers):
 
 # ============================================================================================ stacks
 
+def extension_of(cfg):
+    """(factor, points) of the extension file, (1, None) without one."""
+    if not cfg.get("extend"):
+        return 1, None
+    e = json.loads(Path(cfg["extend"]).read_text())
+    return int(e["factor"]), {(f, str(k), int(n), a, s) for f, k, n, a, s in e["points"]}
+
+
 def cap_of(cfg, arch, n):
     base = 32768 if n <= 128 else 131072 if n <= 4096 else 262144
-    return min(int(cfg["cap"]), base * (2 if arch in ("window", "mlp") else 1))
+    return min(int(cfg["cap"]), base * (2 if arch in ("window", "mlp") else 1) * extension_of(cfg)[0])
+
+
+def ladder_of(cfg, cap):
+    """The checkpoints up to `cap`; an extension goes on in half octaves after the ladder's end."""
+    out = [int(c) for c in cfg["ladder"]]
+    if extension_of(cfg)[1] is not None:
+        out += [int(round(2 ** (k / 2))) for k in range(int(round(2 * np.log2(out[-1]))) + 1, 60)]
+    return tuple(c for c in out if c <= cap)
 
 
 def stacks_of(cfg):
     """[(name, architecture, size, cells)]: cells of one family with the same last checkpoint, `stack_cells` at a time."""
     out = []
+    factor, points = extension_of(cfg)
+    known = {(c[0], c[1], c[3], a, s) for f in cfg["families"] for c in cells_of(cfg, f) for a in ARCHS[f] for s in cfg["sizes"]}
+    if points is not None and not points <= known:
+        raise SystemExit(f"extension: not in the grid: {sorted(points - known)}")
     for fam in cfg["families"]:
         per = int(cfg["stack_cells_long" if fam.startswith("long_") else "stack_cells"])
         for arch in ARCHS[fam]:
             groups = {}
             for cell in cells_of(cfg, fam):
                 groups.setdefault(cap_of(cfg, arch, cell[3]), []).append(cell)
-            for cap, cells in sorted(groups.items()):
+            for cap, group in sorted(groups.items()):
                 for size in cfg["sizes"]:
-                    out += [(f"{fam}__{arch}__{size}__c{cap}__{i // per}", arch, size, cells[i: i + per])
-                            for i in range(0, len(cells), per)]
+                    cells = [c for c in group if points is None or (c[0], c[1], c[3], arch, size) in points]
+                    out += [(f"{fam}__{arch}__{size}__c{cap}__{i // per}{'' if points is None else f'__x{factor}'}", arch, size,
+                             cells[i: i + per]) for i in range(0, len(cells), per)]
     return out
 
 
@@ -366,7 +390,7 @@ def run_stack(cfg, out, name, arch, size, cells, device):
     val = Evaluator(models[0], [e["Xv"] for e in ev], [e["Zv"] for e in ev], which, cfg["eval_rows"], device)
     test = Evaluator(models[0], [e["Xt"] for e in ev], [e["Zt"] for e in ev], which, cfg["eval_rows"], device)
     cap = cap_of(cfg, arch, cells[0][3])
-    ladder = tuple(int(c) for c in cfg["ladder"] if c <= cap)
+    ladder = ladder_of(cfg, cap)
     best = dict(val=np.full(len(nets), np.inf), step=np.zeros(len(nets), int), test=np.full((len(nets), len(T_SCHEDULE)), np.nan))
     curves, keep = {}, {}
     snap = Snapshot(ensure_dir(Path(out) / "snapshots") / f"{name}.pt", float(cfg["snapshot_minutes"]),

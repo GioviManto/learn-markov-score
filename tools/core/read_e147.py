@@ -8,6 +8,9 @@ A network means the size, learning rate and checkpoint with the lowest validatio
 outputs/E147_read/{chosen,medians}.csv. Exit status 1 if G1, G2 or G3 fails, else 0; the predictions are printed verdicts.
 G4 needs E145 and E146: `--g4` once both are read.
 
+If outputs/hpc_E147x exists (the budget rule: points of G5 trained longer), its networks join the choice, its weights pass
+G2 on their own, and a point trained longer counts as limited only if the longer run also ends on its last checkpoint.
+
     PYTHONPATH=src python tools/core/read_e147.py [--outputs DIR]
 """
 from __future__ import annotations
@@ -107,6 +110,13 @@ def choose(nets: pd.DataFrame, by=("arm",)) -> pd.DataFrame:
     return nets.loc[nets.groupby(k).val.idxmin()].reset_index(drop=True)
 
 
+def pool(nets: pd.DataFrame, longer: pd.DataFrame) -> pd.DataFrame:
+    """The networks of E147 and of its extension; a point that was trained longer is judged by the longer run."""
+    k = ["family", "key", "n", "arm", "size"]
+    done = pd.MultiIndex.from_frame(nets[k]).isin(pd.MultiIndex.from_frame(longer[k].drop_duplicates()))
+    return pd.concat([nets.assign(at_cap=np.where(done, 0, nets.at_cap)), longer], ignore_index=True)
+
+
 # ============================================================================================ gates
 
 def gate_g1(ref, old):
@@ -135,6 +145,23 @@ def gate_g3(nets):
     unique = nets.init_hash.nunique() == len(nets)
     return want == have and finite and unique, (f"{len(want & have)}/{len(want)} networks, extra {len(have - want)}, "
                                                 f"finite {finite}, starts all different {unique}")
+
+
+def gate_g4(paper, e145, e146):
+    """The paper-size networks against the independent CPU runs: seed medians within the larger interquartile range."""
+    a = e145.assign(family="fgn", key=[_hurst(c) for c in e145.family], n=e145.n_chains, test=e145.excess)
+    b = e146[((e146.family == "hairpin") & (e146.key.astype(float) == 13.24) & (e146.n == 32)) | (e146.family == "calcium")]
+    b = b.assign(key=[f"{float(k):.2f}" if f == "hairpin" else str(int(float(k))) for f, k in zip(b.family, b.key)])
+    k = ["family", "key", "n", "arm"]
+
+    def q(d):
+        g = d.groupby(k).test
+        return pd.DataFrame({"med": g.median(), "iqr": g.quantile(0.75) - g.quantile(0.25)})
+    m = q(pd.concat([a[k + ["test"]], b[k + ["test"]]])).join(q(paper), rsuffix="_gpu", how="left")
+    ok = (m.med - m.med_gpu).abs() <= m[["iqr", "iqr_gpu"]].max(axis=1)
+    m["ratio"] = m.med_gpu / m.med
+    per = m.groupby("family").ratio.median().round(3).to_dict()
+    return bool(ok.mean() >= 0.9), f"{int(ok.sum())}/{len(m)} points agree, median ratio GPU over CPU {per}", m[~ok]
 
 
 def g5(best):
@@ -242,6 +269,7 @@ def predictions(best, kern, old_tfm):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--outputs", default=str(ROOT / "outputs"))
+    ap.add_argument("--g4", action="store_true", help="compare with E145 and E146 (both read)")
     args = ap.parse_args()
     out = Path(args.outputs)
     d = out / "hpc_E147"
@@ -252,6 +280,17 @@ def main() -> None:
     for name, (ok, text) in (("G1", gate_g1(ref, frozen_refs(out))), ("G2", gate_g2(nets, rescore)), ("G3", gate_g3(nets))):
         print(f"{name} {'PASS' if ok else 'FAIL'}: {text}")
         fails += not ok
+    x = out / "hpc_E147x"
+    if x.exists():
+        longer, again = (pd.read_csv(x / f"{f}.csv", low_memory=False).assign(key=lambda t: t.key.astype(str)) for f in ("nets", "rescore"))
+        ok, text = gate_g2(longer, again)
+        print(f"G2, longer runs {'PASS' if ok else 'FAIL'}: {text}")
+        fails += not ok
+        nets = pool(nets, longer)
+    if args.g4:
+        dsm = pd.read_csv(out / "E145_dsm/dsm.csv", low_memory=False)
+        ok, text, off = gate_g4(choose(nets[nets["size"] == "M"]), dsm, pd.read_csv(out / "E146_read/nets.csv", low_memory=False))
+        print(f"G4 {'PASS' if ok else 'FAIL'}: {text}" + ("" if off.empty else "\n" + off.to_string()))
     best, kern = choose(nets), kernels(out)
     capped = g5(best)
     print(f"G5: {len(capped)} points limited by the budget (more than 20% of the chosen fits on the last checkpoint)")

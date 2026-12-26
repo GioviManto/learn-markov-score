@@ -43,6 +43,7 @@
  "status": "REGISTERED 2026-12-26 (before the E147 driver was written; the stacked trainer and its timing probe existed)",
  "registered": "2026-12-26",
  "notes_before_data": [
-  "26 Dec 2026, 17:15, before any E147 output exists. Measured on an H200: about 75 GPU-hours in all, not the 30 first written; several workers share a GPU and several identical train jobs share the folder. A probe with four workers lost two of them to a crash of the compiler's helper processes; compilation now runs inside each worker, and a stack that raises is reported and left for a later job. Neither changes the design, the gates or the predictions."
+  "26 Dec 2026, 17:15, before any E147 output exists. Measured on an H200: about 75 GPU-hours in all, not the 30 first written; several workers share a GPU and several identical train jobs share the folder. A probe with four workers lost two of them to a crash of the compiler's helper processes; compilation now runs inside each worker, and a stack that raises is reported and left for a later job. Neither changes the design, the gates or the predictions.",
+  "26 Dec 2026, 20:15, before any E147 output was fetched or read (42 of 333 stacks done; the job logs print the share of fits on the last checkpoint). Two parts of the plan now have code. (1) The budget rule: the driver can train a list of points `factor` times longer from the same starting weights (setting `extend`, output E147x), and the reader lets these networks join the choice; a point trained longer counts as limited only if the longer run also ends on its last checkpoint. The list of points will be written here before that run starts. (2) Gate G4 (`read_e147.py --g4`). The grid, gates and predictions are unchanged."
  ]
 }
