@@ -28,6 +28,7 @@
  "budget_rule": "The ladder and the learning rates as stated; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: one job of 16 CPUs, about 200 CPU-hours (transformer about 30 min per fit, window CNN 11, MLP 3), and one check job of 3 CPUs.",
  "provenance_note": "Asked for by Giovanni on 26 Dec 2026 on reading the explainer of 25 Dec ('We do need reliable numbers for the networks too').",
- "status": "REGISTERED 2026-12-26 (after the disclosed pilot, before any cluster run)",
- "registered": "2026-12-26"
+ "status": "SUBMITTED 2026-12-26 (jobs 860531, 860532); REGISTERED 2026-12-26 (after the disclosed pilot, before any cluster run)",
+ "registered": "2026-12-26",
+ "job_note": "Submitted 26 Dec 2026 from commit a04e8ff (deployment a04e8ff-20261226T133355Z): main job 860531 (defq, 16 CPUs), check job 860532 (medium_cpu, node cnode02, 24 cores). Nothing read yet."
 }

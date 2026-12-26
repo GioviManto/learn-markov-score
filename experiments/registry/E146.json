@@ -30,6 +30,7 @@
  "budget_rule": "Ladders and learning rates as stated; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: nets about 340 CPU-hours, hybrid about 300, memo about 30, check below 1.",
  "provenance_note": "Giovanni, 26 Dec 2026: 'We do need reliable numbers for the networks too', and 'if we need any job to be submitted, do it now'.",
- "status": "REGISTERED 2026-12-26 (before any E146 code)",
- "registered": "2026-12-26"
+ "status": "SUBMITTED 2026-12-26 (jobs 860621, 860624, 860625, 860634); REGISTERED 2026-12-26 (before any E146 code)",
+ "registered": "2026-12-26",
+ "job_note": "Submitted 26 Dec 2026 from commit 21e1ae7 (deployment 21e1ae7-20261226T140201Z): nets 860621 and hybrid 860624 (compute, 24 CPUs each), memo 860625 (defq, 12 CPUs), check 860634 (medium_cpu, restricted to the 24-core nodes, so that G2 compares two node types; a first check job, 860627, started on a 40-core node and was cancelled after about two minutes, its folder set aside unread as E146_check_cancelled_860627). Nothing read yet."
 }
