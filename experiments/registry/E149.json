@@ -1,0 +1,25 @@
+{
+ "id": "E149",
+ "script": "experiments/e149_net_timing.py",
+ "hypothesis": "The figure of loss against wall-clock time (fig_wall) uses seconds per update measured by E63 for networks of one size at batch 64. E147's networks train at batch 128 and their size is chosen on validation. This measures the seconds per update that E147's curves need, on one CPU thread, together with the EM iterations and BP on the same node.",
+ "pilot_disclosed": "Known before writing: every frozen number of E63 (n = 2048, one CPU thread: EM iteration 3.40 s mixture, 2.49 s neural kernel; clean M-step 0.48 s; step at batch 64: MLP 1.0 ms, window CNN 2.5, transformer 11.7, BiGRU 12.6, TCN 16.6, U-Net 17.0; BP 7.0 ms per test sequence for the twelve levels). No timing at batch 128 on one CPU thread was made. E147 has no output yet.",
+ "design": "E63's cells and protocol, imported: seed 10000, Laplace chain, d = 32, n = 2048, one CPU thread, one worker, whole node reserved. Arms: em_bp, energy, clean_energy, bp (as E63); the six networks at E147's sizes S, M, L with batch 128, and at size M with batch 64 (E63's setting). The whole list is run three times in a row; the median of the three is used.",
+ "gates": {
+  "G1": "Quiet node: for every arm, the largest of the three repeats is at most 1.25 times the smallest.",
+  "G2": "Same protocol: at batch 64 and size M, and for the EM arms and BP, the median is within a factor 2 of E63's (another node type may be faster or slower), and the ratio of an EM iteration of the neural kernel to a transformer step is within 30 per cent of E63's (214)."
+ },
+ "predeclared_predictions": {
+  "P1": "A step at batch 128 costs less than twice a step at batch 64 for every network at size M.",
+  "P2": "With these times and E147's curves (Laplace, n = 2048, 16 seeds, for each network the size and learning rate most often chosen on validation): the neural kernel learned by EM (E94) reaches the lowest median loss of the window CNN and of the MLP in less time than the network itself needs to come within 10 per cent of it.",
+  "P3": "The same for the transformer."
+ },
+ "descriptive": {
+  "D1": "Seconds per update and per test sequence, every arm."
+ },
+ "predeclared_analysis": "tools/core/read_e149.py, committed before any output exists. P2 and P3 are read once E147 is read.",
+ "use_in_the_paper": "The time axis of fig_wall and the sentences on cost in the appendix take these numbers, whatever the verdicts.",
+ "resources": "Bocconi HPC: one CPU node reserved, under one hour.",
+ "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
+ "status": "REGISTERED 2026-12-26, before the driver was written",
+ "registered": "2026-12-26"
+}
