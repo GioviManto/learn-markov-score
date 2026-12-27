@@ -527,6 +527,9 @@ cmd_for() {
     e152)         echo "e152_em_kernels.py --output-dir {OUT}/E152";;
     # E153 (26 Dec 2026; registry E153.json): the alanine kernel's training budget; one GPU, several workers (needs the clips).
     e153)         echo "e153_alanine_budget.py --output-dir {OUT}/E153";;
+    # E154 (27 Dec 2026; registry E154.json): the kernel arms of the length, generation and forecast figures; CPU; MSD_E152_DIR and
+    # MSD_E153_DIR are the folders of E152 and E153 on the cluster (submit after E152's last job).
+    e154)         echo "e154_kernel_figures.py --set \"e152='${MSD_E152_DIR:?}'\" --set \"e153='${MSD_E153_DIR:?}'\" --output-dir {OUT}/E154";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.
