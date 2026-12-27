@@ -28,7 +28,39 @@
  "budget_rule": "The ladder and the learning rates as stated; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: one job of 16 CPUs, about 200 CPU-hours (transformer about 30 min per fit, window CNN 11, MLP 3), and one check job of 3 CPUs.",
  "provenance_note": "Asked for by Giovanni on 26 Dec 2026 on reading the explainer of 25 Dec ('We do need reliable numbers for the networks too').",
- "status": "SUBMITTED 2026-12-26 (jobs 860531, 860532); REGISTERED 2026-12-26 (after the disclosed pilot, before any cluster run)",
+ "status": "FROZEN 27 December 2026 (hpc_E145, hpc_E145_check) and READ: G1-G4 pass; P1 P2 P4 P5 P6 confirmed, P3 falsified",
  "registered": "2026-12-26",
- "job_note": "Submitted 26 Dec 2026 from commit a04e8ff (deployment a04e8ff-20261226T133355Z): main job 860531 (defq, 16 CPUs), check job 860532 (medium_cpu, node cnode02, 24 cores). Nothing read yet."
+ "job_note": "Submitted 26 Dec 2026 from commit a04e8ff (deployment a04e8ff-20261226T133355Z): main job 860531 (defq, 16 CPUs), check job 860532 (medium_cpu, node cnode02, 24 cores). Nothing read yet.",
+ "frozen_outputs": {
+  "outputs/hpc_E145/nets.csv": "9c8f8e5d913ed0885c02301b1617264f5e01503877bdc804c6562fbc6889a6f1",
+  "outputs/hpc_E145/params_nets.json": "3ade6630e790169bf50585b300fb15d3d37d6cad578de9d8ce196fd0f4585cc2",
+  "outputs/hpc_E145_check/check.csv": "01a62b38e855774eda5a0c9095eb57bbf749f2c0fe436542f9de18a02729b710",
+  "outputs/hpc_E145_check/params_check.json": "b302f3d25a36c20738fc3bf8ec871b7635745e1ce0963c0ef652d23a5eb0b6a2"
+ },
+ "frozen_at": {
+  "hpc_E145": "2026-12-27T10:08:52Z",
+  "hpc_E145_check": "2026-12-27T10:08:53Z"
+ },
+ "frozen_commit": {
+  "hpc_E145": "89d98ac54bbf4c6da84890cfc054b1a32daad159",
+  "hpc_E145_check": "89d98ac54bbf4c6da84890cfc054b1a32daad159"
+ },
+ "frozen_run_commits": {
+  "hpc_E145": [
+   "a04e8ff"
+  ],
+  "hpc_E145_check": [
+   "a04e8ff"
+  ]
+ },
+ "outcome": {
+  "gates": "G1 pass (792 of 792 cells on the frozen sequences), G2 pass (the check job on another node has the same starts, identical weights and identical losses), G3 pass (792 of 792 finite), G4 pass (1.6e-13).",
+  "P1": "CONFIRMED: at H = 1/2, where the noise is independent from site to site, the first-order kernel is below each network in 8 of 8 seeds (seed median 0.038e-3; the transformer has 0.069e-3).",
+  "P2": "CONFIRMED: at H = 0.45 and 0.55 the transformer is below the first-order kernel in 8 of 8 seeds (0.116 against 0.238, and 0.117 against 0.257, x 1e-3). E127's P1 said the opposite; it came from networks that were trained less well.",
+  "P3": "FALSIFIED: at H = 0.45 and 0.55 the transformer, not the pair kernel, has the lowest seed median (0.116 against 0.145, and 0.117 against 0.168, x 1e-3).",
+  "P4": "CONFIRMED: at H = 0.4 and 0.6 the transformer is below the pair kernel in 8 of 8 seeds.",
+  "P5": "CONFIRMED: the seed medians of the transformer and of the window CNN fall at every H: by factors 2.3 to 5.5 (transformer) and 1.2 to 6.0 (window CNN); the MLP's by 1.9 to 2.5.",
+  "P6": "CONFIRMED: 2.3 per cent of the transformer's chosen fits are on their last checkpoint (window CNN 9.1, MLP 0).",
+  "consequence": "On fractional noise the first-order kernel is the best model only at H = 1/2, and the pair kernel at no other H of the figure. Every sentence that gives the kernels an advantage in a region around H = 1/2 (E127's P1 and P4, the explainer of 25 December) is withdrawn. The paper's figure takes E147's networks, whose size is also chosen on validation data; E145 is the independent check of them (E147's G4)."
+ }
 }

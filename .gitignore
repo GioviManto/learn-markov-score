@@ -53,3 +53,5 @@ outputs/hpc_E23/representation.csv
 
 # E153 (27 Dec 2026): 2.1 GB of stored log-kernels; their checksums are in the folder's manifest.sha256
 outputs/hpc_E153/kernels/
+# E145 (27 Dec 2026): 54 MB of network weights; their checksums are in the folder's manifest.sha256
+outputs/hpc_E145/weights/

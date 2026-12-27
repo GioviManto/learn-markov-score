@@ -620,6 +620,10 @@ on validation data; E148 and E149 redo generation, forecasts, longer sequences a
 `init_seed`, and tests/test_nn_torch_seeding.py fails for any driver from E147 on that builds a network without one.
 Lesson: a baseline deserves the care of the method. "Same recipe for all" is not enough if the recipe is a poor one.
 
+First answer (E145, read 27 December 2026): fractional noise. The transformer's excess loss falls by a factor of 2.3 to 5.5 and the
+window CNN's by 1.2 to 6.0. The first-order kernel stays the best model at H = 1/2 only; the region around it that E127 reported
+(H = 0.45 and 0.55) was an effect of weak training of the networks, and the claim is withdrawn.
+
 ## N-36 — learned calcium kernels with a second, empty region (26 December 2026)
 
 Of the 240 neural kernels learned from calcium recordings (E96), 11 put more than 1% of a 32-site chain started from N(0, 1) on
