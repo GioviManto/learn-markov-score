@@ -75,3 +75,21 @@ def test_alanine_takes_the_lowest_validation_loss(tmp_path):
 def test_the_cells():
     n = {p: len(e154.cells_for(CFG, "x", p)) for p in e154.PARTS}
     assert n == {"check": 5, "dsm": 64, "gen": 32, "cond": 28}
+
+
+@frozen
+def test_the_generated_sequences_start_as_in_e130():
+    """Laplace starts from N(0, 1), the field from the kernel's own law, and nothing stays patched. The kernel's chain at
+    seed 0 gives E130's frozen variance and correlation."""
+    f = ROOT / "outputs/hpc_E130/gen.csv"
+    if not f.exists():
+        pytest.skip("E130 not on this machine")
+    d, before = pd.read_csv(f), e109.stationary_log_density
+    for ds, n in (("laplace", 2048), ("field", 2048), ("hairpin", 256)):
+        M = e154.generator(CFG, ds, 0, 0, n, old=True)
+        rows, keep = e154._gen_rows(CFG, dict(dataset=ds, k=0, seed=0, n=n), M, ("kernel_chain",))
+        o = d[(d.dataset == ds) & (d.seed == 0) & (d.arm == "kernel_chain")].iloc[0]
+        for c in ("var_gen", "acf1_gen", "edge_frac", "var_ref"):
+            assert rows[0][c] == pytest.approx(o[c], rel=1e-9), (ds, c)
+        assert keep["kernel_chain"].shape == (64, 512)
+    assert e109.stationary_log_density is before

@@ -88,6 +88,28 @@ def fake_root(dst: Path) -> None:
     for f in [*OUT.glob("hpc_E120_laplace/arrays/*_n32_*.npz"), *OUT.glob("hpc_E120_hairpin/arrays/*_n16_*.npz")]:
         os.symlink(f, m / "arrays_dyn" / f.name)
     fake_e152(dst / "hpc_E152")
+    fake_e153_e154(dst, e110, e112)
+
+
+def fake_e153_e154(dst: Path, e110, e112) -> None:
+    """The old kernels, written as E153's and E154's tables and samples."""
+    import read_e106 as r106
+    t = r106.dsm_table(r106.load()[1])
+    (dst / "hpc_E153").mkdir()
+    rows = [dict(n=n, seed=s, budget=b, val=v, failed=0, dsm_32=r106.val(t, "alanine", s, n, "ours", r106.D) * f)
+            for n in r106.SIZES for s in r106.SEEDS for b, v, f in ((4000, 0.1, 1.0), (16000, 0.2, 9.0))]
+    pd.DataFrame(rows).to_csv(dst / "hpc_E153/fits.csv", index=False)
+    g = dst / "hpc_E154"
+    (g / "gen_samples").mkdir(parents=True)
+    (g / "cond_samples").mkdir()
+    e110[(e110.kind == "dsm") & (e110.arm == "kernel")].to_csv(g / "dsm.csv", index=False)
+    big = e112.n == e112.dataset.map({"laplace": 2048, "field": 2048, "hairpin": 256, "calcium": 512})
+    e112[(e112.kind == "cond") & e112.arm.isin(["kernel_cond", "kernel_exact"]) & big].to_csv(g / "cond.csv", index=False)
+    for f in OUT.glob("hpc_E126/samples/*.npz"):
+        new = OUT / "hpc_E130/samples" / f.name
+        os.symlink(new if new.exists() and not f.name.startswith("field") else f, g / "gen_samples" / f.name)
+    for f in OUT.glob("hpc_E112_*/samples/*.npz"):
+        os.symlink(f, g / "cond_samples" / f.name)
 
 
 def fake_e152(g: Path) -> None:

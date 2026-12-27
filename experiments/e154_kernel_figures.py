@@ -2,7 +2,7 @@
 """E154 — the kernel's curves and samples of the length, generation, gap and forecast figures with E152's and E153's kernels.
 
 Nothing is trained. Data, test sequences, noise, samplers, references and scores are those of E109, E110, E112 and E126,
-imported; only the kernels change:
+imported (E130 for the first site of the generated sequences); only the kernels change:
 
 laplace, field     E152, part main, arm neural, d = 32
 hairpin, calcium   E152, parts hairpin and calcium (dataset 7), arm neural
@@ -12,7 +12,7 @@ Parts (one cell per dataset, k, seed, n)
 -----
 check   the old kernels through this code, seed 0 (gate G1; alanine: E153's 4,000-step kernel, the old one was not stored)
 dsm     test DSM loss at 32, 128, 512 and 2,048 sites, both n of E110
-gen     512 sites at the largest n: the kernel inside the diffusion, and its own chain; every sequence kept
+gen     512 sites at the largest n: the kernel inside the diffusion, and its own chain; first site as in E130; every sequence kept
 cond    a gap of 8, forecasts of 16 and 96, at the largest n: kernel_cond (diffusion) and kernel_exact
 
 PREDECLARED in experiments/registry/E154.json (G1-G3, P1-P6, D1-D2) before this file was written.
@@ -21,6 +21,7 @@ PREDECLARED in experiments/registry/E154.json (G1-G3, P1-P6, D1-D2) before this 
 """
 from __future__ import annotations
 
+import contextlib
 import sys
 import time
 from pathlib import Path
@@ -33,6 +34,7 @@ import e110_long_sequences as e110  # noqa: E402
 import e112_conditional_generation as e112  # noqa: E402
 import e119_fair_length as e119  # noqa: E402
 import e126_generation_seeds as e126  # noqa: E402
+import e130_reruns as e130  # noqa: E402
 from common import apply_overrides, experiment_parser, provenance, run_cells, select_parts  # noqa: E402
 from markov_score.bp_grid import make_grid  # noqa: E402
 from markov_score.energy_kernel import NeuralEnergyKernel  # noqa: E402
@@ -153,6 +155,23 @@ def model(cfg, ds, k, seed, n, old=False) -> tuple[dict, dict]:
     return _recording(cfg, ds, k, seed, n, r), info
 
 
+@contextlib.contextmanager
+def first_site_of_training(ds):
+    """E130's first site for the generated sequences: N(0, 1), the law EM used, except on the field and on alanine."""
+    old = e109.stationary_log_density
+    if ds not in ("field", "alanine"):
+        e109.stationary_log_density = lambda kern, grid, w: e130.normal_log_density(grid)
+    try:
+        yield
+    finally:
+        e109.stationary_log_density = old
+
+
+def generator(cfg, ds, k, seed, n, old=False) -> dict:
+    with first_site_of_training(ds):                    # every setup computes its first-site law here, not later
+        return model(cfg, ds, k, seed, n, old)[0]
+
+
 # ============================================================================================ parts
 
 def _dsm_rows(cfg, base, M, lengths, **extra) -> list[dict]:
@@ -180,7 +199,8 @@ def _gen_rows(cfg, base, M, arms) -> tuple[list[dict], dict]:
         t0 = time.time()
         G = keep[arm] = draw(arm)
         rows.append({**base, "kind": "gen", "arm": arm, "L": L, **e109.gen_metrics(G, R, cfg, seed),
-                     **e110.long_metrics(G, R, cfg), "rare": float((G[..., 0] > 2).mean()) if ds == "alanine" else np.nan,
+                     **e110.long_metrics(G, R, cfg), "edge_frac": e130.edge_frac(G, ds) if ch == 1 else np.nan,
+                     "rare": float((G[..., 0] > 2).mean()) if ds == "alanine" else np.nan,
                      "rare_ref": float((R[..., 0] > 2).mean()) if ds == "alanine" else np.nan, "wall": time.time() - t0})
     return rows, keep
 
@@ -210,7 +230,7 @@ def _cell(args):
     import torch
     torch.set_num_threads(int(cfg["torch_threads"]))
     base = dict(part=part, dataset=ds, k=k, seed=seed, n=n)
-    M, info = model(cfg, ds, k, seed, n, old=part == "check")
+    M, info = (generator(cfg, ds, k, seed, n), {}) if part == "gen" else model(cfg, ds, k, seed, n, old=part == "check")
     keep = {}
     if part == "dsm":
         rows = _dsm_rows(cfg, base, M, cfg["lengths"], **info)
@@ -221,7 +241,7 @@ def _cell(args):
     else:
         rows = _dsm_rows(cfg, base, M, cfg["check_lengths"])
         if ds in ("laplace", "hairpin"):
-            rows += _gen_rows(cfg, base, M, ("kernel",))[0]
+            rows += _gen_rows(cfg, base, generator(cfg, ds, k, seed, n, old=True), ("kernel",))[0]
         if ds == "hairpin":
             rows += _cond_rows(cfg, base, M, ("impute", "forecast"), ("kernel_cond",))[0]
     if keep:

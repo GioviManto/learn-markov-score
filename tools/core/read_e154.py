@@ -23,10 +23,11 @@ KEY = ["dataset", "n", "seed"]
 
 
 def old_tables(old: Path) -> dict:
-    """The frozen kernel rows of E110 (loss), E126 (generation) and E112 (gaps and forecasts)."""
+    """The frozen kernel rows of E110 (loss), E130 (generation; alanine: E126) and E112 (gaps and forecasts)."""
     def cat(pat, name):
         return pd.concat([pd.read_csv(f, low_memory=False) for f in sorted(old.glob(f"{pat}/{name}"))])
     a, b, c = cat("hpc_E110_*", "e110.csv"), cat("hpc_E126", "e126.csv"), cat("hpc_E112_*", "e112.csv")
+    b = pd.concat([b[b.dataset == "alanine"], cat("hpc_E130", "gen.csv")])
     return dict(dsm=a[(a.kind == "dsm") & (a.arm == "kernel")], gen=b[(b.kind == "gen") & b.arm.isin(("kernel", "kernel_chain"))],
                 cond=c[(c.kind == "cond") & c.arm.isin(("kernel_cond", "kernel_exact"))])
 

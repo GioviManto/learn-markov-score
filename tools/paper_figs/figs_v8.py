@@ -1,6 +1,7 @@
 """The paper's figures with every network retrained (26 Dec 2026): E147's networks (size, learning rate and checkpoint
 chosen on validation data, averaged weights), used by E148 on longer sequences, generation, gaps and forecasts, and timed
-by E149. The kernels learned by EM are E152's (figs_kern152). The data, the layout and the statistics are those of figs_v7:
+by E149. The kernels learned by EM are E152's (figs_kern152), alanine's are E153's, and the kernel's curves and samples on
+longer sequences, generation, gaps and forecasts are E154's (figs_kern154). The data, the layout and the statistics are those of figs_v7:
 each figure here is a v7 or v6 builder whose rows are swapped, nothing else.
 
     MSD_NSYM=n MSD_TIME=t/T PYTHONPATH=$PWD/src python tools/paper_figs/make_paper_figures.py \
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import figs_app as app
 import figs_kern152 as k152
+import figs_kern154 as k154
 import figs_v5 as v5
 import figs_v6 as v6
 import figs_v6_gen as g6
@@ -96,6 +98,8 @@ def loader(ctx, family: str, frozen, kernels=("energy", "ours")):
                         **({} if family == "alanine" else {"mlp": "mlp", "cnn": "window"}), "tfm": "transformer"}
         keep = {k: a for k, a in arms.items() if a in kernels or (family, a) == ("alanine", "unet")}      # E106's U-Net was averaged
         res, lin = frozen(keep)
+        if family == "alanine":
+            res = {k: k154.alanine(ctx) if keep[k] == "ours" else r for k, r in res.items()}
         return {**res, **real(ctx, family, {k: a for k, a in arms.items() if k not in keep})}, lin
     return load
 
@@ -273,7 +277,7 @@ def e148_npz(ctx, folder: str, ds: str, seed: int = 0):
 
 def fig_length_dsm_v3(ctx) -> None:
     n = e148(ctx, "dsm")
-    kern = v6.e110(ctx)
+    kern = swap(v6.e110(ctx), k154.loss(ctx), ("kernel",))
     with _patched(v6, e110=lambda _c: swap(kern, n[n.arm == "window"], ("window",)), e119=lambda _c: n):
         v7.fig_length_dsm_v2(_Renamed(ctx, "fig_length_dsm_v3"))
 
@@ -284,7 +288,7 @@ GEN = {"cnn": "window", "tfm": "tfm_slide", "mlp": "mlp_slide"}
 def fig_generation_v3(ctx) -> None:
     def samples(ctx_, ds, seed):
         old, z = _e126_frozen(ctx_, ds, seed), e148_npz(ctx_, "samples", ds, seed)
-        return {"data": old["data"], "nk": old["nk"], **{k: z[v] for k, v in GEN.items() if v in z.files}}
+        return {"data": old["data"], "nk": k154.sequences(ctx, ds, seed, old["data"]), **{k: z[v] for k, v in GEN.items() if v in z.files}}
 
     def first(ctx_, ds, L=g6.LG):
         return samples(ctx_, ds, 0)
@@ -299,22 +303,23 @@ def fig_forecast_v8(ctx) -> None:
     n = e148(ctx, "cond")
     n = n[(n.kind == "cond") & n.arm.isin(("transformer_replace", "tfm_slide_replace"))].assign(arm="transformer_replace")
     n = n[n.apply(lambda r: r.n == g6.BIG[r.dataset], axis=1)]
-    frozen = _crps_frozen(ctx)
+    frozen = swap(_crps_frozen(ctx), k154.gaps(ctx), ("kernel_cond",))
 
     class Np:
-        """numpy whose load() puts E148's transformer samples next to E112's kernel samples."""
+        """numpy whose load() puts E148's transformer and E154's kernel samples next to E112's cases."""
         def __getattr__(self, k):
             return getattr(np, k)
 
         def load(self, f, **kw):
             z = np.load(f, **kw)
             ds = Path(f).name.split("_")[0]
-            new = e148_npz(ctx, "cond_samples", ds)
-            out = {k: z[k] for k in z.files if not k.endswith("transformer_replace")}
+            new, ker = e148_npz(ctx, "cond_samples", ds), k154.npz(ctx, "cond", ds)
+            out = {k: z[k] for k in z.files if not k.endswith(("transformer_replace", "kernel_cond"))}
             for t in ("impute", "forecast"):
                 m = min(len(z[f"{t}_cases"]), len(new[f"{t}_cases"]))
                 assert np.allclose(z[f"{t}_cases"][:m], new[f"{t}_cases"][:m]), (ds, t)
-                out[f"{t}_transformer_replace"] = new[f"{t}_transformer_replace"]
+                assert np.allclose(z[f"{t}_cases"][:m], ker[f"{t}_cases"][:m]), (ds, t)
+                out[f"{t}_transformer_replace"], out[f"{t}_kernel_cond"] = new[f"{t}_transformer_replace"], ker[f"{t}_kernel_cond"]
 
             class Z(dict):
                 files = list(out)
@@ -328,13 +333,13 @@ _crps_frozen = g6._crps_rows
 
 @em152
 def fig_applications_v5(ctx) -> None:
-    """E148's sequences have 512 sites, so the calcium column shows 512 frames in every row (v4: 750)."""
+    """The generated rows are E154's kernel and E148's transformer; both have 512 sites, so the calcium column shows 512
+    frames in every row (v4: 750)."""
     def long(ctx_, ds, k=0):
-        d = app._long(ctx_, ds, k)
-        z = e148_npz(ctx_, "samples", ds)["tfm_slide"]
-        T = min(d["kernel"].shape[1], z.shape[1])
-        d["kernel"], d["transformer"] = d["kernel"][:, :T], z[:, :T]
-        return d
+        d, z = app._long(ctx_, ds, k), e148_npz(ctx_, "samples", ds)
+        G = {"kernel": k154.sequences(ctx_, ds, 0, z["reference"]), "transformer": z["tfm_slide"]}
+        T = min(d["kernel"].shape[1], *(x.shape[1] for x in G.values()))
+        return {**d, **{a: x[:, :T] for a, x in G.items()}}
 
     def calcium(ctx_):
         c = _calcium_frozen(ctx_)
