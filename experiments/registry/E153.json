@@ -26,6 +26,30 @@
  "budget_rule": "No budget beyond 64,000 steps without a new registration.",
  "resources": "One GPU (about 1.5 GPU-hours if the fits run one after another), in one job.",
  "seen_before_registration": "E106's frozen outputs, including validation curves: from step 2,000 to 4,000 the validation loss falls by 0.54, 0.54 and 0.47 per cent in the median at n = 256, 1,024 and 4,096. The old networks at n = 4,096: transformer 0.25743, U-Net 0.26106, kernel 0.25652. No fit beyond 4,000 steps has ever been run.",
- "status": "SUBMITTED 26 December 2026: deployment d5af448; job 861581 (one H200 or H100, 8 workers with MPS, 1 h), job 861582 behind it (afterany, resumes)",
- "registered": "2026-12-26"
+ "status": "FROZEN 27 December 2026 (hpc_E153) and READ: G1 G2 G3 pass; P1 P3 confirmed, P2 falsified, P4 waits for E147",
+ "registered": "2026-12-26",
+ "frozen_outputs": {
+  "outputs/hpc_E153/fits.csv": "f39d0a6b7d21c5a9e31c7f6b096d40a77ba8aa6008e534f5134e983a8d14b0b0",
+  "outputs/hpc_E153/params_all.json": "bd7109cfcce2ee312d5cdd5058bbc0790f4cdcb98981eb8306b74cb8437d37db"
+ },
+ "frozen_at": {
+  "hpc_E153": "2026-12-27T09:53:05Z"
+ },
+ "frozen_commit": {
+  "hpc_E153": "81794b45a4ca2258a49e80c828ae3c1c58625409"
+ },
+ "frozen_run_commits": {
+  "hpc_E153": [
+   "d5af448"
+  ]
+ },
+ "outcome": {
+  "gates": "G1 pass (the 4,000-step fits repeat E106 within 0.005 per cent at n >= 256), G2 pass (finer grid: 0.010 per cent at most), G3 pass (120 of 120 fits).",
+  "P1": "CONFIRMED: at n = 16 and 64 the chosen kernel's median loss is unchanged (below 0.005 per cent).",
+  "P2": "FALSIFIED at n = 4,096: the loss falls by 0.22, 0.39 and 0.54 per cent at n = 256, 1,024 and 4,096; the last is above the 0.5 per cent foreseen. The published alanine kernels were trained too briefly.",
+  "P3": "CONFIRMED: 64,000 against 16,000 steps differ by 0.02 per cent at n = 1,024 and 0.01 per cent at n = 4,096. The budget no longer matters there.",
+  "D3": "At n = 4,096 the stationary share of the rare shape (phi > 0) is 2.0, 2.5, 3.4 and 3.9 per cent for seeds 0-3 with the chosen kernel (2.9 to 3.4 per cent in the training clips); with 4,000 steps it was at most 0.05 per cent.",
+  "consequence": "The chosen kernels replace E106's in the paper, and the alanine arms of the length and generation figures are rerun (E154).",
+  "protocol_note": "The reader was run once on 27 December before the freeze, by mistake, on a download interrupted after fits.csv. The complete folder was then fetched (122 files, checksums equal to the cluster's), frozen and read again; fits.csv and the printout are identical. The kernels folder (2.1 GB) stays out of git; its checksums are in outputs/hpc_E153/manifest.sha256."
+ }
 }
