@@ -525,6 +525,10 @@ cmd_for() {
     # E152 (26 Dec 2026; registry E152.json): the paper's EM kernels, repaired and run long enough; one job on a GPU node with
     # MSD_HPC_GRES=gpu:1 MSD_HPC_VENV=venv-cuda, several workers per GPU (needs the hairpin and Spikefinder data).
     e152)         echo "e152_em_kernels.py --output-dir {OUT}/E152";;
+    # its small parts in the 1-hour GPU queue (every fit there takes under 40 min; each part has its own cells and csv); main stays in e152
+    e152-a)       echo "e152_em_kernels.py --only clean,curves,temps --output-dir {OUT}/E152";;
+    e152-b)       echo "e152_em_kernels.py --only shapes --output-dir {OUT}/E152";;
+    e152-c)       echo "e152_em_kernels.py --only hairpin,calcium --output-dir {OUT}/E152";;
     # E153 (26 Dec 2026; registry E153.json): the alanine kernel's training budget; one GPU, several workers (needs the clips).
     e153)         echo "e153_alanine_budget.py --output-dir {OUT}/E153";;
     # E154 (27 Dec 2026; registry E154.json): the kernel arms of the length, generation and forecast figures; CPU; MSD_E152_DIR and

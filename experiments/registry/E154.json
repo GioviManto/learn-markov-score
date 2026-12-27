@@ -25,7 +25,7 @@
  "use_in_the_paper": "If the gates pass, the kernel's curves, samples and sentences of fig:length, fig:generation, fig:forecast and the generated sequences of fig:applications come from here, next to E148's networks, whatever the verdicts.",
  "seeds": "0-7 (laplace, field, hairpin); 0-3 (calcium, alanine)",
  "resources": "Bocconi HPC, CPU, about 50 CPU-hours.",
- "status": "REGISTERED 2026-12-27, before the driver was written and before any E152 output existed",
+ "status": "SUBMITTED 27 December 2026: deployment 42f4644, job 862476 (defq, 20 CPUs, 20 h), after E152's last job (862444).",
  "registered": "2026-12-27",
  "amended_before_data": [
   "27 December 2026, before the job was submitted: the first text took the first-site law of the generated sequences from E126 (the kernel's stationary law). The figure has drawn E130's sequences since 21 December, which start from N(0, 1), the law used in training, on laplace, hairpin and calcium. The part gen now follows E130, gate G1 compares with E130's rows, and the rows also carry E130's edge_frac. The losses and the gaps and forecasts keep the laws of E110 and E112, as the figures do."
