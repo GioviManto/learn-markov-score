@@ -47,6 +47,6 @@
  "not_included": "Alanine (its state is two-dimensional) and turbulence; sequences longer than the training windows.",
  "seeds": "fgn, synthetic, hairpin 0-7; calcium 0-3",
  "resources": "Bocconi HPC, CPU. fgn about 60 CPU-hours (48 kernel fits of 40 to 60 minutes, then scoring and generation); the rest about 20, after E152's closing run.",
- "status": "registered, not run",
+ "status": "SUBMITTED in part, 27 December 2026: deployment ac8b688 (driver, reader sha256 34e1202ac7b4 and tests committed before any output). fgn: jobs 862599 (H 0.3, 0.35, 0.65-0.9, with the 48 kernel fits) and 862600 (H 0.4-0.6), defq, 8 CPUs each, own csv per job, cells in E155's folder; a closing run of the driver writes fgn.csv from all 88 cells. A first submission of the whole part (862590, 24 CPUs) was cancelled before it started. rest: after E152's closing run.",
  "registered": "2026-12-27"
 }

@@ -542,6 +542,9 @@ cmd_for() {
     e154)         echo "e154_kernel_figures.py --set \"e152='${MSD_E152_DIR:?}'\" --set \"e153='${MSD_E153_DIR:?}'\" --output-dir {OUT}/E154";;
     # E155 (27 Dec, registry E155.json): the general correction; fgn needs nothing, the rest E152's folder
     e155-fgn)     echo "e155_autocorr_correction.py --only fgn --output-dir {OUT}/E155";;
+    # the same cells in two jobs of 8 cores (own csv each, cells/ linked to E155's); e155-fgn afterwards writes fgn.csv from all of them
+    e155-far)     echo "e155_autocorr_correction.py --only fgn --set \"hurst=(0.3,0.35,0.65,0.7,0.8,0.9)\" --output-dir {OUT}/E155_far";;
+    e155-near)    echo "e155_autocorr_correction.py --only fgn --set \"hurst=(0.4,0.45,0.5,0.55,0.6)\" --output-dir {OUT}/E155_near";;
     e155-rest)    echo "e155_autocorr_correction.py --only rest --set \"e152='${MSD_E152_DIR:?}'\" --output-dir {OUT}/E155";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
