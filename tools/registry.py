@@ -349,6 +349,10 @@ SCRIPTS["hpc_E153"] = "e153_alanine_budget.py"
 OUTPUT_DIRS["E154"] = "hpc_E154"
 MAIN_CSV["hpc_E154"] = "dsm.csv"
 SCRIPTS["hpc_E154"] = "e154_kernel_figures.py"
+# E155 (27 Dec 2026): one general correction of the kernel from the data's autocorrelation, on every data set.
+OUTPUT_DIRS["E155"] = "hpc_E155"
+MAIN_CSV["hpc_E155"] = "fgn.csv"
+SCRIPTS["hpc_E155"] = "e155_autocorr_correction.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})

@@ -540,6 +540,9 @@ cmd_for() {
     # E154 (27 Dec 2026; registry E154.json): the kernel arms of the length, generation and forecast figures; CPU; MSD_E152_DIR and
     # MSD_E153_DIR are the folders of E152 and E153 on the cluster (submit after E152's last job).
     e154)         echo "e154_kernel_figures.py --set \"e152='${MSD_E152_DIR:?}'\" --set \"e153='${MSD_E153_DIR:?}'\" --output-dir {OUT}/E154";;
+    # E155 (27 Dec, registry E155.json): the general correction; fgn needs nothing, the rest E152's folder
+    e155-fgn)     echo "e155_autocorr_correction.py --only fgn --output-dir {OUT}/E155";;
+    e155-rest)    echo "e155_autocorr_correction.py --only rest --set \"e152='${MSD_E152_DIR:?}'\" --output-dir {OUT}/E155";;
     # E126 (16 Dec 2026; registry E126.json): Figure 17 for every seed, from the saved models.
     e126)         echo "e126_generation_seeds.py --output-dir {OUT}/E126";;
     # E128 (16 Dec 2026; registry E128.json): the hairpin at 16 forces, one job (Giovanni: do not split jobs); 3-day partition.
