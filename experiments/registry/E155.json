@@ -1,0 +1,52 @@
+{
+ "id": "E155",
+ "script": "experiments/e155_autocorr_correction.py",
+ "hypothesis": "One global correction that knows nothing about the data set is enough to repair a first-order kernel where the data are not first-order, and it leaves the kernel alone where they are: measure how far the training sequences' autocorrelation is from the chain's, and add the difference between the two linear denoisers.",
+ "formula": "eps_hat(x,t) = eps_BP(x,t) + sqrt(Delta) [ (Sigma_t + alpha^2 G)^-1 - Sigma_t^-1 ] (x - alpha m). m and C: mean and covariance of the sites under the learned chain, computed on the grid; Sigma_t = alpha^2 (C + sigma^2 I) + Delta I the covariance of the noisy model (sigma: the recording's measurement noise, 0 on synthetic data). G is Toeplitz, G_ij = g(|i-j|); g(r) is the training average of (a_i - m_i)(a_{i+r} - m_{i+r}) minus the model's, averaged inside the lag bins 0, 1, 2, 3-4, 5-8, 9-16, 17-31: seven numbers, the same at every noise level. If C + sigma^2 I + G has a negative eigenvalue it is set to zero. Exact for Gaussian data (up to the bins); zero when the chain has the right autocorrelation.",
+ "arms": {
+  "kernel": "the first-order neural kernel alone (reach 0)",
+  "corr": "THE CORRECTION. The reach, the number of bins kept (0 to 7, nearest first; 0 is the kernel), is chosen on the validation set by the loss of the figure (excess DSM on synthetic data, DSM on recordings). Nothing is trained.",
+  "corr_all": "all seven bins, no choice",
+  "corr_fit": "all seven bins, times one strength per noise level fitted by least squares on noisy training sequences (12 more numbers)",
+  "filter": "reference: E136's free filter, 63 weights per noise level by least squares",
+  "power": "reference: E137's power law, 4 numbers per noise level by least squares"
+ },
+ "design": {
+  "fgn": "E83's data and bundles: H in 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 0.9, n 2048, d 32, seeds 0-7. Kernel: E129's direct (maximum-likelihood) neural kernel, the frozen one at H 0.4-0.6, fitted with the same code at the other six H. Networks for comparison: E145 (same test sequences).",
+  "synthetic": "laplace and field, d 32, n in 32, 128, 512, 2048, 8192, 32768, seeds 0-7. Kernel: E152, part main, arm neural (learned by EM). Networks: E147.",
+  "hairpin": "13.24 pN, n in 16, 32, 64, 128, 256, seeds 0-7. Kernel: E152, part hairpin. Networks: E147.",
+  "calcium": "data sets 1-10, n in 16, 32, 64, 128, 256, 512, seeds 0-3. Kernel: E152, part calcium. Networks: E147 where it has them.",
+  "generation": "fgn only: 1,024 sequences of 32 sites, 400 steps from T = 3 to 0.005 (E100's sampler), arms kernel, corr and power (power only at H 0.4-0.6), same random numbers for the arms; autocorrelation against the exact one.",
+  "least_squares_data": "8 noisy copies of each training sequence per noise level, 2 at n 8192, 1 at n 32768"
+ },
+ "gates": {
+  "G1": "The kernel arm reproduces the stored value of its kernel: E129's test risk (H 0.4-0.6) and E152's excess or DSM loss, relative difference below 1e-5 (E152 ran on a GPU).",
+  "G2": "Every cell is present and finite; no failed cell.",
+  "G3": "Known answer, in the tests: for a Gaussian first-order chain and the exact fGn gap at every lag, the corrected prediction equals the exact one to 1e-4; reach 0 returns the kernel exactly.",
+  "G4": "The test bundles of fgn are E145's (hash)."
+ },
+ "predeclared_predictions": {
+  "P1": "fGn at H 0.4, 0.45, 0.55 and 0.6: corr is below every network of E145 in at least 7 of 8 seeds at each H.",
+  "P2": "fGn at H 0.5: the median of corr is at most twice the kernel's, and corr is below every network in at least 7 of 8 seeds.",
+  "P3": "fGn at H 0.3, 0.35, 0.65, 0.7, 0.8 and 0.9: corr is below the kernel in 8 of 8 seeds and its median is at most a quarter of the kernel's at each H.",
+  "P4": "fGn at H 0.4 to 0.6: the median of corr is at most 2.5 times that of the power law at each H.",
+  "P5": "laplace and field, where the chain is first-order: the median ratio corr / kernel of the excess loss over the seeds is at most 1.10 in at least 10 of the 12 cells and never above 1.25.",
+  "P6": "calcium at n 512: the seed-mean DSM loss of corr is below the kernel's in at least 8 of 10 data sets.",
+  "P7": "hairpin: the median ratio corr / kernel of the DSM loss is within 1 per cent of 1 at every n.",
+  "P8": "generation on fGn at H 0.3, 0.4, 0.6, 0.7, 0.8 and 0.9: the mean absolute error of C(1) to C(16) is lower with corr than with the kernel in at least 7 of 8 seeds at each H."
+ },
+ "descriptive": {
+  "D1": "corr against the networks at the other H and on laplace, field, the hairpin and calcium (E147): medians and seeds won.",
+  "D2": "The reach chosen, per cell; the seven numbers g on fGn against the exact gap.",
+  "D3": "corr_all against corr (what the choice of the reach is worth) and corr_fit against corr_all (what a strength per level adds); filter and power.",
+  "D4": "Share of the kernel's distance to the Bayes loss that corr removes on fGn."
+ },
+ "seen_before_registration": "A pilot of 27 December (own code, own new sequences, not the bundles used here; paper-audit part am): fGn, n 2048, three seeds, H 0.4 to 0.6. Median excess DSM x 1e3 of the kernel / 31 separate lags / the seven bins / the power law: H 0.4 0.857 / 0.093 / 0.036 / 0.033; 0.45 0.215 / 0.063 / 0.024 / 0.020; 0.5 0.014 / 0.084 / 0.028 / 0.019; 0.55 0.210 / 0.060 / 0.025 / 0.023; 0.6 0.798 / 0.069 / 0.050 / 0.032. The bins were chosen on it. Also known: E136, E137 (the filter and the power law on fGn), E132 (a trained linear filter lowers the calcium loss in 9 of 10 data sets), E100 and E145. Nothing was looked at for the correction on laplace, field, the hairpin or calcium, or on fGn outside 0.4-0.6.",
+ "predeclared_analysis": "tools/core/read_e155.py, committed before any output. Medians over seeds; ratios within seed. Falsified predictions are reported as such.",
+ "use_in_the_paper": "Candidate for Section 4.4 in place of the power law: one correction for every data set. The user decides.",
+ "not_included": "Alanine (its state is two-dimensional) and turbulence; sequences longer than the training windows.",
+ "seeds": "fgn, synthetic, hairpin 0-7; calcium 0-3",
+ "resources": "Bocconi HPC, CPU. fgn about 60 CPU-hours (48 kernel fits of 40 to 60 minutes, then scoring and generation); the rest about 20, after E152's closing run.",
+ "status": "registered, not run",
+ "registered": "2026-12-27"
+}
