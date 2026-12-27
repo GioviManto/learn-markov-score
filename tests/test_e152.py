@@ -36,6 +36,17 @@ def test_main_is_e93(tmp_path, ds, arm):
         assert new[a] == pytest.approx(old[b], rel=1e-6)
 
 
+@pytest.mark.parametrize("ds", ["laplace", "field"])
+def test_clean_is_e130(tmp_path, ds):
+    import e130_reruns as e130
+    cfg = _cfg(tmp_path)
+    c = _c("clean", ds, 8, 24, "neural")
+    new = e152.cell_clean(cfg, "cpu", c)
+    old = e130._clean_cell((dict(cfg["cells93"], clean_top=TOP, torch_threads=1), ds, 8, 24, 1, "kernel_clean"))[0]
+    assert new["checkpoint"] == old["checkpoint"] and new["excess"] == pytest.approx(old["excess"], rel=1e-9)
+    assert new["final_lr"] > 0 and new["n_reject"] == old["n_reject"]
+
+
 def test_temps_is_e95(tmp_path):
     cfg = _cfg(tmp_path)
     c95 = dict(cfg["cells93"], em_top=TOP)
@@ -83,7 +94,7 @@ def test_recordings_are_e98_and_e88(tmp_path, arm):
 def test_the_list_of_cells_and_the_e_step_is_put_back():
     cfg = {**e152.SETTINGS, "_quick": False}
     n = {p: len(e152.cells(cfg, p)) for p in e152.PARTS}
-    assert n == dict(check=8, main=352, curves=32, shapes=768, temps=96, hairpin=280, calcium=360)
+    assert n == dict(check=8, main=352, clean=96, curves=32, shapes=768, temps=96, hairpin=280, calcium=360)
     for p in e152.PARTS:
         keys = [e152._key((cfg, c)) for c in e152.cells(cfg, p)]
         assert len(set(keys)) == len(keys)

@@ -15,7 +15,7 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "src"), str(REPO / "experiments")]
-PARTS = ("check", "main", "curves", "shapes", "temps", "hairpin", "calcium")
+PARTS = ("check", "main", "clean", "curves", "shapes", "temps", "hairpin", "calcium")
 
 
 def read_new(new: Path) -> dict:
@@ -212,7 +212,7 @@ def below(theta, half=14.0, size=561, cut=-4.0, L=32) -> float:
 def dsm_choice(new: dict) -> pd.DataFrame:
     """Synthetic parts: the test excess of the kernel that the plain DSM loss on validation would have kept, over the one kept
     (validation against the exact score, the rule of the sources and of the networks)."""
-    d = pd.concat([new[p] for p in ("main", "curves", "shapes", "temps")])
+    d = pd.concat([new[p] for p in ("main", "clean", "curves", "shapes", "temps")])
     d = d[(d.failed == 0) & (d.arm != "mdn")]
     return d.assign(ratio=d.excess_dsm_choice / d.excess, other=d.checkpoint_dsm != d.checkpoint)
 
@@ -228,7 +228,11 @@ def descriptive(new: dict, old: Path) -> None:
         c = pd.concat([pd.read_csv(f / f"clean_{ds}.csv", low_memory=False) for ds in ("laplace", "field")])
         c = c[(c.arm == "kernel_clean") & (c.d == 32)].groupby(["dataset", "n"]).excess.median()
         a = m[(m.arm == "neural") & (m.d == 32)].groupby(["dataset", "n"]).excess.median()
-        print("D2 EM / ML"); print((a / c).unstack().round(1).to_string())
+        k = new["clean"][new["clean"].failed == 0]
+        e = k.assign(end=k.checkpoint == k.top).groupby(["dataset", "n"])
+        print("D2 EM / ML, both on the long ladder"); print((a / e.excess.median()).unstack().round(1).to_string())
+        print("   ML, new / E130's median"); print((e.excess.median() / c).unstack().round(3).to_string())
+        print("   ML fits on the ladder's end, of 8"); print(e.end.sum().unstack().to_string())
     ca = new["calcium"][(new["calcium"].arm == "neural") & (new["calcium"].failed == 0)]
     oc = old_loss(old, "calcium")
     if "theta" in ca:

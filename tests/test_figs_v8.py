@@ -104,6 +104,9 @@ def fake_e152(g: Path) -> None:
     sel = (e.dataset == "field") & (e.d == 32) & (e.n == 2048) & (e.arm == "neural")
     e.loc[sel, "theta"] = e.seed[sel].map(k55)
     e[keep].to_csv(g / "main.csv", index=False)
+    k = pd.concat([_read(f"hpc_E130/clean_{c}.csv") for c in ("laplace", "field")])
+    k = k[(k.arm == "kernel_clean") & (k.d == 32) & (k.failed.fillna(0) == 0)].assign(arm="neural", failed=0, theta="")
+    k[keep].to_csv(g / "clean.csv", index=False)
     c = _read("hpc_E94_s*/rows.csv")
     c = c[(c.failed == 0) & c.arm.isin(["energy_em", "mixture_em"])].sort_values("checkpoint")
     pd.DataFrame([dict(dataset="laplace", seed=s, arm=arm[a], failed=0, test_curve=";".join(f"{int(k)}:{v!r}" for k, v in zip(x.checkpoint, x.excess)))
@@ -202,6 +205,7 @@ def test_the_kernel_switch_changes_only_the_em_kernels(fake, monkeypatch):
     plain = pd.read_csv
     for f, keys, val in (("hpc_E93_field_d32/rows.csv", ["dataset", "d", "n", "seed", "arm"], "excess"),
                          ("hpc_E94_s3/rows.csv", ["seed", "arm", "checkpoint"], "excess"),
+                         ("hpc_E130/clean_field.csv", ["dataset", "d", "n", "seed", "arm"], "excess"),
                          ("hpc_E98_kern/kernels.csv", ["seed", "n_req", "arm", "metric", "level"], "value")):
         a = plain(OUT / f, low_memory=False)
         with k152.kernels(Ctx):

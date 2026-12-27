@@ -1,4 +1,5 @@
-"""E152's kernels learned by EM (the stall repaired, caps that do not bind) in place of the old ones, for every figure.
+"""E152's kernels (the stall repaired, caps that do not bind) in place of the old ones, for every figure: those learned by EM,
+and those learned from clean sequences at d = 32.
 
 `kernels(ctx)` answers pandas.read_csv for the frozen tables that hold EM kernels: the same table, its rows of the neural
 kernel, the mixture and the MDN replaced by E152's. Nothing else of a table changes, and a cell that E152 lacks raises.
@@ -101,7 +102,17 @@ def _mdn_hairpin(ctx, t):
     return new
 
 
-TABLES = (("hpc_E93_", "rows.csv", _e93), ("hpc_E94_s", "rows.csv", _e94), ("hpc_E55_kern_T0.3_h1_L32", "kernels.csv", _e55),
+def _e130(ctx, t):
+    """The kernels learned from clean sequences at d = 32, fitted again on the EM fits' ladder."""
+    c = part(ctx, "clean")
+    ds, = t.dataset.unique()
+    new = c[c.dataset == ds].assign(arm="kernel_clean")[["dataset", "d", "n", "seed", "arm", "excess", "bayes", "dsm", "failed"]]
+    gone = (t.arm == "kernel_clean") & (t.d == 32)
+    _need(new, t[gone], ["dataset", "d", "n", "seed", "arm"], "E130")
+    return pd.concat([t[~gone], new.assign(d=new.d.astype(int))], ignore_index=True)
+
+
+TABLES = (("hpc_E93_", "rows.csv", _e93), ("hpc_E130", "clean_laplace.csv", _e130), ("hpc_E130", "clean_field.csv", _e130), ("hpc_E94_s", "rows.csv", _e94), ("hpc_E55_kern_T0.3_h1_L32", "kernels.csv", _e55),
           ("hpc_E98_kern", "kernels.csv", _recording("hairpin", ["seed", "n_req"])),
           ("hpc_E96_kern_", "kernels.csv", _recording("calcium", ["dataset", "seed", "n_req"])),
           ("hpc_E115_hairpin", "hairpin.csv", _mdn_hairpin))

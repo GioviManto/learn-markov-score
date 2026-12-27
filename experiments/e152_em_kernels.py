@@ -46,6 +46,7 @@ import e94_dsm_curves as e94  # noqa: E402
 import e95_field_table as e95  # noqa: E402
 import e96_spikefinder_arms as e96  # noqa: E402
 import e98_hairpin as e98  # noqa: E402
+import e130_reruns as e130  # noqa: E402
 
 MORE = (1600, 2400, 3200, 4800, 6400)
 L93 = e93._ladder(800)
@@ -122,6 +123,13 @@ def fit(kernel, grid, w, groups, ladder, *, dev, tol, log_mu, val, every=None):
         _, trace, saved = fit_em(kernel, grid, w, groups, n_iters=max(ladder), tol=tol, checkpoints=set(ladder), log_mu=log_mu)
     finally:
         em_torch.use(None)
+    ev = np.array(trace.log_evidence)
+    return choose(saved, ladder, val, every, t0, n_iters=len(ev), stop=trace.stop_reason,
+                  drop=float(max(0.0, -np.min(np.diff(ev)))) if len(ev) > 1 else 0.0)
+
+
+def choose(saved, ladder, val, every, t0, **info):
+    """The kernel kept among the saved ones, and its row."""
     curve, plain = {}, {}
     for it in sorted(saved):
         try:
@@ -132,11 +140,9 @@ def fit(kernel, grid, w, groups, ladder, *, dev, tol, log_mu, val, every=None):
     best = min(curve, key=curve.get)
     if not np.isfinite(curve[best]):
         raise FloatingPointError("no checkpoint could be scored")
-    k, ev = saved[best], np.array(trace.log_evidence)
-    row = dict(checkpoint=best, last=max(saved), at_cap=int(best == max(saved)), top=max(ladder), n_iters=len(ev),
-               stop=trace.stop_reason, final_lr=float(getattr(saved[max(saved)], "lr", np.nan)), val=curve[best],
+    k = saved[best]
+    row = dict(checkpoint=best, last=max(saved), at_cap=int(best == max(saved)), top=max(ladder), **info, final_lr=float(getattr(saved[max(saved)], "lr", np.nan)), val=curve[best],
                val_curve=";".join(f"{a}:{b:.8g}" for a, b in curve.items()), wall_fit=time.time() - t0,
-               drop=float(max(0.0, -np.min(np.diff(ev)))) if len(ev) > 1 else 0.0,
                theta=";".join(f"{x:.12g}" for x in np.asarray(k.theta, float).ravel()), n_params=int(np.asarray(k.theta).size))
     other = min(plain, key=plain.get)
     row.update(checkpoint_dsm=other, val_dsm_curve=";".join(f"{a}:{b:.8g}" for a, b in plain.items()), _other=saved[other])
@@ -199,6 +205,17 @@ def cell_main(cfg, dev, c):
         k0 = _mixture(8, e58.SETTINGS["em_init_rho"], e58.SETTINGS["em_init_var"], rng_for("e93-mix-init", data["tag"], seed, n), dev)
     k, row = fit(k0, data["grid"], data["w"], groups, c["ladder"], dev=dev, tol=FROZEN.em_loglik_tol, log_mu=data["em_mu"],
                  val=_synthetic(data, data["val"], dev))
+    return _finish(data, k, row, dev)
+
+
+def cell_clean(cfg, dev, c):
+    """E130's fit on the clean sequences (the same M-step, repeated on the pairs of neighbours), on the EM fits' ladder."""
+    ds, d, n, seed = c["dataset"], c["d"], c["n"], c["seed"]
+    with clean_kept():
+        data = e93.make_data(cfg["cells93"], ds, d, seed, n)
+    t0, grid = time.time(), data["grid"]
+    saved, info = e130.ladder_fit(_neural93(cfg, data["tag"], seed, n, "clean", dev), grid, e93.clean_statistics(grid, data["A"]), set(c["ladder"]))
+    k, row = choose(saved, c["ladder"], _synthetic(data, data["val"], dev), None, t0, n_iters=max(saved), stop="ladder", n_reject=info["n_reject"])
     return _finish(data, k, row, dev)
 
 
@@ -305,7 +322,7 @@ def cell_calcium(cfg, dev, c):
                       (Wt, St, e88.noises("e88-test-noise", ds, seed, Wt.shape)))
 
 
-CELL = dict(main=cell_main, curves=cell_curves, shapes=cell_shapes, temps=cell_temps, hairpin=cell_hairpin, calcium=cell_calcium)
+CELL = dict(main=cell_main, clean=cell_clean, curves=cell_curves, shapes=cell_shapes, temps=cell_temps, hairpin=cell_hairpin, calcium=cell_calcium)
 KEYS = ("part", "dataset", "d", "n", "seed", "arm", "C", "version", "name")
 
 
@@ -343,6 +360,9 @@ def cells(cfg, part) -> list[dict]:
     if part == "main":
         out = [one("main", ds, d, n, s, a, lad["main"]) for ds in ("laplace", "field") for d, ns in cfg["main_sizes"].items()
                for n in ns for s in cfg["main_seeds"] for a in ("neural", "mixture")]
+    elif part == "clean":
+        out = [one("clean", ds, d, n, s, "neural", lad["main"]) for ds in ("laplace", "field") for d in sorted(cfg["main_sizes"])[:1]
+               for n in cfg["main_sizes"][d] for s in cfg["main_seeds"]]
     elif part == "curves":
         out = [one("curves", "laplace", max(cfg["main_sizes"]) if cfg["curve_n"] < 100 else 32, cfg["curve_n"], s, a, lad["curves"])
                for s in cfg["curve_seeds"] for a in ("neural", "mixture")]
@@ -378,7 +398,7 @@ def run_part(cfg, part, out, workers):
     write_csv(Path(out) / f"{part}.csv", run_cells([(cfg, c) for c in todo], _cell, workers, out, f"{part}.csv", key=_key))
 
 
-PARTS = ("check", "main", "curves", "shapes", "temps", "hairpin", "calcium")
+PARTS = ("check", "main", "clean", "curves", "shapes", "temps", "hairpin", "calcium")
 
 
 def main() -> None:

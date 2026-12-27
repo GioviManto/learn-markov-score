@@ -37,15 +37,15 @@ def _fake(root: Path, spoil=None):
                     o = rd.old_loss(OLD, "hairpin"); dsm = o[(o.n == 64) & (o.seed == 0)].dsm.iloc[0]
                 else:
                     dsm = ca[(7, 128, 0)]
-            elif c["kind"] in ("main", "curves"):
-                ex = 0.8 * med.get((c["dataset"], c["d"], c["n"], c["arm"]), 1e-3) * jit
+            elif c["kind"] in ("main", "curves", "clean"):
+                ex = (0.1 if c["kind"] == "clean" else 0.8) * med.get((c["dataset"], c["d"], c["n"], c["arm"]), 1e-3) * jit
             elif c["kind"] == "shapes":
                 hell = {"neural": 0.040, "mixture": 0.041}.get(c["arm"], 0.05) * jit
                 ex = hell ** 2
             elif c["kind"] == "temps":
                 ex = 1e-4 * jit * (1.5 if c["arm"] == "mdn" else 1.0)
             else:
-                dsm = (hp[c["n"]] if c["kind"] == "hairpin" else ca[(int(c["dataset"]), c["n"], c["seed"])]) * (1 + 1e-4 * r.standard_normal() + 2e-4 * (c["arm"] == "mdn"))
+                dsm = (hp[c["n"]] if c["kind"] == "hairpin" else ca[(int(c["dataset"]), c["n"], c["seed"])]) * (1 + 2e-5 * r.standard_normal() + 2e-4 * (c["arm"] == "mdn"))
             dsm = 0.2 + ex if np.isnan(dsm) else dsm
             rows.append({**{k: c.get(k, "") for k in e152.KEYS}, "excess": ex, "dsm": dsm, "val": dsm, "hellinger": hell, "checkpoint": 400,
                          "checkpoint_dsm": 400, "excess_dsm_choice": 1.1 * ex, "last": max(c["ladder"]), "top": max(c["ladder"]), "at_cap": 0, "final_lr": 1e-2, "failed": 0, "stop": "censored"})

@@ -336,6 +336,14 @@ SCRIPTS["hpc_E150"] = "e150_memorization_averaged.py"
 OUTPUT_DIRS["E151"] = "hpc_E151"
 MAIN_CSV["hpc_E151"] = "copies.csv"
 SCRIPTS["hpc_E151"] = "e151_copies_selected.py"
+# E152 (26 Dec 2026): the EM and clean-data kernels, refitted without the stall and past their caps; one CSV per part.
+OUTPUT_DIRS["E152"] = "hpc_E152"
+MAIN_CSV["hpc_E152"] = "main.csv"
+SCRIPTS["hpc_E152"] = "e152_em_kernels.py"
+# E153 (26 Dec 2026): the alanine kernel with 4,000, 16,000 and 64,000 steps.
+OUTPUT_DIRS["E153"] = "hpc_E153"
+MAIN_CSV["hpc_E153"] = "fits.csv"
+SCRIPTS["hpc_E153"] = "e153_alanine_budget.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
