@@ -1,0 +1,30 @@
+{
+ "id": "E154",
+ "script": "experiments/e154_kernel_figures.py",
+ "hypothesis": "The figures on longer sequences (fig:length), generation (fig:generation), and gaps and forecasts (fig:forecast) use the neural kernels of E93, E96, E98 and E106. E152 refits the first three without the stall and past their caps, and E153 trains the alanine kernel longer (at n = 4,096 it lowers the test loss by more than 0.2 per cent, which by its own rule asks for this rerun). This experiment repeats the kernel's curves and samples of those figures with the new kernels and changes nothing else.",
+ "design": "No training. Kernels: laplace and field, E152's part main, arm neural, d = 32; hairpin and calcium (dataset 7), E152's parts hairpin and calcium, arm neural; alanine, E153's kernel with the lowest validation loss over the three budgets. Sizes and seeds are those of E110. Data, test sequences, noise, samplers, references and scores are those of E109, E110, E112 and E126, imported. Parts. dsm: test DSM loss at 32, 128, 512 and 2,048 sites, both n of E110 (arm kernel). gen: 512 sites at the largest n, E126's counts, sampler, noise and references (arms kernel, and kernel_chain, the kernel's own chain without diffusion); every sequence kept. cond: E112's three tasks at the largest n (arms kernel_cond and kernel_exact; the four one-dimensional datasets, as in E112). check: the old kernels through the new code, seed 0 at the largest n: dsm at 32, 128 and 512 on every dataset, gen on laplace and hairpin, impute and forecast on hairpin.",
+ "decision_taken_now": "E152's rule keeps the old kernels in these figures where its D4 shows a change below 1 per cent of the loss. This is replaced, before any E152 output exists: every kernel in these figures comes from E152 or E153, whatever D4 says, so that one set of kernels serves the whole paper.",
+ "gates": {
+  "G1": "check: every number of the old kernels equals the frozen row of E110 (dsm), E126 (gen: variance and correlation at distance 1) and E112 (cond: CRPS) within 1e-6 relative; on alanine, whose old kernel was not stored, E153's 4,000-step kernel gives E110's loss within 0.1 per cent.",
+  "G2": "At 32 sites the loss of every kernel equals the test loss recorded by E152 or E153 for the same fit within 1e-4 relative.",
+  "G3": "Every cell and arm of the design is present and finite."
+ },
+ "predeclared_predictions": {
+  "P1": "Alanine, n = 4,096: the new kernel's loss is below E110's at each of the four lengths in all 4 seeds.",
+  "P2": "Alanine, n = 4,096, generation: the share of generated frames in the rare shape (phi > 0, 3 per cent of the data), pooled over the 4 seeds, lies between 1 and 6 per cent for the kernel inside the diffusion and for its own chain. The old kernels gave below 0.1 per cent.",
+  "P3": "Laplace, field, hairpin and calcium at the largest n: the median loss over seeds changes by less than 0.5 per cent at every length.",
+  "P4": "Length: at the largest n, on every dataset, the kernel's median loss at 2,048 sites is at most 1.01 times that at 32 sites.",
+  "P5": "Gaps and forecasts at the largest n: the median CRPS of kernel_cond changes by less than 1 per cent on each of the four datasets and three tasks.",
+  "P6": "Generation, hairpin: the kernel's mean dwell time is between 0.9 and 1.1 of the data's in the median over seeds."
+ },
+ "descriptive": {
+  "D1": "Old and new medians, and the middle half over seeds, of every quantity shown in the three figures.",
+  "D2": "kernel_cond against kernel_exact: what the diffusion sampler adds to exact sampling."
+ },
+ "predeclared_analysis": "tools/core/read_e154.py, committed before any output exists.",
+ "use_in_the_paper": "If the gates pass, the kernel's curves, samples and sentences of fig:length, fig:generation, fig:forecast and the generated sequences of fig:applications come from here, next to E148's networks, whatever the verdicts.",
+ "seeds": "0-7 (laplace, field, hairpin); 0-3 (calcium, alanine)",
+ "resources": "Bocconi HPC, CPU, about 50 CPU-hours.",
+ "status": "REGISTERED 2026-12-27, before the driver was written and before any E152 output existed",
+ "registered": "2026-12-27"
+}

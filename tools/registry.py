@@ -344,6 +344,11 @@ SCRIPTS["hpc_E152"] = "e152_em_kernels.py"
 OUTPUT_DIRS["E153"] = "hpc_E153"
 MAIN_CSV["hpc_E153"] = "fits.csv"
 SCRIPTS["hpc_E153"] = "e153_alanine_budget.py"
+# E154 (27 Dec 2026): the kernel's curves and samples on longer sequences, generation, gaps and forecasts, with E152's and
+# E153's kernels.
+OUTPUT_DIRS["E154"] = "hpc_E154"
+MAIN_CSV["hpc_E154"] = "dsm.csv"
+SCRIPTS["hpc_E154"] = "e154_kernel_figures.py"
 OUTPUT_DIRS["E120"] = "hpc_E120_laplace"
 MAIN_CSV.update(_E120_DIRS)
 SCRIPTS.update({d: "e120_nn_distributions.py" for d in _E120_DIRS})
