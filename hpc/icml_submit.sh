@@ -525,10 +525,16 @@ cmd_for() {
     # E152 (26 Dec 2026; registry E152.json): the paper's EM kernels, repaired and run long enough; one job on a GPU node with
     # MSD_HPC_GRES=gpu:1 MSD_HPC_VENV=venv-cuda, several workers per GPU (needs the hairpin and Spikefinder data).
     e152)         echo "e152_em_kernels.py --output-dir {OUT}/E152";;
-    # its small parts in the 1-hour GPU queue (every fit there takes under 40 min; each part has its own cells and csv); main stays in e152
+    # its small parts in the 1-hour GPU queue (every fit there takes under 40 min; each part has its own cells and csv)
     e152-a)       echo "e152_em_kernels.py --only clean,curves,temps --output-dir {OUT}/E152";;
     e152-b)       echo "e152_em_kernels.py --only shapes --output-dir {OUT}/E152";;
     e152-c)       echo "e152_em_kernels.py --only hairpin,calcium --output-dir {OUT}/E152";;
+    # main in the same queue (27 Dec, timed: six of the largest fits share a GPU at 0.39 s per iteration, 42 min; sixteen do not fit in an hour).
+    # Streams never share a merged csv (N-27): own folders whose cells/ and kernels/ are links to E152's; a last full `e152` run writes the csvs.
+    e152-big[0-3]) local k=${1#e152-big}
+      echo "e152_em_kernels.py --only main --set \"main_sizes={32:(32768,),128:(8192,)}\" --set \"main_seeds=($((2*k)),$((2*k+1)))\" --output-dir {OUT}/E152_big$k";;
+    e152-rest[01]) local k=${1#e152-rest}
+      echo "e152_em_kernels.py --only main --set \"main_sizes={32:(32,128,512,2048,8192),128:(32,128,512,2048)}\" --set \"main_seeds=($((4*k)),$((4*k+1)),$((4*k+2)),$((4*k+3)))\" --output-dir {OUT}/E152_rest$k";;
     # E153 (26 Dec 2026; registry E153.json): the alanine kernel's training budget; one GPU, several workers (needs the clips).
     e153)         echo "e153_alanine_budget.py --output-dir {OUT}/E153";;
     # E154 (27 Dec 2026; registry E154.json): the kernel arms of the length, generation and forecast figures; CPU; MSD_E152_DIR and
