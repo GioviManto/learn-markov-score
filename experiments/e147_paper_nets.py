@@ -264,7 +264,7 @@ def extension_of(cfg):
     """(factor, points) of the extension file, (1, None) without one."""
     if not cfg.get("extend"):
         return 1, None
-    e = json.loads(Path(cfg["extend"]).read_text())
+    e = json.loads((Path(__file__).resolve().parents[1] / cfg["extend"]).read_text())      # from the project folder; an absolute path is kept
     return int(e["factor"]), {(f, str(k), int(n), a, s) for f, k, n, a, s in e["points"]}
 
 

@@ -1,4 +1,5 @@
 """E147's driver: the cells of the paper, the loss of a stack, the choice on validation, and the data of the sources."""
+import re
 import sys
 from pathlib import Path
 
@@ -188,3 +189,15 @@ def test_an_extension_of_the_full_grid_continues_the_ladder(tmp_path):
     assert [(s[0], len(s[3])) for s in e147.stacks_of(cfg)] == [("synth__mlp__L__c262144__0__x4", 8), ("synth__mlp__L__c2097152__0__x4", 8)]
     assert e147.ladder_of(cfg, 2097152)[-5:] == (524288, 741455, 1048576, 1482910, 2097152)
     assert e147.ladder_of(e147.SETTINGS, 2097152) == e147.LADDER
+
+
+def test_the_submitted_extension_is_found_from_any_folder(monkeypatch, tmp_path):
+    """The jobs start in experiments/, not in the project folder: on 28 December E147x failed there at once."""
+    text = (Path(e147.__file__).resolve().parents[1] / "hpc" / "icml_submit.sh").read_text()
+    path = re.search(r"e147x-train\).*?extend='([^']+)'", text).group(1)
+    monkeypatch.chdir(tmp_path)
+    cfg = {**e147.SETTINGS, "extend": path}
+    factor, points = e147.extension_of(cfg)
+    stacks = e147.stacks_of(cfg)
+    assert factor == 4 and len(points) == 33
+    assert {(c[0], str(c[1]), c[3], a, s) for _, a, s, cells in stacks for c in cells} == points
