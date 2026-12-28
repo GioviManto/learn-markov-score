@@ -47,17 +47,19 @@
  "not_included": "Alanine (its state is two-dimensional) and turbulence; sequences longer than the training windows.",
  "seeds": "fgn, synthetic, hairpin 0-7; calcium 0-3",
  "resources": "Bocconi HPC, CPU. fgn about 60 CPU-hours (48 kernel fits of 40 to 60 minutes, then scoring and generation); the rest about 20, after E152's closing run.",
- "status": "READ in part 2026-12-28 (fgn: P1 P2 P4 confirmed, P3 P8 falsified at H 0.9 only); FROZEN hpc_E155 2026-12-28T07:53:53Z; SUBMITTED in part, 27 December 2026: deployment ac8b688 (driver, reader sha256 34e1202ac7b4 and tests committed before any output). fgn: jobs 862599 (H 0.3, 0.35, 0.65-0.9, with the 48 kernel fits) and 862600 (H 0.4-0.6), defq, 8 CPUs each, own csv per job, cells in E155's folder; a closing run of the driver writes fgn.csv from all 88 cells. A first submission of the whole part (862590, 24 CPUs) was cancelled before it started. rest: after E152's closing run. Chained again on 28 Dec: rest = job 864148 behind E152's closing run 864146.",
+ "status": "READ 2026-12-28 (P1 P2 P4 P5 P7 confirmed; P3 P8 falsified at H 0.9 only; P6 falsified: calcium 3 of 10 data sets); SUBMITTED in part, 27 December 2026: deployment ac8b688 (driver, reader sha256 34e1202ac7b4 and tests committed before any output). fgn: jobs 862599 (H 0.3, 0.35, 0.65-0.9, with the 48 kernel fits) and 862600 (H 0.4-0.6), defq, 8 CPUs each, own csv per job, cells in E155's folder; a closing run of the driver writes fgn.csv from all 88 cells. A first submission of the whole part (862590, 24 CPUs) was cancelled before it started. rest: after E152's closing run. Chained again on 28 Dec: rest = job 864148 behind E152's closing run 864146.",
  "registered": "2026-12-27",
  "frozen_outputs": {
   "outputs/hpc_E155/fgn.csv": "a2d3a62560cf45ebd20c1a8e5c712deedd565cdd1ba2e9798991d6082f51567d",
-  "outputs/hpc_E155/params_fgn.json": "d639f4054e024d8c524be338ed874cbc35f395a4051bf197eb0ac2e2c589afcc"
+  "outputs/hpc_E155/params_fgn.json": "d639f4054e024d8c524be338ed874cbc35f395a4051bf197eb0ac2e2c589afcc",
+  "outputs/hpc_E155/rest.csv": "1ea645066fe989ca711bfe4da6abdd77478900b87ff1e948eb8b331902d605c1",
+  "outputs/hpc_E155/params_rest.json": "d9fbb944e8d0baffaf7e5cade47c9152d883a6be821a01c35b05eefcff26fb67"
  },
  "frozen_at": {
-  "hpc_E155": "2026-12-28T07:53:53Z"
+  "hpc_E155": "2026-12-28T12:39:33Z"
  },
  "frozen_commit": {
-  "hpc_E155": "28c23bfb97f52ce610733c15c1230e8c5b7b2e2c"
+  "hpc_E155": "03e23d4077e4e79328a0ad607e54e5364861bf3e"
  },
  "frozen_run_commits": {
   "hpc_E155": [
@@ -77,5 +79,17 @@
    "P8": "FALSIFIED: 8/8 from H 0.3 to 0.8, 1/8 at 0.9"
   },
   "note": "Below every network of E145 in 8/8 seeds from H 0.3 to 0.7; above the transformer at 0.8 and 0.9. At 0.9 the validation loss chooses a reach of 0 to 2 bins and nothing is gained."
+ },
+ "outcome_rest": {
+  "date": "2026-12-28",
+  "read_by": "tools/core/read_e155.py (unchanged since ac8b688); the networks of the descriptive part D1 from outputs/E147_read/chosen.csv, families synth, hairpin and calcium only: with the alanine rows the reader stops after the verdicts, on a label that is not a number",
+  "gates": "G1 G2 PASS (376 of 376 kernels reproduced, largest relative difference 1.4e-10)",
+  "verdicts": {
+   "P5": "CONFIRMED (12 of 12 cells, largest ratio 1.000)",
+   "P6": "FALSIFIED (3 of 10 data sets at n 512: 2, 4 and 9, by 5.5 to 6.5 per cent; in the other seven validation keeps no bin and the loss is the kernel's)",
+   "P7": "CONFIRMED (ratios 1.0000 to 1.0006)"
+  },
+  "seen_after": "Exploratory, after the read: on calcium at n 512 the kernel's own chain often lacks the training windows' mean and variance (mean off by more than 0.3 standard deviations in 23 of 40 fits, variance off by more than a factor of 2 in 12, and by more than 10 in 7, N-36), so the gap measures that and not only the missing memory. This may be why the correction does little there; not tested. With all seven bins the loss is 4 to 15 times the kernel's in five data sets, and validation switches those off. The power law fitted by least squares lowers the calcium loss in 10 of 10 data sets, by 0.2 to 8 per cent.",
+  "note": "One rule for every data set: large gains where long correlations are missing (fGn, H 0.3 to 0.8), nothing lost on the Laplace chain, the field and the hairpin, a small gain on three calcium data sets."
  }
 }

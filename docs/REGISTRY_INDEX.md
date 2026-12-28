@@ -166,5 +166,5 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E152](../experiments/registry/E152.json) | `experiments/e152_em_kernels.py` | read |  |
 | [E153](../experiments/registry/E153.json) | `experiments/e153_alanine_budget.py` | read | G1 G2 G3 pass; P1 P3 P4 confirmed (P4 on 28 December, with E147's transformer), P2 falsified |
 | [E154](../experiments/registry/E154.json) | `experiments/e154_kernel_figures.py` | run |  |
-| [E155](../experiments/registry/E155.json) | `experiments/e155_autocorr_correction.py` | read | P1 P2 P4 CONFIRMED; P3 P8 FALSIFIED |
+| [E155](../experiments/registry/E155.json) | `experiments/e155_autocorr_correction.py` | read | P1 P2 P4 P5 P7 confirmed; P3 P8 falsified at H 0.9 only; P6 falsified: calcium 3 of 10 data sets |
 | [E156](../experiments/registry/E156.json) | `experiments/e147_paper_nets.py` | registered |  |
