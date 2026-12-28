@@ -66,7 +66,8 @@ Best network against the kernel, sequences of 32 sites, n from 32 to 2,048 (exce
 | the same clean sequences | excess 13–18 times higher; needs 33 times the sequences at n = 32 | excess 6–40 times higher; needs 24 and 43 times the sequences at n = 32 and 128 |
 
 So "one to two orders of magnitude fewer sequences" holds only when both learn from the same clean sequences. On the hairpin
-the kernel is the best model up to 64 windows; on calcium, with 16.
+the kernel is the best model up to 64 windows. On calcium it ties with the transformer at 16 windows, and the best network is
+better from 32 on.
 
 **Do not quote these any more:**
 
