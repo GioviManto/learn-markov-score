@@ -62,5 +62,19 @@ outputs/hpc_E147/stacks/
 outputs/hpc_E146_hybrid/gen/
 outputs/hpc_E146_memo/averaged/
 outputs/hpc_E146_memo/raw/
-# E152 (28 Dec 2026): 18 MB of stored kernels; their checksums are in the folder's manifest.sha256
-outputs/hpc_E152/kernels/
+# Arrays behind frozen tables of E102, E103, E104, E107 and E138 (136 MB): kept locally, checksums in outputs/LOCAL_ONLY.sha256.
+# E145's check weights: checksums in that folder's manifest.sha256
+outputs/hpc_E102/refs/
+outputs/hpc_E103/pmeans/
+outputs/hpc_E103/refs/
+outputs/hpc_E103/weights/
+outputs/hpc_E104/arrays/
+outputs/hpc_E107_nk3/weights/
+outputs/hpc_E138/arrays/
+outputs/hpc_E138/samples/
+outputs/hpc_E138/weights/
+outputs/hpc_E145_check/weights/
+# Local first copies of runs that are frozen as hpc_E104 and hpc_E135, and a timing try-out of E88
+outputs/E104/
+outputs/E135/
+outputs/E88_quickcmp/
