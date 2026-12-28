@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+import torch
 
 from markov_score.bp_grid import make_grid
 from markov_score.latent2_bp import Latent2, latent2_bp_batch, latent2_e_step, normalise_ka, normalise_kc
@@ -140,3 +141,62 @@ def test_float32_agrees_with_float64(setup):
         np.testing.assert_allclose(a, b, atol=1e-5)
     assert abs(e32[3] - e64[3]) < 1e-4
     np.testing.assert_allclose(K32.stationary(), K64.stationary(), atol=1e-6)   # K32 holds float32-rounded kernels
+
+
+# ---- E101's amendment of 28 Dec 2026: a window near float32's limit is recomputed in float64
+
+def _narrow_chain():
+    """a narrow kernel (one-step sd 0.3 for c, 0.2 for a) on [-14, 14] and windows of 6 sites; window 1 jumps by 9 in one step."""
+    gc = np.linspace(-14, 14, 57)
+    ga = np.linspace(-14, 14, 71)
+    wc, wa = np.gradient(gc), np.gradient(ga)
+    lkc = -0.5 * ((gc[:, None] - 0.9 * gc[None, :]) / 0.3) ** 2
+    mean = 0.5 * ga[None, :] + 0.5 * gc[:, None]                                      # [j, i]
+    lka = -0.5 * ((ga[:, None, None] - mean[None]) / 0.2) ** 2
+    X = np.array([[0.1, 0.0, -0.1, 0.1, 0.0, 0.1], [0.0, 0.1, 9.0, 8.5, 8.0, 7.5], [0.3, 0.2, 0.2, 0.1, 0.0, 0.0]])
+    return gc, wc, ga, wa, lkc, lka, X
+
+
+def _both(arrays):
+    gc, wc, ga, wa, lkc, lka, X = arrays
+    K64 = Latent2.from_logs(gc, wc, ga, wa, lkc, lka)
+    K32 = Latent2.from_logs(gc, wc, ga, wa, lkc, lka, dtype=torch.float32)
+    return K32, K64, X, np.log(np.maximum(K64.stationary(), 1e-300))
+
+
+def test_a_window_with_a_large_jump_is_not_lost_in_float32():
+    K32, K64, X, log_mu = _both(_narrow_chain())
+    m64 = latent2_bp_batch(K64, X, 0.9, 0.05, log_mu)
+    assert np.isfinite(m64[0]).all()
+    m32 = latent2_bp_batch(K32, X, 0.9, 0.05, log_mu, return_c=True)
+    for a in m32:
+        assert np.isfinite(a).all()
+    np.testing.assert_allclose(m32[0], m64[0], atol=1e-4)
+    np.testing.assert_allclose(m32[1], m64[1], atol=1e-4)
+
+
+def test_the_e_step_keeps_a_window_with_a_large_jump_in_float32():
+    K32, K64, X, log_mu = _both(_narrow_chain())
+    e32, e64 = latent2_e_step(K32, X, 0.9, 0.05, log_mu), latent2_e_step(K64, X, 0.9, 0.05, log_mu)
+    assert np.isfinite(e32[3])
+    np.testing.assert_allclose(e32[3], e64[3], rtol=1e-6)
+    assert np.isclose(e32[0].sum(), len(X) * (X.shape[1] - 1)) and np.isclose(e32[1].sum(), len(X) * (X.shape[1] - 1))
+    for a, b in zip(e32[:3], e64[:3]):
+        np.testing.assert_allclose(a, b, atol=1e-4)
+
+
+def test_ordinary_windows_keep_the_float32_recursion_bit_for_bit(monkeypatch):
+    import markov_score.latent2_bp as mod
+    K32, _, X, log_mu = _both(_narrow_chain())
+    calm = X[[0, 2]]
+    new = latent2_bp_batch(K32, calm, 0.9, 0.05, log_mu)[0]
+    monkeypatch.setattr(mod, "FLOAT32_LOW", 0.0)                                       # the guard off
+    old = latent2_bp_batch(K32, calm, 0.9, 0.05, log_mu)[0]
+    assert np.array_equal(new, old)
+
+
+def test_the_loglikelihood_of_the_groups_keeps_the_jump_too():
+    from markov_score.latent2_kernel import latent2_loglik
+    K32, K64, X, log_mu = _both(_narrow_chain())
+    a, b = latent2_loglik(K32, [(X, 0.9, 0.05)], log_mu), latent2_loglik(K64, [(X, 0.9, 0.05)], log_mu)
+    assert np.isfinite(a) and np.isclose(a, b, rtol=1e-6)

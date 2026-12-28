@@ -20,6 +20,11 @@ Messages are densities at the grid points, rescaled per chain at every site; the
 the log-likelihood up to a constant that depends on X and the grid only (the per-site max removed from the emission), so
 it compares kernels on the same data. `tests/test_latent2_bp.py` checks every output against brute-force dense BP over the
 Gc Ga states.
+
+float32 and its limit. In float32 a window with a large one-step jump can lose all its mass (a forward message below
+1e-38 everywhere). A window whose smallest per-site rescaling is below FLOAT32_LOW, or whose result is not finite, is
+therefore recomputed in float64 from the kernel's unrounded values; the other windows keep the float32 recursion (E101's
+amendment of 28 Dec 2026). In float64 nothing changes: a window without mass gives a result that is not finite.
 """
 from __future__ import annotations
 
@@ -29,6 +34,7 @@ import numpy as np
 import torch
 
 MEMORY_BYTES = 512e6
+FLOAT32_LOW = 1e-28       # grid points lost below 1e-38 then weigh less than 1e-5 of any message
 DTYPE = torch.float64
 
 
@@ -66,14 +72,17 @@ class Latent2:
     kc: torch.Tensor        # [k, j] = Kc(c_k | c_j)
     ka: torch.Tensor        # [k, j, i] = Ka(a_k | c_j, a_i)
     dtype: torch.dtype = DTYPE
+    full: "Latent2 | None" = None      # the same kernel in float64, unrounded; set when dtype is float32
 
     @classmethod
     def from_logs(cls, gc, wc, ga, wa, log_kc, log_ka, dtype: torch.dtype = DTYPE) -> "Latent2":
         """dtype float32 halves the cost of every recursion (E101 runs it); the stationary law, the E-step accumulators and
         the log-likelihood are kept in float64 either way."""
-        kc = torch.as_tensor(np.exp(normalise_kc(np.asarray(log_kc, float), wc)), dtype=dtype)
-        ka = torch.as_tensor(np.exp(normalise_ka(np.asarray(log_ka, float), wa)), dtype=dtype)
-        return cls(np.asarray(gc, float), np.asarray(wc, float), np.asarray(ga, float), np.asarray(wa, float), kc, ka, dtype)
+        kc = np.exp(normalise_kc(np.asarray(log_kc, float), wc))
+        ka = np.exp(normalise_ka(np.asarray(log_ka, float), wa))
+        grids = tuple(np.asarray(v, float) for v in (gc, wc, ga, wa))
+        make = lambda dt, full=None: cls(*grids, torch.as_tensor(kc, dtype=dt), torch.as_tensor(ka, dtype=dt), dt, full)
+        return make(dtype) if dtype == torch.float64 else make(dtype, make(torch.float64))
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -157,6 +166,25 @@ def _forward(K: Latent2, X, alpha, delta, log_mu):
     return fw, n, phi, ww
 
 
+def _lost(K: Latent2, n: torch.Tensor) -> np.ndarray:
+    """the windows (B,) that the recursion in K's dtype cannot be trusted with; none in float64, where there is no better dtype."""
+    if K.full is None:
+        return np.zeros(n.shape[1], bool)
+    return ~(n >= FLOAT32_LOW).all(dim=0).numpy()             # a NaN compares False
+
+
+def latent2_window_logliks(K: Latent2, X, alpha, delta, log_mu) -> np.ndarray:
+    """(B,) log-likelihood of every window, up to the X-only constant and the initial law's scale."""
+    X = np.asarray(X, dtype=float)
+    n = _forward(K, X, alpha, delta, log_mu)[1]
+    with np.errstate(divide="ignore", invalid="ignore"):       # a lost window has log 0 here and is replaced below
+        out = np.log(n.numpy()).sum(axis=0)
+    lost = _lost(K, n)
+    if lost.any():
+        out[lost] = latent2_window_logliks(K.full, X[lost], alpha, delta, log_mu)
+    return out
+
+
 def latent2_bp_batch(K: Latent2, X, alpha, delta, log_mu, chunk="auto", return_c: bool = False):
     """Posterior means and variances of a_t (and, with return_c, the posterior means of c_t), each (B, L)."""
     X = np.asarray(X, dtype=float)
@@ -167,6 +195,7 @@ def latent2_bp_batch(K: Latent2, X, alpha, delta, log_mu, chunk="auto", return_c
         return tuple(np.concatenate([p[i] for p in parts]) for i in range(len(parts[0])))
     B, L = X.shape
     fw, n, phi, ww = _forward(K, X, alpha, delta, log_mu)
+    lost = _lost(K, n)
     ga, gc = torch.as_tensor(K.ga, dtype=torch.float64), torch.as_tensor(K.gc, dtype=torch.float64)
     means, vars_, cm = (np.empty((B, L)) for _ in range(3))
     beta = torch.ones_like(fw[0])
@@ -182,6 +211,10 @@ def latent2_bp_batch(K: Latent2, X, alpha, delta, log_mu, chunk="auto", return_c
             break
         g = beta * phi[:, t, None, :] * K._t(K.wa)[None, None, :] / n[t].to(K.dtype)[:, None, None]
         beta, _ = K.pull(g)
+    if K.full is not None:
+        lost |= ~(np.isfinite(means) & np.isfinite(vars_) & np.isfinite(cm)).all(axis=1)
+        if lost.any():
+            means[lost], vars_[lost], cm[lost] = latent2_bp_batch(K.full, X[lost], alpha, delta, log_mu, return_c=True)
     return (means, vars_, cm) if return_c else (means, vars_)
 
 
@@ -201,6 +234,12 @@ def latent2_e_step(K: Latent2, X, alpha, delta, log_mu, chunk="auto"):
     B, L = X.shape
     Gc, Ga = K.shape
     fw, n, phi, ww = _forward(K, X, alpha, delta, log_mu)
+    lost = _lost(K, n)
+    if lost.any():                                            # the lost windows in float64, the others as they were
+        parts = [latent2_e_step(K.full, X[lost], alpha, delta, log_mu, chunk=chunk)]
+        if not lost.all():
+            parts.append(latent2_e_step(K, X[~lost], alpha, delta, log_mu, chunk=None))
+        return tuple(sum(p[i] for p in parts) for i in range(4))
     wa, wc = K._t(K.wa), K._t(K.wc)
     s_c = torch.zeros((Gc, Gc), dtype=torch.float64)         # [j, c]
     s_a = torch.zeros((Gc, Ga, Ga), dtype=torch.float64)     # [j, i, k]
@@ -221,5 +260,7 @@ def latent2_e_step(K: Latent2, X, alpha, delta, log_mu, chunk="auto"):
     wa, wc = K64._t(K.wa), K64._t(K.wc)
     xi_c = (s_c.T * K64.kc * wc[:, None] * wc[None, :]).numpy()                            # [k, j]
     xi_a = (s_a.permute(2, 0, 1) * K64.ka * wc[None, :, None] * wa[None, None, :]).numpy()  # [k, j, i]
+    if K.full is not None and not (np.isfinite(xi_c).all() and np.isfinite(xi_a).all() and bool(torch.isfinite(site1).all())):
+        return latent2_e_step(K.full, X, alpha, delta, log_mu)   # the backward pass overflowed: the whole batch in float64
     loglik = float(torch.log(n).sum()) + B * float(np.max(log_mu))       # the initial law's scale is the kernel's
     return xi_c, xi_a, site1.numpy(), loglik

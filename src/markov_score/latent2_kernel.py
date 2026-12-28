@@ -25,7 +25,7 @@ import numpy as np
 import torch
 
 from markov_score.em import ExpectedStatistics
-from markov_score.latent2_bp import Latent2, _forward, latent2_e_step, normalise_ka, normalise_kc
+from markov_score.latent2_bp import Latent2, latent2_e_step, latent2_window_logliks, normalise_ka, normalise_kc
 
 D_LIM = 0.99
 
@@ -77,8 +77,7 @@ def latent2_loglik(K: Latent2, groups, log_mu) -> float:
         X = np.asarray(X, float)
         step = max(1, int(512e6 // (3 * X.shape[1] * K.shape[0] * K.shape[1] * 8)))
         for s in range(0, len(X), step):
-            _, n, _, _ = _forward(K, X[s:s + step], al, de, log_mu)
-            tot += float(np.log(n.numpy()).sum()) + len(X[s:s + step]) * float(np.max(log_mu))
+            tot += float(latent2_window_logliks(K, X[s:s + step], al, de, log_mu).sum()) + len(X[s:s + step]) * float(np.max(log_mu))
     return tot
 
 
