@@ -14,7 +14,8 @@ merge     every stack's rows -> nets.csv, once all stacks are there
 rescore   CPU: the saved weights through nn_torch's own modules (gate G2) -> rescore.csv
 
 With `--set "extend='FILE'"` only the points listed in FILE are trained, `factor` times longer, from the start (the budget
-rule of the registry): {"factor": 4, "points": [[family, key, n, architecture, size], ...]}.
+rule of the registry): {"factor": 4, "points": [[family, key, n, architecture, size], ...]}. The file may also name, per
+family, the architectures its points come from ("archs"), for networks that E147 did not train there (E156).
 
 A bundle holds, per noise level, the noisy sequences X and the target Z: the exact noise prediction when the law is known
 (the loss is then the excess DSM loss), the noise itself on real data (the loss is the DSM loss).
@@ -268,6 +269,14 @@ def extension_of(cfg):
     return int(e["factor"]), {(f, str(k), int(n), a, s) for f, k, n, a, s in e["points"]}
 
 
+def archs_of(cfg, fam):
+    """The architectures of a family: E147's, or those the extension file names."""
+    if not cfg.get("extend"):
+        return ARCHS[fam]
+    e = json.loads((Path(__file__).resolve().parents[1] / cfg["extend"]).read_text())
+    return tuple(e.get("archs", {}).get(fam, ARCHS[fam]))
+
+
 def cap_of(cfg, arch, n):
     base = 32768 if n <= 128 else 131072 if n <= 4096 else 262144
     return min(int(cfg["cap"]), base * (2 if arch in ("window", "mlp") else 1) * extension_of(cfg)[0])
@@ -285,12 +294,12 @@ def stacks_of(cfg):
     """[(name, architecture, size, cells)]: cells of one family with the same last checkpoint, `stack_cells` at a time."""
     out = []
     factor, points = extension_of(cfg)
-    known = {(c[0], c[1], c[3], a, s) for f in cfg["families"] for c in cells_of(cfg, f) for a in ARCHS[f] for s in cfg["sizes"]}
+    known = {(c[0], c[1], c[3], a, s) for f in cfg["families"] for c in cells_of(cfg, f) for a in archs_of(cfg, f) for s in cfg["sizes"]}
     if points is not None and not points <= known:
         raise SystemExit(f"extension: not in the grid: {sorted(points - known)}")
     for fam in cfg["families"]:
         per = int(cfg["stack_cells_long" if fam.startswith("long_") else "stack_cells"])
-        for arch in ARCHS[fam]:
+        for arch in archs_of(cfg, fam):
             groups = {}
             for cell in cells_of(cfg, fam):
                 groups.setdefault(cap_of(cfg, arch, cell[3]), []).append(cell)

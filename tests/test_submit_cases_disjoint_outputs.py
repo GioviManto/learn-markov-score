@@ -35,7 +35,7 @@ SEQUENTIAL_FAMILIES = {"e03", "e14", "e14b", "e24c", "e24", "e27", "e56", "e84",
 
 # Concurrent on purpose: e147-train jobs share a folder, but each writes only per-stack files, claimed through lock files and
 # moved into place when complete; the merged CSV is written by e147-end alone. test_locked_families_merge_in_one_case pins that.
-LOCKED_FAMILIES = {"e147", "e147x"}
+LOCKED_FAMILIES = {"e147", "e147x", "e156"}
 
 # `\s*` before the `)`: bash allows `e30-s0 )` and the first version of this regex did
 # not, so three of four E30 cases were invisible to the guard the moment they were added.

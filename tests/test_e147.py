@@ -201,3 +201,16 @@ def test_the_submitted_extension_is_found_from_any_folder(monkeypatch, tmp_path)
     stacks = e147.stacks_of(cfg)
     assert factor == 4 and len(points) == 33
     assert {(c[0], str(c[1]), c[3], a, s) for _, a, s, cells in stacks for c in cells} == points
+
+
+def test_e156_adds_three_networks_on_the_two_chains():
+    """Its points come from architectures that E147 did not train there; without its file E147's grid is unchanged."""
+    cfg = {**e147.SETTINGS, "extend": "experiments/e156_points.json"}
+    stacks = e147.stacks_of(cfg)
+    assert {a for _, a, _, _ in stacks} == {"bigru", "tcn", "unet"} and len({s[0] for s in stacks}) == len(stacks)
+    cells = [(a, z, *c) for _, a, z, cs in stacks for c in cs]
+    assert len(cells) == len(set(cells)) == 9 * (12 * 8 + 8) and {c[2] for c in cells} == {"synth"}
+    assert e147.cap_of(cfg, "bigru", 32768) == 1048576 and e147.ladder_of(cfg, 1048576)[-1] == 1048576
+    assert e147.archs_of(e147.SETTINGS, "synth") == e147.THREE
+    text = (Path(e147.__file__).resolve().parents[1] / "hpc" / "icml_submit.sh").read_text()
+    assert len(re.findall(r"e156-(?:train|end)\).*?extend='experiments/e156_points.json'", text)) == 2

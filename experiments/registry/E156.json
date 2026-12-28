@@ -1,0 +1,36 @@
+{
+ "id": "E156",
+ "script": "experiments/e147_paper_nets.py with experiments/e156_points.json",
+ "hypothesis": "The paper compares the neural kernel with three networks on both synthetic chains, and with six on the Laplace chain only up to n = 2,048. There the BiGRU is the best of the six at every n. The sentences 'more accurate than every network' and the number of training sequences the best network needs must hold against the best network we have, on both chains and at every n.",
+ "pilot_disclosed": "No output of this experiment exists. Known (E147, read; E152, read): on laplace03 at n = 32, 128, 512, 2,048 the medians of the excess DSM loss over 8 seeds are, x 1e-3, BiGRU 10.19 3.53 1.04 0.40, TCN 13.94 4.84 1.94 0.81, U-Net 14.35 5.74 2.01 0.74, transformer 14.77 6.07 1.91 0.81, window CNN 11.04 6.73 3.51 1.33; the kernel learned by EM on the same bundles 4.22 1.35 0.42 0.13 (BiGRU over kernel 2.4 2.6 2.5 3.0, kernel lower in 8/8). At n = 2,048 all eight chosen BiGRUs stopped on the last checkpoint. On the field no BiGRU, TCN or small U-Net was trained; transformer and window CNN over kernel: 0.88 1.8 1.9 2.8 2.8 3.7 for the better of the two at n = 32 to 32,768.",
+ "design": {
+  "networks": "BiGRU (16, 32, 64), TCN (16, 32, 64 channels) and U-Net (8, 16, 32 channels), three learning rates, averaged weights: E147's code, sizes, optimiser and choice on validation data.",
+  "data": "family synth of E147: E93's training sets and its validation and test bundles, d = 32, Laplace chain and field at Theta = 0.3, n = 32, 128, 512, 2,048, 8,192, 32,768, seeds 0-7 (Laplace n = 2,048: 0-15). E147's bundles, by link.",
+  "budget": "4 times E147's steps at every n, as in E147x: 131,072 steps up to n = 128, 524,288 up to 4,096, 1,048,576 above; the checkpoint is chosen on validation data, so a longer ladder cannot hurt the choice.",
+  "kernels": "not refitted: E152's (EM from noisy sequences, part main; ML from clean ones, part clean)."
+ },
+ "gates": {
+  "G1": "the 2,808 networks are all there, once, with different starting weights and finite losses",
+  "G2": "the saved weights rescored on the CPU give the recorded test loss within 1e-3, relative",
+  "G3": "Laplace chain, n = 32, 128, 512: the seed medians agree with laplace03's networks of E147 (other training sets of the same law) within the larger interquartile range in at least 7 of 9 points",
+  "G4": "reported: points where more than 20 per cent of the chosen fits stopped on the last checkpoint"
+ },
+ "definitions": {
+  "best network": "at each n, the architecture among six (these three, and E147's transformer, window CNN and MLP with E147x where it exists) with the lowest seed median of the test loss: chosen on the test data, in the networks' favour",
+  "sequence ratio": "as in E147: the n at which the best network's median excess loss first falls to the kernel's, linear in log n and log loss, over the kernel's n"
+ },
+ "predeclared_predictions": {
+  "P1": "Laplace chain: the BiGRU has the lowest median of the six at every n from 128 on, and the kernel learned by EM is below it in at least 7 of 8 seeds at every n.",
+  "P2": "Field: the BiGRU has a lower median than the transformer at every n.",
+  "P3": "Field: the kernel learned by EM is below the best of the six in at least 7 of 8 seeds at every n from 512 on, and not at n = 32.",
+  "P4": "Sequence ratio of the EM kernel against the best of the six: between 1.5 and 5 at n = 128 and 512 on both chains.",
+  "P5": "The kernel fitted by ML to the same clean sequences is below the best of the six in 8 of 8 seeds at every n on both chains, with a sequence ratio of at least 10 at n = 32 and 128 (or no network reaches it)."
+ },
+ "predeclared_analysis": "tools/core/read_e156.py, committed before any output exists: G1-G4 (exit status 1 if G1 or G2 fails), P1-P5 as worded, the table of medians, and the ratios with their quartiles.",
+ "use_in_the_paper": "If G1 and G2 pass, 'every network' and 'the best network' in the text mean the best of these six, whatever the verdicts, and the abstract's number of training sequences comes from here.",
+ "seeds": "0-7",
+ "resources": "about 25 GPU-hours on H100 or H200",
+ "provenance_note": "Found on 28 Dec 2026 while rewriting the draft's sentences: 'best network' meant the best of three, and on the Laplace chain a fourth one, the BiGRU, is stronger.",
+ "status": "REGISTERED 2026-12-28 (before the points file and the reader were committed; no output)",
+ "registered": "2026-12-28"
+}

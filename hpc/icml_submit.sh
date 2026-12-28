@@ -513,6 +513,10 @@ cmd_for() {
     # link to E147's bundles, made by hand before the first job.
     e147x-train)  echo "e147_paper_nets.py --only train --set \"extend='experiments/e147_extension.json'\" --output-dir {OUT}/E147x";;
     e147x-end)    echo "e147_paper_nets.py --only merge,rescore --set \"extend='experiments/e147_extension.json'\" --output-dir {OUT}/E147x";;
+    # E156 (28 Dec 2026; registry E156.json): BiGRU, TCN and U-Net on both synthetic chains, in E147's code; {OUT}/E156/bundles
+    # is a link to E147's bundles, made by hand before the first job.
+    e156-train)   echo "e147_paper_nets.py --only train --set \"extend='experiments/e156_points.json'\" --output-dir {OUT}/E156";;
+    e156-end)     echo "e147_paper_nets.py --only merge,rescore --set \"extend='experiments/e156_points.json'\" --output-dir {OUT}/E156";;
     # E148 (26 Dec 2026; registry E148.json): E147's chosen networks on longer sequences, generation, gaps and forecasts.
     # MSD_E147_DIR is E147's folder on the cluster when it belongs to another deployment.
     e148)         echo "e148_paper_length_gen.py --set \"e147='${MSD_E147_DIR:-$DEFAULT_E147}'\" --output-dir {OUT}/E148";;
