@@ -55,3 +55,6 @@ outputs/hpc_E23/representation.csv
 outputs/hpc_E153/kernels/
 # E145 (27 Dec 2026): 54 MB of network weights; their checksums are in the folder's manifest.sha256
 outputs/hpc_E145/weights/
+# E147 (28 Dec 2026): 1.3 GB of network weights, and the per-stack tables that nets.csv merges; checksums in the folder's manifest.sha256
+outputs/hpc_E147/weights/
+outputs/hpc_E147/stacks/

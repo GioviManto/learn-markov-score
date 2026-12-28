@@ -29,11 +29,13 @@ SUBMIT = pathlib.Path(__file__).resolve().parents[1] / "hpc" / "icml_submit.sh"
 # "e56": timing (timing.csv) was run and read on 30 Oct before the screen (screen.csv, winners.json) was submitted.
 # "e84": the kern-a/b-resume cases finish the n = 2048 cells in the first job's folder after it ends
 # (MSD_HPC_DEP=afterany, hpc/icml_submit.sh, 19 Nov 2026); they never ran next to it.
-SEQUENTIAL_FAMILIES = {"e03", "e14", "e14b", "e24c", "e24", "e27", "e56", "e84"}
+# "e152": a, b and c write different csv files, and the full run starts only after the others (afterany) and rewrites every csv from
+# the cells; the halves that do run side by side have folders of their own. "e155": fgn.csv and rest.csv.
+SEQUENTIAL_FAMILIES = {"e03", "e14", "e14b", "e24c", "e24", "e27", "e56", "e84", "e152", "e155"}
 
 # Concurrent on purpose: e147-train jobs share a folder, but each writes only per-stack files, claimed through lock files and
 # moved into place when complete; the merged CSV is written by e147-end alone. test_locked_families_merge_in_one_case pins that.
-LOCKED_FAMILIES = {"e147"}
+LOCKED_FAMILIES = {"e147", "e147x"}
 
 # `\s*` before the `)`: bash allows `e30-s0 )` and the first version of this regex did
 # not, so three of four E30 cases were invisible to the guard the moment they were added.

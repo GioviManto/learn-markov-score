@@ -40,6 +40,26 @@ def test_g1_fails_on_other_data_and_on_a_missing_value():
     assert not r.gate_g1(ref, old.assign(seed=1))[0]
 
 
+def test_g1_accepts_the_known_change_of_formula_and_nothing_else():
+    """laplace03: E87 stored the measured loss of the exact denoiser, E147 the formula 1 - mean Z^2 on the same sequences."""
+    ref = pd.DataFrame([dict(kind="eval", family="laplace03", key="laplace", seed=0, ref="bayes", value=0.2743)])
+    old = pd.DataFrame([dict(family="laplace03", key="laplace", seed=0, old=0.2724)])
+    both = pd.DataFrame([dict(seed=0, measured=0.2724, formula=0.2743)])
+    assert not r.gate_g1(ref, old)[0]
+    assert r.gate_g1(ref, r.same_formula(old, both))[0]
+    assert not r.gate_g1(ref, r.same_formula(old.assign(old=0.2725), both))[0]             # other sequences: still a failure
+    assert not r.gate_g1(ref.assign(value=0.2744), r.same_formula(old, both))[0]
+
+
+def test_hurst_labels_survive_a_round_trip_through_csv(tmp_path):
+    """A csv of fgn rows alone turns the key 0.30 into the number 0.3."""
+    d = pd.DataFrame(dict(family=["fgn", "fgn", "hairpin", "calcium"], key=["0.30", "0.35", "13.24", "7"], test=1.0))
+    d[d.family == "fgn"].to_csv(tmp_path / "a.csv", index=False)
+    back = pd.concat([pd.read_csv(tmp_path / "a.csv").assign(key=lambda t: t.key.astype(str)), d[d.family != "fgn"]])
+    assert back.key.tolist() == ["0.3", "0.35", "13.24", "7"]
+    assert r.labels(back).key.tolist() == ["0.30", "0.35", "13.24", "7"]
+
+
 def test_g2_needs_every_chosen_network():
     nets = _nets()
     re = nets[nets.chosen_lr == 1][["family", "key", "seed", "n", "arm", "size", "test"]]

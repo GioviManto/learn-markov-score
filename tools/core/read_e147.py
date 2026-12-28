@@ -8,6 +8,9 @@ A network means the size, learning rate and checkpoint with the lowest validatio
 outputs/E147_read/{chosen,medians}.csv. Exit status 1 if G1, G2 or G3 fails, else 0; the predictions are printed verdicts.
 G4 needs E145 and E146: `--g4` once both are read.
 
+28 Dec 2026, after a first run that stopped at the gates, before any comparison was printed: the H labels of nets.csv lost
+their last zero in a merge (`labels`), and laplace03's Bayes loss was compared across two formulas (`same_formula`).
+
 If outputs/hpc_E147x exists (the budget rule: points of G5 trained longer), its networks join the choice, its weights pass
 G2 on their own, and a point trained longer counts as limited only if the longer run also ends on its last checkpoint.
 
@@ -38,6 +41,46 @@ def _read(paths, **kw):
 def _hurst(name) -> str:
     """'0.35' or 'fgn:0.35' -> '0.35'"""
     return f"{float(str(name).split(':')[-1]):.2f}"
+
+
+def labels(d: pd.DataFrame) -> pd.DataFrame:
+    """Keys as text. The merge of the stacks read fgn files alone, where pandas turns the key 0.30 into the number 0.3."""
+    key = d.key.astype(str)
+    return d.assign(key=np.where(d.family == "fgn", [_hurst(k) if f == "fgn" else k for f, k in zip(d.family, key)], key))
+
+
+def laplace03_bayes() -> pd.DataFrame:
+    """Both Bayes losses of E87's test sequences, rebuilt from their tags: measured, mean (z - Z)^2 with the noise z that was
+    drawn (stored by E87), and the formula 1 - mean Z^2 (stored by E147); Z is the exact noise prediction."""
+    sys.path.insert(0, str(ROOT / "src"))
+    import e03_baselines as e03
+    import e56_kernel_families as e56
+    from e147_paper_nets import FROZEN, T_SCHEDULE, alpha_delta
+
+    from markov_score.bp_grid import make_grid
+    from markov_score.priors import LaplaceAR1
+    grid, w = make_grid(e56.SETTINGS["half_width"], e56.SETTINGS["grid_size"])
+    prior = LaplaceAR1(FROZEN.rho)
+    lk, rows = prior.log_transition_matrix(grid), []
+    for s in range(8):
+        A, b = e03._bundle(prior, lk, grid, w, "exp31-test", s, e56.SETTINGS["n_test"])
+        two = []
+        for t in T_SCHEDULE:
+            al, de = alpha_delta(t)
+            Z = (b[t][0] - al * b[t][1]) / np.sqrt(de)
+            two.append((float((((b[t][0] - al * A) / np.sqrt(de) - Z) ** 2).mean()), 1.0 - float((Z ** 2).mean())))
+        rows.append(dict(seed=s, measured=np.mean([x for x, _ in two]), formula=np.mean([y for _, y in two])))
+    return pd.DataFrame(rows)
+
+
+def same_formula(old: pd.DataFrame, both: pd.DataFrame) -> pd.DataFrame:
+    """E87's measured Bayes loss replaced by the formula on the same sequences, only where the rebuilt sequences give E87's value."""
+    b, new = both.set_index("seed"), old.copy()
+    for i in new.index[new.family == "laplace03"]:
+        s = new.at[i, "seed"]
+        if abs(new.at[i, "old"] / b.measured[s] - 1) <= 1e-9:
+            new.at[i, "old"] = b.formula[s]
+    return new
 
 
 def kernels(out: Path) -> pd.DataFrame:
@@ -120,7 +163,7 @@ def pool(nets: pd.DataFrame, longer: pd.DataFrame) -> pd.DataFrame:
 # ============================================================================================ gates
 
 def gate_g1(ref, old):
-    e = ref[(ref.kind == "eval") & (ref.ref != "none")].assign(key=lambda d: d.key.astype(str))
+    e = labels(ref[(ref.kind == "eval") & (ref.ref != "none")])
     m = e.merge(old, on=["family", "key", "seed"], how="left")
     if m.old.isna().any():
         return False, f"{int(m.old.isna().sum())} bundles without a frozen value"
@@ -274,15 +317,15 @@ def main() -> None:
     out = Path(args.outputs)
     d = out / "hpc_E147"
     nets, ref, rescore = (pd.read_csv(d / f"{x}.csv", low_memory=False) for x in ("nets", "ref", "rescore"))
-    for t in (nets, rescore):
-        t["key"] = t.key.astype(str)
+    nets, rescore = labels(nets), labels(rescore)
     fails = 0
-    for name, (ok, text) in (("G1", gate_g1(ref, frozen_refs(out))), ("G2", gate_g2(nets, rescore)), ("G3", gate_g3(nets))):
+    for name, (ok, text) in (("G1", gate_g1(ref, same_formula(frozen_refs(out), laplace03_bayes()))), ("G2", gate_g2(nets, rescore)), ("G3", gate_g3(nets))):
         print(f"{name} {'PASS' if ok else 'FAIL'}: {text}")
         fails += not ok
     x = out / "hpc_E147x"
     if x.exists():
-        longer, again = (pd.read_csv(x / f"{f}.csv", low_memory=False).assign(key=lambda t: t.key.astype(str)) for f in ("nets", "rescore"))
+        longer, again = (pd.read_csv(x / f"{f}.csv", low_memory=False) for f in ("nets", "rescore"))
+        longer, again = labels(longer), labels(again)
         ok, text = gate_g2(longer, again)
         print(f"G2, longer runs {'PASS' if ok else 'FAIL'}: {text}")
         fails += not ok

@@ -4,6 +4,7 @@ training chains over the twelve levels."""
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -56,4 +57,8 @@ def test_one_view_groups_cover_every_chain_once():
 
 
 def test_every_chain_is_built():
-    assert [e57.chain_prior(c).name for c in e57.CHAINS] == ["gauss_mix_kappa0.6", "tanh_drift", "hetero_c0.25"]
+    # a fresh copy of the module: E61, imported by other test files, replaces chain_prior in the shared one
+    spec = importlib.util.spec_from_file_location("e57_fresh", e57.__file__)
+    own = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(own)
+    assert [own.chain_prior(c).name for c in own.CHAINS] == ["gauss_mix_kappa0.6", "tanh_drift", "hetero_c0.25"]

@@ -6,7 +6,17 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
-e123 = pytest.importorskip("e123_smfret")
+e98 = pytest.importorskip("e98_hairpin")
+_E98 = (e98.load, e98.train_pool, e98.blocks, e98.sig)
+e123 = pytest.importorskip("e123_smfret")                  # importing it puts E123's functions into E98's module, for its own workers
+e98.load, e98.train_pool, e98.blocks, e98.sig = _E98       # pytest imports every test file first: the hairpin tests need E98's own
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _e123_functions():
+    e123._patch()
+    yield
+    e98.load, e98.train_pool, e98.blocks, e98.sig = _E98
 
 
 @pytest.fixture(scope="module")

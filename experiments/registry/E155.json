@@ -47,6 +47,35 @@
  "not_included": "Alanine (its state is two-dimensional) and turbulence; sequences longer than the training windows.",
  "seeds": "fgn, synthetic, hairpin 0-7; calcium 0-3",
  "resources": "Bocconi HPC, CPU. fgn about 60 CPU-hours (48 kernel fits of 40 to 60 minutes, then scoring and generation); the rest about 20, after E152's closing run.",
- "status": "SUBMITTED in part, 27 December 2026: deployment ac8b688 (driver, reader sha256 34e1202ac7b4 and tests committed before any output). fgn: jobs 862599 (H 0.3, 0.35, 0.65-0.9, with the 48 kernel fits) and 862600 (H 0.4-0.6), defq, 8 CPUs each, own csv per job, cells in E155's folder; a closing run of the driver writes fgn.csv from all 88 cells. A first submission of the whole part (862590, 24 CPUs) was cancelled before it started. rest: after E152's closing run.",
- "registered": "2026-12-27"
+ "status": "READ in part 2026-12-28 (fgn: P1 P2 P4 confirmed, P3 P8 falsified at H 0.9 only); FROZEN hpc_E155 2026-12-28T07:53:53Z; SUBMITTED in part, 27 December 2026: deployment ac8b688 (driver, reader sha256 34e1202ac7b4 and tests committed before any output). fgn: jobs 862599 (H 0.3, 0.35, 0.65-0.9, with the 48 kernel fits) and 862600 (H 0.4-0.6), defq, 8 CPUs each, own csv per job, cells in E155's folder; a closing run of the driver writes fgn.csv from all 88 cells. A first submission of the whole part (862590, 24 CPUs) was cancelled before it started. rest: after E152's closing run. Chained again on 28 Dec: rest = job 864148 behind E152's closing run 864146.",
+ "registered": "2026-12-27",
+ "frozen_outputs": {
+  "outputs/hpc_E155/fgn.csv": "a2d3a62560cf45ebd20c1a8e5c712deedd565cdd1ba2e9798991d6082f51567d",
+  "outputs/hpc_E155/params_fgn.json": "d639f4054e024d8c524be338ed874cbc35f395a4051bf197eb0ac2e2c589afcc"
+ },
+ "frozen_at": {
+  "hpc_E155": "2026-12-28T07:53:53Z"
+ },
+ "frozen_commit": {
+  "hpc_E155": "28c23bfb97f52ce610733c15c1230e8c5b7b2e2c"
+ },
+ "frozen_run_commits": {
+  "hpc_E155": [
+   "ac8b688"
+  ]
+ },
+ "outcome_fgn": {
+  "date": "2026-12-28",
+  "read_by": "tools/core/read_e155.py --only fgn (unchanged since ac8b688)",
+  "gates": "G1 G2 G4 PASS",
+  "seen_before": "The timing cell (H 0.6, seed 0) and the result lines of about nine cells (H 0.35, 0.4, 0.45, 0.5) in the tails of the job logs were seen before this read; the reader had been committed earlier and did not change.",
+  "verdicts": {
+   "P1": "CONFIRMED (8/8 at H 0.4, 0.45, 0.55, 0.6)",
+   "P2": "CONFIRMED (0.99 of the kernel at H 0.5)",
+   "P3": "FALSIFIED: holds from 0.3 to 0.8 (0.009 to 0.088 of the kernel), not at 0.9 (0.994)",
+   "P4": "CONFIRMED (0.71 to 1.65 of the power law)",
+   "P8": "FALSIFIED: 8/8 from H 0.3 to 0.8, 1/8 at 0.9"
+  },
+  "note": "Below every network of E145 in 8/8 seeds from H 0.3 to 0.7; above the transformer at 0.8 and 0.9. At 0.9 the validation loss chooses a reach of 0 to 2 bins and nothing is gained."
+ }
 }

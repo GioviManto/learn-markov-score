@@ -535,6 +535,11 @@ cmd_for() {
       echo "e152_em_kernels.py --only main --set \"main_sizes={32:(32768,),128:(8192,)}\" --set \"main_seeds=($((2*k)),$((2*k+1)))\" --output-dir {OUT}/E152_big$k";;
     e152-rest[01]) local k=${1#e152-rest}
       echo "e152_em_kernels.py --only main --set \"main_sizes={32:(32,128,512,2048,8192),128:(32,128,512,2048)}\" --set \"main_seeds=($((4*k)),$((4*k+1)),$((4*k+2)),$((4*k+3)))\" --output-dir {OUT}/E152_rest$k";;
+    # the two slowest small parts by halves of the seeds, side by side (28 Dec); same folders-with-links rule
+    e152-shapes[01]) local k=${1#e152-shapes}
+      echo "e152_em_kernels.py --only shapes --set \"shape_seeds=($(seq -s, $((8*k)) $((8*k+7)) | sed 's/,$//'))\" --output-dir {OUT}/E152_shapes$k";;
+    e152-calcium[01]) local k=${1#e152-calcium}
+      echo "e152_em_kernels.py --only calcium --set \"calcium_seeds=($((2*k)),$((2*k+1)))\" --output-dir {OUT}/E152_calcium$k";;
     # E153 (26 Dec 2026; registry E153.json): the alanine kernel's training budget; one GPU, several workers (needs the clips).
     e153)         echo "e153_alanine_budget.py --output-dir {OUT}/E153";;
     # E154 (27 Dec 2026; registry E154.json): the kernel arms of the length, generation and forecast figures; CPU; MSD_E152_DIR and

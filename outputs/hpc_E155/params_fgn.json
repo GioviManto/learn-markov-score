@@ -1,0 +1,626 @@
+{
+  "quick": false,
+  "parts": [
+    "fgn"
+  ],
+  "overrides": [],
+  "e129": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "dev_seeds": [
+      10000
+    ],
+    "sizes": [
+      512,
+      2048
+    ],
+    "n_val": 1024,
+    "n_test": 2048,
+    "grid_size": 401,
+    "half_width": 8.0,
+    "arms": [
+      "pair",
+      "first",
+      "window",
+      "mlp",
+      "floor1",
+      "floor2"
+    ],
+    "em_init_rho": 0.3,
+    "em_init_var": 0.8,
+    "shift_W": 4.0,
+    "shift_lr": 0.01,
+    "shift_inner": 10,
+    "loglinear_basis": 10,
+    "energy_lr": 0.01,
+    "energy_inner": 10,
+    "energy_widths": [
+      16,
+      32,
+      64
+    ],
+    "energy_fresh": false,
+    "energy_hidden": 16,
+    "winners": "",
+    "screen_sizes": [
+      32,
+      2048
+    ],
+    "ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "timing_n": 2048,
+    "timing_iters": 3,
+    "density_sizes": [
+      128,
+      512,
+      2048
+    ],
+    "eps_half": 3.0,
+    "eps_points": 161,
+    "slice_a": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "device": "cpu",
+    "torch_threads": 1,
+    "chains": [
+      "bimodal",
+      "tanh",
+      "hetero"
+    ],
+    "kernel_arms": [
+      "spline",
+      "rbf",
+      "fourier",
+      "legendre",
+      "loglinear2d",
+      "energy",
+      "mixture"
+    ],
+    "net_archs": [
+      "mlp",
+      "window",
+      "bigru",
+      "unet"
+    ],
+    "energy_winners": "",
+    "nets": {
+      "mlp": {
+        "hp": {
+          "hidden": [
+            128,
+            128
+          ]
+        },
+        "lr": 0.001,
+        "mode": "eps"
+      },
+      "window": {
+        "hp": {
+          "radius": 4,
+          "width": 64
+        },
+        "lr": 0.001,
+        "mode": "eps"
+      }
+    },
+    "net_steps": 32000,
+    "net_checkpoints": [
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "batch_size": 64,
+    "grad_clip": 1.0,
+    "timing_net_steps": 200,
+    "phi2": [
+      -0.3,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.6
+    ],
+    "pair_grid": 101,
+    "ref_grid": 151,
+    "components": 8,
+    "burn": 600,
+    "first_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200
+    ],
+    "pair_ladder": [
+      10,
+      20,
+      40,
+      80,
+      120,
+      160,
+      220,
+      300
+    ],
+    "wind_sizes": [
+      32,
+      128,
+      512,
+      1917
+    ],
+    "wind_arms": [
+      "pair",
+      "first",
+      "window",
+      "mlp"
+    ],
+    "wind_test_stride": 8,
+    "hurst": [
+      0.3,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "hurst_b": [
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6
+    ],
+    "n_fgn": 2048,
+    "seeds_fgn": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "calcium_sets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "seeds_calcium": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "n_calcium": 512,
+    "families": [
+      "fgn",
+      "calcium"
+    ],
+    "energy_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "e_half_width": 8.0,
+    "e_grid_size": 401,
+    "n_seq": 64,
+    "seq_len": 512,
+    "acf_lags": 64,
+    "kde_bw": 0.2,
+    "gen_steps": 400,
+    "t_min": 0.005,
+    "t_max": 3.0,
+    "e96_overrides": {},
+    "spikefinder_dir": "/home/3164542/msd-icml/data/spikefinder/train/spikefinder.train"
+  },
+  "cells93": {
+    "half_width": 8.0,
+    "grid_size": 401,
+    "n_val": 256,
+    "n_test": 512,
+    "energy_lr": 0.01,
+    "energy_inner": 10
+  },
+  "e98": {
+    "data_dir": "/home/3164542/msd-icml/data/pymbar-hairpin-20R55_4T",
+    "force": 13.24,
+    "step": 4,
+    "frac_train": 0.6,
+    "frac_val": 0.1,
+    "stride": 8,
+    "n_rep_val": 8,
+    "n_rep_test": 8,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "sizes": [
+      256,
+      128,
+      64,
+      32,
+      16
+    ],
+    "arms": [
+      "energy",
+      "free4"
+    ],
+    "nets": [
+      "mlp",
+      "window",
+      "transformer",
+      "bigru"
+    ],
+    "half_width": 8.0,
+    "grid_size": 401,
+    "check_grid": 801,
+    "check_rows": 256,
+    "check_seed": 0,
+    "check_n": 256,
+    "energy_hidden": 16,
+    "energy_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "energy_lr": 0.01,
+    "energy_inner": 10,
+    "free_components": 4,
+    "free_lr": 0.01,
+    "free_inner": 10,
+    "free_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "net_ladder": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "batch_size": 64,
+    "grad_clip": 1.0,
+    "torch_threads": 1,
+    "device": "cpu",
+    "em_init_rho": 0.9,
+    "em_init_var": 0.19,
+    "sigma2_range": [
+      0.05,
+      0.5
+    ],
+    "n_points": 12500
+  },
+  "e96": {
+    "data_dir": "/home/3164542/msd-icml/data/spikefinder/train/spikefinder.train",
+    "datasets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "sizes": [
+      512,
+      256,
+      128,
+      64,
+      32,
+      16
+    ],
+    "test_frac": 0.3,
+    "n_val": 512,
+    "n_test": 2048,
+    "half_width": 14.0,
+    "grid_size": 561,
+    "block": 4,
+    "base_win": 750,
+    "base_q": 10.0,
+    "sigma_clip": [
+      0.05,
+      0.95
+    ],
+    "arms": [
+      "energy",
+      "free4"
+    ],
+    "nets": [
+      "transformer",
+      "bigru",
+      "mlp",
+      "window"
+    ],
+    "components": 8,
+    "mix_ladder": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      300,
+      600,
+      900,
+      1200
+    ],
+    "energy_hidden": 16,
+    "energy_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "energy_lr": 0.01,
+    "energy_inner": 10,
+    "gauss_ladder": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      300
+    ],
+    "net_ladder": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "batch_size": 64,
+    "grad_clip": 1.0,
+    "torch_threads": 1,
+    "device": "cpu",
+    "em_init_rho": 0.9,
+    "em_init_var": 0.19,
+    "g2_traces": 64,
+    "g2_len": 3000,
+    "g2_sigma": 0.3,
+    "free_components": 4,
+    "free_lr": 0.01,
+    "free_inner": 10,
+    "free_ladder": [
+      10,
+      20,
+      40,
+      60,
+      80,
+      120,
+      160,
+      220,
+      300,
+      400,
+      600,
+      800,
+      1200,
+      1600,
+      2400
+    ]
+  },
+  "e152": "",
+  "torch_threads": 1,
+  "hurst": [
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "fgn_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "gen": [
+    1024,
+    32
+  ],
+  "gen_power": [
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "families": [
+    "laplace",
+    "field",
+    "hairpin",
+    "calcium"
+  ],
+  "synth_sizes": [
+    32,
+    128,
+    512,
+    2048,
+    8192,
+    32768
+  ],
+  "hairpin_sizes": [
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "calcium_sizes": [
+    16,
+    32,
+    64,
+    128,
+    256,
+    512
+  ],
+  "calcium_sets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "calcium_seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "ls_rows": 16384,
+  "ls_draws": 8,
+  "timestamp": "2026-12-28 08:43:22",
+  "git_commit": "ac8b688539f84d113b7eb350e8a44c5ad681800a",
+  "git_branch": "",
+  "git_dirty": "",
+  "source_archive_sha256": "4d82af4bd952117649a331b0f2c9d96049dceb98bb62b0ba84ba03669e503b12",
+  "source_is_clean": true,
+  "revision_source": "REVISION file",
+  "python": "3.13.11",
+  "numpy": "2.5.3",
+  "platform": "Linux-5.14.0-687.5.3.el9_8.x86_64-x86_64-with-glibc2.34",
+  "hostname": "cnode02",
+  "slurm_job_id": "864147",
+  "slurm_array_task_id": "",
+  "cpu_count": "24",
+  "blas_threads": "1",
+  "resolved_config_hash": "db022763bea1"
+}

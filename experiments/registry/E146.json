@@ -37,21 +37,29 @@
   "outputs/hpc_E146_memo/memo.csv": "9973a9e0df24b8d3d03bf36163e65f619e5841cede1b7dfeced07288fb285119",
   "outputs/hpc_E146_memo/params_memo.json": "f2f31fb8e09be3cd688b9eaddf89fb45a1cc3b6b93bbef7e9b97fc19723aabd1",
   "outputs/hpc_E146_check/check.csv": "d4cce223b3e85552b7f047cd27e03f7b2043292e791c13861d76d16befff2b4b",
-  "outputs/hpc_E146_check/params_check.json": "79ecdb727cb65b1787861d988aec89aa55576a29c49adad831009f0a0c632953"
+  "outputs/hpc_E146_check/params_check.json": "79ecdb727cb65b1787861d988aec89aa55576a29c49adad831009f0a0c632953",
+  "outputs/hpc_E146_nets/nets.csv": "02e9ab73254f0f0392b1813c59648c35bec14829fa65632c00bafa318ee14842",
+  "outputs/hpc_E146_nets/ref.csv": "593bc8124245cb6c7a7304a5ceae4ce5fd3b430565d346facf5e46c3d131951f",
+  "outputs/hpc_E146_nets/params_ref_nets.json": "c8b740bb399679028be395906ac54bd3e917f000440d06495e619907792077b0"
  },
  "frozen_at": {
   "hpc_E146_memo": "2026-12-26T17:37:43Z",
-  "hpc_E146_check": "2026-12-26T17:37:45Z"
+  "hpc_E146_check": "2026-12-26T17:37:45Z",
+  "hpc_E146_nets": "2026-12-27T23:53:00Z"
  },
  "frozen_commit": {
   "hpc_E146_memo": "568362fbb9ff0f92805074e00db7cea4e92a1590",
-  "hpc_E146_check": "568362fbb9ff0f92805074e00db7cea4e92a1590"
+  "hpc_E146_check": "568362fbb9ff0f92805074e00db7cea4e92a1590",
+  "hpc_E146_nets": "28c23bfb97f52ce610733c15c1230e8c5b7b2e2c"
  },
  "frozen_run_commits": {
   "hpc_E146_memo": [
    "21e1ae7"
   ],
   "hpc_E146_check": [
+   "21e1ae7"
+  ],
+  "hpc_E146_nets": [
    "21e1ae7"
   ]
  },
