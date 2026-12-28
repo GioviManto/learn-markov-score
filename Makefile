@@ -3,7 +3,7 @@ PY ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 OMP ?= 4
 
-.PHONY: install test test-fast check figures paper-figures status clean
+.PHONY: install test test-fast check figures paper-figures paper-tables paper-figures-new note-figures status clean
 
 install:
 	python3 -m venv .venv && $(PIP) install --upgrade pip && $(PIP) install -e ".[dev]"
@@ -37,6 +37,24 @@ PAPER_FIGS = fig_summary_v9 fig_locality fig_em_loop fig_results_all fig_nonmark
 
 paper-figures:   ## exactly the figures of draft.tex, into reports/paper-figures/twocol (docs/PAPER_FIGURES.md)
 	MSD_NSYM=n MSD_TIME=t/T OMP_NUM_THREADS=$(OMP) $(PY) tools/paper_figs/make_paper_figures.py --layout twocol --font times $(PAPER_FIGS)
+
+# 28 Dec 2026: every network and every EM kernel behind the paper was trained again (E145-E153). These figures replace the
+# ones above once draft.tex is updated. Four more (fig_length_dsm_v3, fig_generation_v3, fig_forecast_v8,
+# fig_applications_v5) wait for E154. See docs/AGENT_GUIDE.md.
+PAPER_FIGS_NEW = fig_summary_v11 fig_results_all_v3 fig_nonmarkov_fgn_v3 fig_other_laplace_v3 fig_other_real_v3 fig_d128_v3 \
+                 fig_wall_v3 fig_memorization_v8 fig_nn_distributions_v3 fig_kernel_vs_data_v2 fig_clean_vs_em_v3 fig_kernels_v10
+
+paper-tables:    ## the readers' tables the new figures use, computed from frozen outputs into outputs/E*_read (not in git)
+	PYTHONPATH=src OMP_NUM_THREADS=$(OMP) $(PY) tools/core/read_e147.py
+	PYTHONPATH=src OMP_NUM_THREADS=$(OMP) $(PY) tools/core/read_e153.py
+	PYTHONPATH=src OMP_NUM_THREADS=$(OMP) $(PY) tools/core/read_e147.py --refit
+	PYTHONPATH=src OMP_NUM_THREADS=$(OMP) $(PY) tools/core/read_e149.py
+
+paper-figures-new: paper-tables   ## the figures with the networks and kernels trained again
+	MSD_NSYM=n MSD_TIME=t/T PYTHONPATH=src OMP_NUM_THREADS=$(OMP) $(PY) tools/paper_figs/make_paper_figures.py --layout twocol --font times $(PAPER_FIGS_NEW)
+
+note-figures: paper-tables        ## the four figures of the note of 28 Dec 2026, into reports/note-2026-12-28
+	PYTHONPATH=src OMP_NUM_THREADS=$(OMP) $(PY) tools/paper_figs/note_2026_12_28.py
 
 status:          ## what is frozen, what is not
 	$(PY) tools/freeze.py --status
