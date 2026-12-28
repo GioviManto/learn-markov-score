@@ -100,3 +100,32 @@ def test_g4_compares_the_paper_size_with_the_cpu_runs():
     assert ok and text.startswith("3/3") and off.empty
     ok, text, off = r.gate_g4(paper, e145, e146.assign(test=e146.test * 1.2))
     assert not ok and text.startswith("1/3") and len(off) == 2
+
+
+def _refit_tree(tmp_path, drop=False):
+    """One paper cell per family that E152 or E153 refits, and the refitted fits."""
+    old = pd.DataFrame([dict(family=f, key=k, seed=0, n=32, arm="kernel", test=9.0)
+                        for f, k in (("synth", "laplace"), ("long_synth", "laplace"), ("hairpin", "13.24"), ("calcium", "7"), ("alanine", "alanine"),
+                                     ("fgn", "0.50"))])
+    base = dict(seed=0, n=32, arm="neural", failed=0)
+    (tmp_path / "hpc_E152").mkdir()
+    main = [dict(base, dataset="laplace", d=32, excess=1.0, excess_dsm_choice=1.5), dict(base, dataset="laplace", d=128, excess=2.0, excess_dsm_choice=2.5),
+            dict(base, dataset="laplace", d=32, excess=7.0, excess_dsm_choice=7.0, arm="mixture")]
+    pd.DataFrame(main[:1] if drop else main).to_csv(tmp_path / "hpc_E152/main.csv", index=False)
+    pd.DataFrame([dict(base, dataset="hairpin", d=32, dsm=3.0)]).to_csv(tmp_path / "hpc_E152/hairpin.csv", index=False)
+    pd.DataFrame([dict(base, dataset=7, d=32, dsm=4.0)]).to_csv(tmp_path / "hpc_E152/calcium.csv", index=False)
+    (tmp_path / "E153_read").mkdir()
+    pd.DataFrame([dict(seed=0, n=32, dsm_32=5.0)]).to_csv(tmp_path / "E153_read/chosen.csv", index=False)
+    return old
+
+
+def test_refitted_kernels_replace_the_papers_cell_by_cell(tmp_path):
+    new = r.refitted(_refit_tree(tmp_path), tmp_path).set_index("family").test
+    assert new.to_dict() == {"synth": 1.0, "long_synth": 2.0, "hairpin": 3.0, "calcium": 4.0, "alanine": 5.0, "fgn": 9.0}
+    plain = r.refitted(_refit_tree(tmp_path / "b" if (tmp_path / "b").mkdir() is None else None), tmp_path / "b", dsm_choice=True).set_index("family").test
+    assert plain["synth"] == 1.5 and plain["long_synth"] == 2.5 and plain["hairpin"] == 3.0             # recordings have one rule only
+
+
+def test_refitted_kernels_must_cover_every_cell(tmp_path):
+    with pytest.raises(SystemExit, match="long_synth"):
+        r.refitted(_refit_tree(tmp_path, drop=True), tmp_path)

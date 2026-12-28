@@ -62,3 +62,5 @@ outputs/hpc_E147/stacks/
 outputs/hpc_E146_hybrid/gen/
 outputs/hpc_E146_memo/averaged/
 outputs/hpc_E146_memo/raw/
+# E152 (28 Dec 2026): 18 MB of stored kernels; their checksums are in the folder's manifest.sha256
+outputs/hpc_E152/kernels/

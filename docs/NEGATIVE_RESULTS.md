@@ -667,3 +667,8 @@ with the repair and with caps that do not bind.
 
 Lessons. A repair behind a switch that defaults to off is not a repair. And "the validation loss chose the checkpoint" says
 nothing when the chosen checkpoint is the last one: every reader should print that share.
+
+What the refits say (E152, read on 28 December 2026). The faults cost the neural kernel up to a factor of 2 at the largest training sizes
+(field, n = 32,768: 0.50 of the old excess loss; Laplace: 0.70) and at most 10 per cent below n = 2,048. The MDN's excess over the neural kernel's
+is 1.6 to 2.6 on the field, not 2.2 to 3.1; on the hairpin the MDN is ahead by 0.05 to 0.2 per cent; on calcium the two tie. No
+sentence that puts the kernel above or below a network changes sign.

@@ -120,6 +120,25 @@ def kernels(out: Path) -> pd.DataFrame:
     return k
 
 
+def refitted(kern: pd.DataFrame, out: Path, dsm_choice: bool = False) -> pd.DataFrame:
+    """The kernels fitted again in place of the paper's: E152 (EM: synthetic chains, hairpin, calcium) and E153 (alanine).
+
+    dsm_choice: on the synthetic chains, the checkpoint that the plain DSM loss on validation keeps (E152, P10)."""
+    m, h, c = (pd.read_csv(out / f"hpc_E152/{f}.csv", low_memory=False) for f in ("main", "hairpin", "calcium"))
+    m, h, c = (d[(d.arm == "neural") & (d.failed == 0)] for d in (m, h, c))
+    a = pd.read_csv(out / "E153_read/chosen.csv")
+    loss = "excess_dsm_choice" if dsm_choice else "excess"
+    new = pd.concat([m.assign(family=m.d.map({32: "synth", 128: "long_synth"}), key=m.dataset, test=m[loss]),
+                     h.assign(family="hairpin", key="13.24", test=h.dsm), c.assign(family="calcium", key=c.dataset.astype(str), test=c.dsm),
+                     a.assign(family="alanine", key="alanine", test=a.dsm_32)])[CELL + ["test"]]
+    old = kern[(kern.arm == "kernel") & kern.family.isin(new.family.unique() if len(new) else [])]
+    j = kern.merge(new.rename(columns={"test": "new"}), on=CELL, how="left", validate="many_to_one")
+    lost = j[j.new.isna() & (j.arm == "kernel") & j.family.isin(["synth", "long_synth", "hairpin", "calcium", "alanine"])]
+    if len(lost) or len(old) != len(new):
+        raise SystemExit(f"the refitted kernels do not cover the paper's cells: {lost[CELL].values.tolist()[:5]}, {len(new)} new for {len(old)} old")
+    return j.assign(test=j.new.where(j.arm.eq("kernel") & j.new.notna(), j.test)).drop(columns="new")
+
+
 def frozen_refs(out: Path) -> pd.DataFrame:
     """The Bayes loss (known laws) or the linear denoiser's loss (real data) of the frozen test sequences."""
     parts = []
@@ -313,6 +332,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--outputs", default=str(ROOT / "outputs"))
     ap.add_argument("--g4", action="store_true", help="compare with E145 and E146 (both read)")
+    ap.add_argument("--refit", action="store_true", help="with the kernels of E152 and E153; written to E147_read/kernels_refit.csv")
     args = ap.parse_args()
     out = Path(args.outputs)
     d = out / "hpc_E147"
@@ -335,6 +355,8 @@ def main() -> None:
         ok, text, off = gate_g4(choose(nets[nets["size"] == "M"]), dsm, pd.read_csv(out / "E146_read/nets.csv", low_memory=False))
         print(f"G4 {'PASS' if ok else 'FAIL'}: {text}" + ("" if off.empty else "\n" + off.to_string()))
     best, kern = choose(nets), kernels(out)
+    if args.refit:
+        kern = refitted(kern, out)
     capped = g5(best)
     print(f"G5: {len(capped)} points limited by the budget (more than 20% of the chosen fits on the last checkpoint)")
     if len(capped):
@@ -355,7 +377,7 @@ def main() -> None:
     o.mkdir(exist_ok=True)
     best.drop(columns=["val_curve"]).to_csv(o / "chosen.csv", index=False)
     table.reset_index().to_csv(o / "medians.csv", index=False)
-    kern.to_csv(o / "kernels.csv", index=False)
+    kern.to_csv(o / ("kernels_refit.csv" if args.refit else "kernels.csv"), index=False)
     sys.exit(1 if fails else 0)
 
 

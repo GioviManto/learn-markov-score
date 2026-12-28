@@ -161,6 +161,7 @@
    "P9": "FALSIFIED: holds on the Laplace chain and the hairpin; on the field at n = 32 the window CNN is lower (kernel lower in 3/8)"
   },
   "for_the_paper": "'One to two orders of magnitude fewer training sequences' does not hold. The kernels here are the stored ones (E93, E98, E96, E106, E118); E152's refits replace them once read.",
-  "alanine_with_E153": "With the kernel trained longer (E153) the kernel's median is below the transformer's at every n, in 4, 6, 8, 8 and 8 of 8 seeds at n = 16, 64, 256, 1,024, 4,096."
+  "alanine_with_E153": "With the kernel trained longer (E153) the kernel's median is below the transformer's at every n, in 4, 6, 8, 8 and 8 of 8 seeds at n = 16, 64, 256, 1,024, 4,096.",
+  "with_the_refitted_kernels": "28 December 2026, after E152 was read: tools/core/read_e147.py --refit. The numbers are in E152's outcome (against_the_networks). No verdict of P1 to P9 changes, except that on the field the kernel's advantage over the best network now grows at every step of n."
  }
 }
