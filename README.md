@@ -6,9 +6,14 @@ Research code for the paper on **belief propagation (BP) around a learned Markov
 local dependencies of a first-order Markov chain, but the posterior of the clean sequence given the noisy one keeps a
 tree-shaped factor graph, so BP computes the exact, Bayes-optimal score for any transition kernel. With the messages on
 a grid, the denoiser needs only the kernel, which is learned from noisy sequences by expectation–maximisation, possibly
-as a small neural network. On Laplace chains and the stochastic Allen–Cahn field it needs one to two orders of
-magnitude fewer training sequences than standard deep denoisers, and it is applied to real recordings: a DNA hairpin
-in an optical trap, calcium imaging and alanine dipeptide.
+as a small neural network. On Laplace chains it needs three to four times fewer training sequences than the best of six
+deep denoisers, although it learns from noisy sequences and they learn from clean ones; from the same clean sequences the
+gap grows to a factor of about thirty on small training sets. On the stochastic Allen–Cahn field the picture is similar
+from 128 sequences on. It is also applied to real recordings: a DNA hairpin in an optical trap, calcium imaging and alanine
+dipeptide.
+
+**New here, or working with an agent? Start from [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md):** the latest results, where
+each one is, how to check it, and which older numbers are superseded.
 
 The paper is written by hand in a separate Overleaf-synced repository
 ([GioviManto/learn-markov-score-paper](https://github.com/GioviManto/learn-markov-score-paper)). This repository holds
@@ -24,11 +29,13 @@ make check                           # every frozen output still matches its reg
 python tools/fetch_data.py           # the public real-data sets that are not in git (~50 MB) -> ../data-external
                                      # (E123's smFRET zip, Zenodo 7273266: set MSD_SMFRET_DIR)
 make paper-figures                   # every figure of the paper -> reports/paper-figures/twocol/
+make note-figures                    # the results since 16 Dec 2026 -> reports/note-2026-12-28/
 ```
 
 [docs/PAPER_FIGURES.md](docs/PAPER_FIGURES.md) maps each figure of the paper to its code and data.
 `make paper-figures` reproduces the copies in the paper exactly (checked from a clean checkout on 14 Dec 2026). TikZ
-figures need `tectonic`.
+figures need `tectonic`. The networks and kernels behind them have been trained again since: `make paper-figures-new`
+draws the versions that will replace them.
 
 To re-run or extend an experiment: each `experiments/eNN_*.py` takes `--quick` for a smoke pass; full runs go to the
 cluster ([hpc/README.md](hpc/README.md)); every experiment is registered in `experiments/registry/` before it runs

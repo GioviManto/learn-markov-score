@@ -71,6 +71,26 @@ are DSM rescorings of frozen runs, written by `tools/core/e86_dsm.py`, `e91_dsm.
 
 All code paths are under `tools/paper_figs/`.
 
+## Versions of 28 December 2026 (not yet in the paper)
+
+The networks and the EM kernels behind the figures above were trained again (E145–E153). `make paper-figures-new` first
+computes the readers' tables (`outputs/E*_read`, not in git; it needs the raw recordings from `tools/fetch_data.py`) and then draws the new versions, with
+`tools/paper_figs/figs_v8.py`; the kernels come from `figs_kern152.py`.
+
+| figure of the paper | new version | networks | kernels |
+|---|---|---|---|
+| Fig. 1 | `fig_summary_v11` | E147 | E152 |
+| Fig. 4 | `fig_results_all_v3` | E147 | E152, alanine E153 |
+| Fig. 5 | `fig_nonmarkov_fgn_v3` | E147 | E83, E127 |
+| Fig. 10 | `fig_kernels_v10` | none | E152 |
+| Fig. 11 | `fig_clean_vs_em_v3` | none | E152 |
+| Fig. 12 | `fig_wall_v3` | E147, times E149 | E152 |
+| Figs. 13, 14 | `fig_other_laplace_v3`, `fig_other_real_v3` | E147 | E152, E153 |
+| Fig. 16 | `fig_d128_v3` | E147 | E152 on the synthetic data, E118 on the recordings |
+| Fig. 19 | `fig_memorization_v8`, `fig_nn_distributions_v3` | E150 | E117, E130 |
+| new | `fig_kernel_vs_data_v2` (the learned kernel beside the data's histogram) | none | E152 |
+| Figs. 6, 15, 17, 18 | `fig_applications_v5`, `fig_length_dsm_v3`, `fig_generation_v3`, `fig_forecast_v8` | E148 | E154, still running |
+
 ## Earlier figures and tables
 
 The builders of earlier drafts still run, but `draft.tex` no longer includes what they write: `fig_results_e93` (the

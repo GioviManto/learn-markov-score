@@ -2,7 +2,9 @@
 
 | document | read it for |
 |---|---|
-| [PAPER_CORE_2026-10-20.md](PAPER_CORE_2026-10-20.md) | **start here**: each result of the working paper (B1–B7 body, A1–A12 appendix), its experiment, what was dropped, and the code to review by hand |
+| [AGENT_GUIDE.md](AGENT_GUIDE.md) | **start here**: the state of 28 Dec 2026, every request of the call of 16 Dec with its answer, figure, code and data, and the older numbers not to quote |
+| [PAPER_FIGURES.md](PAPER_FIGURES.md) | each figure of the paper: its code and its inputs |
+| [PAPER_CORE_2026-10-20.md](PAPER_CORE_2026-10-20.md) | (October) each result of the working paper (B1–B7 body, A1–A12 appendix), its experiment, what was dropped, and the code to review by hand |
 | [EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md) | every registered run: id, script, config hash, seeds, commit, outputs |
 | [EXPERIMENTAL_CONTRACT.md](EXPERIMENTAL_CONTRACT.md) | when a number may enter the paper (frozen output, clean provenance) |
 | [METRICS.md](METRICS.md) | the definitions behind every reported error (pooled relative score error, the linear floor) |

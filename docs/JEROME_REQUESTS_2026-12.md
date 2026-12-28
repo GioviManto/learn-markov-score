@@ -1,5 +1,9 @@
 # Requests of 9 Dec 2026 (Jérôme): status and where everything is
 
+> **Superseded in part on 28 Dec 2026.** Every network was trained again, and the network numbers below are too high. The
+> transformer's rise from 32 to 128 sites (section 8) came from position biases that were never trained. The current state,
+> with the requests of 16 December, is in [AGENT_GUIDE.md](AGENT_GUIDE.md).
+
 Eight requests about the paper (the neural Markov kernel learned through BP, against a transformer). For each: what was
 asked, what was done, the files, and the status. Status words: **done** = frozen and read (passes `make check`);
 **running** = registered and submitted, no results yet; **paper** = a decision for the paper draft, which is not in
