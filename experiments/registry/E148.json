@@ -26,6 +26,40 @@
  "use_in_the_paper": "If the gates pass, fig:length, fig:generation, fig:forecast and the sliding-window curves of fig:d128 are redrawn from here, and their sentences follow the numbers found, whatever the verdicts.",
  "seeds": "0-7 (laplace, field, hairpin); 0-3 (calcium, alanine)",
  "resources": "Bocconi HPC, CPU, about 40 CPU-hours.",
- "status": "REGISTERED 2026-12-26, before the driver was written and before any E147 output existed",
- "registered": "2026-12-26"
+ "status": "READ 2026-12-28: G1 G2 G3 PASS; P1 P3 P4 P5 P7 confirmed, P2 P6 falsified; FROZEN hpc_E148 2026-12-28T09:25:24Z; REGISTERED 2026-12-26, before the driver was written and before any E147 output existed",
+ "registered": "2026-12-26",
+ "frozen_outputs": {
+  "outputs/hpc_E148/cond.csv": "ea17350bb5b0771008f745712e429bffbd266f92f8de6ee7ad13c0a44f182764",
+  "outputs/hpc_E148/dsm.csv": "1a3d4aba4ce3f8bda26f798b98fc06071c9a800e8d3c8cdf371f253a1886f6e0",
+  "outputs/hpc_E148/gen.csv": "61dbc1e30345873df57b12197e9bb0727e9f5e98f55d90e9896405ccaa859765",
+  "outputs/hpc_E148/slide128.csv": "00a4b3936abf9e96c681f845ca1d9ad0c30c352de771e47fa1a04b978a1413f7",
+  "outputs/hpc_E148/params_all.json": "577318efa12905bfedab2cf7878a6e6306339993e71a988c56528062af924b8b"
+ },
+ "frozen_at": {
+  "hpc_E148": "2026-12-28T09:25:24Z"
+ },
+ "frozen_commit": {
+  "hpc_E148": "b3cf3cb21c3e9b1f641955c64cd5b99e299023ef"
+ },
+ "frozen_run_commits": {
+  "hpc_E148": [
+   "568362f"
+  ]
+ },
+ "outcome": {
+  "date": "2026-12-28",
+  "read_by": "tools/core/read_e148.py (committed before any output)",
+  "gates": "G1 PASS (kernel arms reproduce the frozen rows exactly); G2 PASS (1.9e-7); G3 PASS",
+  "verdicts": {
+   "P1": "CONFIRMED: loss at 2,048 sites 0.96 to 1.01 times that at 32",
+   "P2": "FALSIFIED on alanine only: the kernel is below the sliding transformer in 8/8 on laplace, field and hairpin and above it in 4/4 on calcium, as foreseen, but above it in 4/4 on alanine (E106's kernel, trained too briefly; E154 repeats it with E153's)",
+   "P3": "CONFIRMED on all four data sets and both tasks",
+   "P4": "CONFIRMED: 0.861 to 0.889",
+   "P5": "CONFIRMED: 8/8 and 8/8",
+   "P6": "FALSIFIED: 1.71 times the data's variance (16 with the old networks)",
+   "P7": "CONFIRMED: 0.935"
+  },
+  "descriptive": "With the networks' own way of conditioning (replacement) the kernel's CRPS is close to the best network's on laplace, field and hairpin and above it on calcium: most of the kernel's gain on gaps and forecasts comes from conditioning exactly.",
+  "amendment_to_E126": "E126's P1 failed on the field because its reference had 16 stretches (0.023 at r = 16). Over 512 held-out sequences the data give 0.069 and the kernel 0.075; the kernel is within 0.01 of the data at every distance on laplace and field."
+ }
 }

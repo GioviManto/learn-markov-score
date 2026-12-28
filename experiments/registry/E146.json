@@ -30,7 +30,7 @@
  "budget_rule": "Ladders and learning rates as stated; nothing is extended after the read.",
  "resources": "Bocconi HPC, CPU only: nets about 340 CPU-hours, hybrid about 300, memo about 30, check below 1.",
  "provenance_note": "Giovanni, 26 Dec 2026: 'We do need reliable numbers for the networks too', and 'if we need any job to be submitted, do it now'.",
- "status": "FROZEN hpc_E146_memo 2026-12-26T17:37:43Z; SUBMITTED 2026-12-26 (jobs 860621, 860624, 860625, 860634); REGISTERED 2026-12-26 (before any E146 code)",
+ "status": "READ 2026-12-28: G1-G4 PASS; P1 P2 P3 P4 P6 confirmed, P5 falsified; FROZEN hpc_E146_memo 2026-12-26T17:37:43Z; SUBMITTED 2026-12-26 (jobs 860621, 860624, 860625, 860634); REGISTERED 2026-12-26 (before any E146 code)",
  "registered": "2026-12-26",
  "job_note": "Submitted 26 Dec 2026 from commit 21e1ae7 (deployment 21e1ae7-20261226T140201Z): nets 860621 and hybrid 860624 (compute, 24 CPUs each), memo 860625 (defq, 12 CPUs), check 860634 (medium_cpu, restricted to the 24-core nodes, so that G2 compares two node types; a first check job, 860627, started on a 40-core node and was cancelled after about two minutes, its folder set aside unread as E146_check_cancelled_860627). Nothing read yet. 27 Dec 12:15: hybrid job 860624 (compute, never started) cancelled and resubmitted with the same code and output folder as 862532 (defq, 16 CPUs, 23:55 h; started 12:15:46), with 862535 behind it (afterany) in case of a time-out; 862536 (nets, defq, 24 CPUs, 23:55 h) behind 860621 for the same reason. Finished cells are kept, so a continuation only runs the missing ones. Nothing read.",
  "frozen_outputs": {
@@ -40,17 +40,21 @@
   "outputs/hpc_E146_check/params_check.json": "79ecdb727cb65b1787861d988aec89aa55576a29c49adad831009f0a0c632953",
   "outputs/hpc_E146_nets/nets.csv": "02e9ab73254f0f0392b1813c59648c35bec14829fa65632c00bafa318ee14842",
   "outputs/hpc_E146_nets/ref.csv": "593bc8124245cb6c7a7304a5ceae4ce5fd3b430565d346facf5e46c3d131951f",
-  "outputs/hpc_E146_nets/params_ref_nets.json": "c8b740bb399679028be395906ac54bd3e917f000440d06495e619907792077b0"
+  "outputs/hpc_E146_nets/params_ref_nets.json": "c8b740bb399679028be395906ac54bd3e917f000440d06495e619907792077b0",
+  "outputs/hpc_E146_hybrid/hybrid.csv": "e5ffa54fc8c31e988eeb6105c9dd25e53e5bfa691b9932ce450db4d055b23760",
+  "outputs/hpc_E146_hybrid/params_hybrid.json": "658c118e44a6f8d5ee659e940f5844ce35c023d72ab63d3cfc7cc82bdbae365b"
  },
  "frozen_at": {
   "hpc_E146_memo": "2026-12-26T17:37:43Z",
   "hpc_E146_check": "2026-12-26T17:37:45Z",
-  "hpc_E146_nets": "2026-12-27T23:53:00Z"
+  "hpc_E146_nets": "2026-12-27T23:53:00Z",
+  "hpc_E146_hybrid": "2026-12-28T09:21:39Z"
  },
  "frozen_commit": {
   "hpc_E146_memo": "568362fbb9ff0f92805074e00db7cea4e92a1590",
   "hpc_E146_check": "568362fbb9ff0f92805074e00db7cea4e92a1590",
-  "hpc_E146_nets": "28c23bfb97f52ce610733c15c1230e8c5b7b2e2c"
+  "hpc_E146_nets": "28c23bfb97f52ce610733c15c1230e8c5b7b2e2c",
+  "hpc_E146_hybrid": "b3cf3cb21c3e9b1f641955c64cd5b99e299023ef"
  },
  "frozen_run_commits": {
   "hpc_E146_memo": [
@@ -61,10 +65,28 @@
   ],
   "hpc_E146_nets": [
    "21e1ae7"
+  ],
+  "hpc_E146_hybrid": [
+   "21e1ae7"
   ]
  },
  "arrays_manifest_2026-12-26": {
   "files": 87,
   "sha256_of_sorted_list": "da24f31aff544510dcb0f0e583470d1f59fed88e831ac077c0120e55d09fb279"
+ },
+ "outcome": {
+  "date": "2026-12-28",
+  "read_by": "tools/core/read_e146.py (committed before any output)",
+  "gates": "G1 PASS (168 cells, identical windows and noise); G2 PASS (an independent run gives identical weights, 7 of 7); G3 PASS (3,264 networks, 312 hybrids, 87 long runs); G4 PASS (the raw weights reproduce E100 and E120 exactly)",
+  "verdicts": {
+   "P1": "CONFIRMED: at n = 32 the kernel is below every network at 16 of 16 forces (8/8 seeds at 15 of them, 7/8 at 12.35 pN); the best network is 0.0036 to 0.0087 behind",
+   "P2": "CONFIRMED: at n = 934 the kernel's median is the lowest at 9 of 16 forces, by at most 0.0006, and behind by at most 0.0013 at the others: a tie with the transformer",
+   "P3": "CONFIRMED: 10 of 10",
+   "P4": "CONFIRMED: below the best network in 6 of 10 (8 with the old networks), below its kernel in 10 of 10",
+   "P5": "FALSIFIED: the transformer's samples stay too narrow with averaged weights, standard deviation 0.928 (n = 512) and 0.940 (n = 2,048)",
+   "P6": "CONFIRMED: pull 0.650 (transformer), 0.463 (MLP), 1.000 (window CNN)"
+  },
+  "descriptive": "At the selected checkpoint the transformer is no longer pulled at n = 32 (0.995; 0.97 with the old weights). Averaging lowers the networks' loss by 0.2 to 3.7 per cent on the hairpin and calcium and hardly changes the hybrids.",
+  "for_the_paper": "The hairpin at 16 forces with 32 windows, the calcium hybrid and the memorization result can be quoted with these networks."
  }
 }

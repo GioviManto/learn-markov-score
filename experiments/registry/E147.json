@@ -148,7 +148,7 @@
  "outcome": {
   "date": "2026-12-28",
   "read_by": "tools/core/read_e147.py (corrected as in the first amendment)",
-  "gates": "G1 G2 G3 PASS (185 test sets, 7,464 rescored networks within 7e-4, 22,392 of 22,392 networks); G5 marks 42 points; G4 waits for E146",
+  "gates": "G1 G2 G3 PASS (185 test sets, 7,464 rescored networks within 7e-4, 22,392 of 22,392 networks); G5 marks 42 points; G4 PASS (read later the same day: 115 of 116 cells agree with E145 or E146; median ratios 1.00 calcium, 0.995 fractional noise, 1.001 hairpin)",
   "verdicts": {
    "P1": "FALSIFIED: holds on the Laplace chain at every n (8/8) and on the field from n = 128 (7-8 of 8); on the field at n = 32 the window CNN is lower (0.87 of the kernel, kernel lower in 3/8)",
    "P2": "FALSIFIED: Laplace 5.6, 4.4, 14.6, > 16 times the sequences at n = 32, 128, 512, 2,048; field 1.0, 2.3, 2.8, 4.7",
@@ -160,6 +160,7 @@
    "P8": "CONFIRMED: n = 16 (4/8), 64 (6/8), 256 (8/8); the transformer is lower at n = 4,096 (8/8)",
    "P9": "FALSIFIED: holds on the Laplace chain and the hairpin; on the field at n = 32 the window CNN is lower (kernel lower in 3/8)"
   },
-  "for_the_paper": "'One to two orders of magnitude fewer training sequences' does not hold. The kernels here are the stored ones (E93, E98, E96, E106, E118); E152's refits replace them once read."
+  "for_the_paper": "'One to two orders of magnitude fewer training sequences' does not hold. The kernels here are the stored ones (E93, E98, E96, E106, E118); E152's refits replace them once read.",
+  "alanine_with_E153": "With the kernel trained longer (E153) the kernel's median is below the transformer's at every n, in 4, 6, 8, 8 and 8 of 8 seeds at n = 16, 64, 256, 1,024, 4,096."
  }
 }

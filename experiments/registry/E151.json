@@ -21,6 +21,32 @@
  "seeds": "0-7; calcium and alanine 0-3",
  "resources": "Bocconi HPC, CPU, under an hour, after E147.",
  "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
- "status": "REGISTERED 2026-12-26, before the driver was written",
- "registered": "2026-12-26"
+ "status": "READ 2026-12-28: G1 G2 PASS; P1 P2 P3 confirmed; FROZEN hpc_E151 2026-12-28T09:20:39Z; REGISTERED 2026-12-26, before the driver was written",
+ "registered": "2026-12-26",
+ "frozen_outputs": {
+  "outputs/hpc_E151/copies.csv": "e0ba501a22962ef18d5982101412ac04c3c03bb45f0fa3bd714ffb9af8aad27f",
+  "outputs/hpc_E151/params_all.json": "6b3c47bd4cdc41c50cb883cf2b5ed38d415aa5c9c39829995a318732e1601185"
+ },
+ "frozen_at": {
+  "hpc_E151": "2026-12-28T09:20:39Z"
+ },
+ "frozen_commit": {
+  "hpc_E151": "b3cf3cb21c3e9b1f641955c64cd5b99e299023ef"
+ },
+ "frozen_run_commits": {
+  "hpc_E151": [
+   "568362f"
+  ]
+ },
+ "outcome": {
+  "date": "2026-12-28",
+  "read_by": "tools/core/read_e151.py (committed before any output)",
+  "gates": "G1 PASS (56 of 56 controls, 1.8e-15); G2 PASS (240 of 240)",
+  "verdicts": {
+   "P1": "CONFIRMED: largest excess over the control 0.0002",
+   "P2": "CONFIRMED: no copy in any cell",
+   "P3": "CONFIRMED"
+  },
+  "for_the_paper": "At the selected checkpoint no network copies more than held-out windows do. The draft's 3 per cent for the transformer on alanine with 16 windows becomes 0.9 per cent, against 1.5 per cent for the control."
+ }
 }

@@ -26,7 +26,7 @@
  "budget_rule": "No budget beyond 64,000 steps without a new registration.",
  "resources": "One GPU (about 1.5 GPU-hours if the fits run one after another), in one job.",
  "seen_before_registration": "E106's frozen outputs, including validation curves: from step 2,000 to 4,000 the validation loss falls by 0.54, 0.54 and 0.47 per cent in the median at n = 256, 1,024 and 4,096. The old networks at n = 4,096: transformer 0.25743, U-Net 0.26106, kernel 0.25652. No fit beyond 4,000 steps has ever been run.",
- "status": "FROZEN 27 December 2026 (hpc_E153) and READ: G1 G2 G3 pass; P1 P3 confirmed, P2 falsified, P4 waits for E147",
+ "status": "FROZEN 27 December 2026 (hpc_E153) and READ: G1 G2 G3 pass; P1 P3 P4 confirmed (P4 on 28 December, with E147's transformer), P2 falsified",
  "registered": "2026-12-26",
  "frozen_outputs": {
   "outputs/hpc_E153/fits.csv": "f39d0a6b7d21c5a9e31c7f6b096d40a77ba8aa6008e534f5134e983a8d14b0b0",
@@ -50,6 +50,7 @@
   "P3": "CONFIRMED: 64,000 against 16,000 steps differ by 0.02 per cent at n = 1,024 and 0.01 per cent at n = 4,096. The budget no longer matters there.",
   "D3": "At n = 4,096 the stationary share of the rare shape (phi > 0) is 2.0, 2.5, 3.4 and 3.9 per cent for seeds 0-3 with the chosen kernel (2.9 to 3.4 per cent in the training clips); with 4,000 steps it was at most 0.05 per cent.",
   "consequence": "The chosen kernels replace E106's in the paper, and the alanine arms of the length and generation figures are rerun (E154).",
-  "protocol_note": "The reader was run once on 27 December before the freeze, by mistake, on a download interrupted after fits.csv. The complete folder was then fetched (122 files, checksums equal to the cluster's), frozen and read again; fits.csv and the printout are identical. The kernels folder (2.1 GB) stays out of git; its checksums are in outputs/hpc_E153/manifest.sha256."
+  "protocol_note": "The reader was run once on 27 December before the freeze, by mistake, on a download interrupted after fits.csv. The complete folder was then fetched (122 files, checksums equal to the cluster's), frozen and read again; fits.csv and the printout are identical. The kernels folder (2.1 GB) stays out of git; its checksums are in outputs/hpc_E153/manifest.sha256.",
+  "P4": "CONFIRMED (28 December): below E147's transformer in 8/8 at n = 256, 1,024 and 4,096 (medians 0.25619/0.25822, 0.25534/0.25670, 0.25513/0.25602)."
  }
 }

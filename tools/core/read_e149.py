@@ -49,8 +49,10 @@ def parse(curve: str) -> pd.Series:
     return pd.Series([float(v) for _, v in kv], index=[int(k) for k, _ in kv])
 
 
-def net_curves(nets: pd.DataFrame, bayes: pd.Series) -> dict:
-    """arch -> (size, lr, median excess against steps): Laplace, n = 2048, the (size, lr) most often chosen over seeds."""
+def net_curves(nets: pd.DataFrame) -> dict:
+    """arch -> (size, lr, excess against steps, one column per seed): Laplace, n = 2048, the (size, lr) most often chosen
+    over seeds. E147 stores these curves above the Bayes loss already; a curve that does not pass through the stored
+    excess at the chosen checkpoint is refused."""
     d = nets[(nets.family == "synth") & (nets.key.astype(str) == "laplace") & (nets.n == 2048)]
     out = {}
     for a in NETS3:
@@ -58,7 +60,9 @@ def net_curves(nets: pd.DataFrame, bayes: pd.Series) -> dict:
         best = g.loc[g.groupby("seed").val.idxmin()]
         size, lr = best.groupby(["size", "lr"]).size().sort_values(ascending=False, kind="stable").index[0]
         m = g[(g["size"] == size) & (g.lr == lr)]
-        c = pd.DataFrame({r.seed: parse(r.test_curve) - float(bayes[r.seed]) for r in m.itertuples()})
+        c = pd.DataFrame({r.seed: parse(r.test_curve) for r in m.itertuples()})
+        if any(abs(c.loc[r.checkpoint, r.seed] / r.test - 1) > 1e-3 for r in m.itertuples()):
+            raise ValueError(f"{a}: the stored curve is not the excess loss of the chosen checkpoint")
         out[a] = (size, float(lr), c)
     return out
 
@@ -71,14 +75,13 @@ def first_time(x, y, target: float) -> float:
 
 def wall(s: pd.DataFrame, nets: pd.DataFrame, e94: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     em = e94[(e94.arm == "energy_em") & (e94.failed == 0)]
-    bayes = em.groupby("seed").bayes.first()
     ck = sorted(em.checkpoint.unique())
     M = np.array([[g[g.checkpoint <= c].sort_values("checkpoint").excess.iloc[-1] for c in ck] for _, g in em.groupby("seed")])
     rows = [dict(arm="kernel_em", size="", lr=np.nan, step=c, seconds=c * pick(s, "update", "energy"), seed=sd, excess=M[i, j])
             for i, sd in enumerate(sorted(em.seed.unique())) for j, c in enumerate(ck)]
     kx, ky = np.array(ck) * pick(s, "update", "energy"), np.median(M, 0)
     verdict = {}
-    for a, (size, lr, c) in net_curves(nets, bayes).items():
+    for a, (size, lr, c) in net_curves(nets).items():
         sec = pick(s, "update", a, size, 128)
         rows += [dict(arm=a, size=size, lr=lr, step=k, seconds=k * sec, seed=sd, excess=c.loc[k, sd]) for sd in c for k in c.index]
         med = c.median(axis=1)
@@ -102,7 +105,7 @@ def main() -> None:
     r = {n: pick(s, "update", n, "M", 128) / pick(s, "update", n, "M", 64) for n in s[(s.batch == 128)].arm.unique()}
     print(f"P1: {'CONFIRMED' if max(r.values()) < 2 else 'FALSIFIED'}  batch 128 over 64: " + ", ".join(f"{k} {v:.2f}" for k, v in r.items()))
     if (O / "hpc_E147/nets.csv").exists():
-        c, v = wall(s, pd.read_csv(O / "hpc_E147/nets.csv", dtype={"key": str}),
+        c, v = wall(s, pd.read_csv(O / "hpc_E147/nets.csv", dtype={"key": str}, low_memory=False),
                     pd.concat([pd.read_csv(f) for f in sorted(O.glob("hpc_E94_s*/rows.csv"))]))
         c.to_csv(a.out / "curves.csv", index=False)
         for p, arms in (("P2", ("window", "mlp")), ("P3", ("transformer",))):

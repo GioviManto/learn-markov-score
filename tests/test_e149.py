@@ -51,9 +51,25 @@ def test_wall_uses_the_most_often_chosen_network():
     e94 = pd.DataFrame([{"arm": "energy_em", "failed": 0, "seed": s, "checkpoint": c, "bayes": .27, "excess": .1 / c}
                         for s in range(4) for c in (10, 100)])
     nets = pd.DataFrame([{"family": "synth", "key": "laplace", "n": 2048, "arm": a, "seed": s, "size": z, "lr": .001,
-                          "val": .3 if z == "M" else (.2 if s == 0 else .4), "test_curve": f"64:{.27 + .05},128:{.27 + .01}".replace(",", ";")}
+                          "val": .3 if z == "M" else (.2 if s == 0 else .4), "test_curve": "64:0.05;128:0.01", "checkpoint": 128, "test": .01}
                          for a in rd.NETS3 for s in range(4) for z in ("S", "M")])
     c, v = rd.wall(_new(), nets, e94)
     assert set(c[c.arm == "window"]["size"]) == {"M"}
     t_kernel, t_net, low = v["window"]
     assert low == pytest.approx(.01) and t_kernel == pytest.approx(25.) and t_net == pytest.approx(128 * .0025 * 1.5)
+
+
+def test_a_curve_that_is_not_the_excess_is_refused():
+    """E147 stores the synthetic test curves above the Bayes loss: subtracting it again gave negative losses (28 Dec 2026)."""
+    row = {"family": "synth", "key": "laplace", "n": 2048, "seed": 0, "size": "M", "lr": .001, "val": .3, "checkpoint": 128,
+           "test": .01, "test_curve": "64:0.32;128:0.28"}
+    with pytest.raises(ValueError, match="excess"):
+        rd.net_curves(pd.DataFrame([dict(row, arm=a) for a in rd.NETS3]))
+
+
+def test_no_stored_curve_is_negative():
+    f = rd.O / "hpc_E147/nets.csv"
+    if not f.exists():
+        pytest.skip("E147's table is not here")
+    for size, lr, c in rd.net_curves(pd.read_csv(f, dtype={"key": str}, low_memory=False)).values():
+        assert c.shape[1] == 16 and (c.to_numpy() > 0).all()
