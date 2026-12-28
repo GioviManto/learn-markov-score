@@ -86,15 +86,14 @@ the kernel is the best model up to 64 windows; on calcium, with 16.
 | `make paper-figures` | the figures as they are in the paper draft today (networks before the retraining) |
 | `make paper-figures-new` | the versions that will replace them, into `reports/paper-figures/twocol/` |
 
-`fig_kernel_vs_data_v2` and Figure 6 also need the raw recordings: run `python tools/fetch_data.py` first. Four of the new
-figures wait for E154 (longer sequences, generation, forecasts, applications).
+`fig_kernel_vs_data_v2` and Figure 6 also need the raw recordings: run `python tools/fetch_data.py` first. The new
+figures on longer sequences, generation, forecasts and applications use the kernels of E154 and the networks of E148.
 [PAPER_FIGURES.md](PAPER_FIGURES.md) maps every figure to its code and inputs.
 
 ## 5. Not finished, or not on `main`
 
 | what | state on 28 December |
 |---|---|
-| E154: generation, gaps and forecasts with the refitted kernels | running |
 | E147x: the networks with the most data, trained four times longer | running; their last points can move a little |
 | E156: three more networks (BiGRU, TCN, U-Net) on the field | running; until it is read, write "three networks" for the field |
 | E101: a two-dimensional hidden state for calcium | running |

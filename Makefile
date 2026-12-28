@@ -39,10 +39,10 @@ paper-figures:   ## exactly the figures of draft.tex, into reports/paper-figures
 	MSD_NSYM=n MSD_TIME=t/T OMP_NUM_THREADS=$(OMP) $(PY) tools/paper_figs/make_paper_figures.py --layout twocol --font times $(PAPER_FIGS)
 
 # 28 Dec 2026: every network and every EM kernel behind the paper was trained again (E145-E153). These figures replace the
-# ones above once draft.tex is updated. Four more (fig_length_dsm_v3, fig_generation_v3, fig_forecast_v8,
-# fig_applications_v5) wait for E154. See docs/AGENT_GUIDE.md.
+# ones above once draft.tex is updated. Inputs as above, with the raw recordings of tools/fetch_data.py. See docs/AGENT_GUIDE.md.
 PAPER_FIGS_NEW = fig_summary_v11 fig_results_all_v3 fig_nonmarkov_fgn_v3 fig_other_laplace_v3 fig_other_real_v3 fig_d128_v3 \
-                 fig_wall_v3 fig_memorization_v8 fig_nn_distributions_v3 fig_kernel_vs_data_v2 fig_clean_vs_em_v3 fig_kernels_v10
+                 fig_wall_v3 fig_memorization_v8 fig_nn_distributions_v3 fig_kernel_vs_data_v2 fig_clean_vs_em_v3 fig_kernels_v10 \
+                 fig_length_dsm_v3 fig_generation_v3 fig_forecast_v8 fig_applications_v5
 
 paper-tables:    ## the readers' tables the new figures use, computed from frozen outputs into outputs/E*_read (not in git)
 	PYTHONPATH=src OMP_NUM_THREADS=$(OMP) $(PY) tools/core/read_e147.py

@@ -9,7 +9,7 @@ hashed; `make check` verifies them) or `read` (outcome recorded). The verdict is
 status, or else the leading word of each prediction (P), gate (G) or result (R) in its outcome. An empty
 verdict does not read off cleanly; the entry has the full outcome.
 
-155 entries: 1 registered, 2 run, 26 frozen, 126 read.
+155 entries: 1 registered, 1 run, 26 frozen, 127 read.
 
 | id | script | stage | verdict |
 |---|---|---|---|
@@ -165,6 +165,6 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E151](../experiments/registry/E151.json) | `experiments/e151_copies_selected.py` | read | G1 G2 PASS; P1 P2 P3 confirmed |
 | [E152](../experiments/registry/E152.json) | `experiments/e152_em_kernels.py` | read |  |
 | [E153](../experiments/registry/E153.json) | `experiments/e153_alanine_budget.py` | read | G1 G2 G3 pass; P1 P3 P4 confirmed (P4 on 28 December, with E147's transformer), P2 falsified |
-| [E154](../experiments/registry/E154.json) | `experiments/e154_kernel_figures.py` | run |  |
+| [E154](../experiments/registry/E154.json) | `experiments/e154_kernel_figures.py` | read | G1-G3 PASS; P1 P3 P4 P5 P6 CONFIRMED; P2 FALSIFIED |
 | [E155](../experiments/registry/E155.json) | `experiments/e155_autocorr_correction.py` | read | P1 P2 P4 P5 P7 confirmed; P3 P8 falsified at H 0.9 only; P6 falsified: calcium 3 of 10 data sets |
 | [E156](../experiments/registry/E156.json) | `experiments/e147_paper_nets.py` | registered |  |

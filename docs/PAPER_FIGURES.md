@@ -89,7 +89,7 @@ computes the readers' tables (`outputs/E*_read`, not in git; it needs the raw re
 | Fig. 16 | `fig_d128_v3` | E147 | E152 on the synthetic data, E118 on the recordings |
 | Fig. 19 | `fig_memorization_v8`, `fig_nn_distributions_v3` | E150 | E117, E130 |
 | new | `fig_kernel_vs_data_v2` (the learned kernel beside the data's histogram) | none | E152 |
-| Figs. 6, 15, 17, 18 | `fig_applications_v5`, `fig_length_dsm_v3`, `fig_generation_v3`, `fig_forecast_v8` | E148 | E154, still running |
+| Figs. 6, 15, 17, 18 | `fig_applications_v5`, `fig_length_dsm_v3`, `fig_generation_v3`, `fig_forecast_v8` | E148 | E154 |
 
 ## Earlier figures and tables
 
