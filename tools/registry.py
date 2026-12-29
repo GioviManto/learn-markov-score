@@ -317,9 +317,10 @@ OUTPUT_DIRS["E146"] = "hpc_E146_nets"
 MAIN_CSV.update(_E146_DIRS)
 SCRIPTS.update({d: "e146_nets_averaged.py" for d in _E146_DIRS})
 # E147 (26 Dec 2026): every network of the paper, sizes and learning rates chosen on validation, trained in stacks on a GPU.
+# hpc_E147x (29 Dec 2026): the budget rule's points, trained four times longer.
 OUTPUT_DIRS["E147"] = "hpc_E147"
-MAIN_CSV["hpc_E147"] = "nets.csv"
-SCRIPTS["hpc_E147"] = "e147_paper_nets.py"
+MAIN_CSV.update({"hpc_E147": "nets.csv", "hpc_E147x": "nets.csv"})
+SCRIPTS.update({d: "e147_paper_nets.py" for d in ("hpc_E147", "hpc_E147x")})
 # E148 (26 Dec 2026): longer sequences, generation, gaps and forecasts with E147's chosen networks; nothing is trained.
 OUTPUT_DIRS["E148"] = "hpc_E148"
 MAIN_CSV["hpc_E148"] = "dsm.csv"

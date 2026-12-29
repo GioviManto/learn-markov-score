@@ -158,7 +158,7 @@ verdict does not read off cleanly; the entry has the full outcome.
 | [E138](../experiments/registry/E138.json) | `experiments/e138_calcium_hybrid_gen_mem.py` | read | G1-G4 PASS; P1 P2 P5 P7 CONFIRMED; P3 P4 P6 FALSIFIED |
 | [E145](../experiments/registry/E145.json) | `experiments/e145_fgn_nets_at_best.py` | read | G1-G4 pass; P1 P2 P4 P5 P6 confirmed, P3 falsified |
 | [E146](../experiments/registry/E146.json) | `experiments/e146_nets_averaged.py` | read | G1-G4 PASS; P1 P2 P3 P4 P6 confirmed, P5 falsified |
-| [E147](../experiments/registry/E147.json) | `experiments/e147_paper_nets.py` | read | P3 P7 P8 confirmed, P1 P2 P4 P5 P6 P9 falsified |
+| [E147](../experiments/registry/E147.json) | `experiments/e147_paper_nets.py` | read | P1 P2 P4-P6 P9 FALSIFIED; P3 P7 P8 CONFIRMED |
 | [E148](../experiments/registry/E148.json) | `experiments/e148_paper_length_gen.py` | read | G1 G2 G3 PASS; P1 P3 P4 P5 P7 confirmed, P2 P6 falsified |
 | [E149](../experiments/registry/E149.json) | `experiments/e149_net_timing.py` | read |  |
 | [E150](../experiments/registry/E150.json) | `experiments/e150_memorization_averaged.py` | read |  |

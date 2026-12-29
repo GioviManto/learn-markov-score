@@ -62,8 +62,8 @@ Best network against the kernel, sequences of 32 sites, n from 32 to 2,048 (exce
 
 | the kernel learned from | Laplace chain (six networks) | Allen–Cahn field (three networks so far) |
 |---|---|---|
-| noisy sequences (EM) | excess 2.4–3.0 times higher; needs 3–4 times the sequences | slightly better at n = 32; from n = 128, excess 1.8–2.8 times higher; needs 2–5 times the sequences |
-| the same clean sequences | excess 13–17 times higher; needs 33 times the sequences at n = 32 | excess 6–40 times higher; needs 24 and 43 times the sequences at n = 32 and 128 |
+| noisy sequences (EM) | excess 2.4–3.0 times higher; needs 3–4 times the sequences | slightly better at n = 32; from n = 128, excess 1.8–2.8 times higher; needs 2–4 times the sequences |
+| the same clean sequences | excess 13–17 times higher; needs about 32 times the sequences at n = 32 | excess 6–40 times higher; needs 24 and 40 times the sequences at n = 32 and 128 |
 
 So "one to two orders of magnitude fewer sequences" holds only when both learn from the same clean sequences. On the hairpin
 the kernel is the best model up to 64 windows. On calcium it ties with the transformer at 16 windows, and the best network is
@@ -95,7 +95,7 @@ figures on longer sequences, generation, forecasts and applications use the kern
 
 | what | state on 29 December |
 |---|---|
-| E147x: the networks with the most data, trained four times longer | running; their last points can move a little |
+| E147x: the networks with the most data, trained four times longer | read on 29 December, after the note was sent; it changes a few numbers of the note: on the field the best network needs 2–4 times the sequences (the note says 2–5); from the same clean sequences 32 times on the Laplace chain at n = 32 (33) and 40 on the field at n = 128 (43); and with 32,768 sequences the transformer's excess loss is 8 and 15 times lower than in the draft (7 and 12). With 32,768 sequences the networks are still improving slowly |
 | E156: three more networks (BiGRU, TCN, U-Net) on the field | running; until it is read, write "three networks" for the field |
 | E101: a two-dimensional hidden state for calcium | running |
 | E134: Lagrangian turbulence | read; branch `claude/e134-turbulence-2026-12-20` |

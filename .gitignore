@@ -58,6 +58,8 @@ outputs/hpc_E145/weights/
 # E147 (28 Dec 2026): 1.3 GB of network weights, and the per-stack tables that nets.csv merges; checksums in the folder's manifest.sha256
 outputs/hpc_E147/weights/
 outputs/hpc_E147/stacks/
+outputs/hpc_E147x/weights/
+outputs/hpc_E147x/stacks/
 # E146 (28 Dec 2026): 17 MB of generated windows behind the memorization and hybrid tables; checksums in the folders' manifests or in the registry
 outputs/hpc_E146_hybrid/gen/
 outputs/hpc_E146_memo/averaged/

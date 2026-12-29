@@ -58,6 +58,7 @@ from registry import _E120_DIRS, _E121_DIRS  # noqa: E402
 EXTRA_OWNERS.update({d: "E120" for d in _E120_DIRS})
 EXTRA_OWNERS.update({d: "E121" for d in _E121_DIRS})
 EXTRA_OWNERS["hpc_E107_nk3"] = "E107"   # part B runs its own driver (e107_partb_nk3.py)
+EXTRA_OWNERS["hpc_E147x"] = "E147"   # E147's longer runs; E156 uses the same driver, so the script lookup is ambiguous
 
 
 def _registry_file(out_id: str) -> Path:

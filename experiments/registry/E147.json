@@ -40,7 +40,7 @@
  "budget_rule": "Ladders, sizes and learning rates as stated. If G5 marks a point that a sentence of the paper relies on, that point is extended by a registered amendment; nothing else is added after the read.",
  "resources": "Bocconi HPC: data on the CPU (about 20 CPU-hours), training on H100 or H200 GPUs (about 30 GPU-hours).",
  "provenance_note": "Giovanni, 26 Dec 2026: 'work relentlessly so that every number we have on the paper and all experiments and results we have is 100% reliable'.",
- "status": "FROZEN hpc_E147 2026-12-28T08:05:37Z; READ 2026-12-28: P3 P7 P8 confirmed, P1 P2 P4 P5 P6 P9 falsified; extension E147x registered; REGISTERED 2026-12-26 (before the E147 driver was written; the stacked trainer and its timing probe existed)",
+ "status": "FROZEN hpc_E147 2026-12-28T08:05:37Z, hpc_E147x 2026-12-29T11:20:14Z; READ 2026-12-28, again 2026-12-29 with E147x: P3 P7 P8 confirmed, P1 P2 P4 P5 P6 P9 falsified; REGISTERED 2026-12-26 (before the E147 driver was written; the stacked trainer and its timing probe existed)",
  "registered": "2026-12-26",
  "notes_before_data": [
   "26 Dec 2026, 17:15, before any E147 output exists. Measured on an H200: about 75 GPU-hours in all, not the 30 first written; several workers share a GPU and several identical train jobs share the folder. A probe with four workers lost two of them to a crash of the compiler's helper processes; compilation now runs inside each worker, and a stack that raises is reported and left for a later job. Neither changes the design, the gates or the predictions.",
@@ -127,17 +127,64 @@
   "outputs/hpc_E147/params_train_863544.json": "cff82f190b67d1b3c4a5d52634109fdd46fb18caabad5b89c56a403d045198f8",
   "outputs/hpc_E147/params_train_863563.json": "2db78cb9045ab78aaf21c0595baa96fc426288ea3e8842cdcab15e2d96b11539",
   "outputs/hpc_E147/params_train_863595.json": "51d74205634190a0f920daddf4d881e291e282c458e396e5ecafa42a810124f7",
-  "outputs/hpc_E147/params_train_863602.json": "43a27a064a8eefbd748481f486a5a9fb5bafd45bcebc92454e95dbadb67ac634"
+  "outputs/hpc_E147/params_train_863602.json": "43a27a064a8eefbd748481f486a5a9fb5bafd45bcebc92454e95dbadb67ac634",
+  "outputs/hpc_E147x/nets.csv": "8cac67ae85c428ed693938e3db2d724b44f2313082affcef5aed51e560d91db5",
+  "outputs/hpc_E147x/rescore.csv": "03a490fa942b74cfa3142002e782b45e751da379391407a7345ff3b6e7530b0b",
+  "outputs/hpc_E147x/params_merge_rescore_864482.json": "b8801d3c643a203ee9d4466049cce69c0dade4930d66c7e77b54d5f4184ca0e2",
+  "outputs/hpc_E147x/params_train_864284.json": "6a3eae2cf1c4c4d9ebdba64eb667611b31c1f6c12d3294672deda77df43b7f94",
+  "outputs/hpc_E147x/params_train_864286.json": "3d450107e69ba0add91f02665942323f6be9a138fda4d32e82a348770db25994",
+  "outputs/hpc_E147x/params_train_864287.json": "4513a2561192e7f9a6ab589f109866818f9aa3bd524a0b1d7c653586e2e0e916",
+  "outputs/hpc_E147x/params_train_864289.json": "7268d4299b3a2c50f484ad83cd3239cb6ad9f5dbdb2c10423cf0b2466ed4f29f",
+  "outputs/hpc_E147x/params_train_864290.json": "388732169c64e191d484cf766ddf5a9349d507e2f8729a1757551658948af9ef",
+  "outputs/hpc_E147x/params_train_864291.json": "1032ed148361434f55c4fd8741a84e60d40b2ea2776a5c02555516547da0109d",
+  "outputs/hpc_E147x/params_train_864292.json": "d369838786f2e6ccaa909f9c6e39b2819a46cad037f81b0bee783f37bbb4bb0e",
+  "outputs/hpc_E147x/params_train_864293.json": "c3d64f6325f66ea7cbdaced818d6d84c8a365c972264571a9b4e56936b7ca3a5",
+  "outputs/hpc_E147x/params_train_864294.json": "5ce6a47471dcb3578c9a2b3b26441f9eff5e02c21b7f8ba2478be50a8f79408c",
+  "outputs/hpc_E147x/params_train_864296.json": "0dc1873ad1bae623d28c29c274a2f449236725bb78a3a057ca831d8718d2497a",
+  "outputs/hpc_E147x/params_train_864300.json": "4ecb884daa0b135ea59fcfc17c5b6741db0c6b240d3bbf456a397c497f7bae9a",
+  "outputs/hpc_E147x/params_train_864301.json": "e81afcda103e1e561e8b3bbbaea1aad0f20776eb13529950efd76d2b83d48216",
+  "outputs/hpc_E147x/params_train_864458.json": "5eee4f31e8eff118acb75e6570d9254fff4fef5e9603fd3c0675a71b2d0642a9",
+  "outputs/hpc_E147x/params_train_864459.json": "85ee444c227490d0171cf8b89a5897b092a94e9f5ea1ed3ac8e44139b155a9d8",
+  "outputs/hpc_E147x/params_train_864460.json": "f1842379539dbcb0796831a527ee5bddc401a18910d8739ddeb0b8cf3f8e281c",
+  "outputs/hpc_E147x/params_train_864461.json": "d264d4594f6ea21e32674d202072b7bc31ccb9f65253a650776ae67633c3435a",
+  "outputs/hpc_E147x/params_train_864462.json": "46edfeb4bf3cf9201d33bfc82dcb6868ff8aca1c13906cb86dc3cb763350dadc",
+  "outputs/hpc_E147x/params_train_864463.json": "912034ff2df3474f3fc5d935a8f68a2be4e6762dfa3d5c7dfbf9b7143ba29a9c",
+  "outputs/hpc_E147x/params_train_864464.json": "031f0f3c9e174e63d50d1a0e318efa8686724e352c7426b5bac983f56c16c9b3",
+  "outputs/hpc_E147x/params_train_864465.json": "25f7b1c41bca298383dd67023f9f9bd4768da2ec0c59e89451e04fea9de44c20",
+  "outputs/hpc_E147x/params_train_864466.json": "fbeababbfdcd873b1c5856270a6a28ca8a86559d001d600c806bde894f14fb46",
+  "outputs/hpc_E147x/params_train_864467.json": "7be6896370139c4fd9e25adf083398488be11bbac39b17e706b0ba92f017922f",
+  "outputs/hpc_E147x/params_train_864468.json": "35f2438ccdbcd7b350172b2fadcab1424eef21b0a7bd5c40d084c9012885de9f",
+  "outputs/hpc_E147x/params_train_864469.json": "dc3b56c56e0a6da0ba7850ecaae8971c6626579927f5f2fcbbd5924528a46e17",
+  "outputs/hpc_E147x/params_train_864470.json": "ab55e40c576dda1ba1252484bc2a01d3ea4db69ede5ff947bfbb17107263afd1",
+  "outputs/hpc_E147x/params_train_864471.json": "302c0ac7fa3fd027f4ae9c023133b06d42055f1520a002c5cf8cdc300bf0801a",
+  "outputs/hpc_E147x/params_train_864472.json": "c013a4352a5ace55b06d3947e9236ca7755ce52f506f926329a5e9e9b371244e",
+  "outputs/hpc_E147x/params_train_864473.json": "0663156082cb8ac254f421491c1226b64d4745561af0911e385464bb67840cdb",
+  "outputs/hpc_E147x/params_train_865066.json": "3d52c26f13dde02cb906b0dd5cf0804bb1e010c15fdf43a024946957b7d83a7b",
+  "outputs/hpc_E147x/params_train_865070.json": "1098c14dfce4c3475eb0ca20d1107a8a2ac38619b28eca3348332436e327b762",
+  "outputs/hpc_E147x/params_train_865071.json": "c1967dc507ab8c443471fcf59abc0efcd4f5f7c10bec28c8c9f3b65e7d633fd4",
+  "outputs/hpc_E147x/params_train_865072.json": "9c9473cb41dadd6bacd150a7365b1b0f6a9fa551b29bb2a11a696bb4ec223580",
+  "outputs/hpc_E147x/params_train_865073.json": "7cb1f5187257fa3a152700d4e06313812c3c7a6bb2a2f006d243153724ac7224",
+  "outputs/hpc_E147x/params_train_865075.json": "b7869b8f01831037632ba58f9b6715893843d5b773ccc9c3638925f2baa19ba4",
+  "outputs/hpc_E147x/params_train_865076.json": "72e852c5ae451d1938c97e9061bb88862dd0df215f054ace6951687d6fd08639",
+  "outputs/hpc_E147x/params_train_865077.json": "8b507ef77988a5b2a8ec1a0665d9b4a1160de81e29cbe08f43a4db62e6615010",
+  "outputs/hpc_E147x/params_train_866057.json": "241f01081d0e9697814b09f69dee7be2273285306c1f7338a788e7ff46c40ab4",
+  "outputs/hpc_E147x/params_train_866058.json": "03e2682ac885361bec2fded08ec53619f51e4b641f1d716c3cebaa868bbaadcb",
+  "outputs/hpc_E147x/params_train_866059.json": "6fc78481c25421e44241af0b24854529d2308191b85205433e15f6e7aa81d399"
  },
  "frozen_at": {
-  "hpc_E147": "2026-12-28T08:05:37Z"
+  "hpc_E147": "2026-12-28T08:05:37Z",
+  "hpc_E147x": "2026-12-29T11:20:14Z"
  },
  "frozen_commit": {
-  "hpc_E147": "28c23bfb97f52ce610733c15c1230e8c5b7b2e2c"
+  "hpc_E147": "28c23bfb97f52ce610733c15c1230e8c5b7b2e2c",
+  "hpc_E147x": "6e41202a986eeba5a06309aa1a95c8c83a0da66a"
  },
  "frozen_run_commits": {
   "hpc_E147": [
    "90425d9"
+  ],
+  "hpc_E147x": [
+   "b3cf3cb"
   ]
  },
  "amendments": [
@@ -162,6 +209,18 @@
   },
   "for_the_paper": "'One to two orders of magnitude fewer training sequences' does not hold. The kernels here are the stored ones (E93, E98, E96, E106, E118); E152's refits replace them once read.",
   "alanine_with_E153": "With the kernel trained longer (E153) the kernel's median is below the transformer's at every n, in 4, 6, 8, 8 and 8 of 8 seeds at n = 16, 64, 256, 1,024, 4,096.",
-  "with_the_refitted_kernels": "28 December 2026, after E152 was read: tools/core/read_e147.py --refit. The numbers are in E152's outcome (against_the_networks). No verdict of P1 to P9 changes, except that on the field the kernel's advantage over the best network now grows at every step of n."
+  "with_the_refitted_kernels": "28 December 2026, after E152 was read: tools/core/read_e147.py --refit. The numbers are in E152's outcome (against_the_networks). No verdict of P1 to P9 changes, except that on the field the kernel's advantage over the best network now grows at every step of n.",
+  "with_the_longer_runs": {
+   "date": "2026-12-29",
+   "read_by": "tools/core/read_e147.py and --refit, with outputs/hpc_E147x (264 networks at the 11 points of the second amendment, trained 4 times longer)",
+   "gates": "G1 G2 G3 PASS; G2 on the longer runs PASS (264 networks within 7e-7); G5 now marks 38 points. Of the 11 points trained longer, still limited: window CNN on both chains at n = 8,192 and 32,768, transformer on both chains at n = 32,768 (5 and 7 of 8 seeds). Their losses at n = 32,768 are therefore still upper bounds.",
+   "verdicts": "No verdict of P1 to P9 changes, with the stored or with the refitted kernels.",
+   "what_moved": "Median excess loss, transformer: Laplace -2 per cent at n = 8,192 and -13 at 32,768; field -6 and -20. Window CNN: Laplace -4 and -38, field -1 (n = 2,048), -9 and -36. Transformer on windows of 128 sites, field, n = 2,048: -3. BiGRU, laplace03, n = 2,048: -3.",
+   "P2": "With the refitted kernels: Laplace 5.6, 4.3, 12.9, > 16 times the sequences at n = 32, 128, 512, 2,048; field 1.0, 2.4, 2.7, 4.2 (was 4.8). Best of six networks on the Laplace chain: 3.2, 3.0, 3.7, > 1.",
+   "P3": "Transformer at n = 32,768 lower than E93's by 8.4 (Laplace) and 15.5 (field); was 7.3 and 12.5.",
+   "P4": "Window CNN at n = 32,768 over n = 2,048 on the Laplace chain: 0.21; was 0.35.",
+   "best_network_over_refitted_EM_kernel": "n = 32 to 32,768: Laplace (best of three) 2.3, 3.3, 4.6, 5.3, 5.5, 4.4; field 0.9, 1.8, 1.9, 2.8, 2.6, 3.0. The advantage on the field no longer grows at every step of n.",
+   "not_rerun": "E148's curves on longer sequences, generation, gaps and forecasts use the networks chosen before these runs. The only one of them trained longer is the transformer on windows of 128 sites, field, n = 2,048, whose loss moves by 3 per cent."
+  }
  }
 }
