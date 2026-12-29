@@ -63,7 +63,7 @@ Best network against the kernel, sequences of 32 sites, n from 32 to 2,048 (exce
 | the kernel learned from | Laplace chain (six networks) | Allen–Cahn field (three networks so far) |
 |---|---|---|
 | noisy sequences (EM) | excess 2.4–3.0 times higher; needs 3–4 times the sequences | slightly better at n = 32; from n = 128, excess 1.8–2.8 times higher; needs 2–5 times the sequences |
-| the same clean sequences | excess 13–18 times higher; needs 33 times the sequences at n = 32 | excess 6–40 times higher; needs 24 and 43 times the sequences at n = 32 and 128 |
+| the same clean sequences | excess 13–17 times higher; needs 33 times the sequences at n = 32 | excess 6–40 times higher; needs 24 and 43 times the sequences at n = 32 and 128 |
 
 So "one to two orders of magnitude fewer sequences" holds only when both learn from the same clean sequences. On the hairpin
 the kernel is the best model up to 64 windows. On calcium it ties with the transformer at 16 windows, and the best network is
